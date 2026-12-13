@@ -1,0 +1,27 @@
+---
+name: Hata bildirimi / Bug report
+about: Örnek bir komutla tekrarlanabilen sorunu anlatın. Reproduce a problem with a sample command.
+title: ""
+---
+
+Bu bildirim herkese açıktır. Özel görevleri, ses kayıtlarını, hesap bilgilerini ve anahtarları paylaşmayın.
+This issue is public. Omit private tasks, recordings, account details and keys.
+
+**Ortam / Environment**
+
+- Jarvis Community sürümü / Version
+- İşletim sistemi ve tarayıcı sürümü / OS and browser version
+- Panel dili / Language (TR, EN)
+- Açılış biçimi / Launch mode (BASLAT.cmd, file, other)
+
+**Adımlar / Steps**
+
+1.
+2.
+
+**Beklenen sonuç / Expected result**
+
+**Gözlenen sonuç / Actual result**
+
+Mikrofon için yalnızca adım numarası ve hata kodu yeterli.
+For microphone issues, include just the step number and error code.
