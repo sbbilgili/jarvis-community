@@ -111,3 +111,8 @@ dialog a{color:var(--mint);font-size:14px;text-underline-offset:3px}
  .row .primary{grid-row:1}
  dialog .side-top{gap:6px}
 }
+.skip{position:fixed;top:10px;left:12px;z-index:5;padding:12px 16px;background:var(--mint);color:#052e2c;border-radius:10px;font-weight:650;transform:translateY(-160%)}
+.skip:focus{transform:none}
+:focus-visible{scroll-margin:12px}
+@media(max-width:380px){#review .primary{grid-row:auto}}
+@media(forced-colors:active){:focus-visible{outline:3px solid Highlight}}

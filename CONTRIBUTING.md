@@ -29,14 +29,21 @@ Run `node --test` before testing real audio. Report issues with browser version,
 
 ## Otomatik kontroller / Automated checks
 
-Ana dala gönderilen değişiklikler ve katkı istekleri Windows ve Linux üzerinde sınanır. Yerelde **TEST.cmd** veya `node --test` kullan. Tarayıcı testi için Chrome ve aşağıdaki test paketi gerekir. Chrome standart konumunda bulunamıyorsa `CHROME_BIN` değişkenine çalıştırılabilir dosyanın yolunu ver. Sesli komutlar benzetimle denenir. Gerçek cihaz için [mikrofon testi](VOICE-CHECK.md) gerekir.
+Ana dala gönderilen değişiklikler ve katkı istekleri Windows ve Linux üzerinde sınanır. Yerelde **TEST.cmd** veya `node --test` kullan. Tarayıcı testi için Chrome ve aşağıdaki test paketleri gerekir. Chrome standart konumunda bulunamıyorsa `CHROME_BIN` değişkenine çalıştırılabilir dosyanın yolunu ver. Sesli komutlar benzetimle denenir. Gerçek cihaz için [mikrofon testi](VOICE-CHECK.md) gerekir.
 
 Run `node --test`, `node checks/extension.cjs` and `node examples/demo.cjs --confirm`. The example runs in memory. The Linux job also runs `node checks/browser.mjs` in a temporary Chrome profile. Set `CHROME_BIN` to your Chrome executable when needed. The browser check simulates speech and uses a temporary copy of the panel. It needs no credentials. Run the following in the repository root for this optional test only.
 
 ```sh
-npm install --no-save --package-lock=false --ignore-scripts --no-audit --no-fund playwright-core@1.56.1
+npm install --no-save --package-lock=false --ignore-scripts --no-audit --no-fund playwright-core@1.56.1 axe-core@4.10.3
 node checks/browser.mjs
 ```
+
+### Klavye ve erişilebilirlik / Keyboard and accessibility
+
+- Chrome denetimi ana paneli ve tek dosyalık denemeyi 360 ve 1280 piksel genişlikte açar. Klavye odağını ve ilk ekranla önizlemedeki otomatik erişilebilirlik bulgularını kontrol eder. Eklentiler yalnızca test içindir.
+- Klavyeyle bir görevi tamamla. Silme önizlemesini açıp Esc ile iptal et. Görev yerinde kalmalı ve odak silme düğmesine dönmeli. Ekran okuyucuyla denerken düğmelerin işlem, numara ve başlıkla okunmasını kontrol et. Özel görev adlarını bildirimlere ekleme.
+- Run the Chrome check above. It drives the panel and portable demo using keyboard events and runs axe-core on both the initial view and the preview at 360 and 1280 CSS pixels. The rules cover a subset of WCAG 2.0 and 2.1 A and AA criteria. Manual checks with assistive technology are still needed.
+- Try a keyboard-only task change and cancel a deletion. Check that focus returns to the same row and that a screen reader announces the action, item number and title. Report only sample data and include the browser and assistive technology versions used.
 
 ### Yedekleme denemesi / Backup checks
 

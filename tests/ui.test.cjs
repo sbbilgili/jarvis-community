@@ -20,7 +20,7 @@ class Element {
   getBoundingClientRect(){return {top:25}}
   getContext(){return {}}
   scrollIntoView(){}
-  focus(){}
+  focus(){this.onfocus?.()}
 }
 function screen(storage=new Map(),voice=false){
   const elements=Object.fromEntries([...html.matchAll(/\bid="([^"]+)"/g)].map(m=>[m[1],new Element()]));
@@ -36,6 +36,11 @@ function screen(storage=new Map(),voice=false){
     Option:class extends Element{},matchMedia:()=>({matches:true}),addEventListener:(k,fn)=>{events[k]=fn},
     setInterval:fn=>timers.push(fn),setTimeout:fn=>timers.push(fn),clearTimeout(){},window:null
   };
+  for(const [id,el] of Object.entries(elements)){
+    el.id=id;
+    el.onfocus=()=>{context.document.activeElement=el};
+  }
+  context.document.addEventListener=(name,fn)=>{events[name]=fn};
   if(voice)context.SpeechRecognition=class {start(){mics.push(this)}abort(){}};
   context.window=context;
   vm.createContext(context);
@@ -44,7 +49,7 @@ function screen(storage=new Map(),voice=false){
   const type=str=>{elements.text.value=str;elements.command.onsubmit({preventDefault(){}})};
   const click=id=>elements[id].onclick();
   const state=()=>JSON.parse(storage.get(storageKey)||'null');
-  return {el:elements,click,type,state,storage,events,timers,mics,downloads};
+  return {el:elements,click,type,state,storage,events,timers,mics,downloads,focused:()=>context.document.activeElement?.id};
 }
 test('Written add, draft protection, cancellation, confirmation and reload',()=>{
   const ui=screen();ui.type('Görev ekle test');
@@ -521,4 +526,49 @@ test('Compatible alternatives produce a single draft and require a separate conf
   a.equal(ui.state().tasks[0].done,true);
   a.equal(ui.state().revision,2);
   a.equal(ui.el.draft.hidden,true);
+});
+
+test('Review starts on cancel. Keyboard approval or cancellation restores the command input',()=>{
+  const ui=screen();
+  ui.el.text.focus();ui.type('Görev ekle Kahve');
+  a.equal(ui.focused(),'cancel');
+  a.equal(ui.state(),null);
+  ui.events.keydown({key:'Escape'});
+  a.equal(ui.focused(),'text');a.equal(ui.state(),null);
+  ui.type('Görev ekle Kahve');
+  ui.el.confirm.focus();ui.click('confirm');
+  a.equal(ui.state().tasks.length,1);a.equal(ui.focused(),'text');
+});
+test('Requesting deletion never puts focus on the destructive option',()=>{
+  const ui=screen();
+  ui.type('Add task Tea');ui.click('confirm');
+  const before=ui.storage.get(storageKey);
+  ui.type('Delete task 1');
+  a.equal(ui.focused(),'cancel');
+  ui.events.keydown({key:'Escape',isComposing:true});
+  a.equal(ui.el.draft.hidden,false);
+  ui.events.keydown({key:'Escape',repeat:true});
+  a.equal(ui.el.draft.hidden,false);
+  ui.events.keydown({key:'Escape'});
+  a.equal(ui.storage.get(storageKey),before);
+  a.equal(ui.el.draft.hidden,true);
+});
+test('Keyboard recovery after a conflicting write avoids a hidden review button',()=>{
+  const ui=screen();
+  ui.type('Add task First');ui.el.confirm.focus();
+  const other=screen(ui.storage);other.type('Add task Other');other.click('confirm');
+  ui.events.storage({key:storageKey});
+  a.equal(ui.el.draft.hidden,true);a.equal(ui.focused(),'text');
+  a.equal(ui.state().tasks[0].title,'Other');
+});
+test('Row actions identify both the item number and its actual title in TR and EN',()=>{
+  const ui=screen();ui.type('Görev ekle İşyeri <A>');ui.click('confirm');
+  for(const lang of ['tr','en']){
+    ui.click(lang);
+    const row=ui.el.tasks.children[0];
+    for(const i of [0,2,3]){
+      a.match(row.children[i]['aria-label'],/#1/);
+      a.match(row.children[i]['aria-label'],/İşyeri <A>/);
+    }
+  }
 });

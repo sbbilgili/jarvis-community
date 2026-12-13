@@ -4,6 +4,11 @@ const C=globalThis.JarvisCommands;
 const $=id=>document.getElementById(id);
 let replies=globalThis.JarvisReply,disposePack=null;
 const words={
+  skipInput:['Komut kutusuna geç','Skip to command'],
+  skipTasks:['Görevlere geç','Skip to tasks'],
+  skipReminders:['Hatırlatıcılara geç','Skip to reminders'],
+  commandLabel:['Komut','Command'],
+  keyboard:['Enter komutu gönderir. Önizlemede Tab ile Onayla’ya geç, Esc ile iptal et.','Enter sends the command. In preview, Tab to Confirm or press Esc to cancel.'],
   pilot:['Deneme modu ↗','Try demo ↗'],
   packs:['Eklentiler','Extensions'],packLabel:['Eklenti','Extension'],
   packOn:['Eklenti etkin','Extension enabled'],packOff:['Eklenti kapatıldı','Extension disabled'],
@@ -114,6 +119,8 @@ function localVoice(){return window.speechSynthesis?.getVoices().find(v=>v.local
 function status(){ $('mode').textContent=t(active?'listening':draft?'pending':'ready') }
 function message(heading,info='',readOut=true) {
   $('headline').textContent=heading;$('info').textContent=info;$('info').scrollTop=0;
+  const infoNode=$('info');
+  infoNode.tabIndex=infoNode.scrollHeight>infoNode.clientHeight?0:-1;
   $('draft').hidden=!draft;$('suggestions').hidden=!!draft;status();
   if(readOut)say(heading+'. '+info);
 }
@@ -123,7 +130,7 @@ function drawText(){
   document.documentElement.lang=lang;
   document.querySelectorAll('[data-t]').forEach(el=>el.textContent=t(el.dataset.t));
   ['tr','en'].forEach(k=>$(k).setAttribute('aria-pressed',String(k===lang)));
-  for(const [id,key] of Object.entries({help:'help',sound:'sound',microphone:'mic',close:'close',send:'send',addTask:'add',addReminder:'newReminder',text:'type'})) label($(id),t(key));
+  for(const [id,key] of Object.entries({help:'help',sound:'sound',microphone:'mic',close:'close',send:'send',addTask:'add',addReminder:'newReminder',text:'commandLabel'})) label($(id),t(key));
   $('text').placeholder=t('type');$('privacy').textContent=t(invalid?'invalid':persistent?'privacy':'volatile');
   $('sound').setAttribute('aria-pressed',String(voice));$('sound').replaceChildren(icon(voice?'on':'off'));
 }
@@ -144,6 +151,7 @@ function render(){
   const pct=data.tasks.length?Math.round(100*completed/data.tasks.length):0;
   $('progressText').textContent=countText();$('progress').value=pct;
   label($('progress'),t('tasks'));$('percentage').textContent=pct+'%';
+  const focusedRow=focusedItem('task-');
   $('tasks').replaceChildren();
   if(!data.tasks.length) {
     $('tasks').append(node('p','empty',t('noTasks')),button((tr()?'Örnek · ':'Try · ')+t('addExample'),
@@ -151,19 +159,33 @@ function render(){
   }
   for (const task of data.tasks) {
     const row=node('div','row'+(task.done?' done':''));
-    const toggle=button(t(task.done?'reopen':'done')+' #'+task.id,()=>begin({kind:task.done?'reopen':'done',id:task.id}),'tick');
-    label(toggle,t(task.done?'reopen':'done')+' #'+task.id);toggle.replaceChildren(...(task.done?[icon('check')]:[]));
+    const name=action=>t(action)+' #'+task.id+' · '+task.title;
+    const action=task.done?'reopen':'done';
+    const toggle=button('',()=>begin({kind:action,id:task.id}),'tick');
+    toggle.id='task-'+task.id+'-toggle';
+    label(toggle,name(action));
+    if(task.done)toggle.append(icon('check'));
     const title=node('div','name',task.title);title.prepend(node('small','','#'+task.id));
-    row.append(toggle,title,button(t('rename')+' #'+task.id,()=>edit('rename',task),'icon','edit'),
-      button(t('remove')+' #'+task.id,()=>begin({kind:'remove',id:task.id}),'icon','close'));
+    const rename=button(name('rename'),()=>edit('rename',task),'icon','edit');
+    rename.id='task-'+task.id+'-rename';
+    rename.setAttribute('aria-haspopup','dialog');
+    const remove=button(name('remove'),()=>begin({kind:'remove',id:task.id}),'icon','close');
+    remove.id='task-'+task.id+'-remove';
+    row.append(toggle,title,rename,remove);
     $('tasks').append(row);
   }
+  if(focusedRow)($(focusedRow)||$('addTask')).focus();
   renderAlarms();
+}
+function focusedItem(prefix){
+  const id=document.activeElement?.id;
+  return id?.startsWith(prefix)?id:null;
 }
 function duration(n){return n%3600===0?n/3600+' '+t('hour'):n%60===0?n/60+' '+t('min'):n+' '+t('sec')}
 const notified=new Set();
 function renderAlarms() {
   const now=Date.now();
+  const focusedRow=focusedItem('reminder-');
   $('reminders').replaceChildren();
   if(!data.reminders.length) {
     $('reminders').append(node('p','empty',t('noRem')),button(tr()?'10 sn sonra mola ver':'Take a break in 10 s',
@@ -174,12 +196,15 @@ function renderAlarms() {
     const item=node('div','name',r.title);
     const dt=new Date(r.at).toLocaleString(locale(),{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',second:'2-digit'});
     item.prepend(node('small','',due?t('due')+' · '+dt:dt));
-    row.append(icon('bell'),item,button(t('dismiss')+' '+r.title,()=>begin({kind:'dismiss',id:r.id}),'icon','close'));
+    const dismiss=button(t('dismiss')+' #'+r.id+' · '+r.title,()=>begin({kind:'dismiss',id:r.id}),'icon','close');
+    dismiss.id='reminder-'+r.id+'-dismiss';
+    row.append(icon('bell'),item,dismiss);
     $('reminders').append(row);
     if(due && !notified.has(r.id) && !draft && !active && !$('dialog').open) {
       notified.add(r.id);message(t('due'),r.title);
     }
   }
+  if(focusedRow)($(focusedRow)||$('addReminder')).focus();
 }
 setInterval(()=>{if(data.reminders.some(r=>r.at<=Date.now()&&!notified.has(r.id)))renderAlarms()},1000);
 function showDraft(notice=''){
@@ -193,18 +218,31 @@ function block(){
   if(!draft)return false;
   showDraft();$('info').textContent+='\n'+t('blocked');$('answer').scrollIntoView({block:'nearest'});return true;
 }
+// Keep a stable control ID. Rendering can replace the original element.
+let reviewOrigin='';
+function returnFromReview(){
+  const fallback=reviewOrigin.startsWith('task-')?'addTask':
+    reviewOrigin.startsWith('reminder-')?'addReminder':'text';
+  const target=$(reviewOrigin)||$(fallback);
+  reviewOrigin='';
+  if(!$('dialog').open)target.focus();
+}
 function begin(cmd){
   if(active)endVoice();
   if(block())return;
   const d=C.preview(data,cmd);
   if(d.kind==='error')return error(d.code);
+  const origin=document.activeElement?.id;
+  reviewOrigin=focusedItem('task-')||focusedItem('reminder-')||
+    (['addTask','taskQuick','addReminder','reminderQuick','help','examples'].includes(origin)?origin:'text');
   draft=d;showDraft();
-  if($('draft').getBoundingClientRect().top>innerHeight||$('headline').getBoundingClientRect().top<0)
-    $('answer').scrollIntoView({block:'center'});
+  $('cancel').focus();
+  $('answer').scrollIntoView({block:'nearest'});
 }
 function cancel(){
   if(!draft) return error('nothing');
   draft=null;message(t('cancelled'),t('unchanged'));
+  returnFromReview();
 }
 function writeVerified(state){
   const json=JSON.stringify(state);
@@ -222,14 +260,18 @@ function confirm(){
     data=writeVerified(out.state);render();message(t(persistent?'saved':'tempSaved'),d.title||t('empty'));
     if(d.action==='add')$('tasks').scrollTop=$('tasks').scrollHeight;
   } catch {error('storage')}
+  finally {returnFromReview()}
 }
 let backupWindow=null;
 window.addEventListener('storage',ev=>{
   if(!persistent || (ev.key!==localKey && ev.key!==null))return;
   if(active && !check)endVoice();
+  const onReview=['cancel','confirm'].includes(document.activeElement?.id);
   const pending=!!draft;draft=null;
   try {data=read();invalid=false;drawText();render();if(pending)error('stale');else home()}
   catch {invalid=true;drawText();error('invalid')}
+  if(pending && onReview)returnFromReview();
+  else reviewOrigin='';
   backupWindow?.changed();
 });
 function replyCounts(){
@@ -604,7 +646,12 @@ $('sound').onclick=()=>{
   else message(t(msg),t('intro'));
 };
 document.addEventListener('visibilitychange',()=>{if(document.hidden && active)endVoice()});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('dialog').open){if(active)endVoice();else if(draft)cancel()}});
+document.addEventListener('keydown',e=>{
+  if(e.defaultPrevented || e.isComposing || $('dialog').open)return;
+  if(e.repeat && e.key==='Enter' && draft){e.preventDefault();return}
+  if(e.key!=='Escape' || e.repeat)return;
+  if(active)endVoice();else if(draft)cancel();
+});
 if(isServer) fetch('/api/status').then(r=>r.json()).then(s=>{ai=s.ai===true}).catch(()=>{});
 window.speechSynthesis?.getVoices();
 drawText();home();render();if(invalid)error('invalid');

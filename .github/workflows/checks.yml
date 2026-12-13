@@ -35,7 +35,7 @@ jobs:
       - run: node checks/build-pilot.mjs
       - name: Install test driver for system Chrome
         if: runner.os == 'Linux'
-        run: npm install --no-save --package-lock=false --ignore-scripts --no-audit --no-fund playwright-core@1.56.1
-      - name: Check panel and isolated demos in Chrome with simulated speech
+        run: npm install --no-save --package-lock=false --ignore-scripts --no-audit --no-fund playwright-core@1.56.1 axe-core@4.10.3
+      - name: Check panel and demos in Chrome with keyboard, axe and simulated speech
         if: runner.os == 'Linux'
         run: node checks/browser.mjs

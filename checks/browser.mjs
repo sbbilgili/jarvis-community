@@ -1,5 +1,6 @@
 // Runs an isolated copy of the file-mode app in real Chrome with synthetic speech.
 // Test-only driver. No microphone permission, persistent profile or API key is needed.
+import {checkKeyboard} from './keyboard.mjs';
 import {chromium} from 'playwright-core';
 import {once} from 'node:events';
 import {makeServer} from '../server.mjs';
@@ -341,6 +342,7 @@ try {
   ]) {
     await check(browser, mode, target, width, manifest);
   }
+  await checkKeyboard(browser,file,portable);
   const meter = join(work,'input.html');
   await writeFile(meter,await buildLevel());
   server = makeServer();
