@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import {checkKeyboard,audit} from './keyboard.mjs';
 import {checkChat} from './chat.mjs';
-import {checkPacks} from './packs.mjs';
+import {checkPacks,checkSavedPacks} from './packs.mjs';
 import {chromium} from 'playwright-core';
 import {once} from 'node:events';
 import {makeServer} from '../server.mjs';
@@ -417,6 +417,7 @@ try {
   server.listen(0,'127.0.0.1');
   await once(server,'listening');
   const origin='http://127.0.0.1:'+server.address().port;
+  await checkSavedPacks(chromium,chrome,work,origin);
   const voice=join(work,'voice.html');
   await writeFile(voice,await buildVoice());
   await checkVoice(browser,pathToFileURL(voice).href,360,'tr');

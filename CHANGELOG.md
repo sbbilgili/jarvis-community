@@ -1,5 +1,12 @@
 # Sürüm notları / Changelog
 
+## 0.14.0
+
+- **Bu tarayıcıda sakla** seçeneğiyle bir paketi kaydet. Kayıtlı bir paketi kapatıp sonra yeniden açabilir veya silmeden önce hangi paketi seçtiğini kontrol edebilirsin. İlk açılışta kayıt seçeneği kapalıdır.
+- Güncellemeden önceki kayıtlı sürümü önizleyip geri yükleyebilirsin. [İki örnekle dene](EXTENSIONS.md). F5 sonrasında görevlerin korunmasını, Chrome tamamen kapatılıp açıldığında etkin ve geçici paketlerin davranışını sınayan kontroller eklendi.
+- Opt in to storing individual packs locally. Pause, resume or forget a saved pack and switch between its two latest saved versions. Temporary files still clear on reload. The v1 manifest format is unchanged.
+- Added restart, conflict, stale-tab and recovery checks. Unreadable pack data is preserved until an explicit reset. Task backups remain separate.
+
 ## 0.13.0
 
 - Aynı sekmede altı JSON komut paketi kullanılabilir. Bir paketi güncellemeden önce değişiklikler gösterilir ve ayrı onay alınır. Bir paketi kapatmak diğer paketleri etkilemez.

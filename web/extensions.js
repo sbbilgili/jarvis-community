@@ -112,7 +112,12 @@
     }
     sources.set(reply,groups);
     return Object.freeze(Object.assign(reply,{entries,matchId,withPack,withPacks,readFile,maxBytes,
-      maxPacks,packs,addPack,withoutPack}));
+      maxPacks,packs,addPack,withoutPack,packJSON}));
+  }
+  function packJSON(pack){
+    const groups=sources.get(pack);
+    requireValid(groups?.length===1);
+    return JSON.stringify({format:'jarvis-community-replies',version:1,commands:groups[0]});
   }
   function parsePack(raw){
     requireValid(typeof raw==='string');

@@ -29,7 +29,7 @@ function screen(storage=new Map(),voice=false){
   const context={
     AbortController,TextDecoder,TextEncoder,Blob,URL:{createObjectURL:blob=>{downloads.push(blob);return 'blob:local'},revokeObjectURL(){}},
     location:{origin:'null'},innerHeight:900,
-    localStorage:{getItem:key=>storage.get(key)??null,setItem:(key,val)=>storage.set(key,val)},
+    localStorage:{getItem:key=>storage.get(key)??null,setItem:(key,val)=>storage.set(key,val),removeItem:key=>storage.delete(key)},
     document:{hidden:true,documentElement:{},getElementById:id=>elements[id],
       querySelector:()=>new Element(),querySelectorAll:()=>[],createElement:()=>new Element(),
       addEventListener(){},createElementNS:()=>new Element()},
@@ -809,4 +809,101 @@ test('A late file read cannot activate a file after a different selection in the
   panel.enable.onclick();
   ui.type('Gün sonu');a.match(ui.el.info.textContent,/day-review/);
   ui.type('İş yüküm');a.match(ui.el.info.textContent,/tanıyamadım/);
+});
+
+const savedKey=require('../web/pack-store.js').key;
+const reviewV2=fs.readFileSync(path.join(__dirname,'../examples/day-review-v2.json'),'utf8');
+function approvePack(ui){
+  const check=packControl(ui,'pack-approval').children[0];
+  check.checked=true;check.onchange();packControl(ui,'pack-apply').onclick();
+}
+async function savePack(ui,raw=reviewPack){
+  const panel=extensions(ui);await panel.load(raw);
+  const check=packControl(ui,'pack-remember').children[0];
+  check.checked=true;check.onchange();panel.enable.onclick();
+}
+test('Saved templates restore in the panel and never include task or reminder contents',async()=>{
+  const ui=screen();ui.type('Görev ekle Özel kayıt');ui.click('confirm');
+  ui.type('5 dakika sonra Sözleşme');ui.click('confirm');
+  const before=ui.storage.get(storageKey);
+  await savePack(ui);await enablePack(ui,workload);
+  const json=ui.storage.get(savedKey);a.doesNotMatch(json,/Özel|Sözleşme|workload/);
+  const again=screen(ui.storage);a.equal(again.el.extensions['data-enabled'],'true');
+  again.type('Gün sonu');a.equal(again.el.headline.textContent,'0 / 1 tamamlandı');
+  again.type('İş yüküm');a.match(again.el.info.textContent,/tanıyamadım/);
+  a.equal(again.storage.get(storageKey),before);
+});
+test('Saved replacement and rollback require distinct, fresh confirmations',async()=>{
+  const ui=screen();await savePack(ui);
+  const orig=ui.storage.get(savedKey);
+  const update=extensions(ui);await update.load(reviewV2);
+  a.ok(packControl(ui,'pack-remember').hidden);
+  update.enable.onclick();a.equal(ui.storage.get(savedKey),orig);
+  approvePack(ui);
+  const after=screen(ui.storage);after.type('Akşam özeti');a.equal(after.el.headline.textContent,'İlerleme %0');
+  const next=after.storage.get(savedKey),menu=extensions(after);
+  packControl(after,'pack-rollback').onclick();
+  a.ok(menu.enable.disabled);menu.enable.onclick();a.equal(after.storage.get(savedKey),next);
+  after.click('close');menu.enable.onclick();a.equal(after.storage.get(savedKey),next);
+  extensions(after);packControl(after,'pack-rollback').onclick();approvePack(after);
+  const restored=screen(after.storage);
+  restored.type('Gün sonu');a.equal(restored.el.headline.textContent,'0 / 0 tamamlandı');
+  restored.type('Akşam özeti');a.match(restored.el.info.textContent,/tanıyamadım/);
+});
+test('Save an existing trial, pause, reload, resume and explicitly forget it in English',async()=>{
+  const ui=screen();ui.click('en');await enablePack(ui,workload);
+  extensions(ui);packControl(ui,'pack-pin').onclick();
+  a.equal(ui.el.headline.textContent,'Extension saved');
+  extensions(ui).disable.onclick();
+  const again=screen(ui.storage);again.type('My workload');a.doesNotMatch(again.el.info.textContent,/workload/);
+  extensions(again);packControl(again,'pack-resume').onclick();
+  again.type('My workload');a.equal(again.el.headline.textContent,'Open tasks · 0');
+  const menu=extensions(again);packControl(again,'pack-forget').onclick();menu.enable.onclick();
+  a.ok(again.storage.has(savedKey));approvePack(again);
+  a.deepEqual([...again.storage],[['jarvis.community.lang','en']]);
+});
+test('Saving is opt-in for every file, even after choosing a different file',async()=>{
+  const ui=screen(),menu=extensions(ui);await menu.load();
+  const choice=packControl(ui,'pack-remember').children[0];choice.checked=true;choice.onchange();
+  await menu.load(reviewPack);a.ok(!choice.checked);a.equal(menu.enable.textContent,'Bu sekmede etkinleştir');
+  menu.enable.onclick();a.equal(ui.storage.size,0);
+});
+test('Quota failure cannot activate a failed installation or remove an older revision',async()=>{
+  const ui=screen();await savePack(ui);
+  const old=ui.storage.get(savedKey);ui.storage.set=()=>{throw Error('quota')};
+  const next=extensions(ui);await next.load(reviewV2);approvePack(ui);
+  a.ok(ui.el.dialog.open);a.match(next.note.textContent,/doğrulanamadı/);
+  ui.click('close');ui.type('Gün sonu');a.equal(ui.el.headline.textContent,'0 / 0 tamamlandı');
+  a.equal(ui.storage.get(savedKey),old);
+});
+test('Reset only clears damaged packs after approval, no unrelated storage keys',async()=>{
+  const ui=screen(new Map([[savedKey,'{broken'],['other','keep']]));
+  ui.type('Görev ekle Rapor');ui.click('confirm');const before=ui.storage.get(storageKey);
+  const menu=extensions(ui);a.ok(packControl(ui,'pack-problem'));
+  packControl(ui,'pack-reset').onclick();menu.enable.onclick();
+  a.equal(ui.storage.get(savedKey),'{broken');approvePack(ui);
+  a.equal(ui.storage.has(savedKey),false);a.equal(ui.storage.get(storageKey),before);
+  a.equal(ui.storage.get('other'),'keep');await savePack(ui);a.ok(ui.storage.has(savedKey));
+});
+test('Changed pack storage blocks stale confirmations while keeping temporary packs and task drafts',async()=>{
+  const ui=screen();await savePack(ui);await enablePack(ui,workload);
+  const other=screen(ui.storage),menu=extensions(ui);await menu.load(reviewV2);
+  extensions(other).disable.onclick();const before=ui.storage.get(savedKey);
+  ui.events.storage({key:savedKey});a.ok(!ui.el.dialog.open);menu.enable.onclick();
+  a.equal(ui.storage.get(savedKey),before);
+  ui.type('Gün sonu');a.match(ui.el.info.textContent,/tanıyamadım/);
+  ui.type('İş yüküm');a.equal(ui.el.headline.textContent,'0 açık görev');
+  const next=screen(ui.storage);next.type('Görev ekle Bugün');
+  extensions(other);packControl(other,'pack-resume').onclick();
+  next.events.storage({key:savedKey});a.equal(next.el.draft.hidden,false);
+  next.click('confirm');a.equal(next.state().tasks[0].title,'Bugün');
+});
+test('An old approval cannot authorize a different action after a late file read',async()=>{
+  const ui=screen();await savePack(ui);
+  const before=ui.storage.get(savedKey);
+  const menu=extensions(ui);let release;
+  const pending=menu.load({size:120,arrayBuffer:()=>new Promise(r=>{release=r})});
+  packControl(ui,'pack-forget').onclick();release(new TextEncoder().encode(reviewV2));await pending;
+  a.equal(menu.enable.textContent,'Kaydı sil');a.ok(menu.enable.disabled);
+  ui.click('close');a.equal(ui.storage.get(savedKey),before);
 });

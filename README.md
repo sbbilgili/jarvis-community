@@ -73,7 +73,15 @@ Görev numaraları ve hatırlatma süreleri için 1–99 arasındaki sayıları 
 4. Yeni dosyayı da aynı panelde onayla. Varsayılan örnekte **Gün sonu** ve **İş yüküm** birlikte çalışır. Hazır ikinci örnek [day-review.json](examples/day-review.json) dosyasındadır.
 5. Aynı kimlikli paketi değiştirmek için önizlemedeki kutuyu işaretleyip **Paketi güncelle** seç. Birini kapatırsan diğerleri çalışmaya devam eder. [Komut paketi rehberi](EXTENSIONS.md) geliştirici araçlarını ve sınırları açıklar.
 
-Bu sekmede en fazla altı paket birlikte çalışabilir. Sayfayı yenileyince paketler kapanır. Panel sayısal alanları yerel olarak doldurur. JSON içeriği kod olarak çalıştırılmaz. Görevler ve yedekler eklentiden bağımsızdır.
+### Güncellemeyi geri almayı dene
+
+1. Paneli aynı tarayıcı profilinde ve aynı adreste kullan. [Gün sonu](examples/day-review.json) paketini seç. **Bu tarayıcıda sakla ve açılışta etkinleştir** kutusunu işaretle. **Kaydet ve etkinleştir** ile onayla. Paket zaten geçici olarak açıksa yanındaki **Bu tarayıcıda sakla** düğmesini kullan.
+2. F5 yap ve **Gün sonu** yaz. [Güncellemeyi](examples/day-review-v2.json) yükle, metni incele ve değişikliği onayla. **Akşam özeti** ile ilerleme yüzdesini gör.
+3. **Eklentiler → Önceki sürümü incele** yolunu izle. Önizlemeyi onayla ve **Önceki sürüme dön** düğmesine bas. İlk sürümde **Gün sonu** çalışır, **Akşam özeti** tanınmaz.
+
+Bir sekmede en fazla altı paket birlikte çalışabilir. F5 geçici paketleri kapatır. Kayıtlı şablonlar bu profilde şifresizdir. Özel bilgi yazma. **Paketi kapat** kayıtlı paketi duraklatır. **Kaydı sil** mevcut ve önceki sürümü onayla birlikte kaldırır. Görev yedekleri bu paketleri içermez. Tarayıcı verilerini temizlediğinde yerel kayıtlar silinebilir.
+
+Panel sayısal alanları yerel olarak doldurur. JSON içeriği kod olarak çalıştırılmaz. Görevler ve yedekler eklentiden bağımsızdır.
 
 ## Yedekle ve geri yükle
 
@@ -93,7 +101,7 @@ Yedek sadece Community görevlerini ve hatırlatıcılarını içerir. Ses, dil 
 
 ## Üç adımda mikrofon testi
 
-**v0.13.0** sürümünde komut kutusunun üstündeki **Mikrofon testi** düğmesini aç. Mikrofon izni isteğe bağlıdır. Tarayıcı sesi kendi hizmetine gönderebilir. Her adım için düğmeye basıp ekranda vurgulanan cümleyi söyle. Test görevlerini değiştirmez. Başarı durumunda **3/3** görünür. Sorun yaşarsan [hata kodlarına bak](VOICE-CHECK.md).
+**v0.14.0** sürümünde komut kutusunun üstündeki **Mikrofon testi** düğmesini aç. Mikrofon izni isteğe bağlıdır. Tarayıcı sesi kendi hizmetine gönderebilir. Her adım için düğmeye basıp ekranda vurgulanan cümleyi söyle. Test görevlerini değiştirmez. Başarı durumunda **3/3** görünür. Sorun yaşarsan [hata kodlarına bak](VOICE-CHECK.md).
 
 Ayrı deneme için ayıkladığın klasörde [web/voice.html](web/voice.html) dosyasını aç. **Sonuç raporunu incele** bölümünde her adımın kaçıncı denemede geçtiğini ve son hata kodunu görebilirsin. **Raporu indir (.txt)** ile yalnızca bu özeti kaydedersin. Söylediklerin, görevlerin ve cihaz bilgilerin özete eklenmez. Dosyadan izin alamazsan yerel paneli kullan.
 
@@ -213,7 +221,9 @@ If the recognizer supplies conflicting alternatives, Jarvis keeps the draft for 
 
 ### Add a command
 
-Type **Task summary** to see your progress. To add an optional command, open **Extensions → Choose JSON file** and select [examples/workload.json](examples/workload.json). Review the preview, click **Enable in this tab** and type **My workload**. Then open [the command builder](web/builder.html), choose **EN**, edit the bilingual example, and download its JSON. Enable the new file in the same panel and try **Daily review**. Up to six packs can coexist. Replies use counts only. Replacement requires separate approval. Disable packs individually or reload to clear them all. See the [developer guide](EXTENSIONS.md#english) for a standalone Node.js example, the format and the validator.
+Type **Task summary** to see your progress. To add an optional command, open **Extensions → Choose JSON file** and select [examples/workload.json](examples/workload.json). Review the preview, click **Enable in this tab** and type **My workload**. Then open [the command builder](web/builder.html), choose **EN**, edit the bilingual example, and download its JSON. Enable the new file in the same panel and try **Daily review**. Up to six packs can coexist. Replies use counts only. Replacement requires separate approval. Temporary packs clear on reload. Optionally select **Save in this browser and enable on startup**. Saved text is unencrypted and tied to the browser profile and address. Omit sensitive information. Pause, resume or forget a saved pack individually.
+
+To test updates, save [the first version](examples/day-review.json), reload and type **Daily review**. Approve [the next version](examples/day-review-v2.json) and try **Evening recap**. Use **Review previous version → Restore previous version** and confirm. **Daily review** still works, while **Evening recap** disappears. See the [developer guide](EXTENSIONS.md#english) for a standalone Node.js example, the format and the validator.
 
 ### Backup and restore
 

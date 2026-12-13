@@ -1,0 +1,19 @@
+{
+  "format": "jarvis-community-replies",
+  "version": 1,
+  "commands": [
+    {
+      "id": "day-review",
+      "tr": {
+        "phrases": ["Gün sonu", "Akşam özeti"],
+        "title": "İlerleme %{percent}",
+        "detail": "Tamamlanan görevler {done} / {total} · Açık görevler {open} · Yaklaşan hatırlatıcılar {scheduled}"
+      },
+      "en": {
+        "phrases": ["Daily review", "Evening recap"],
+        "title": "Progress {percent}%",
+        "detail": "Completed tasks {done} / {total} · Open tasks {open} · Upcoming reminders {scheduled}"
+      }
+    }
+  ]
+}

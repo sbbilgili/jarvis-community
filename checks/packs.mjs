@@ -99,3 +99,87 @@ export async function checkPacks(browser,work,panel,workload){
     }finally{await page.close()}
   }
 }
+
+// Launch two independent Chrome processes against the same throwaway profile.
+// Neither process touches an existing user profile or a real account.
+export async function checkSavedPacks(chromium,options,work,origin){
+  const profile=join(work,'temporary-profile');
+  const errors=[];
+  const examples=async name=>readFile(new URL('../examples/'+name+'.json',import.meta.url));
+  const original=await examples('day-review'),update=await examples('day-review-v2');
+  const taskKey='jarvis.community.v1.tasks',packKey='jarvis.community.v1.packs';
+  let taskRecord=null;
+  for(const width of [1280,360]){
+    const context=await chromium.launchPersistentContext(profile,{
+      ...options,headless:true,viewport:{width,height:880},reducedMotion:'reduce'
+    });
+    try{
+      const page=context.pages()[0]||await context.newPage();
+      context.setDefaultTimeout(8000);
+      context.on('request',req=>{if(req.method()!=='GET'||new URL(req.url()).origin!==origin)errors.push('unexpected request')});
+      page.on('pageerror',e=>errors.push(e.message));
+      const open=()=>page.click('#extensions');
+      const upload=async buffer=>{
+        await page.setInputFiles('.pack-file',{name:'report.json',mimeType:'application/json',buffer});
+        await page.locator('.pack-apply').waitFor({state:'visible'});
+      };
+      const clickAndClose=async selector=>{
+        await page.click(selector);
+        await page.locator('#dialog').waitFor({state:'hidden'});
+      };
+      const confirm=async()=>{
+        assert.ok(await page.isDisabled('.pack-apply'));
+        await page.check('.pack-agree');
+        await clickAndClose('.pack-apply');
+      };
+      const say=async text=>{await page.fill('#text',text);await page.click('#send')};
+      const stored=k=>page.evaluate(key=>localStorage.getItem(key),k);
+      const title=()=>page.textContent('#headline');
+      await page.goto(origin+'/');
+      if(width===1280){
+        await say('Görev ekle Renk provası');await page.click('#confirm');
+        taskRecord=await stored(taskKey);assert.ok(taskRecord.includes('Renk provası'));
+        await open();await upload(original);assert.ok(!await page.isChecked('.pack-save'));
+        await page.check('.pack-save');await clickAndClose('.pack-apply');
+        assert.doesNotMatch(await stored(packKey),/Renk provası/);
+        await open();await upload(update);assert.ok(await page.isHidden('.pack-save'));
+        await confirm();await say('Akşam özeti');assert.equal(await title(),'İlerleme %0');
+        await open();await upload(await examples('workload'));await clickAndClose('.pack-apply');
+        assert.doesNotMatch(await stored(packKey),/workload/);
+        console.log('PASS Chrome · saved packs · 1280px · opt-in, update, separate task data, temporary trial');
+      }else{
+        assert.equal(await stored(taskKey),taskRecord);
+        await say('Akşam özeti');assert.equal(await title(),'İlerleme %0');
+        await open();assert.equal(await page.locator('.pack-disable').count(),1);
+        await page.click('.pack-rollback');assert.match(await page.textContent('.pack-preview'),/0 \/ 1 tamamlandı/);
+        await audit(page,'saved pack review on narrow screens');
+        assert.ok(await page.evaluate(()=>document.querySelector('dialog').scrollWidth<=document.querySelector('dialog').clientWidth+1));
+        await confirm();await page.reload();await say('Gün sonu');assert.equal(await title(),'0 / 1 tamamlandı');
+        await say('Akşam özeti');assert.match(await page.textContent('#info'),/tanıyamadım/);
+        await open();await clickAndClose('.pack-disable');await page.reload();
+        await open();assert.equal(await page.locator('.pack-disable').count(),0);
+        await clickAndClose('.pack-resume');
+        console.log('PASS Chrome · saved packs · 360px · browser restart, rollback, reload, pause, resume, axe');
+
+        const other=await context.newPage();
+        other.on('pageerror',e=>errors.push(e.message));
+        await other.goto(origin+'/');await other.click('#extensions');
+        await other.click('.pack-forget');await other.check('.pack-agree');
+        await open();await clickAndClose('.pack-disable');
+        await other.locator('#dialog').waitFor({state:'hidden'});
+        assert.match(await other.textContent('#info'),/F5/);await other.close();
+        await page.click('#en');await open();await page.click('.pack-forget');await confirm();
+        assert.equal(await stored(packKey),null);
+        await page.evaluate(key=>localStorage.setItem(key,'{broken'),packKey);
+        await page.reload();await open();assert.match(await page.textContent('.pack-problem'),/could not be read/);
+        await page.click('.pack-reset');await page.keyboard.press('Escape');
+        assert.equal(await stored(packKey),'{broken');
+        await open();await page.click('.pack-reset');await confirm();
+        assert.equal(await stored(packKey),null);
+        assert.equal(await stored(taskKey),taskRecord);
+        console.log('PASS Chrome · saved packs · concurrent tabs, cancel, forget, malformed storage recovery, task isolation');
+      }
+      assert.deepEqual(errors,[]);
+    }finally{await context.close()}
+  }
+}

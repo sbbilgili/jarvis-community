@@ -32,7 +32,9 @@ Run [the offline example](examples/chat.cjs) with `node examples/chat.cjs`. Crea
 - [ ] The next microphone session starts after three consecutive voice commands.
 - [ ] Denying microphone permission leaves the text box usable.
 - [ ] The ten-second reminder appears in the open tab and can be dismissed.
-- [ ] The [workload sample](examples/workload.json) activates only after confirmation and disappears on reload.
+- [ ] The [workload sample](examples/workload.json) activates only after confirmation and disappears on reload unless saved.
+- [ ] Save [day review](examples/day-review.json). Restart the browser and verify it works. Approve [its update](examples/day-review-v2.json), try **Evening recap**, then restore the previous version and verify the new phrase disappears.
+- [ ] Pause, resume and forget a saved pack. Check that task contents and unrelated browser data stay intact. Exercise storage recovery only in a throwaway profile.
 - [ ] Follow-up chat keeps the topic, clearing removes it, and task data stays unchanged.
 - [ ] Voice chat waits for an explicit submission. Typing interrupts dictation. A late transcript after closing cannot reach the next session.
 - [ ] Memory remains opt-in. A saved conversation reopens without playback or submission. Open chat and encrypted save can be cleared independently.

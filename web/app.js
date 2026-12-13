@@ -2,7 +2,11 @@
 'use strict';
 const C=globalThis.JarvisCommands;
 const $=id=>document.getElementById(id);
-let replies=globalThis.JarvisReply,disposePack=null;
+const packs=globalThis.JarvisPackStore.open({
+  getItem:key=>localStorage.getItem(key),setItem:(key,value)=>localStorage.setItem(key,value),
+  removeItem:key=>localStorage.removeItem(key)
+});
+let disposePack=null;
 const words={
   skipInput:['Komut kutusuna geç','Skip to command'],
   skipTasks:['Görevlere geç','Skip to tasks'],
@@ -11,6 +15,11 @@ const words={
   keyboard:['Enter komutu gönderir. Önizlemede Tab ile Onayla’ya geç, Esc ile iptal et.','Enter sends the command. In preview, Tab to Confirm or press Esc to cancel.'],
   pilot:['Deneme modu ↗','Try demo ↗'],
   packs:['Eklentiler','Extensions'],packLabel:['Eklenti','Extension'],
+  packSaved:['Eklenti kaydedildi','Extension saved'],packRemoved:['Eklenti kaydı silindi','Saved pack removed'],
+  packReset:['Eklenti kayıtları sıfırlandı','Saved packs reset'],packRestored:['Önceki sürüme dönüldü','Previous version restored'],
+  packPaused:['Paket kapalı','Pack disabled'],
+  packChanged:['Eklenti kaydı değişti. Kaydedilen paketler için F5 ile yenile.','Saved packs changed. Reload to use them.'],
+  packAlert:['Kayıtları kontrol et','Review saved packs'],
   packUpdated:['Eklenti güncellendi','Extension updated'],
   packOn:['Eklenti etkin','Extension enabled'],packOff:['Eklenti kapatıldı','Extension disabled'],
   tryCommand:['Şunu dene','Try this command'],
@@ -121,11 +130,19 @@ function message(heading,info='',readOut=true) {
 }
 function home(){message(t('title'),t('intro'),false)}
 function error(code){message(t('error'),t(code==='title'?'badTitle':code))}
+function packStatus(){
+  const el=$('extensions');
+  const count=packs.current.packs().length;
+  el.setAttribute('data-enabled',String(count>0));
+  el.setAttribute('data-attention',String(!!packs.problem));
+  label(el,t('packs')+' · '+(packs.problem?t('packAlert'):count+' / '+packs.current.maxPacks));
+}
 function drawText(){
   document.documentElement.lang=lang;
   document.querySelectorAll('[data-t]').forEach(el=>el.textContent=t(el.dataset.t));
   ['tr','en'].forEach(k=>$(k).setAttribute('aria-pressed',String(k===lang)));
   for(const [id,key] of Object.entries({help:'help',sound:'sound',microphone:'mic',close:'close',send:'send',addTask:'add',addReminder:'newReminder',text:'commandLabel'})) label($(id),t(key));
+  packStatus();
   $('text').placeholder=t('type');$('privacy').textContent=t(invalid?'invalid':persistent?'privacy':'volatile');
   $('sound').setAttribute('aria-pressed',String(voice));$('sound').replaceChildren(icon(voice?'on':'off'));
 }
@@ -258,7 +275,15 @@ function confirm(){
   finally {returnFromReview()}
 }
 let backupWindow=null;
+function checkPacks(){
+  if(!packs.invalidate())return;
+  if(disposePack)close();
+  packStatus();
+  if(!draft&&!invalid&&!$('dialog').open)message(t('packs'),t('packChanged'),false);
+}
+window.addEventListener('pageshow',checkPacks);
 window.addEventListener('storage',ev=>{
+  if(ev.key===globalThis.JarvisPackStore.key||ev.key===null)checkPacks();
   if(!persistent || (ev.key!==localKey && ev.key!==null))return;
   if(active)endVoice();
   const onReview=['cancel','confirm'].includes(document.activeElement?.id);
@@ -282,9 +307,9 @@ function run(value){
   switch(command.kind) {
     case 'error': {
       if(command.code!=='unknown')return error(command.code);
-      const id=replies.matchId(value);
+      const id=packs.current.matchId(value);
       if(id){
-        const [heading,detail]=replies(value,replyCounts());
+        const [heading,detail]=packs.current(value,replyCounts());
         if(window.JarvisReply.matchId(value))return message(heading,detail);
         return message(heading,detail+'\n'+t('packLabel')+' · '+id);
       }
@@ -431,15 +456,18 @@ function openExtensions(){
   const body=dialog(t('packs'));
   const visible=()=>disposePack===dispose && $('dialog').open;
   const dispose=window.JarvisExtensionPanel({
-    body,lang,node,button,current:replies,getCounts:replyCounts,visible,
-    activate(next,{id,phrase,kind}){
+    body,lang,node,button,store:packs,getCounts:replyCounts,visible,
+    activate(plan,{id,kind}){
       if(!visible()||draft||invalid)return;
-      replies=next;close();
-      const activeCount=replies.packs().length;
-      $('extensions').setAttribute('data-enabled',String(activeCount>0));
-      const title=kind==='remove'?'packOff':kind==='replace'?'packUpdated':'packOn';
-      const summary=kind==='remove'?id:t('tryCommand')+' · '+phrase;
-      message(t(title),summary+'\n'+t('packs')+' · '+activeCount+' / '+replies.maxPacks,false);
+      plan.commit();
+      close();packStatus();
+      const item=packs.items.find(x=>x.id===id);
+      const title={disable:'packOff',resume:'packOn',pin:'packSaved',forget:'packRemoved',
+        rollback:'packRestored',replace:'packUpdated',reset:'packReset',add:item?.saved?'packSaved':'packOn'}[kind];
+      const summary=item?.enabled?t('tryCommand')+' · '+item.pack.entries(lang)[0].phrases[0]:
+        item?id+' · '+t('packPaused'):id;
+      const count=t('packs')+' · '+packs.current.packs().length+' / '+packs.current.maxPacks;
+      message(t(title),summary?summary+'\n'+count:count,false);
       $('answer').scrollIntoView({block:'nearest'});
     }
   });
@@ -456,7 +484,7 @@ function help() {
   for(const s of examples){
     const b=button(s,()=>{close();$('text').value=s;$('text').focus()},'sample');b.append(icon('send'));body.append(b);
   }
-  for(const item of replies.entries(lang)){
+  for(const item of packs.current.entries(lang)){
     const phrase=item.phrases[0];
     const b=button(phrase,()=>{close();$('text').value=phrase;$('text').focus()},'sample pack-example');
     b.append(icon('send'));body.append(b);
@@ -540,7 +568,7 @@ function capture(onStart,onResult,onError){
   active=speech.session(locale(),onStart,
     choices=>{
       resetMic();
-      const result=C.resolveSpeech(choices, replies.matchId);
+      const result=C.resolveSpeech(choices, packs.current.matchId);
       if(result.kind==='error')return onError(result.code);
       onResult(result.text);
     },

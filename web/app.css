@@ -147,3 +147,16 @@ dialog::backdrop{background:#01050bd9;backdrop-filter:blur(5px)}
 .pack-panel .pack-disable{overflow-wrap:anywhere;white-space:normal;min-width:0}
 .pack-preview .pack-list{margin:0;border:1px solid #584a81;border-radius:14px}
 .pack-panel .pack-apply:disabled{opacity:.65}
+
+/* Saved pack state and consent */
+#extensions[data-attention=true]{border-color:#d8a968;color:#ffdaae}
+#body .pack-privacy,.pack-problem{font-size:13px;color:var(--dim)}
+#body .pack-problem{color:#ffcf92}
+#body .pack-remember{display:flex;align-items:center;gap:10px;color:var(--ink)}
+#body input.pack-save{width:20px;height:20px;accent-color:var(--a);flex-shrink:0}
+.pack-state{font-size:14px;overflow-wrap:anywhere;border-top:1px solid #364457;padding-top:14px}
+.pack-panel .pack-control{overflow-wrap:anywhere;white-space:normal;min-width:0}
+.pack-panel .pack-forget{color:#ffb9bc;background:none}
+.pack-panel .pack-pin,.pack-panel .pack-resume{color:var(--a)}
+.pack-panel .pack-rollback{color:#d5c8ff}
+.pack-note{scroll-margin-top:14px}
