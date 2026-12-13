@@ -12,7 +12,7 @@ This issue is public. Omit private tasks, recordings, account details and keys.
 - Jarvis Community sürümü / Version
 - İşletim sistemi ve tarayıcı sürümü / OS and browser version
 - Panel dili / Language (TR, EN)
-- Açılış biçimi / Launch mode (BASLAT.cmd, web/index.html, web/pilot.html, standalone demo, level.html)
+- Açılış biçimi / Launch mode (BASLAT.cmd, web/index.html, web/pilot.html, standalone demo, level.html, voice.html, standalone voice check)
 - İsteğe bağlı deneme özeti / Optional demo report (review before sharing)
 
 **Adımlar / Steps**
@@ -24,5 +24,5 @@ This issue is public. Omit private tasks, recordings, account details and keys.
 
 **Gözlenen sonuç / Actual result**
 
-Ses girişinde yalnızca sonuç kodunu, konuşma tanımada adım numarasını ve hata kodunu ekle.
-For input issues include just the level code. For recognition issues include the step number and error code.
+Ses girişinde yalnızca sonuç kodunu ekle. Konuşma tanımada gerçek mikrofon mu benzetim mi kullandığını belirt. İlgili rapor satırını inceleyip ekleyebilirsin.
+For input issues include just the level code. For speech, distinguish a physical microphone from a simulation. Review the relevant report line before sharing it.

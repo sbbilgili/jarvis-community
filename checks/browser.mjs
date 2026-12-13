@@ -1,10 +1,11 @@
 // Runs an isolated copy of the file-mode app in real Chrome with synthetic speech.
 // Test-only driver. No microphone permission, persistent profile or API key is needed.
-import {checkKeyboard} from './keyboard.mjs';
+import assert from 'node:assert/strict';
+import {checkKeyboard,audit} from './keyboard.mjs';
 import {chromium} from 'playwright-core';
 import {once} from 'node:events';
 import {makeServer} from '../server.mjs';
-import {buildPilot,buildLevel} from './build-pilot.mjs';
+import {buildPilot,buildLevel,buildVoice} from './build-pilot.mjs';
 import {cp, mkdtemp, readFile, rm, writeFile} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
@@ -51,6 +52,8 @@ async function exercisePanel(manifest) {
     tap('.check-go'); say(phrase);
   }
   assert(el('.check-result').textContent.includes('3/3') && el('.check-go').disabled, 'complete');
+  assert(el('.check-preview').value.includes('attempts=2 | last_error=network'),'panel-retry-report');
+  assert(!el('.check-preview').value.includes('Prova'),'panel-private-task');
   tap('#close');
   tap('#en'); tap('#voiceCheck'); tap('.check-go');
   assert(window.sessions.at(-1).lang === 'en-US', 'language');
@@ -324,6 +327,67 @@ async function checkInput(browser, url, width, mode) {
   }
 }
 
+// Simulated speech and a real browser download in a temporary profile.
+async function checkVoice(browser,target,width,lang){
+  const page=await browser.newPage({viewport:{width,height:820},acceptDownloads:true});
+  page.setDefaultTimeout(6000);
+  const errors=[];
+  page.on('pageerror',e=>errors.push(e.message));
+  page.on('request',r=>{
+    if(/^https?:/.test(r.url())&&!r.url().startsWith('http://127.0.0.1:'))errors.push('external request');
+  });
+  const go=()=>page.click('.check-go');
+  const say=text=>page.evaluate(text=>{
+    const mic=window.sessions.at(-1);
+    mic.onresult({results:[[{transcript:text}]]});mic.onend();
+  },text);
+  const check=async expected=>{
+    assert.ok((await page.textContent('.check-result')).includes(expected),expected);
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'voice overflow');
+  };
+  const tr=lang==='tr';
+  try{
+    if(target.startsWith('file:'))await page.context().setOffline(true);
+    await page.addInitScript(simulateSpeech);
+    await page.goto(target);
+    const original=await page.evaluate(()=>JSON.stringify(localStorage));
+    assert.equal(await page.evaluate(()=>window.sessions.length),0);
+    await check(tr?'tr-TR · 0/3':'en-US · 0/3');
+    await go();await page.keyboard.press('Escape');
+    await say('Delete task 1');
+    await check('0/3 · stopped');
+    await page.click('.check-restart');
+    await go();await say(tr?'Saat kaç?':'What time is it?');
+    await go();await page.evaluate(()=>window.sessions.at(-1).onerror({error:'network',message:'private'}));
+    await check('1/3 · network');
+    await go();await say(tr?'Görevlerimi göster':'List my tasks');
+    await go();await say('Add task Private example');
+    await check('2/3 · mismatch');
+    await go();await say(tr?'Kaç görevim kaldı?':'How many tasks are left?');
+    await check('3/3');
+    assert.ok(await page.locator('.check-report summary').evaluate(el=>el===document.activeElement));
+    await page.keyboard.press('Enter');
+    const preview=await page.inputValue('.check-preview');
+    assert.match(preview,/2 list \| passed \| attempts=2 \| last_error=network/);
+    assert.match(preview,/3 count \| passed \| attempts=2 \| last_error=mismatch/);
+    assert.doesNotMatch(preview,/private|example|stopped/i);
+    await audit(page,'speech report '+lang);
+    const [file]=await Promise.all([page.waitForEvent('download'),page.click('.check-download')]);
+    assert.equal(await readFile(await file.path(),'utf8'),preview);
+    assert.match(file.suggestedFilename(),/^Jarvis-Community-Voice-v[\d.]+\.txt$/);
+    await page.click('.check-restart');
+    await go();
+    await page.click(tr?'#en':'#tr');
+    await say(tr?'Saat kaç?':'What time is it?');
+    await check(tr?'en-US · 0/3':'tr-TR · 0/3');
+    assert.equal(await page.inputValue('.check-preview'),'');
+    assert.ok(await page.isHidden('.check-report'));
+    assert.equal(await page.evaluate(()=>JSON.stringify(localStorage)),original);
+    assert.deepEqual(errors,[]);
+    console.log('PASS Chrome · voice · '+lang+' · '+width+'px · retries · private text excluded · TXT download · language reset');
+  }finally{await page.close()}
+}
+
 const work = await mkdtemp(join(tmpdir(), 'jarvis-check-'));
 let browser,server;
 try {
@@ -348,7 +412,12 @@ try {
   server = makeServer();
   server.listen(0,'127.0.0.1');
   await once(server,'listening');
-  const address = 'http://127.0.0.1:'+server.address().port+'/level.html#en';
+  const origin='http://127.0.0.1:'+server.address().port;
+  const voice=join(work,'voice.html');
+  await writeFile(voice,await buildVoice());
+  await checkVoice(browser,pathToFileURL(voice).href,360,'tr');
+  await checkVoice(browser,origin+'/voice.html#en',1280,'en');
+  const address = origin+'/level.html#en';
   await checkInput(browser, pathToFileURL(meter).href, 360, 'tone');
   await checkInput(browser, address, 1280, 'silent');
 } finally {

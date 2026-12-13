@@ -8,16 +8,17 @@ const read=async name=>(await readFile(join(root,name),'utf8')).replace(/\r\n?/g
 const hash=text=>"'sha256-"+createHash('sha256').update(text).digest('base64')+"'";
 export const buildPilot=()=>bundle('pilot',['commands.js','extensions.js','pilot.js','pilot-ui.js']);
 export const buildLevel=()=>bundle('level',['input-meter.js','level.js']);
-async function bundle(page,files){
+export const buildVoice=()=>bundle('voice',['commands.js','extensions.js','speech.js','voice-check.js','voice.js'],['level','voice-check']);
+async function bundle(page,files,styles=[page]){
   const scripts=await Promise.all(files.map(name=>read('web/'+name)));
-  const style=await read('web/'+page+'.css');
+  const style=(await Promise.all(styles.map(name=>read('web/'+name+'.css')))).join('\n');
   if(scripts.some(js=>/<\/script/i.test(js))||/<\/style/i.test(style))throw Error('Invalid embedded source');
   let html=await read('web/'+page+'.html');
   const policy="default-src 'none'; connect-src 'none'; base-uri 'none'; form-action 'none'; img-src data:; "+
     'script-src '+scripts.map(hash).join(' ')+'; style-src '+hash(style);
   const license=await read('LICENSE');
   html=html.replace('<meta charset="utf-8">',()=>'<meta charset="utf-8">\n<meta http-equiv="Content-Security-Policy" content="'+policy+'">')
-    .replace('<link rel="stylesheet" href="'+page+'.css">',()=>'<style>'+style+'</style>')
+    .replace(styles.map(name=>'<link rel="stylesheet" href="'+name+'.css">').join('\n'),()=>'<style>'+style+'</style>')
     .replace('</head>',()=>'<!--\n'+license+'-->\n</head>');
   files.forEach((name,i)=>{
     html=html.replace('<script src="'+name+'"></script>',()=>'<script>'+scripts[i]+'</script>');
@@ -29,7 +30,7 @@ async function bundle(page,files){
 if(process.argv[1] && resolve(process.argv[1])===fileURLToPath(import.meta.url)){
   const {version}=JSON.parse(await read('package.json'));
   await mkdir(join(root,'dist'),{recursive:true});
-  for(const [label,generate] of [['Deneme',buildPilot],['Mikrofon',buildLevel]]){
+  for(const [label,generate] of [['Deneme',buildPilot],['Mikrofon',buildLevel],['SesTesti',buildVoice]]){
     const output=join(root,'dist','Jarvis-Community-v'+version+'-'+label+'.html');
     await writeFile(output,await generate(),'utf8');
     console.log(output);

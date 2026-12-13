@@ -33,7 +33,7 @@
       return true;
     }
     function fail(code) {
-      if (finish(true)) onFailure(Object.hasOwn(errors, code) ? code : 'unknown');
+      if (finish(true)) onFailure(typeof code === 'string' && Object.hasOwn(errors, code) ? code : 'unknown');
     }
     function start() {
       if (finished || mic) return;

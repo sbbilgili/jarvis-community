@@ -74,19 +74,7 @@ dialog::backdrop{background:#01050bd9;backdrop-filter:blur(5px)}
 /* Guided microphone test */
 #voiceCheck svg{color:var(--a)}
 .check-level{display:inline-block;max-width:100%;margin-top:12px;color:var(--a);text-underline-offset:4px;font-size:14px;overflow-wrap:anywhere}
-.check-list{padding:0;margin:16px 0 20px;list-style:none;display:grid;gap:7px}
-.check-row{display:flex;gap:12px;align-items:center;font-size:15px;border:1px solid var(--line);border-radius:12px;color:var(--dim);padding:11px 14px}
-.check-row b{display:grid;place-items:center;flex-shrink:0;width:25px;height:25px;background:#233043;border-radius:50%;font-size:13px;font-weight:650}
-.check-row.current{border-color:#50c5b4;background:#143138;color:#ebfffa;font-weight:600}
-.check-row.current b{background:var(--a);color:#062c27}
-.check-row.passed b{color:var(--a);background:#17413e}
-.check-result{color:var(--a);font-size:13px;letter-spacing:.4px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
-#body .check-note{margin-top:6px;color:#d1dcea;min-height:3em}
-.check-go{padding:12px 14px;width:100%;font-size:15px}
-.check-go.recording{background:#ffcd9c;color:#332008}
-.check-go:disabled{color:var(--a);opacity:1;background:#173237}
-#body .check-privacy{margin-bottom:0;line-height:1.5}
-@media(max-width:480px){dialog{padding:18px}#suggestions{display:grid;grid-template-columns:1fr 1fr}.check-row{padding:9px 11px}}
+@media(max-width:480px){dialog{padding:18px}#suggestions{display:grid;grid-template-columns:1fr 1fr}}
 
 /* Local backup and import */
 #backups{flex-shrink:0;color:var(--a);border-color:#326459}

@@ -1,0 +1,35 @@
+.check-list{padding:0;margin:16px 0 20px;list-style:none;display:grid;gap:7px}
+.check-row{display:flex;gap:12px;align-items:center;font-size:15px;border:1px solid var(--line);border-radius:12px;color:var(--dim);padding:11px 14px}
+.check-row b{display:grid;place-items:center;flex-shrink:0;width:25px;height:25px;background:#233043;border-radius:50%;font-size:13px;font-weight:650}
+.check-row.current{border-color:#50c5b4;background:#143138;color:#ebfffa;font-weight:600}
+.check-row.current b{background:var(--a);color:#062c27}
+.check-row.passed b{color:var(--a);background:#17413e}
+.check-result{color:var(--a);font-size:13px;letter-spacing:.4px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.check-note{margin-top:6px;color:#d1dcea;min-height:3em}
+.check-go{padding:12px 14px;width:100%;font-size:15px}
+.check-go.recording{background:#ffcd9c;color:#332008}
+.check-go:disabled{color:var(--a);opacity:1;background:#173237}
+.check-privacy{font-size:13px;line-height:1.5;margin:12px 0}
+.check-note,.check-intro,.check-privacy,.check-report{overflow-wrap:anywhere}
+.check-report{border:1px solid var(--line);padding:12px 14px;border-radius:14px;margin-top:14px;font-size:14px}
+.check-report summary{color:var(--a);cursor:pointer;font-weight:600}
+.check-report p{font-size:13px;line-height:1.5;margin:10px 0;color:var(--dim)}
+.check-report .check-preview,#body .check-preview{display:block;box-sizing:border-box;font:13px/1.5 ui-monospace,monospace;color:inherit;padding:12px;width:100%;min-width:0;resize:vertical;border-radius:10px;background:#09111b;border:1px solid #354257}
+.check-restart,.check-download{font-size:14px;line-height:1.5;border-radius:10px;padding:10px 13px;margin-top:12px;background:#203344;color:#d4eefc}
+.check-notice:empty{display:none}
+@media(max-width:480px){.check-row{padding:9px 11px}}
+/* Standalone recognition page. The input level page remains independent. */
+#voicePage{--line:var(--edge);--a:var(--mint)}
+#voicePage [hidden]{display:none!important}
+#voicePage main{margin-top:clamp(24px,5vh,52px);max-width:580px}
+#voicePage h1{font-size:clamp(30px,5vw,43px)}
+#voicePage .card{margin:20px 0}
+#voicePage .check-go{background:var(--a);color:#062c27;border-radius:12px}
+#voicePage .check-go.recording{background:#ffcd9c;color:#332008}
+#voicePage .check-go:disabled{background:#173237;color:var(--a);cursor:default}
+#voicePage :focus-visible{outline:3px solid #8acdff;outline-offset:3px}
+#voicePage .check-intro{font-size:15px}
+#voicePage .check-note{font-size:15px;margin:5px 0 0;min-height:1.6em;border:0;padding:0}
+#voicePage .check-notice{margin:10px 0 0;border:0;padding:0}
+#voicePage #changeHint{font-size:13px;margin:0 5px}
+@media(max-width:380px){#voicePage .brand span{display:none}}

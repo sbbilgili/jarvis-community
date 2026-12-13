@@ -76,3 +76,35 @@ test('Local input meter has its own page, no outbound connections, and no camera
   }
   a.equal((await fetch(origin+'/tests/input-meter.test.cjs')).status,404);
 });
+test('Standalone recognition shares its code with the panel and has a separate page policy',async t=>{
+  const origin=await serve(t);
+  const panel=await (await fetch(origin+'/')).text();
+  const res=await fetch(origin+'/voice.html');
+  a.equal(res.status,200);
+  a.match(res.headers.get('content-security-policy'),/connect-src 'none'/);
+  a.equal(res.headers.get('permissions-policy'),'camera=(), geolocation=(), microphone=(self)');
+  const html=await res.text();
+  for(const file of ['voice-check.js','voice-check.css','commands.js','extensions.js','speech.js']){
+    a.ok(panel.includes('"'+file+'"'));
+    a.ok(html.includes('"'+file+'"'));
+    a.equal((await fetch(origin+'/'+file)).status,200);
+  }
+  for(const file of ['level.css','voice.js']){
+    a.ok(html.includes('"'+file+'"'));
+    a.equal((await fetch(origin+'/'+file)).status,200);
+  }
+  a.doesNotMatch(html,/src="(app|backup|input-meter|level)\.js"/);
+});
+test('Portable speech check has integrity hashes and no task, storage, recording or upload code paths',async()=>{
+  const {buildVoice}=await import('../checks/build-pilot.mjs');
+  const {createHash}=require('node:crypto');
+  const html=await buildVoice();
+  a.equal(html,await buildVoice());
+  a.ok(html.includes("const version='"+require('../package.json').version+"'"));
+  a.match(html,/connect-src 'none'/);a.match(html,/MIT License/);
+  a.doesNotMatch(html,/<script src|<link rel="stylesheet"|localStorage|sessionStorage|indexedDB|sendBeacon|fetch\(|\.cookie|MediaRecorder|WebSocket|XMLHttpRequest|enumerateDevices|\.userAgent|getUserMedia/);
+  const parts=[...html.matchAll(/<(script|style)>([\s\S]*?)<\/\1>/g)];
+  a.equal(parts.length,6);
+  for(const [,,part] of parts)
+    a.ok(html.includes("'sha256-"+createHash('sha256').update(part).digest('base64')+"'"));
+});

@@ -57,6 +57,11 @@ node checks/browser.mjs
 - `node --test tests/pilot.test.cjs` komutu önizleme, iptal, dil, rapor ve çevrimdışı paket kontrollerini çalıştırır. `node checks/build-pilot.mjs` dağıtılabilir HTML üretir.
 - Reproduce a report in the stated language and step. Add a failing test, fix the issue and check both the demo and the main app. Keep private reports private. The automated browser check exercises disposable copies of both pages.
 
+### Sesli komut raporu / Voice report
+
+- Panelde ve tek dosyalık ses testinde bir adımı durdur, tekrar dene ve tamamla. Raporda deneme sayısı artmalı ve son hata kodu kalmalı. Yeni test eski sonuçları taşımamalı.
+- The Chrome suite simulates the recognizer and checks a real TXT download against the preview. Reproduce hardware problems with sample phrases and note the browser used. Avoid attaching recordings or private tasks. Do not count simulated results as device tests.
+
 ### Input meter
 
 The browser suite uses a Web Audio oscillator and a silent stream in isolated pages. It does not open a real microphone. Check that all tracks end on cancel, page exit and normal completion. Keep the local meter independent from speech recognition. The indicator displays the RMS level over short windows on a scale from −60 to 0 dBFS. Three samples at or above −50 dBFS count as a signal. This is a troubleshooting aid. Ambient noise can pass the threshold.
