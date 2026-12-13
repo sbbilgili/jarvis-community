@@ -13,6 +13,7 @@ Türkçe ve İngilizce görev komutlarını tarayıcıda veya Node.js içinde i�
 | Başlangıç / Start | Dosya / File | Ne yapar? / Purpose |
 | --- | --- | --- |
 | Yazılı deneme / Practice | `web/pilot.html` | Örnek listeyle dört adım. Mikrofon kullanmaz. / Four steps with sample tasks, no microphone. |
+| Sohbet / Chat | [web/chat.html](web/chat.html) | Bir sunum planını adım adım incele. / Explore a presentation outline offline. |
 | Giriş seviyesi / Input level | `web/level.html` | Sesi cihazda ölçer. / Measures the input locally. |
 | Sesli komut / Speech | `web/voice.html` | Üç komutu sınar. Tarayıcı sesi bir hizmete gönderebilir. / Checks three phrases. The browser may send audio to a speech provider. |
 
@@ -87,7 +88,7 @@ Yedek sadece Community görevlerini ve hatırlatıcılarını içerir. Ses, dil 
 
 ## Üç adımda mikrofon testi
 
-**v0.9.0** sürümünde komut kutusunun üstündeki **Mikrofon testi** düğmesini aç. Mikrofon izni isteğe bağlıdır. Tarayıcı sesi kendi hizmetine gönderebilir. Her adım için düğmeye basıp ekranda vurgulanan cümleyi söyle. Test görevlerini değiştirmez. Başarı durumunda **3/3** görünür. Sorun yaşarsan [hata kodlarına bak](VOICE-CHECK.md).
+**v0.10.0** sürümünde komut kutusunun üstündeki **Mikrofon testi** düğmesini aç. Mikrofon izni isteğe bağlıdır. Tarayıcı sesi kendi hizmetine gönderebilir. Her adım için düğmeye basıp ekranda vurgulanan cümleyi söyle. Test görevlerini değiştirmez. Başarı durumunda **3/3** görünür. Sorun yaşarsan [hata kodlarına bak](VOICE-CHECK.md).
 
 Ayrı deneme için ayıkladığın klasörde [web/voice.html](web/voice.html) dosyasını aç. **Sonuç raporunu incele** bölümünde her adımın kaçıncı denemede geçtiğini ve son hata kodunu görebilirsin. **Raporu indir (.txt)** ile yalnızca bu özeti kaydedersin. Söylediklerin, görevlerin ve cihaz bilgilerin özete eklenmez. Dosyadan izin alamazsan yerel paneli kullan.
 
@@ -103,9 +104,19 @@ Ayrı deneme için ayıkladığın klasörde [web/voice.html](web/voice.html) do
 - Başlık sınırı 100 karakterdir. Hatırlatıcılar onaydan itibaren 1 saniye ile 7 gün arasında ayarlanabilir. Bunlar sayfa içi uyarılardır. Sekme açık kalmalı. Uyku veya arka plan kısıtlamalarında gecikebilir. Kapalıyken süresi dolan kayıt yeniden açınca görünür.
 - Yardım ekranında tüm listeyi temizleyebilirsin. Bu işlem onay ister. Birden fazla sekmede aynı anda düzenleme yapmaktan kaçın. Taslaklar yenileme sırasında silinir.
 
+## Sohbeti ücretsiz dene
+
+[web/chat.html](web/chat.html) dosyasını aç. **Güneş enerjisi → Planı oluştur → 2. Örnek → Özetle** adımlarını izle. Konu her yanıtta görünür. Yeni bir konu için **Sohbeti temizle** seçeneğini kullan. Bu ekran yerel şablonlarla çalışır. Ağ isteği yapmaz, mikrofonu açmaz ve görevlerini okumaz. API anahtarı olmadan ana panelde **Yapay zekâya sor** aynı örneği açar.
+
 ## İsteğe bağlı yapay zekâ
 
-İlk denemeyi anahtarsız yap. Yalnızca `Yapay zekâya sor` penceresine yazılan soru ve seçilen yanıt dili, açık gönderme işlemiyle yerel sunucuya iletilir. Sunucu OpenAI Responses API üzerinden `gpt-5-mini` modelini çağırır. Yanıt, görev komutu olarak çalıştırılmaz. Kayıt listesi otomatik eklenmez. Gerçek istek ücret doğurabilir. Bu sürümde bağlantı yalnızca benzetilmiş yanıtla test edildi.
+Anahtar tanımlandığında **Yapay zekâya sor** penceresinden gönderilen soru ve yanıt dili yerel sunucu üzerinden OpenAI Responses API’ye gider. Sunucu `gpt-5-mini` kullanır. Görevler ve yedekler isteğe eklenmez. Yanıtlar komut çalıştırmaz.
+
+1. Örneğin “Yağmur nasıl oluşur?” diye sor. İlk yanıtı bekle.
+2. “Bunu iki cümleye indir” yaz. Önceki konuşma gerekiyorsa gönderimden önce geçmiş kutusunu işaretle. Penceredeki en fazla üç soru ve yanıt eklenir. Her takip sorusu için yeniden seçim gerekir.
+3. Kutuyu boş bırakırsan yalnızca yeni soru ve dil gönderilir. Yanıt geldiğinde yeni konuşma başlar. **Sohbeti temizle**, pencereyi kapatma veya F5 yerel geçmişi temizler. Başarısız istekler otomatik tekrarlanmaz.
+
+Gerçek API istekleri ücret doğurabilir. Önceki mesajları eklemek girdi miktarını artırır. İsteklerde `store: false` kullanılır. Yerel geçmişi temizlemek veya isteği durdurmak önceden gönderilmiş verileri geri almaz ve ücreti iptal etmeyebilir. Özel bilgi yazma. Otomatik testler benzetilmiş yanıt kullanır.
 
 Kişisel kullanım için istersen ayrı bir OpenAI API anahtarını yalnızca sunucu sürecine `JARVIS_COMMUNITY_OPENAI_KEY` ortam değişkeni olarak tanımla. Windows PowerShell'de proje klasöründeyken aşağıdaki yöntem anahtarı komut metnine yazmaz. Açık Community sunucusunu önce durdur. Kodu yalnızca gerçek istek kullanmak istediğinde çalıştır.
 
@@ -145,8 +156,12 @@ Jarvis Community is a local, bilingual task assistant with a reusable, dependenc
 2. Select **EN**. Enter **Add task prepare slides** and select **Confirm**. Reload to verify storage. See the bilingual table above. Select **Commands** for interactive examples.
 3. Without Node.js, open `web/index.html`. File mode has separate storage and no AI. Keep the tab open for reminders. Background tabs may be delayed. Storage belongs to this browser profile and is not encrypted.
 4. Voice input is optional, activated one command at a time. Your browser may send audio to its provider. Spoken replies require an installed local voice in the selected language. Do not use confidential data. To clear the list, open Help, choose the delete option and confirm.
-5. Optional AI uses the server-only environment variable `JARVIS_COMMUNITY_OPENAI_KEY`. See the PowerShell example above. Use a dedicated key on a trusted personal device. Do not expose this local server to other people or networks. Only a question explicitly submitted in **Ask AI** is forwarded to OpenAI. Responses cannot execute commands. API charges may apply. Live AI and audio hardware still require device testing.
+5. Optional AI uses the server-only environment variable `JARVIS_COMMUNITY_OPENAI_KEY`. See the PowerShell example above. Use a dedicated key on a trusted personal device. Do not expose this local server to other people or networks. The **Ask AI** dialog sends your submitted question and language. Each follow-up can explicitly include up to three recent exchanges. Without that selection, a successful answer starts a fresh thread. Responses cannot execute commands. API charges may apply. Live AI and audio hardware still require device testing.
 6. Run `node --test` or **TEST.cmd**. These checks use simulated speech, simulated UI elements and a mock API provider. For a parser example run `node examples/demo.cjs`.
+
+**Practice chat offline.** Open [web/chat.html](web/chat.html), select **EN** and choose **Create outline → 2. Example → Summarize**. This uses templates. It requires no key and makes no network requests. Switching language or refreshing clears the exercise.
+
+**With a key.** Submit a question in **Ask AI**. Check the history option before each follow-up that needs context. Previous messages add input tokens. Clear, close or refresh to discard the local conversation. Requests use `store: false` and never include your task list or backup automatically. Stopping a request cannot recall sent data or guarantee cancellation of any charge. Failed attempts are never retried automatically.
 
 For a local input check, open **Microphone test → Check input level locally** or [web/level.html](web/level.html) in the extracted folder. Start the five-second check and count aloud. Sound stays on the device. Stop, Escape and hiding the tab release the input. Background noise can also register.
 

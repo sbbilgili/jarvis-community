@@ -65,16 +65,13 @@ const words={
   mute:['Sesli yanıt kapalı','Spoken replies off'],speak:['Sesli yanıt açık','Spoken replies on'],
   noVoice:['Bu dil için yerel ses bulunamadı. Yazılı yanıtlar açık.','No local voice found for this language. Text replies remain available.'],
   due:['Hatırlatma zamanı','Reminder due'], remaining:['kaldı','left'],ask:['Yapay zekâya sor','Ask AI'],
-  aiIntro:['İsteğe bağlı bağlantı kapalı. Yazılı görevler ve hatırlatıcılar çalışır. Etkinleştirmek için paketteki README dosyasına bak.','Optional connection is off. Local tasks and reminders still work. See the package README for setup.'],
-  aiConsent:['Yalnızca buraya yazdığın soru OpenAI API’ye gönderilir. API ücreti oluşabilir. Özel bilgi girme.','Only the question you type below is sent to the OpenAI API. Charges may apply. Avoid sensitive information.'],
-  question:['Sorun','Question'], aiSend:['Ücret oluşabilir · Gönder','May incur charges · Send'], aiWait:['Yanıt bekleniyor…','Waiting for reply…'],
-  aiError:['Yanıt alınamadı. Ayarları ve bağlantını kontrol et. Otomatik yeniden deneme yapılmadı.','No reply. Check your settings and connection. No automatic retry.'],
-  aiResult:['Yapay zekâ yanıtı','AI response'],helpIntro:['Örneğe tıklayarak komut kutusuna taşı. Değişiklikleri “Onaylıyorum” veya “İptal et” diyerek de yönetebilirsin.','Select a sample to fill the input. You can also say “Confirm” or “Cancel” when reviewing changes.'],
+  aiIntro:['OpenAI bağlantısı kapalı. Yerel örneği ücretsiz deneyebilirsin.','OpenAI is off. Try the free local example.'],
+  helpIntro:['Örneğe tıklayarak komut kutusuna taşı. Değişiklikleri “Onaylıyorum” veya “İptal et” diyerek de yönetebilirsin.','Select a sample to fill the input. You can also say “Confirm” or “Cancel” when reviewing changes.'],
   helpEnd:['Görevler bu tarayıcı profilinde saklanır. Ortak bir bilgisayarda özel bilgi yazma. Mikrofon ve yapay zekâ isteğe bağlıdır. Sekme uyurken hatırlatmalar gecikebilir.','Tasks use this browser profile. Avoid private information on shared devices. Voice and AI are optional. Sleeping tabs can delay reminders.']
 };
 const localKey='jarvis.community.v1.tasks';
 const isServer=location.origin==='http://127.0.0.1:48321';
-let lang='tr',persistent=true,invalid=false,draft=null,voice=false,consent=false,active=null,ai=false,busy=false;
+let lang='tr',persistent=true,invalid=false,draft=null,voice=false,consent=false,active=null,ai=false,chatWindow=null;
 let data=C.initial(),tabOnly=C.initial();
 const tr=()=>lang==='tr';
 const t=k=>words[k]?.[tr()?0:1]||k;
@@ -305,6 +302,7 @@ function dialog(title) {
   $('dialog').showModal();return $('body');
 }
 function leaveDialog(){
+  chatWindow?.dispose();chatWindow=null;
   leaveCheck();
   backupWindow?.dispose();backupWindow=null;
   disposePack?.();disposePack=null;
@@ -488,27 +486,32 @@ function edit(kind,task){
   submit(form,t('next'),()=>{close();begin({kind,id:task?.id,title:input.value.trim(),seconds:Number(n.value)*Number(units.value)})});
   body.append(form);input.focus();
 }
+async function askOpenAI(payload,signal){
+  const intent=payload.history?'follow-up':'single-question';
+  const timer=new AbortController();
+  const stop=()=>timer.abort();
+  signal.addEventListener('abort',stop,{once:true});
+  const timeout=setTimeout(stop,40000);
+  try{
+    const response=await fetch('/api/ask',{method:'POST',signal:timer.signal,
+      headers:{'Content-Type':'application/json','X-Jarvis-Intent':intent},
+      body:JSON.stringify(payload)});
+    if(!response.ok)throw Object.assign(Error('request'),{status:response.status});
+    return (await response.json()).answer;
+  }finally{
+    clearTimeout(timeout);
+    signal.removeEventListener('abort',stop);
+  }
+}
 function ask(){
-  if(block()||busy)return;
+  if(block()||$('dialog').open)return;
   const body=dialog(t('ask'));
-  if(!ai){body.append(node('p','',t('aiIntro')));return}
-  body.append(node('p','',t('aiConsent')));
-  const form=node('form'),input=node('textarea');input.required=true;input.maxLength=1000;
-  field(form,t('question'),input);
-  submit(form,t('aiSend'),async()=>{
-    const question=input.value.trim();if(!question||busy)return;
-    busy=true;$('ask').disabled=true;form.remove();body.replaceChildren(node('p','',t('aiWait')));
-    const turn=body.firstChild;
-    try {
-      const result=await fetch('/api/ask',{method:'POST',headers:{'Content-Type':'application/json','X-Jarvis-Intent':'single-question'},
-        body:JSON.stringify({question,language:lang}),signal:AbortSignal.timeout(40000)});
-      if(!result.ok)throw Error();
-      const out=await result.json();
-      if($('dialog').open && body.contains(turn)){turn.textContent=out.answer;$('dlgTitle').textContent=t('aiResult');say(out.answer)}
-    } catch {turn.textContent=t('aiError')}
-    finally{busy=false;$('ask').disabled=false}
+  if(!ai)body.append(node('p','',t('aiIntro')));
+  chatWindow=globalThis.JarvisChatPanel.mount(body,{
+    language:lang,respond:ai?askOpenAI:null,speak:say,
+    stopSpeech:()=>window.speechSynthesis?.cancel()
   });
-  body.append(form);input.focus();
+  chatWindow.input.focus();
 }
 const speech=globalThis.JarvisSpeech;
 let check=null;
@@ -583,7 +586,7 @@ $('voiceCheck').onclick=voiceCheck;
 $('dialog').oncancel=leaveDialog;
 $('dialog').onclose=()=>{if(!$('dialog').open)leaveDialog()};
 $('text').oninput=()=>{if(active)endVoice()};
-window.addEventListener('pagehide',stopListening);
+window.addEventListener('pagehide',()=>{stopListening();if(chatWindow)close()});
 $('command').onsubmit=e=>{e.preventDefault();if(active)endVoice();const s=$('text').value.trim();if(s){$('text').value='';run(s)}};
 $('tr').onclick=()=>changeLanguage('tr');$('en').onclick=()=>changeLanguage('en');
 $('addTask').onclick=$('taskQuick').onclick=()=>edit('add');
@@ -607,7 +610,12 @@ document.addEventListener('keydown',e=>{
   if(e.key!=='Escape' || e.repeat)return;
   if(active)endVoice();else if(draft)cancel();
 });
-if(isServer) fetch('/api/status').then(r=>r.json()).then(s=>{ai=s.ai===true}).catch(()=>{});
+if(isServer){
+  $('ask').disabled=true;
+  fetch('/api/status',{signal:AbortSignal.timeout(5000)})
+    .then(r=>r.json()).then(s=>{ai=s.ai===true}).catch(()=>{})
+    .finally(()=>{$('ask').disabled=false});
+}
 window.speechSynthesis?.getVoices();
 drawText();home();render();if(invalid)error('invalid');
 

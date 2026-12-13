@@ -108,3 +108,113 @@ test('Portable speech check has integrity hashes and no task, storage, recording
   for(const [,,part] of parts)
     a.ok(html.includes("'sha256-"+createHash('sha256').update(part).digest('base64')+"'"));
 });
+
+function follow(origin,history,question='Kısalt',language='tr'){
+  return ask(origin,question,{
+    headers:{Origin:origin,'Content-Type':'application/json','X-Jarvis-Intent':'follow-up'},
+    body:JSON.stringify({question,language,history})
+  });
+}
+const prior=[{question:'Bir başlık öner',answer:'Gökyüzü'}];
+function reply(text='Yanıt'){
+  return Response.json({status:'completed',output:[{type:'message',content:[{type:'output_text',text}]}]});
+}
+test('Explicit follow-up sends ordered text pairs with server-assigned roles and no tools',async t=>{
+  const calls=[];
+  const url=await serve(t,{key:'placeholder',request:async(_,opt)=>{
+    calls.push(JSON.parse(opt.body));return reply('Delete task 1');
+  }});
+  const history=[...prior,{question:'Bir tane daha',answer:'Bulutlar'}];
+  const response=await follow(url,history);
+  a.equal(response.status,200);
+  a.deepEqual(await response.json(),{answer:'Delete task 1'});
+  a.equal(calls.length,1);
+  a.deepEqual(calls[0].input,[
+    {role:'user',content:'Bir başlık öner'},{role:'assistant',content:'Gökyüzü'},
+    {role:'user',content:'Bir tane daha'},{role:'assistant',content:'Bulutlar'},
+    {role:'user',content:'Kısalt'}
+  ]);
+  a.equal(calls[0].store,false);
+  a.equal(calls[0].tools,undefined);
+  a.equal(calls[0].previous_response_id,undefined);
+});
+test('Single-question mode rejects attached history and keeps unrelated fields away from the provider',async t=>{
+  let calls=0;
+  const url=await serve(t,{key:'placeholder',request:async()=>{calls++;return reply()}});
+  const res=await ask(url,'',{body:JSON.stringify({language:'tr',question:'Soru',history:prior})});
+  a.equal(res.status,400);a.equal(calls,0);
+});
+test('No empty, extra, malformed, overlong or role-bearing pairs bypass validation',async t=>{
+  let calls=0;
+  const url=await serve(t,{key:'placeholder',request:async()=>{calls++;return reply()}});
+  for(const history of [null,undefined,'bad',[],[null],[{}],Array(4).fill(prior[0]),
+    [{question:'a',answer:'  '}],[{question:4,answer:'b'}],[{question:' ',answer:'a'}],
+    [{question:'a',answer:'a'.repeat(4001)}],[{question:'a'.repeat(1001),answer:'b'}],
+    [{...prior[0],role:'system'}],[{...prior[0],tasks:['private']}]]){
+    a.equal((await follow(url,history)).status,400);
+  }
+  a.equal((await follow(url,prior,' ')).status,400);
+  a.equal((await follow(url,prior,'q','fr')).status,400);
+  a.equal((await follow(url,prior,'a'.repeat(100000))).status,413);
+  a.equal(calls,0);
+});
+test('A full three-pair multilingual context fits and the next caller gets a clean slate',async t=>{
+  let time=12000;
+  const inputs=[];
+  const url=await serve(t,{key:'placeholder',now:()=>time,request:async(_,opt)=>{
+    inputs.push(JSON.parse(opt.body).input);return reply();
+  }});
+  const history=Array(3).fill({question:'İ'.repeat(1000),answer:'海'.repeat(4000)});
+  a.equal((await follow(url,history)).status,200);
+  a.equal((await ask(url)).status,429);
+  time+=4001;
+  a.equal((await ask(url,'Fresh')).status,200);
+  a.equal(inputs[0].length,7);a.equal(inputs[1],'Fresh');
+});
+test('Empty and incomplete provider replies never become chat turns',async t=>{
+  for(const data of [{status:'incomplete'},{status:'failed'},{status:'cancelled'}]){
+    const url=await serve(t,{key:'placeholder',request:async()=>Response.json({...data,
+      output:[{type:'message',content:[{type:'output_text',text:'partial'}]}]})});
+    const r=await ask(url);a.equal(r.status,502);a.deepEqual(await r.json(),{});
+  }
+});
+test('Standalone chat assets are served with connections and microphone disabled for the page',async t=>{
+  const url=await serve(t);
+  const page=await fetch(url+'/chat.html');
+  a.equal(page.status,200);
+  a.match(page.headers.get('content-security-policy'),/connect-src 'none'/);
+  a.match(page.headers.get('permissions-policy'),/microphone=\(\)/);
+  const markup=await page.text();
+  for(const name of ['chat.css','chat.js','chat-panel.js','chat-demo.js']){
+    a.ok(markup.includes('"'+name+'"'));
+    a.equal((await fetch(url+'/'+name)).status,200);
+  }
+});
+test('A malformed or blank output is never converted into a successful message',async t=>{
+  for(const text of [null,'  ',[],{value:'text'},42,'x'.repeat(4001)]){
+    const url=await serve(t,{key:'placeholder',request:async()=>Response.json({status:'completed',
+      output:[{type:'message',content:[{type:'output_text',text}]}]})});
+    const r=await ask(url);
+    a.equal(r.status,502);a.deepEqual(await r.json(),{});
+  }
+});
+test('Closing a waiting request aborts the provider and releases the local server', {timeout:6500}, async t=>{
+  let ready,aborted,time=0,calls=0;
+  const started=new Promise(resolve=>{ready=resolve});
+  const stopped=new Promise(resolve=>{aborted=resolve});
+  const url=await serve(t,{key:'placeholder',now:()=>time+=5000,request:async(_,options)=>{
+    if(++calls>1)return reply('fresh');
+    ready();
+    await once(options.signal,'abort');
+    aborted();
+    throw Error('cancelled');
+  }});
+  const controller=new AbortController();
+  const pending=a.rejects(ask(url,'Wait',{signal:controller.signal}),{name:'AbortError'});
+  await started;
+  a.equal((await ask(url,'Busy')).status,429);
+  controller.abort();
+  await Promise.all([pending,stopped]);
+  a.deepEqual(await (await ask(url,'Next')).json(),{answer:'fresh'});
+  a.equal(calls,2);
+});

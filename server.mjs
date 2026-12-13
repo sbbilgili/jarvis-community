@@ -1,3 +1,4 @@
+import Chat from './web/chat.js';
 import {createServer} from 'node:http';
 import {readFile} from 'node:fs/promises';
 import {fileURLToPath} from 'node:url';
@@ -5,6 +6,9 @@ import {resolve} from 'node:path';
 import {spawn} from 'node:child_process';
 
 const routes = new Map([
+  ['/chat.html',['chat.html','text/html']], ['/chat.css',['chat.css','text/css']],
+  ['/chat.js',['chat.js','text/javascript']], ['/chat-panel.js',['chat-panel.js','text/javascript']],
+  ['/chat-demo.js',['chat-demo.js','text/javascript']],
   ['/voice.html',['voice.html','text/html']], ['/voice.js',['voice.js','text/javascript']],
   ['/voice-check.css',['voice-check.css','text/css']], ['/voice-check.js',['voice-check.js','text/javascript']],
   ['/level.html',['level.html','text/html']], ['/level.css',['level.css','text/css']],
@@ -20,11 +24,11 @@ const routes = new Map([
 ]);
 const csp="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'; frame-ancestors 'none'";
 
-export function makeServer({key='',request=fetch}={}) {
-  let busy=false, last=0;
+export function makeServer({key='',request=fetch,now=Date.now}={}) {
+  let busy=false, last=-Infinity;
   return createServer(async (req,res)=>{
     const origin='http://127.0.0.1:'+req.socket.localPort;
-    const practice=req.url==='/pilot.html';
+    const practice=req.url==='/pilot.html' || req.url==='/chat.html';
     const isolated=practice || req.url==='/level.html' || req.url==='/voice.html';
     res.setHeader('Content-Security-Policy',isolated?csp.replace("connect-src 'self'","connect-src 'none'"):csp);
     res.setHeader('Referrer-Policy','no-referrer');
@@ -46,22 +50,30 @@ export function makeServer({key='',request=fetch}={}) {
       }
       if (req.method==='GET' && req.url==='/api/status') return json(200,{ai:Boolean(key)});
       if (req.url!=='/api/ask' || req.method!=='POST') return json(404);
+      const intent=req.headers['x-jarvis-intent'];
+      const follow=intent==='follow-up';
       if (req.headers.origin!==origin || req.headers['content-type']!=='application/json' ||
-          req.headers['x-jarvis-intent']!=='single-question') return json(403);
+          (!follow && intent!=='single-question')) return json(403);
       if (!key) return json(503);
       const chunks=[];
       let size=0;
       for await (const chunk of req) {
         size+=chunk.length;
-        if(size>8192) return json(413);
+        if(size>(follow?96*1024:8192)) return json(413);
         chunks.push(chunk);
       }
       let payload;
       try { payload=JSON.parse(Buffer.concat(chunks).toString()); } catch {return json(400);}
-      if(typeof payload?.question!=='string' || !payload.question.trim() ||
-        payload.question.length>1000 || !['tr','en'].includes(payload.language)) return json(400);
-      if (busy || Date.now()-last<4000) return json(429);
-      busy=true; last=Date.now();
+      if(!['tr','en'].includes(payload?.language) ||
+         follow!==Object.hasOwn(payload,'history'))return json(400);
+      const input=Chat.modelInput(payload.question,payload.history);
+      if(!input)return json(400);
+      if(busy || now()-last<4000)return json(429);
+      busy=true;last=now();
+      const abort=new AbortController();
+      const onClose=()=>{if(!res.writableEnded)abort.abort()};
+      res.once('close',onClose);
+      const timeout=setTimeout(()=>abort.abort(),35000);
       try {
         const result=await request('https://api.openai.com/v1/responses',{
           method:'POST',headers:{'Authorization':'Bearer '+key,'Content-Type':'application/json'},
@@ -69,16 +81,18 @@ export function makeServer({key='',request=fetch}={}) {
             reasoning:{effort:'low'},max_output_tokens:800,
             instructions:'Give a short plain text answer in '+(payload.language==='tr'?'Turkish':'English')+
               '. You have no access to tasks, user data or the device. Never claim to have performed actions.',
-            input:payload.question.trim()}),
-          signal:AbortSignal.timeout(35000),redirect:'error'
+            input}),
+          signal:abort.signal,redirect:'error'
         });
         if(!result.ok) return json(502);
         const data=await result.json();
-        const answer=data.output?.filter(x=>x.type==='message').flatMap(x=>x.content||[])
-          .filter(x=>x.type==='output_text').map(x=>x.text).join('\n').trim();
-        if(!answer || data.status==='incomplete') return json(502);
+        const parts=data.output?.filter(x=>x.type==='message').flatMap(x=>x.content||[])
+          .filter(x=>x.type==='output_text').map(x=>x.text);
+        if(!parts?.length || parts.some(text=>typeof text!=='string'))return json(502);
+        const answer=parts.join('\n').trim();
+        if(!answer || answer.length>Chat.limits.answer || (data.status!==undefined && data.status!=='completed')) return json(502);
         return json(200,{answer});
-      } finally {busy=false;}
+      } finally {clearTimeout(timeout);res.off('close',onClose);busy=false;}
     } catch { if(!res.headersSent) json(502); }
   });
 }

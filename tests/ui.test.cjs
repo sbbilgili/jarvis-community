@@ -27,7 +27,7 @@ function screen(storage=new Map(),voice=false){
   const events={},timers=[],mics=[];
   const downloads=[];
   const context={
-    TextDecoder,TextEncoder,Blob,URL:{createObjectURL:blob=>{downloads.push(blob);return 'blob:local'},revokeObjectURL(){}},
+    AbortController,TextDecoder,TextEncoder,Blob,URL:{createObjectURL:blob=>{downloads.push(blob);return 'blob:local'},revokeObjectURL(){}},
     location:{origin:'null'},innerHeight:900,
     localStorage:{getItem:key=>storage.get(key)??null,setItem:(key,val)=>storage.set(key,val)},
     document:{hidden:true,documentElement:{},getElementById:id=>elements[id],
@@ -673,4 +673,22 @@ test('Hidden tabs stop a voice test and a new attempt requires a visible page an
   ui.document.hidden=false;ui.events.visibilitychange();a.equal(ui.mics.length,1);
   c.go.onclick();hear(ui.mics[1],'Saat kaç?');
   a.match(c.preview.value,/attempts=2 \| last_error=stopped/);
+});
+test('No-key chat remembers an example without changing tasks, settings or a pending command',async()=>{
+  const ui=screen();
+  ui.type('Görev ekle Prova');ui.click('confirm');
+  const before=[...ui.storage.entries()];
+  ui.click('ask');
+  const panel=ui.el.body.children.at(-1);
+  const [, ,log,form,actions]=panel.children;
+  const input=form.children[1].children[0];
+  input.value='Görev 1 sil';
+  await form.onsubmit({preventDefault(){}});
+  a.equal(actions.children.length,4);
+  await actions.children[1].onclick();
+  a.ok(log.children[3].children[1].textContent.startsWith('Görev 1 sil\nÖnceki'));
+  a.deepEqual([...ui.storage.entries()],before);a.equal(ui.el.draft.hidden,true);
+  ui.events.pagehide();
+  a.equal(log.children.length,0);
+  a.equal(ui.el.dialog.open,false);
 });
