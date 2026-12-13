@@ -39,7 +39,7 @@ Paneldeki **Görev özeti** komutu kurulum gerektirmez. Kendi komutunu eklemek i
 1. Bu içeriği UTF-8 biçiminde `brief.json` olarak proje klasörüne kaydet.
 2. Node.js 20 veya üstüyle proje klasöründe `node checks/extension.cjs brief.json` çalıştır. Örnek sayılarla iki dilde yanıt ve `OK · 1` görmelisin.
 3. Panelin altında **Eklentiler → JSON dosyası seç** yolunu izle. Önerilen yanıtları oku. **Bu sekmede etkinleştir** düğmesine bas ve **Kısa rapor** yaz.
-4. EN seçip **Quick report** yaz. Dili değiştirince komutlar çalışmaya devam eder. Sayfa yenilendiğinde paket kapanır. Görevler ayrı saklanır.
+4. EN seçip **Quick report** yaz. Dili değiştirince komutlar çalışmaya devam eder. Kayıt seçeneğini işaretlemediysen sayfa yenilendiğinde paket kapanır. Görevler ayrı saklanır.
 
 ### Paketleri birlikte kullan
 
@@ -48,6 +48,25 @@ Paneldeki **Görev özeti** komutu kurulum gerektirmez. Kendi komutunu eklemek i
 - Bir komutun kimliği veya ifadesi farklı bir paketle çakışırsa dosyanın tamamı reddedilir. Onaylanmamış bir önizleme veya hatalı bir dosya çalışan paketleri değiştirmez.
 - Panelde **Paketi kapat** ile yalnızca ilgili dosyanın komutlarını kaldırabilirsin. Bu işlem diskteki JSON dosyasını silmez.
 - İki dosyayı önceden birlikte denemek için `node checks/extension.cjs examples/workload.json examples/day-review.json` çalıştır. Beklenen son satır `OK · 2` olur. Bir çakışma durumunda önceki dosyaların örnek çıktıları yazılmadan hata verilir.
+
+### Bu tarayıcıda sakla
+
+Kayıt isteğe bağlıdır. **Bu tarayıcıda sakla ve açılışta etkinleştir** seçeneği yalnızca o dosyaya uygulanır. Dosyayı önce geçici olarak denediysen **Bu tarayıcıda sakla** ile kaydedebilirsin. Kaydedilen metinler aynı tarayıcı profili ve adresindeki `localStorage` içinde şifresiz tutulur. Kişisel bilgi kullanma. Gizli pencerede, dosya modunda veya site verileri temizlendiğinde kalıcılık değişebilir. Özgün dosyalarını ayrıca sakla. Kayıt için yerel sunucu önerilir.
+
+| İşlem | Beklenen davranış |
+| --- | --- |
+| F5 veya yeniden açma | Kaydedilen etkin paketler açılır. Geçici paketler kaybolur. |
+| Paketi kapat | Geçici paket çıkarılır. Kayıtlı paket **Yeniden etkinleştir** seçilene kadar kapalı kalır. |
+| Güncelle | Kayıtlı paketin son sürümü ve bir önceki sürümü tutulur. Kapalı paket açılmaz. Geçici eski sürüm kaydedilmez. |
+| Önceki sürümü incele | Onay verirsen kayıtlı iki sürüm yer değiştirir. Aynı adımla geri dönebilirsin. |
+| Kaydı sil | Onayla birlikte iki sürüm de tarayıcıdan kaldırılır. Diskteki JSON dosyası korunur. |
+
+**Deneme** için önce [day-review.json](examples/day-review.json) dosyasını kaydet. F5 sonrasında **Gün sonu** yaz. [day-review-v2.json](examples/day-review-v2.json) dosyasını aynı pakete güncelleme olarak yükle ve **Akşam özeti** yaz. Geri alıp F5 yap. **Gün sonu** çalışır, **Akşam özeti** tanınmaz. İki dosya aynı paket kimliğini taşıdığı için komut satırında ayrı ayrı doğrula.
+
+- Kapalılar dahil en fazla altı paket saklanabilir. Ayrıca en fazla altı paket aynı anda etkin olabilir. Yeniden açarken veya geri dönerken çakışma varsa etkin liste korunur.
+- Başka sekmede kayıt değişirse bu sekmedeki kayıtlı komutlar duraklar. Geçici komutlar çalışmaya devam eder. Bekleyen görev taslağını tamamladıktan veya iptal ettikten sonra F5 ile yenile.
+- Kayıt okunamıyorsa otomatik silinmez. Önce aynı profil ve adreste olduğunu ve güncel Community sürümünü kullandığını doğrula. Kaydı silmek istiyorsan **Sıfırlamayı incele** üzerinden onay ver. Bu işlem yalnızca eklenti kayıtlarını temizler. Görevler ve sohbetler ayrı kalır.
+- Depolama izni veya alanı yoksa geçici kullanıma devam edebilirsin. Bir yazma doğrulanamazsa panel başarı bildirmez. Alanı ve izinleri kontrol et, sayfayı yenile.
 
 ### Alanlar
 
@@ -80,7 +99,19 @@ Open [the builder](web/builder.html), select **EN**, and edit the example in bot
 
 Copy the JSON above to `brief.json`. From the project directory, run `node checks/extension.cjs brief.json` with Node 20+. The validator prints sample replies in both languages and exits with code 1 on a bad file. Without arguments it validates the bundled workload example.
 
-Choose **Extensions → Choose JSON file**, inspect the preview, and select **Enable in this tab**. Type **Quick report**. Switch to TR and try **Kısa rapor**. Reload or disable the pack to remove it. Each tab supports up to six packs. Try [day-review.json](examples/day-review.json) alongside [workload.json](examples/workload.json). The first command ID is the pack ID. Keep it stable across updates. To update a pack, review the preview and removed IDs, check the replacement box and choose **Update pack**. Commands in other packs are preserved. A conflict rejects the entire candidate. Each pack can be disabled separately.
+Choose **Extensions → Choose JSON file**, inspect the preview, and select **Enable in this tab**. Type **Quick report**. Switch to TR and try **Kısa rapor**. Reload or disable a temporary pack to remove it. Each tab supports up to six packs. Try [day-review.json](examples/day-review.json) alongside [workload.json](examples/workload.json). The first command ID is the pack ID. Keep it stable across updates. To update a pack, review the preview and removed IDs, check the replacement box and choose **Update pack**. Commands in other packs are preserved. A conflict rejects the entire candidate. Each pack can be disabled separately.
+
+### Saved packs and recovery
+
+Storage is opt-in for each file. **Save in this browser** keeps a temporary trial for future visits. Stored text is unencrypted, local to the current profile and address, and separate from task backups. Keep original files and avoid secrets. Private browsing, opening a file directly or clearing site data can affect persistence. Use the local server for repeat visits.
+
+The limit is six saved packs including disabled ones and six active packs including trials. **Disable pack** pauses a saved pack across reloads. Use **Enable again** to resume it. **Forget pack** removes both stored versions after confirmation. Disabling a temporary pack drops it.
+
+Save [day-review.json](examples/day-review.json). Reload, try **Daily review**, then approve [day-review-v2.json](examples/day-review-v2.json). Try **Evening recap**. **Review previous version** previews the earlier saved pack. Confirm to swap the two versions. **Evening recap** now disappears. Disabled packs stay disabled through updates and restores. Temporary trials do not become archived revisions. Validate the two versions separately because their IDs match.
+
+The main panel revalidates both versions before use. Conflicting activations and restores are rejected. A storage change in another tab suspends saved packs in this tab until reload. Finish any pending task review first. Writes use a browser lock where available and compare the stored snapshot before writing. Use one tab for edits. Failed verification never reports success. Unreadable storage stays intact unless you confirm **Review reset**. Reset targets only the pack record.
+
+### File format
 
 Use UTF-8 JSON with the exact keys in the example. The maximum file size is 64 KiB. Supply 1–12 commands. Each ID must match `^[a-z][a-z0-9-]{0,39}$`. Both languages need 1–6 phrases. Phrases and titles are limited to 80 JavaScript string units and details to 240. Use only the numeric fields in the table above. Phrases match across languages, ignoring case, accents and extra spaces. Built-in commands and IDs are reserved. One invalid entry rejects the whole pack.
 
@@ -115,4 +146,4 @@ const restored = remaining.addPack(registry.withPack(load('workload')));
 // Use {replace:true} only after showing the user what will change.
 ```
 
-Run `node --test tests/extensions.test.cjs tests/packs.test.cjs` to check formats and collisions. Run `node --test` before submitting a change.
+Run `node --test tests/extensions.test.cjs tests/packs.test.cjs tests/pack-store.test.cjs` to check formats and collisions. Run `node --test` before submitting a change.

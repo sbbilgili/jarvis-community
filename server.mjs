@@ -24,6 +24,7 @@ const routes = new Map([
   ['/commands.js',['commands.js','text/javascript']], ['/app.js',['app.js','text/javascript']],
   ['/backup.js',['backup.js','text/javascript']],
   ['/speech.js',['speech.js','text/javascript']],
+  ['/pack-store.js',['pack-store.js','text/javascript']],
   ['/extension-panel.js',['extension-panel.js','text/javascript']],
   ['/extensions.js',['extensions.js','text/javascript']]
 ]);
