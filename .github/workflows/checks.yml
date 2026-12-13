@@ -32,6 +32,7 @@ jobs:
       - run: node --test
       - run: node examples/demo.cjs --confirm
       - run: node checks/extension.cjs
-      - name: Test the panel in Chrome with simulated speech
+      - run: node checks/build-pilot.mjs
+      - name: Check panel and isolated demos in Chrome with simulated speech
         if: runner.os == 'Linux'
         run: node checks/browser.mjs

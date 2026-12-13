@@ -7,6 +7,7 @@ What problem does this solve, and what changes for users?
 
 - [ ] `node --test`
 - [ ] `node checks/extension.cjs` when changing commands
+- [ ] Check the guided demo and main panel separately for shared parser changes
 - [ ] Describe one successful case and one failure or cancellation case
 - [ ] Omit personal data, credentials, recordings and task backups
 

@@ -36,3 +36,9 @@ Run `node --test`, `node checks/extension.cjs` and `node examples/demo.cjs --con
 - İki boş tarayıcı profiliyle dene. Bir görev ve bir hatırlatıcı ekle. Aynı dosyayı ikinci kez seçince yeni kayıt oluşmadığını kontrol et.
 - Gerçek yedek dosyalarını depoya veya hata bildirimlerine ekleme. Testlerde yalnızca yapay kayıt kullan.
 - Test export and restore using two temporary browser profiles. Check cancellation, conflicts and a repeated import. Keep personal files out of commits and issue reports.
+
+### Deneme sayfası / Guided demo
+
+- Deneme sürümünde bir sorun bildirildiğinde önce aynı dil ve adımla yeniden üret. Hatayı gösteren bir test ekle. Düzeltmeyi hem ana panelde hem denemede doğrula. Özel bildirimleri sahibinin izni olmadan yayımlama.
+- `node --test tests/pilot.test.cjs` komutu önizleme, iptal, dil, rapor ve çevrimdışı paket kontrollerini çalıştırır. `node checks/build-pilot.mjs` dağıtılabilir HTML üretir.
+- Reproduce a report in the stated language and step. Add a failing test, fix the issue and check both the demo and the main app. Keep private reports private. The automated browser check exercises disposable copies of both pages.

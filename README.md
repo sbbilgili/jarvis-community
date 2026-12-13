@@ -8,6 +8,10 @@ Türkçe ve İngilizce görev komutlarını tarayıcıda veya Node.js içinde i�
 
 [İlk deneme / First run](PILOT.md) · [Eklentiler / Extensions](EXTENSIONS.md) · [Komutları dene / Try the parser](#geliştirici-örneği) · [Katkı rehberi / Contributing](CONTRIBUTING.md) · [Ses testi / Voice test](VOICE-CHECK.md)
 
+## Kurmadan dene
+
+ZIP dosyasını ayıkladıktan sonra [web/pilot.html](web/pilot.html) dosyasını tarayıcıda aç. Panelde **Deneme modu** da aynı ekranı açar. Dört adımda örnek görev ekle, adını değiştir, tamamla ve özetini gör. Deneme, kişisel listeni açmaz. F5 ile sıfırlanır. [Deneme ve geri bildirim rehberi](PILOT.md)
+
 ## Windows’ta başla
 
 1. GitHub’da **Code → Download ZIP** ile indir. ZIP dosyasına sağ tıkla ve **Tümünü ayıkla** seçeneğini kullan. Yeni bir klasör seç.
@@ -58,7 +62,7 @@ Yedek sadece Community görevlerini ve hatırlatıcılarını içerir. Ses, dil 
 
 ## Üç adımda mikrofon testi
 
-**v0.4.0** sürümünde komut kutusunun üstündeki **Mikrofon testi** düğmesini aç. Mikrofon izni isteğe bağlıdır. Tarayıcı sesi kendi hizmetine gönderebilir. Her adım için düğmeye basıp ekranda vurgulanan cümleyi söyle. Test görevlerini değiştirmez. Başarı durumunda **3/3** görünür. Sorun yaşarsan [hata kodlarına bak](VOICE-CHECK.md).
+**v0.5.0** sürümünde komut kutusunun üstündeki **Mikrofon testi** düğmesini aç. Mikrofon izni isteğe bağlıdır. Tarayıcı sesi kendi hizmetine gönderebilir. Her adım için düğmeye basıp ekranda vurgulanan cümleyi söyle. Test görevlerini değiştirmez. Başarı durumunda **3/3** görünür. Sorun yaşarsan [hata kodlarına bak](VOICE-CHECK.md).
 
 Önceki Community sunucusu çalışıyorsa yalnızca o terminalde Ctrl+C kullan. Yeni klasörden başlat ve aynı adreste aynı tarayıcı profilini kullan. Dosyadan doğrudan açılan önceki listeler farklı bir konumda olabilir.
 
@@ -103,6 +107,8 @@ console.log(draft); // Liste henüz boş
 `node examples/demo.cjs` ile çalıştır. `web/extensions.js` salt okunur bir yanıt örneği sağlar. [Geliştirme ve gizlilik notları](CONTRIBUTING.md).
 
 ## English
+
+**Try it without installing anything.** Extract the ZIP and open [web/pilot.html](web/pilot.html) locally, or choose **Try demo** in the panel. Switch to **EN**. Complete four guided steps with the same parser and task editor used by the main app. The demo never reads the saved list. Refresh to reset. See the [practice and feedback guide](PILOT.md#english).
 
 Jarvis Community is a local, bilingual task assistant with a reusable, dependency-free command parser. Typing needs no API key. It proposes a change before applying it and checks the stored result. The command module works independently of the web interface and uses no third-party packages.
 

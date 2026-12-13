@@ -12,7 +12,8 @@ This issue is public. Omit private tasks, recordings, account details and keys.
 - Jarvis Community sürümü / Version
 - İşletim sistemi ve tarayıcı sürümü / OS and browser version
 - Panel dili / Language (TR, EN)
-- Açılış biçimi / Launch mode (BASLAT.cmd, file, other)
+- Açılış biçimi / Launch mode (BASLAT.cmd, web/index.html, web/pilot.html, standalone demo)
+- İsteğe bağlı deneme özeti / Optional demo report (review before sharing)
 
 **Adımlar / Steps**
 

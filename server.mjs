@@ -5,6 +5,8 @@ import {resolve} from 'node:path';
 import {spawn} from 'node:child_process';
 
 const routes = new Map([
+  ['/pilot.html',['pilot.html','text/html']], ['/pilot.css',['pilot.css','text/css']],
+  ['/pilot.js',['pilot.js','text/javascript']], ['/pilot-ui.js',['pilot-ui.js','text/javascript']],
   ['/', ['index.html','text/html']], ['/app.css',['app.css','text/css']],
   ['/commands.js',['commands.js','text/javascript']], ['/app.js',['app.js','text/javascript']],
   ['/backup.js',['backup.js','text/javascript']],
@@ -18,11 +20,12 @@ export function makeServer({key='',request=fetch}={}) {
   let busy=false, last=0;
   return createServer(async (req,res)=>{
     const origin='http://127.0.0.1:'+req.socket.localPort;
-    res.setHeader('Content-Security-Policy',csp);
+    const practice=req.url==='/pilot.html';
+    res.setHeader('Content-Security-Policy',practice?csp.replace("connect-src 'self'","connect-src 'none'"):csp);
     res.setHeader('Referrer-Policy','no-referrer');
     res.setHeader('Cache-Control','no-store');
     res.setHeader('X-Content-Type-Options','nosniff');
-    res.setHeader('Permissions-Policy','camera=(), geolocation=(), microphone=(self)');
+    res.setHeader('Permissions-Policy','camera=(), geolocation=(), microphone='+(practice?'()':'(self)'));
     function json(status,data={}) {
       res.writeHead(status,{'Content-Type':'application/json; charset=utf-8'});
       res.end(JSON.stringify(data));

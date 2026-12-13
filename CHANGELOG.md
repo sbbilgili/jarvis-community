@@ -1,5 +1,11 @@
 # Sürüm notları / Changelog
 
+## 0.5.0
+
+- Dört adımlı denemede Türkçe ve İngilizce komutlarla örnek görev üzerinde çalışabilirsin. Deneme bellekte açılır ve kendi görev listene dokunmaz.
+- İsteğe bağlı sorun raporu ekranda incelenebilir ve metin dosyası olarak indirilebilir. Rapor, komut ve görev metinlerini içermez.
+- Added an isolated practice page and a repeatable build for a single offline HTML file. Try adding, renaming, completing and summarizing a task. Optional feedback stays local until the user shares it. Existing storage and backup formats are unchanged.
+
 ## 0.4.0
 
 - **Görev özeti** komutuyla tamamlanan, bekleyen ve toplam görev sayılarını gör.

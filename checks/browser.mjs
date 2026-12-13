@@ -1,5 +1,7 @@
 // Runs an isolated copy of the file-mode app in real Chrome with synthetic speech.
 // No browser profile, microphone permission, package install or API key is needed.
+import {createHash} from 'node:crypto';
+import {buildPilot} from './build-pilot.mjs';
 import {cp, mkdtemp, readFile, rm, writeFile} from 'node:fs/promises';
 import {execFile} from 'node:child_process';
 import {promisify} from 'node:util';
@@ -128,6 +130,47 @@ async function exercisePanel(manifest) {
   }
 }
 
+async function exercisePilot(){
+  const el=id=>document.getElementById(id);
+  const click=id=>el(id).click();
+  const assert=(ok,label)=>{if(!ok)throw new Error(label)};
+  try {
+    const store=JSON.stringify(localStorage);
+    const fits=()=>document.documentElement.scrollWidth<=innerWidth+1;
+    assert(el('command').value.startsWith('Görev ekle') && fits(),'pilot-open');
+    el('command').value='Görev ekle <b>demo</b>';click('submit');
+    assert(!el('review').hidden && el('task').dataset.state==='empty','pilot-preview');
+    assert(!el('changes').querySelector('b') && el('changes').textContent.includes('<b>'),'pilot-literal');
+    click('cancel');
+    assert(el('task').dataset.state==='empty' && !el('entry').hidden,'pilot-cancel');
+    click('submit');click('confirm');click('feedback');
+    assert(el('report').open && !el('content').value.includes('<b>'),'pilot-report');
+    el('topic').value='recognition';el('topic').dispatchEvent(new Event('change'));
+    assert(el('report').scrollWidth<=el('report').clientWidth+1,'report-width');
+    const create=URL.createObjectURL,save=HTMLAnchorElement.prototype.click;
+    let blob,name;
+    try{
+      URL.createObjectURL=value=>{blob=value;return create.call(URL,value)};
+      HTMLAnchorElement.prototype.click=function(){name=this.download};
+      click('download');
+    }finally{URL.createObjectURL=create;HTMLAnchorElement.prototype.click=save}
+    assert(name.endsWith('.txt') && await blob.text()===el('content').value && el('content').value.endsWith('Topic = recognition'),'report-text');
+    click('close');click('en');
+    assert(el('command').value.startsWith('Rename task 1'),'pilot-language');
+    click('submit');click('confirm');
+    assert(el('taskName').textContent==='Final rehearsal','pilot-rename');
+    click('submit');click('confirm');click('submit');
+    assert(el('score').textContent==='1 of 1 complete' && !el('finish').hidden && fits(),'pilot-complete');
+    click('reset');
+    assert(el('task').dataset.state==='empty' && el('command').value.startsWith('Add task'),'pilot-reset');
+    assert(JSON.stringify(localStorage)===store,'pilot-isolation');
+    document.body.dataset.check='pass';
+  } catch(error){
+    document.body.dataset.check='fail';
+    document.body.dataset.step=error.message;
+  }
+}
+
 const work = await mkdtemp(join(tmpdir(), 'jarvis-check-'));
 try {
   const dir = join(work, 'web');
@@ -139,18 +182,28 @@ try {
     .replace('<head>', () => '<head><script>(' + simulateSpeech.toString() + ')()</script>')
     .replace('</body>', () => '<script>(' + exercisePanel.toString() + ')(' + argument + ')</script></body>');
   await writeFile(file, html);
-  for (const width of [390,1280]) {
+  // Add the test driver only to disposable copies. The shipped demo has no driver.
+  const driver='('+exercisePilot.toString()+')()';
+  const tag='<script>'+driver+'</script></body>';
+  const hash=createHash('sha256').update(driver).digest('base64');
+  const standalone=(await buildPilot()).replace('script-src ',"script-src 'sha256-"+hash+"' ")
+    .replace('</body>',()=>tag);
+  const portable=join(work,'demo.html');
+  await writeFile(portable,standalone);
+  const page=join(dir,'pilot.html');
+  await writeFile(page,(await readFile(page,'utf8')).replace('</body>',()=>tag));
+  for (const [mode,target,width] of [['panel',file,390],['panel',file,1280],['pilot',page,390],['offline',portable,360],['offline',portable,1280]]) {
     const {stdout} = await promisify(execFile)(process.env.CHROME_BIN || 'google-chrome', [
       '--headless', '--disable-background-networking', '--no-first-run', '--disable-extensions',
       '--no-default-browser-check', '--disable-sync', '--disable-gpu',
-      '--user-data-dir=' + join(work,'profile-'+width), '--window-size='+width+',850',
-      '--virtual-time-budget=5000','--dump-dom',pathToFileURL(file).href
+      '--user-data-dir=' + join(work,'profile-'+mode+'-'+width), '--window-size='+width+',850',
+      '--virtual-time-budget=5000','--dump-dom',pathToFileURL(target).href
     ],{timeout:30000,maxBuffer:2*1024*1024});
     if (!stdout.includes('data-check="pass"')) {
       const step=stdout.match(/data-step="([^"]{1,120})"/)?.[1] || 'page did not complete';
-      throw new Error('Browser check at '+width+'px failed at '+step);
+      throw new Error('Browser check '+mode+' at '+width+'px failed at '+step);
     }
-    console.log('PASS Chrome, requested width '+width+'px, simulated speech, local backup and extensions');
+    console.log('PASS Chrome · '+mode+' · requested width '+width+'px');
   }
 } finally {
   await rm(work,{recursive:true,force:true,maxRetries:4});

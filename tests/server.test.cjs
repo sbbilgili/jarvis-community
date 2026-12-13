@@ -48,3 +48,18 @@ test('An upstream error is not relayed verbatim',async t=>{
   const url=await serve(t,{key:'placeholder',request:async()=>{throw Error('sample error')}});
   const r=await ask(url);a.equal(r.status,502);a.deepEqual(await r.json(),{});
 });
+test('Demo assets load separately with no microphone or network access from the pilot page',async t=>{
+  const origin=await serve(t);
+  const main=await (await fetch(origin+'/')).text();
+  a.match(main,/href="pilot.html"/);
+  const page=await fetch(origin+'/pilot.html');
+  a.equal(page.status,200);
+  a.match(page.headers.get('content-security-policy'),/connect-src 'none'/);
+  a.match(page.headers.get('permissions-policy'),/microphone=\(\)/);
+  const html=await page.text();
+  for(const [,file] of html.matchAll(/(?:src|href)="(pilot\.css|[a-z-]+\.js)"/g)){
+    const asset=await fetch(origin+'/'+file);
+    a.equal(asset.status,200);a.ok((await asset.text()).length>100);
+  }
+  a.equal((await fetch(origin+'/tests/pilot.test.cjs')).status,404);
+});
