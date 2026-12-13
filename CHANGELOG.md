@@ -1,5 +1,12 @@
 # Sürüm notları / Changelog
 
+## 0.13.0
+
+- Aynı sekmede altı JSON komut paketi kullanılabilir. Bir paketi güncellemeden önce değişiklikler gösterilir ve ayrı onay alınır. Bir paketi kapatmak diğer paketleri etkilemez.
+- Çevrimdışı komut oluşturucu iki dildeki yanıtları örnek sayılarla gösterir ve doğrulanmış JSON indirir. **Gün sonu** örneğini **İş yüküm** ile birlikte kullanabilirsin.
+- The registry combines up to six compatible v1 packs. Each pack is identified by its first command ID. Cross-pack conflicts reject the entire candidate. The CLI validates multiple files together.
+- Added a bilingual, offline command builder and browser checks that import the downloaded file, exercise updates and preserve task data. See the [pack guide](EXTENSIONS.md).
+
 ## 0.12.0
 
 - Seçtiğin son soru ve yanıtı veya ekrandaki en fazla üç konuşma turunu bir parolayla tarayıcıya kaydedebilirsin. Otomatik kayıt yok. Dil ve mod değişince ayrı kayıt kullanılır.

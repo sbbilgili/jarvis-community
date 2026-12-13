@@ -246,3 +246,16 @@ test('Memory exercise blocks microphone and script connections while the text ex
     a.doesNotMatch(await (await fetch(origin+'/'+standalone)).text(),/chat-memory\.js|memory-panel\.js/);
   }
 });
+test('The command builder is isolated and only serves its static resources',async t=>{
+  const origin=await serve(t);
+  const page=await fetch(origin+'/builder.html');
+  a.equal(page.status,200);
+  a.match(page.headers.get('content-security-policy'),/connect-src 'none'/);
+  a.match(page.headers.get('permissions-policy'),/microphone=\(\)/);
+  const markup=await page.text();
+  for(const name of ['commands.js','extensions.js','builder.css','builder.js']){
+    a.ok(markup.includes('"'+name+'"'));
+    a.equal((await fetch(origin+'/'+name)).status,200);
+  }
+  a.equal((await fetch(origin+'/examples/day-review.json')).status,404);
+});

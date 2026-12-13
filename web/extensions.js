@@ -4,7 +4,9 @@
   else root.JarvisReply=build(root.JarvisCommands);
 })(globalThis, C => {
   'use strict';
-  const maxBytes=65536;
+  const maxBytes=65536,maxPacks=6;
+  // Only our own validated snapshots can participate in a composition.
+  const sources=new WeakMap();
   const keys=['open','done','total','percent','due','scheduled','reminders'];
   const reserved=['confirm','cancel','add','done','reopen','remove','remind','rename','dismiss',
     'clear','time','date','list','help','error','count','summary'];
@@ -42,7 +44,9 @@
   function fill(s,counts){
     return s.replace(/\{([a-z]+)\}/g,(_,name)=>String(counts[name]));
   }
-  function compile(commands){
+  function compile(groups){
+    requireValid(groups.length<=maxPacks,'limit');
+    const commands=groups.flat();
     const phrases=new Map(defaults),byId=new Map();
     for(const entry of commands){
       schema(entry,['id','tr','en']);
@@ -85,9 +89,32 @@
         return {id:entry.id,phrases:[...phrases],title,detail};
       });
     }
-    return Object.freeze(Object.assign(reply,{entries,matchId,withPack,readFile,maxBytes}));
+    // A package is identified by the first command in its v1 file.
+    function packs(){
+      return groups.map(items=>({id:items[0].id,ids:items.map(item=>item.id)}));
+    }
+    function addPack(pack,{replace=false}={}){
+      const source=sources.get(pack);
+      requireValid(source?.length===1);
+      const next=source[0];
+      const index=groups.findIndex(items=>items[0].id===next[0].id);
+      if(replace===true){
+        requireValid(index>=0,'missing');
+        return compile(groups.map((items,i)=>i===index?next:items));
+      }
+      requireValid(index<0,'conflict');
+      return compile([...groups,next]);
+    }
+    function withoutPack(id){
+      const keep=groups.filter(items=>items[0].id!==id);
+      requireValid(keep.length<groups.length,'missing');
+      return compile(keep);
+    }
+    sources.set(reply,groups);
+    return Object.freeze(Object.assign(reply,{entries,matchId,withPack,withPacks,readFile,maxBytes,
+      maxPacks,packs,addPack,withoutPack}));
   }
-  function withPack(raw){
+  function parsePack(raw){
     requireValid(typeof raw==='string');
     requireValid(raw.length<=maxBytes && new TextEncoder().encode(raw).length<=maxBytes,'large');
     let pack;
@@ -95,7 +122,13 @@
     schema(pack,['format','version','commands']);
     requireValid(pack.format==='jarvis-community-replies' && pack.version===1);
     requireValid(Array.isArray(pack.commands) && pack.commands.length>0 && pack.commands.length<=12);
-    return compile(pack.commands);
+    return pack.commands;
+  }
+  function withPack(raw){return compile([parsePack(raw)])}
+  function withPacks(files){
+    requireValid(Array.isArray(files)&&files.length>0);
+    requireValid(files.length<=maxPacks,'limit');
+    return compile(Array.from(files,parsePack));
   }
   async function readFile(file){
     requireValid(file && file.size>0);

@@ -4,7 +4,7 @@
 
 - Kurulum gerektirmeyen komut örneğini `node examples/demo.cjs` ile çalıştır.
 - Yeni bir Türkçe ifade için `web/commands.js` içinde tanıma kuralını düzenle. Asıl başlığın harflerini ve aksanlarını koru. Yanlış anlaşılabilecek bir karşı örneği de test et.
-- Bilgi gösteren yanıtlar için [JSON komut paketi](EXTENSIONS.md) oluştur. Komutları Türkçe ve İngilizce dene. Mevcut komutlarla çakışmaları `node checks/extension.cjs dosya.json` ile kontrol et.
+- Bilgi gösteren yanıtlar için [JSON komut paketi](EXTENSIONS.md) oluştur. Komutları Türkçe ve İngilizce dene. Mevcut komutlarla çakışmaları `node checks/extension.cjs examples/workload.json dosya.json` ile kontrol et.
 - Yeni bir kayıt türü eklediğinde onay, iptal, tekrarlı istek, güncel olmayan taslak ve yazma hatası durumlarını sına. Model yanıtlarını komuta dönüştürme.
 - `node --test` çalıştır. Başarılı otomatik testlerin ardından Windows'ta yazılı ve sesli deneme yap.
 - Hata raporu için tarayıcı sürümü, dil, sentetik komut, beklenen ve gözlenen sonuç yeterlidir. Gerçek isim, anahtar, özel kayıt, ekran görüntüsünde kimlik veya özel proje bağlantısı paylaşma.
@@ -17,7 +17,7 @@ Ses girişini değiştirirken ses, sessizlik, izin reddi, geç gelen izin ve ipt
 
 ## English
 
-Use `node examples/demo.cjs` to try the parser. Add command patterns to `web/commands.js` with both a positive and a negative test. Preserve original capitalization and accents. Write read-only replies as a [JSON pack](EXTENSIONS.md#english). Test both languages, conflicting phrases and disabled behavior. Check the pack with `node checks/extension.cjs file.json`. Mutations must support preview, cancellation, explicit confirmation, replay protection and stale state checks. Never run AI output as a command.
+Use `node examples/demo.cjs` to try the parser. Add command patterns to `web/commands.js` with both a positive and a negative test. Preserve original capitalization and accents. Write read-only replies as a [JSON pack](EXTENSIONS.md#english). Test both languages, conflicting phrases and disabled behavior. Check the pack with `node checks/extension.cjs examples/workload.json file.json`. Mutations must support preview, cancellation, explicit confirmation, replay protection and stale state checks. Never run AI output as a command.
 
 Run `node --test` before testing real audio. Report issues with browser version, locale, a synthetic command and expected versus actual outcomes. Never include real credentials or private records.
 
@@ -36,6 +36,7 @@ Run [the offline example](examples/chat.cjs) with `node examples/chat.cjs`. Crea
 - [ ] Follow-up chat keeps the topic, clearing removes it, and task data stays unchanged.
 - [ ] Voice chat waits for an explicit submission. Typing interrupts dictation. A late transcript after closing cannot reach the next session.
 - [ ] Memory remains opt-in. A saved conversation reopens without playback or submission. Open chat and encrypted save can be cleared independently.
+- [ ] Download an example from the builder, preview it with the workload pack and test both languages. Disable one pack and check the other still works. A conflicting update leaves the active set intact.
 - [ ] No personal data, secrets or machine-specific files in the release archive.
 
 ## Otomatik kontroller / Automated checks

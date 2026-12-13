@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="referrer" content="no-referrer">
+<title>Komut oluştur · Jarvis Community</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="builder.css">
+</head>
+<body>
+<header>
+  <div class="brand"><svg width="38" height="38" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="12" fill="currentColor"/><path d="M9 18v5m5.5-11v16M20 8v24m5.5-19v14M31 17v6" stroke="#052922" stroke-width="3" stroke-linecap="round"/></svg><b>Jarvis</b> Community</div>
+  <div class="langs">
+    <button id="tr" lang="tr" aria-label="Türkçe" aria-pressed="true">TR</button>
+    <button id="en" lang="en" aria-label="English" aria-pressed="false">EN</button>
+  </div>
+</header>
+<main>
+  <div class="intro">
+    <div><h1 data-t="title">Komut oluştur</h1><p data-t="lead"></p></div>
+    <span class="offline" data-t="local"></span>
+  </div>
+  <div class="grid">
+    <section class="box editor" aria-labelledby="pack-title">
+      <div class="line"><h2 id="pack-title" data-t="edit"></h2><span class="tag">JSON v1</span></div>
+      <label><span data-t="id"></span><input id="key" value="day-review" maxlength="40" aria-describedby="idHint" autocomplete="off" spellcheck="false"></label>
+      <p class="small" id="idHint" data-t="idHint"></p>
+      <div class="editors">
+        <fieldset lang="tr">
+          <legend>Türkçe</legend>
+          <label>Komut<input id="tr-command" maxlength="80" value="Gün sonu" autocomplete="off"></label>
+          <label>Başlık<input id="tr-title" maxlength="80" value="{done} / {total} tamamlandı" autocomplete="off"></label>
+          <label>Açıklama<textarea id="tr-detail" maxlength="240" rows="3" autocomplete="off">İlerleme %{percent} · {open} açık görev · Zamanı gelen hatırlatıcılar {due}</textarea></label>
+        </fieldset>
+        <fieldset lang="en">
+          <legend>English</legend>
+          <label>Command<input id="en-command" maxlength="80" value="Daily review" autocomplete="off"></label>
+          <label>Title<input id="en-title" maxlength="80" value="{done} / {total} complete" autocomplete="off"></label>
+          <label>Detail<textarea id="en-detail" maxlength="240" rows="3" autocomplete="off">Progress {percent}% · Open tasks {open} · Reminders due {due}</textarea></label>
+        </fieldset>
+      </div>
+      <h3 data-t="insert"></h3>
+      <p class="small" data-t="where"></p>
+      <div id="tokens"></div>
+    </section>
+    <section class="box preview" aria-labelledby="live-title">
+      <div class="line"><h2 id="live-title" data-t="preview"></h2><span class="signal" aria-hidden="true"></span></div>
+      <p data-t="sample" class="small"></p>
+      <div class="counts">
+        <label><span data-t="open"></span><input type="number" min="0" max="5000" value="3" id="open"></label>
+        <label><span data-t="done"></span><input type="number" min="0" max="5000" value="7" id="done"></label>
+        <label><span data-t="due"></span><input type="number" min="0" max="5000" value="2" id="due"></label>
+        <label><span data-t="scheduled"></span><input type="number" min="0" max="5000" value="1" id="scheduled"></label>
+      </div>
+      <div id="results">
+        <div class="reply" lang="tr"><small id="tr-example"></small><strong id="tr-heading"></strong><p id="tr-answer"></p></div>
+        <div class="reply" lang="en"><small id="en-example"></small><strong id="en-heading"></strong><p id="en-answer"></p></div>
+      </div>
+      <p role="status" id="status"></p>
+      <button id="export" disabled><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg><span data-t="download"></span></button>
+      <p class="small after" data-t="after"></p>
+    </section>
+  </div>
+</main>
+<footer><span data-t="privacy"></span><span>v0.13.0</span></footer>
+<script src="commands.js"></script>
+<script src="extensions.js"></script>
+<script src="builder.js"></script>
+</body>
+</html>

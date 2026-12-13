@@ -16,6 +16,7 @@ Türkçe ve İngilizce görev komutlarını tarayıcıda veya Node.js içinde i�
 | Sohbet / Chat | [web/chat.html](web/chat.html) | Bir sunum planını adım adım incele. / Explore a presentation outline offline. |
 | Sesli sohbet / Voice chat | [web/talk.html](web/talk.html) | Söylediğin metni kontrol et, ardından yanıtı dinle. / Review dictation and play a reply. The browser may send audio to a speech provider. |
 | Hafıza / Memory | [web/memory.html](web/memory.html) | Bir örneği şifrele ve F5 ile dene. / Encrypt a sample and reload to restore it. |
+| Komut oluştur / Build a command | [web/builder.html](web/builder.html) | İki dilde komut oluştur, dene ve JSON indir. / Build, preview and download a bilingual JSON pack. |
 | Giriş seviyesi / Input level | `web/level.html` | Sesi cihazda ölçer. / Measures the input locally. |
 | Sesli komut / Speech | `web/voice.html` | Üç komutu sınar. Tarayıcı sesi bir hizmete gönderebilir. / Checks three phrases. The browser may send audio to a speech provider. |
 
@@ -68,9 +69,11 @@ Görev numaraları ve hatırlatma süreleri için 1–99 arasındaki sayıları 
 
 1. Panelin altındaki **Eklentiler** düğmesine bas. **JSON dosyası seç** ile [examples/workload.json](examples/workload.json) dosyasını aç.
 2. Önizlemeyi oku. **Bu sekmede etkinleştir** düğmesine bas ve **İş yüküm** yaz.
-3. Kendi ifadelerini oluşturmak için [geliştirici örneğini](EXTENSIONS.md) dene. Node.js ile örnek paketi kontrol etmek için `node checks/extension.cjs` çalıştır.
+3. **Eklentiler → Komut oluştur** aracını aç. [Dosyayı doğrudan](web/builder.html) veya sunucu çalışıyorsa [yerel araçtan](http://127.0.0.1:48321/builder.html) da açabilirsin. Türkçe ve İngilizce metinleri düzenle. Örnek sayılarla yanıtları dene ve **JSON paketini indir** düğmesine bas.
+4. Yeni dosyayı da aynı panelde onayla. Varsayılan örnekte **Gün sonu** ve **İş yüküm** birlikte çalışır. Hazır ikinci örnek [day-review.json](examples/day-review.json) dosyasındadır.
+5. Aynı kimlikli paketi değiştirmek için önizlemedeki kutuyu işaretleyip **Paketi güncelle** seç. Birini kapatırsan diğerleri çalışmaya devam eder. [Komut paketi rehberi](EXTENSIONS.md) geliştirici araçlarını ve sınırları açıklar.
 
-Komut paketi yalnızca bu sekmede, sayfa yenilenene kadar çalışır. Panel sayısal alanları yerel olarak doldurur. JSON içeriği kod olarak çalıştırılmaz. Görevler ve yedekler eklentiden bağımsızdır.
+Bu sekmede en fazla altı paket birlikte çalışabilir. Sayfayı yenileyince paketler kapanır. Panel sayısal alanları yerel olarak doldurur. JSON içeriği kod olarak çalıştırılmaz. Görevler ve yedekler eklentiden bağımsızdır.
 
 ## Yedekle ve geri yükle
 
@@ -90,7 +93,7 @@ Yedek sadece Community görevlerini ve hatırlatıcılarını içerir. Ses, dil 
 
 ## Üç adımda mikrofon testi
 
-**v0.12.0** sürümünde komut kutusunun üstündeki **Mikrofon testi** düğmesini aç. Mikrofon izni isteğe bağlıdır. Tarayıcı sesi kendi hizmetine gönderebilir. Her adım için düğmeye basıp ekranda vurgulanan cümleyi söyle. Test görevlerini değiştirmez. Başarı durumunda **3/3** görünür. Sorun yaşarsan [hata kodlarına bak](VOICE-CHECK.md).
+**v0.13.0** sürümünde komut kutusunun üstündeki **Mikrofon testi** düğmesini aç. Mikrofon izni isteğe bağlıdır. Tarayıcı sesi kendi hizmetine gönderebilir. Her adım için düğmeye basıp ekranda vurgulanan cümleyi söyle. Test görevlerini değiştirmez. Başarı durumunda **3/3** görünür. Sorun yaşarsan [hata kodlarına bak](VOICE-CHECK.md).
 
 Ayrı deneme için ayıkladığın klasörde [web/voice.html](web/voice.html) dosyasını aç. **Sonuç raporunu incele** bölümünde her adımın kaçıncı denemede geçtiğini ve son hata kodunu görebilirsin. **Raporu indir (.txt)** ile yalnızca bu özeti kaydedersin. Söylediklerin, görevlerin ve cihaz bilgilerin özete eklenmez. Dosyadan izin alamazsan yerel paneli kullan.
 
@@ -210,7 +213,7 @@ If the recognizer supplies conflicting alternatives, Jarvis keeps the draft for 
 
 ### Add a command
 
-Type **Task summary** to see your progress. To add an optional command, open **Extensions → Choose JSON file** and select [examples/workload.json](examples/workload.json). Review the preview, click **Enable in this tab** and type **My workload**. This pack reads only aggregate counts. It disappears on reload. See the [developer guide](EXTENSIONS.md#english) for a standalone Node.js example, the format and the validator.
+Type **Task summary** to see your progress. To add an optional command, open **Extensions → Choose JSON file** and select [examples/workload.json](examples/workload.json). Review the preview, click **Enable in this tab** and type **My workload**. Then open [the command builder](web/builder.html), choose **EN**, edit the bilingual example, and download its JSON. Enable the new file in the same panel and try **Daily review**. Up to six packs can coexist. Replies use counts only. Replacement requires separate approval. Disable packs individually or reload to clear them all. See the [developer guide](EXTENSIONS.md#english) for a standalone Node.js example, the format and the validator.
 
 ### Backup and restore
 

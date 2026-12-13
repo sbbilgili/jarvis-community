@@ -3,6 +3,7 @@
 import assert from 'node:assert/strict';
 import {checkKeyboard,audit} from './keyboard.mjs';
 import {checkChat} from './chat.mjs';
+import {checkPacks} from './packs.mjs';
 import {chromium} from 'playwright-core';
 import {once} from 'node:events';
 import {makeServer} from '../server.mjs';
@@ -408,6 +409,7 @@ try {
     await check(browser, mode, target, width, manifest);
   }
   await checkKeyboard(browser,file,portable);
+  await checkPacks(browser,work,file,manifest);
   await checkChat(browser,work);
   const meter = join(work,'input.html');
   await writeFile(meter,await buildLevel());
