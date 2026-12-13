@@ -89,3 +89,33 @@
   #body .chat-panel:has(.chat-voice) .chat-log{max-height:24vh}
   #body .chat-panel:has(.chat-voice),#body .chat-panel .chat-form{gap:10px}
 }
+
+/* The memory view replaces the conversation while the user reviews a snapshot. */
+.chat-panel .chat-memory,.mem-panel button{border:1px solid #486076;color:#d6edff;font-size:14px;min-height:38px}
+.chat-panel .chat-memory{margin-left:auto;color:#adf6e3;border-color:#3c8275}
+.mem-panel,.mem-content,.mem-field{display:grid;grid-template-columns:minmax(0,1fr);gap:13px}
+.mem-head{display:flex;align-items:center;justify-content:space-between;gap:9px;flex-wrap:wrap}
+.mem-title{font-size:21px;letter-spacing:-.5px;margin:0;line-height:1.25}
+.mem-state{font-weight:650;color:var(--a);font-size:14px}
+.mem-field,#body .mem-field{gap:5px;font-size:14px;color:#e6effe}
+.mem-field input,#body .mem-field input{box-sizing:border-box;width:100%;min-width:0;color:white;font-size:16px;border-radius:10px;padding:11px;background:#08121c;border:1px solid #506c81}
+.mem-choice,#body .mem-choice{display:flex;align-items:center;gap:10px;font-size:14px;color:#e3ebf9;cursor:pointer}
+.mem-choice input,#body .mem-choice input{width:20px;height:20px;flex-shrink:0;accent-color:var(--a);margin:0}
+.mem-heading{font-size:14px}
+.mem-preview{max-height:min(23vh,180px);overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;padding:12px 14px;color:#edf3ff;background:#091421;border:1px solid #34506b;border-radius:12px;font-size:14px}
+.mem-preview .mem-who{display:block;color:#b3d6ff;font-size:12px;margin:10px 0 2px}
+.mem-preview .mem-who:first-child{margin-top:0}
+.mem-preview .mem-question+.mem-who{color:var(--a)}
+.mem-panel .mem-delete,.mem-panel .mem-confirm-delete{border-color:#875861;color:#ffc3c7}
+.mem-panel .mem-confirm-delete{background:#552735}
+.mem-panel .primary,#chatDemo .mem-panel button.primary{background:var(--a);border:0;color:#052922;min-height:44px;font-weight:700}
+.mem-panel button:hover{background:#22354e}
+.mem-panel .primary:hover,#chatDemo .mem-panel button.primary:hover{background:#adfce7}
+.mem-panel .mem-status,#body .mem-status{color:#ffce90}
+.mem-status:empty{display:none}
+@media(max-width:480px){
+  .chat-head:has(.chat-memory) .chat-mode{width:100%}
+  .chat-panel .chat-memory{margin-left:0}
+  .chat-head:has(.chat-memory) button{flex:1 0 auto;padding:6px 9px}
+  .mem-title{font-size:18px}
+}

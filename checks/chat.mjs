@@ -7,6 +7,7 @@ import {pathToFileURL} from 'node:url';
 import {buildChat} from './build-pilot.mjs';
 import {audit} from './keyboard.mjs';
 import {checkTalk,simulateConversation} from './talk.mjs';
+import {checkMemory,panelMemory} from './memory.mjs';
 import {makeServer} from '../server.mjs';
 
 async function practice(browser,work){
@@ -144,6 +145,7 @@ async function simulated(browser){
     await page.click('.chat-reset');
     assert.ok(await include.isHidden());
     await send('Son soru');
+    await panelMemory(page,calls,answer);
     await page.click('.chat-mic');
     await page.click('.chat-allow');
     await page.keyboard.press('Escape');
@@ -153,7 +155,7 @@ async function simulated(browser){
     assert.ok(await include.isHidden());
     assert.equal(await page.locator('.chat-message').count(),0);
     await page.click('#close');
-    assert.equal(calls.length,4);
+    assert.equal(calls.length,6);
     assert.ok(calls.every(c=>c.store===false&&!c.tools));
     assert.ok(!JSON.stringify(calls).includes('Prova'));
     assert.equal(await stored(),before);
@@ -167,4 +169,5 @@ export async function checkChat(browser,work){
   await practice(browser,work);
   await simulated(browser);
   await checkTalk(browser,work);
+  await checkMemory(browser,work);
 }

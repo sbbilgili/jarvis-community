@@ -28,7 +28,7 @@ Hazır cümleyi değiştirebilirsin. Yanlış komutta **Örneği getir** seçene
 
 ### Tek dosya oluşturma
 
-Kaynak klasöründe Node.js 20 veya üstüyle `node checks/build-pilot.mjs` çalıştır. `dist` klasörüne yazılan Deneme HTML dosyası tek başına çalışır. Aynı komut dört ayrı sayfa daha üretir. **SesliSohbet** düzenlenebilir dikte ve sesli yanıt denemesidir. Tarayıcı sesi tanıma hizmetine gönderebilir. **Sohbet** çevrimdışı bir sunum planı örneği sunar. **Mikrofon** cihazdaki ses düzeyini ölçer. **SesTesti** konuşma tanımayı dener ve tarayıcı sesi bir tanıma hizmetine gönderebilir. Bu işlem paket kurulumu veya sunucu gerektirmez.
+Kaynak klasöründe Node.js 20 veya üstüyle `node checks/build-pilot.mjs` çalıştır. `dist` klasörüne yazılan Deneme HTML dosyası tek başına çalışır. Aynı komut beş ayrı sayfa daha üretir. **Hafiza** isteğe bağlı şifreli kaydı denemeni sağlar. **SesliSohbet** düzenlenebilir dikte ve sesli yanıt denemesidir. Tarayıcı sesi tanıma hizmetine gönderebilir. **Sohbet** çevrimdışı bir sunum planı örneği sunar. **Mikrofon** cihazdaki ses düzeyini ölçer. **SesTesti** konuşma tanımayı dener ve tarayıcı sesi bir tanıma hizmetine gönderebilir. Bu işlem paket kurulumu veya sunucu gerektirmez.
 
 ## English
 
@@ -47,4 +47,4 @@ If you get stuck, choose **Prepare feedback** before refreshing. Select a topic,
 
 To report a reproducible issue, check [existing issues](https://github.com/sbbilgili/jarvis-community/issues) first. Summarize the steps and expected and actual results. Issues are public. Never share personal data, task backups or recordings.
 
-Run `node checks/build-pilot.mjs` with Node 20+ to produce a self-contained, offline HTML file in `dist`. The same build generates four more pages. **SesliSohbet** supports editable dictation and local readout. The browser may send audio to a speech service. **Sohbet** demonstrates follow-up questions with an offline presentation template. **Mikrofon** measures input locally. **SesTesti** checks speech recognition and the browser may send audio to a provider.
+Run `node checks/build-pilot.mjs` with Node 20+ to produce a self-contained, offline HTML file in `dist`. The same build generates five more pages. **Hafiza** exercises optional encrypted saves. **SesliSohbet** supports editable dictation and local readout. The browser may send audio to a speech service. **Sohbet** demonstrates follow-up questions with an offline presentation template. **Mikrofon** measures input locally. **SesTesti** checks speech recognition and the browser may send audio to a provider.
