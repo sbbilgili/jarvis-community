@@ -2,12 +2,25 @@
 'use strict';
 const C=globalThis.JarvisCommands;
 const $=id=>document.getElementById(id);
-const packs=globalThis.JarvisPackStore.open({
+const session=globalThis.JarvisProfiles.open({
+  getItem:key=>sessionStorage.getItem(key),setItem:(key,value)=>sessionStorage.setItem(key,value)
+},{
   getItem:key=>localStorage.getItem(key),setItem:(key,value)=>localStorage.setItem(key,value),
   removeItem:key=>localStorage.removeItem(key)
 });
+const db=session.storage;
+const packs=globalThis.JarvisPackStore.open(db);
 let disposePack=null;
 const words={
+  profiles:['Profiller','Profiles'],personal:['Kişisel','Personal'],work:['İş','Work'],
+  viewer:['Salt okunur','Read only'],editor:['Düzenleme','Edit'],
+  localProfile:['Bu sekmede','This tab'],profileProblem:['Profil seçimini kontrol et.','Check your profile selection.'],
+  readonly:['Salt okunur modda değişiklik yapılamaz. Profillerden düzenlemeye geçebilirsin.',
+    'Read-only mode prevents changes. Switch to editing in Profiles.'],
+  viewerHint:['Örn. Görev özeti','Try “Task summary”'],
+  viewerNotice:['Değişiklikler kapalı','Changes disabled'],
+  finishText:['Önce komut kutusundaki metni gönder veya temizle.','Send or clear the current input first.'],
+  otherProfile:['Yedek farklı bir profile ait. Hedef profilini kontrol et.','Backup belongs to another profile. Check the destination.'],
   skipInput:['Komut kutusuna geç','Skip to command'],
   skipTasks:['Görevlere geç','Skip to tasks'],
   skipReminders:['Hatırlatıcılara geç','Skip to reminders'],
@@ -56,7 +69,7 @@ const words={
   formTitle:['Görev adı','Task name'], min:['dakika','minutes'], sec:['saniye','seconds'], hour:['saat','hours'], after:['Ne kadar sonra?','After'],
   text:['Hatırlatma metni','Reminder text'], rename:['Görevi yeniden adlandır','Rename task'],
   done:['Görevi tamamla','Complete task'],reopen:['Görevi yeniden aç','Reopen task'], remove:['Görevi sil','Delete task'],
-  clear:['Tüm görev ve hatırlatıcıları sil','Delete all tasks and reminders'],clearNote:['Bu tarayıcıdaki Community listesi silinecek. Geri alınamaz.','This will permanently clear the Community list in this browser.'],
+  clear:['Tüm görev ve hatırlatıcıları sil','Delete all tasks and reminders'],clearNote:['Seçili profilin görevleri ve hatırlatıcıları silinecek. Geri alınamaz.','This permanently clears tasks and reminders in the selected profile.'],
   remind:['Hatırlatıcı kur','Set reminder'], dismiss:['Hatırlatıcıyı kaldır','Dismiss reminder'], empty:['Liste boş','List is empty'],
   saved:['Kaydedildi ve doğrulandı','Saved and verified'],tempSaved:['Bu oturumda uygulandı','Applied in this session'],
   cancelled:['İşlem iptal edildi','Change cancelled'], unchanged:['Liste değişmedi.','List unchanged.'],
@@ -102,13 +115,13 @@ function button(s,fn,cls='',symbol='') {
 }
 function read() {
   if(!persistent) return tabOnly;
-  const raw=localStorage.getItem(localKey);
+  const raw=db.getItem(localKey);
   if(raw===null)return C.initial();
   const state=JSON.parse(raw);
   if(!C.valid(state))throw Error('invalid');
   return state;
 }
-try { localStorage.getItem(localKey); lang=localStorage.getItem('jarvis.community.lang')==='en'?'en':'tr'; }
+try { db.getItem(localKey); lang=db.getItem('jarvis.community.lang')==='en'?'en':'tr'; }
 catch {persistent=false}
 try {data=read()} catch {invalid=true}
 const say=text=>{
@@ -137,20 +150,43 @@ function packStatus(){
   el.setAttribute('data-attention',String(!!packs.problem));
   label(el,t('packs')+' · '+(packs.problem?t('packAlert'):count+' / '+packs.current.maxPacks));
 }
+function deny(operation){
+  if(session.can(operation))return false;
+  message(t('profiles'),t(session.can('read')?'readonly':'profileProblem'),false);
+  return true;
+}
+function drawProfile(){
+  const view=!session.can('edit');
+  $('profileName').textContent=t(session.id||'profiles');
+  $('profileMode').textContent=session.mode?t(session.mode):'!';
+  $('profiles').setAttribute('data-view',String(view));
+  label($('profiles'),[t('profiles'),$('profileName').textContent,$('profileMode').textContent].join(' · '));
+  $('profileNote').textContent=t(session.problem?'profileProblem':view?'viewerNotice':'localProfile');
+  for(const id of ['addTask','taskQuick','addReminder','reminderQuick','confirm','backups','extensions'])$(id).disabled=view;
+  if(view){
+    $('ask').disabled=true;
+    // In read-only mode every row control is disabled. Keep the lists keyboard-scrollable.
+    for(const [id,title] of [['tasks','taskTitle'],['reminders','reminderTitle']]){
+      $(id).tabIndex=0;
+      $(id).setAttribute('role','region');
+      $(id).setAttribute('aria-labelledby',title);
+    }
+  }
+}
 function drawText(){
   document.documentElement.lang=lang;
   document.querySelectorAll('[data-t]').forEach(el=>el.textContent=t(el.dataset.t));
   ['tr','en'].forEach(k=>$(k).setAttribute('aria-pressed',String(k===lang)));
   for(const [id,key] of Object.entries({help:'help',sound:'sound',microphone:'mic',close:'close',send:'send',addTask:'add',addReminder:'newReminder',text:'commandLabel'})) label($(id),t(key));
-  packStatus();
-  $('text').placeholder=t('type');$('privacy').textContent=t(invalid?'invalid':persistent?'privacy':'volatile');
+  packStatus();drawProfile();
+  $('text').placeholder=t(session.can('edit')?'type':'viewerHint');$('privacy').textContent=t(invalid?'invalid':persistent?'privacy':'volatile');
   $('sound').setAttribute('aria-pressed',String(voice));$('sound').replaceChildren(icon(voice?'on':'off'));
 }
 function changeLanguage(next) {
   if (lang===next) return;
   if(active)endVoice();
   window.speechSynthesis?.cancel();voice=false;lang=next;
-  try{localStorage.setItem('jarvis.community.lang',lang)}catch{}
+  try{if(session.can('edit'))db.setItem('jarvis.community.lang',lang)}catch{}
   drawText();render();
   if(draft)showDraft();else if(invalid)error('invalid');else home();
 }
@@ -159,6 +195,7 @@ function countText(){
   return tr()?completed+' / '+data.tasks.length+' tamamlandı':completed+' of '+data.tasks.length+' complete';
 }
 function render(){
+  const editable=session.can('edit');
   const completed=data.tasks.filter(task=>task.done).length;
   const pct=data.tasks.length?Math.round(100*completed/data.tasks.length):0;
   $('progressText').textContent=countText();$('progress').value=pct;
@@ -166,7 +203,8 @@ function render(){
   const focusedRow=focusedItem('task-');
   $('tasks').replaceChildren();
   if(!data.tasks.length) {
-    $('tasks').append(node('p','empty',t('noTasks')),button((tr()?'Örnek · ':'Try · ')+t('addExample'),
+    $('tasks').append(node('p','empty',t('noTasks')));
+    if(editable)$('tasks').append(button((tr()?'Örnek · ':'Try · ')+t('addExample'),
       ()=>begin({kind:'add',title:t('addExample')}),'small'));
   }
   for (const task of data.tasks) {
@@ -183,6 +221,7 @@ function render(){
     rename.setAttribute('aria-haspopup','dialog');
     const remove=button(name('remove'),()=>begin({kind:'remove',id:task.id}),'icon','close');
     remove.id='task-'+task.id+'-remove';
+    if(!editable)toggle.disabled=rename.disabled=remove.disabled=true;
     row.append(toggle,title,rename,remove);
     $('tasks').append(row);
   }
@@ -196,11 +235,13 @@ function focusedItem(prefix){
 function duration(n){return n%3600===0?n/3600+' '+t('hour'):n%60===0?n/60+' '+t('min'):n+' '+t('sec')}
 const notified=new Set();
 function renderAlarms() {
+  const editable=session.can('edit');
   const now=Date.now();
   const focusedRow=focusedItem('reminder-');
   $('reminders').replaceChildren();
   if(!data.reminders.length) {
-    $('reminders').append(node('p','empty',t('noRem')),button(tr()?'10 sn sonra mola ver':'Take a break in 10 s',
+    $('reminders').append(node('p','empty',t('noRem')));
+    if(editable)$('reminders').append(button(tr()?'10 sn sonra mola ver':'Take a break in 10 s',
       ()=>begin({kind:'remind',title:t('remExample'),seconds:10}),'small'));
   }
   for(const r of [...data.reminders].sort((a,b)=>a.at-b.at)) {
@@ -210,6 +251,7 @@ function renderAlarms() {
     item.prepend(node('small','',due?t('due')+' · '+dt:dt));
     const dismiss=button(t('dismiss')+' #'+r.id+' · '+r.title,()=>begin({kind:'dismiss',id:r.id}),'icon','close');
     dismiss.id='reminder-'+r.id+'-dismiss';
+    dismiss.disabled=!editable;
     row.append(icon('bell'),item,dismiss);
     $('reminders').append(row);
     if(due && !notified.has(r.id) && !draft && !active && !$('dialog').open) {
@@ -242,6 +284,7 @@ function returnFromReview(){
 function begin(cmd){
   if(active)endVoice();
   if(block())return;
+  if(deny('edit'))return;
   const d=C.preview(data,cmd);
   if(d.kind==='error')return error(d.code);
   const origin=document.activeElement?.id;
@@ -257,13 +300,15 @@ function cancel(){
   returnFromReview();
 }
 function writeVerified(state){
+  if(!session.can('edit'))throw Error('readonly');
   const json=JSON.stringify(state);
-  if(persistent)localStorage.setItem(localKey,json);else tabOnly=state;
+  if(persistent)db.setItem(localKey,json);else tabOnly=state;
   const check=read();
   if(JSON.stringify(check)!==json)throw Error('storage');
   return check;
 }
 function confirm(){
+  if(deny('edit'))return;
   if(!draft)return error('nothing');
   const d=draft;draft=null;
   try {
@@ -281,10 +326,13 @@ function checkPacks(){
   packStatus();
   if(!draft&&!invalid&&!$('dialog').open)message(t('packs'),t('packChanged'),false);
 }
-window.addEventListener('pageshow',checkPacks);
+window.addEventListener('pageshow',()=>{
+  if(!session.problem&&!session.current()){location.reload();return}
+  checkPacks();
+});
 window.addEventListener('storage',ev=>{
-  if(ev.key===globalThis.JarvisPackStore.key||ev.key===null)checkPacks();
-  if(!persistent || (ev.key!==localKey && ev.key!==null))return;
+  if(ev.key===db.keyFor(globalThis.JarvisPackStore.key)||ev.key===null)checkPacks();
+  if(!persistent || (ev.key!==db.keyFor(localKey) && ev.key!==null))return;
   if(active)endVoice();
   const onReview=['cancel','confirm'].includes(document.activeElement?.id);
   const pending=!!draft;draft=null;
@@ -300,6 +348,7 @@ function replyCounts(){
   return {lang,done,open:data.tasks.length-done,due,scheduled:data.reminders.length-due};
 }
 function run(value){
+  if(deny('read'))return;
   const command=C.parse(value);
   if(command.kind==='confirm')return confirm();
   if(command.kind==='cancel')return cancel();
@@ -335,6 +384,7 @@ function leaveDialog(){
 }
 function close(){leaveDialog();$('dialog').close()}
 function backups(){
+  if(deny('backup'))return;
   if(active)endVoice();
   if(block())return;
   window.speechSynthesis?.cancel();
@@ -364,7 +414,7 @@ function backups(){
       tasks+' task'+(tasks===1?'':'s')+' · '+reminders+' reminder'+(reminders===1?'':'s');
   }
   function refreshStats(){
-    stats.textContent=t('currentList')+' · '+counts(data.tasks.length,data.reminders.length);
+    stats.textContent=t(session.id)+' · '+counts(data.tasks.length,data.reminders.length);
   }
   function visible(){return $('dialog').open && body.contains(panel)}
   // Closing, changing the chosen file, or editing in another tab cancels a pending read.
@@ -377,10 +427,10 @@ function backups(){
     if(!visible())return;
     reset();
     try {
-      const now=Date.now(),raw=B.encode(read(),now);
+      const now=Date.now(),raw=B.encode(read(),now,session.id);
       const url=URL.createObjectURL(new Blob([raw],{type:'application/json'}));
       const link=node('a');
-      link.href=url;link.download='Jarvis-Community-Yedek-'+new Date(now).toISOString().replace(/[:.]/g,'-')+'.json';
+      link.href=url;link.download='Jarvis-Community-Yedek-'+session.id+'-'+new Date(now).toISOString().replace(/[:.]/g,'-')+'.json';
       link.hidden=true;panel.append(link);
       try{link.click()}finally{link.remove();setTimeout(()=>URL.revokeObjectURL(url),30000)}
       notice.textContent=t('downloadStarted');
@@ -397,7 +447,7 @@ function backups(){
       const raw=await B.readFile(source);
       if(!visible()||sequence!==seq)return;
       if(JSON.stringify(before)!==JSON.stringify(read()))return reset(t('stale'));
-      plan=B.preview(before,raw);
+      plan=B.preview(before,raw,session.id);
       const {tasks,reminders,skipped}=plan.counts;
       const date=new Date(plan.createdAt).toLocaleString(locale());
       if(!tasks && !reminders) {
@@ -425,7 +475,7 @@ function backups(){
       actions.hidden=false;approve.disabled=false;
       cancel.focus();
     } catch(e){
-      if(visible() && sequence===seq)reset(t(e.message==='large'?'tooLarge':'badBackup'));
+      if(visible() && sequence===seq)reset(t(e.message==='profile'?'otherProfile':e.message==='large'?'tooLarge':'badBackup'));
     }
   };
   function merge(){
@@ -451,6 +501,7 @@ function backups(){
 $('backups').onclick=backups;
 
 function openExtensions(){
+  if(deny('extensions'))return;
   if(active)endVoice();
   if(block())return;
   const body=dialog(t('packs'));
@@ -458,7 +509,7 @@ function openExtensions(){
   const dispose=window.JarvisExtensionPanel({
     body,lang,node,button,store:packs,getCounts:replyCounts,visible,
     activate(plan,{id,kind}){
-      if(!visible()||draft||invalid)return;
+      if(!visible()||draft||invalid||!session.can('extensions'))return;
       plan.commit();
       close();packStatus();
       const item=packs.items.find(x=>x.id===id);
@@ -489,9 +540,9 @@ function help() {
     const b=button(phrase,()=>{close();$('text').value=phrase;$('text').focus()},'sample pack-example');
     b.append(icon('send'));body.append(b);
   }
-  if(!draft)body.append(button(t('packs'),()=>{close();openExtensions()},'link'));
+  if(!draft&&session.can('extensions'))body.append(button(t('packs'),()=>{close();openExtensions()},'link'));
   body.append(node('p','hint',t('helpEnd')));
-  if(data.tasks.length || data.reminders.length)body.append(button(t('clear'),()=>{close();begin({kind:'clear'})},'danger'));
+  if(session.can('edit')&&(data.tasks.length || data.reminders.length))body.append(button(t('clear'),()=>{close();begin({kind:'clear'})},'danger'));
 }
 function field(form,name,control){
   const l=node('label','',name);l.append(control);form.append(l);
@@ -502,6 +553,7 @@ function submit(form,s,fn) {
   form.onsubmit=e=>{e.preventDefault();fn()};
 }
 function edit(kind,task){
+  if(deny('edit'))return;
   if(block())return;
   const body=dialog(t(kind)),form=node('form'),input=node('input');
   input.required=true;input.maxLength=100;input.autocomplete='off';input.value=task?.title||'';
@@ -535,13 +587,14 @@ async function askOpenAI(payload,signal){
   }
 }
 function ask(){
+  if(deny('chat'))return;
   if(block()||$('dialog').open)return;
   const body=dialog(t('ask'));
   window.speechSynthesis?.cancel();
   if(!ai)body.append(node('p','',t('aiIntro')));
   chatWindow=globalThis.JarvisChatPanel.mount(body,{
     language:lang,respond:ai?askOpenAI:null,voice:globalThis.JarvisChatVoice,autoRead:voice,
-    memory:globalThis.JarvisMemoryPanel
+    memory:{mount:(root,options)=>globalThis.JarvisMemoryPanel.mount(root,{...options,storage:db})}
   });
   chatWindow.input.focus();
 }
@@ -615,6 +668,19 @@ function stopListening(){
   check?.stop();
   chatWindow?.stopAudio();
 }
+function openProfiles(){
+  if($('dialog').open)return;
+  if(active)endVoice();
+  if(draft){block();return}
+  if($('text').value.trim()){message(t('profiles'),t('finishText'),false);$('text').focus();return}
+  window.speechSynthesis?.cancel();
+  const body=dialog(t('profiles'));
+  globalThis.JarvisProfilePanel({body,session,lang,node,button,close,
+    temporary:!persistent&&(data.tasks.length>0||data.reminders.length>0),
+    trialCount:packs.items.filter(x=>!x.saved).length,
+    visible:panel=>$('dialog').open&&body.contains(panel)});
+}
+$('profiles').onclick=openProfiles;
 $('voiceCheck').onclick=voiceCheck;
 $('dialog').oncancel=leaveDialog;
 $('dialog').onclose=()=>{if(!$('dialog').open)leaveDialog()};
@@ -643,14 +709,16 @@ document.addEventListener('keydown',e=>{
   if(e.key!=='Escape' || e.repeat)return;
   if(active)endVoice();else if(draft)cancel();
 });
-if(isServer){
+if(isServer&&session.can('chat')){
   $('ask').disabled=true;
   fetch('/api/status',{signal:AbortSignal.timeout(5000)})
     .then(r=>r.json()).then(s=>{ai=s.ai===true}).catch(()=>{})
     .finally(()=>{$('ask').disabled=false});
 }
 window.speechSynthesis?.getVoices();
-drawText();home();render();if(invalid)error('invalid');
+drawText();home();render();
+if(session.problem)message(t('profiles'),t('profileProblem'),false);
+else if(invalid)error('invalid');
 
 // Generative waveform. The shape indicates listening state, not microphone amplitude.
 const canvas=document.querySelector('canvas'),ctx=canvas.getContext('2d');

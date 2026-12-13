@@ -4,7 +4,7 @@
   else root.JarvisBackup = build(root.JarvisCommands);
 })(globalThis, C => {
   'use strict';
-  const format='jarvis-community-backup', version=1;
+  const format='jarvis-community-backup';
   const maxBytes=2*1024*1024, maxItems=5000;
   function assert(ok,reason='invalid') { if(!ok)throw Error(reason); }
   function shape(obj,keys) {
@@ -15,11 +15,13 @@
     assert(typeof text==='string');
     assert(text.length<=maxBytes && new TextEncoder().encode(text).length<=maxBytes,'large');
   }
-  function encode(state,now=Date.now()) {
+  function encode(state,now=Date.now(),profile='personal') {
+    assert(profile==='personal'||profile==='work','profile');
+    const header=profile==='work'?{version:2,profile}:{version:1};
     assert(C.valid(state));
     assert(state.tasks.length+state.reminders.length<=maxItems,'large');
     const text=JSON.stringify({
-      format,version,createdAt:new Date(now).toISOString(),
+      format,...header,createdAt:new Date(now).toISOString(),
       tasks:state.tasks.map(({title,done})=>({title,done})),
       reminders:state.reminders.map(({title,at})=>({title,at}))
     },null,2);
@@ -34,12 +36,16 @@
       return new TextDecoder('utf-8',{fatal:true}).decode(buffer);
     } catch { throw Error('invalid'); }
   }
-  function decode(text) {
+  function decode(text,profile) {
     size(text);
     let obj;
     try {obj=JSON.parse(text)} catch {throw Error('invalid')}
-    assert(shape(obj,['format','version','createdAt','tasks','reminders']));
-    assert(obj.format===format && obj.version===version);
+    const fields=['format','version','createdAt','tasks','reminders'];
+    const work=obj?.version===2;
+    if(work)fields.push('profile');
+    assert(shape(obj,fields)&&obj.format===format);
+    assert(work?obj.profile==='work':obj.version===1);
+    assert(profile===(work?'work':'personal'),'profile');
     assert(typeof obj.createdAt==='string' && Number.isFinite(Date.parse(obj.createdAt)) &&
       new Date(obj.createdAt).toISOString()===obj.createdAt);
     assert(Array.isArray(obj.tasks) && Array.isArray(obj.reminders));
@@ -53,9 +59,9 @@
     assert(C.valid(temp));
     return obj;
   }
-  function preview(current,text) {
+  function preview(current,text,profile='personal') {
     assert(C.valid(current));
-    const base=JSON.stringify(current), src=decode(text);
+    const base=JSON.stringify(current), src=decode(text,profile);
     const titles=new Set(current.tasks.map(t=>C.titleKey(t.title)));
     const tasks=src.tasks.filter(t=>{
       const key=C.titleKey(t.title);

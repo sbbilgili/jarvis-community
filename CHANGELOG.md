@@ -1,5 +1,12 @@
 # Sürüm notları / Changelog
 
+## 0.15.0
+
+- Kişisel ve İş profilleri aynı tarayıcıda ayrı görev, hatırlatıcı, eklenti ve sohbet kayıtları kullanır. Mevcut kayıtlar ve eski yedekler Kişisel profilinde açılır.
+- Sekmenin profilini ve kullanım modunu üst çubuktan seç. Salt okunur modda görevleri ve özetleri inceleyebilirsin. Düzenlemeye herkes geri dönebilir. Bu yerel özellik ayrı kullanıcı hesapları sağlamaz.
+- Added local Personal and Work profiles with independent saved data. The current tab remembers its selection on reload. Read-only mode prevents accidental changes in the panel. Anyone using this browser can return to editing.
+- Preserved personal backup v1 and added work backup v2. A profile mismatch stops import before preview. Added coverage for separate tabs, edit guards, backup compatibility and encrypted memory.
+
 ## 0.14.0
 
 - **Bu tarayıcıda sakla** seçeneğiyle bir paketi kaydet. Kayıtlı bir paketi kapatıp sonra yeniden açabilir veya silmeden önce hangi paketi seçtiğini kontrol edebilirsin. İlk açılışta kayıt seçeneği kapalıdır.

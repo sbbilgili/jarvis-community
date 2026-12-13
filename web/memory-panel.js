@@ -7,7 +7,7 @@
     if(tag==='button')el.type='button';
     return el;
   }
-  function mount(root,{language,mode,turns,hasDraft,exit}){
+  function mount(root,{language,mode,turns,hasDraft,exit,storage}){
     const t=(tr,en)=>language==='tr'?tr:en;
     const cancel=new AbortController();
     const signal=cancel.signal;
@@ -140,7 +140,7 @@
     back.focus();
     try{
       memory=globalThis.JarvisChatMemory.create({language,mode,crypto:globalThis.crypto,
-        storage:globalThis.localStorage,locks:globalThis.navigator?.locks});
+        storage:storage??globalThis.localStorage,locks:globalThis.navigator?.locks});
       expected=memory.inspect();
       const exists=expected!==null;
       const kind=mode==='live'?'OpenAI':mode==='sample'?t('Deneme','Practice page'):t('Yerel örnek','Local example');
