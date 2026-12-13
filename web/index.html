@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#090f17">
+  <title>Jarvis Community • BilgiliMedia</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="app.css">
+</head>
+<body>
+<svg class="defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+<defs>
+ <symbol id="i-wave" viewBox="0 0 24 24"><path d="M2 10v4m5-8v12M12 2v20m5-15v10m5-8v6"/></symbol>
+ <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4 4 10-10"/></symbol>
+ <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2m-7 9v3"/></symbol>
+ <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12m0-12L6 18"/></symbol>
+ <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></symbol>
+ <symbol id="i-send" viewBox="0 0 24 24"><path d="M12 20V4m-7 7 7-7 7 7"/></symbol>
+ <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+ <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 10a6 6 0 1 1 12 0c0 5 2 5 2 7H4c0-2 2-2 2-7M10 20q2 3 4 0M12 2v2"/></symbol>
+ <symbol id="i-tasks" viewBox="0 0 24 24"><path d="m3 6 2 2 4-4m-6 9 2 2 4-4m3-5h9m-9 7h9M3 20h18"/></symbol>
+ <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 4 2c-1.5 1-1.5 2-1.5 2.5M12 17v.05"/></symbol>
+ <symbol id="i-off" viewBox="0 0 24 24"><path d="M11 4 6 9H3v6h3l5 5zM16 9l6 6m0-6-6 6"/></symbol>
+ <symbol id="i-on" viewBox="0 0 24 24"><path d="M11 4 6 9H3v6h3l5 5zM15 8q4 4 0 8m3-11q7 7 0 14"/></symbol>
+ <symbol id="i-edit" viewBox="0 0 24 24"><path d="m4 16 12-12q1-1 2 0l2 2q1 1 0 2L8 20l-5 1zM14 6l4 4"/></symbol>
+ <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 1 1 8 0v3m-4 5v2"/></symbol>
+ <symbol id="i-star" viewBox="0 0 24 24"><path d="M10 4q1 8 8 9-7 1-8 9-1-8-8-9 7-1 8-9zm9-3v6m-3-3h6"/></symbol>
+</defs>
+</svg>
+<div class="shell">
+<header>
+  <div class="brand"><b><svg><use href="#i-wave"/></svg></b>Jarvis <span>Community</span></div>
+  <nav><button id="sound" class="icon"><svg><use href="#i-off"/></svg></button>
+  <div class="lang"><button id="tr" lang="tr">TR</button><button id="en" lang="en">EN</button></div>
+  <button id="help" class="icon" aria-haspopup="dialog"><svg><use href="#i-help"/></svg></button></nav>
+</header>
+<main>
+<section class="console box">
+  <div class="topline"><span class="status"><i></i><span id="mode"></span></span><button class="small" id="ask"><svg><use href="#i-star"/></svg><span data-t="ask"></span></button></div>
+  <div class="sphere">
+    <canvas width="780" height="590" aria-hidden="true"></canvas>
+    <button id="microphone"><svg><use href="#i-mic"/></svg></button>
+  </div>
+  <div id="answer" role="status" aria-live="polite"><h1 id="headline"></h1><p id="info"></p></div>
+  <div id="draft" hidden><button id="cancel" data-t="cancel"></button><button id="confirm" class="primary" data-t="confirm"></button></div>
+  <div class="bottom">
+    <div id="suggestions">
+      <button class="small" id="clock"><svg><use href="#i-clock"/></svg><span data-t="time"></span></button>
+      <button class="small" id="list"><svg><use href="#i-tasks"/></svg><span data-t="list"></span></button>
+      <button class="small" id="examples" data-t="commands"></button>
+    </div>
+    <form id="command"><input id="text" maxlength="300" autocomplete="off" required><button type="submit" id="send" class="primary icon"><svg><use href="#i-send"/></svg></button></form>
+  </div>
+</section>
+<aside>
+  <div class="box board">
+    <div class="sectionhead"><svg><use href="#i-tasks"/></svg><h2 data-t="tasks"></h2><button class="icon new" id="addTask"><svg><use href="#i-plus"/></svg></button></div>
+    <div class="counts"><span id="progressText"></span><span id="percentage"></span></div>
+    <progress id="progress" max="100" value="0"></progress>
+    <div class="items" id="tasks"></div>
+    <button class="link" id="taskQuick"><svg><use href="#i-plus"/></svg><span data-t="add"></span></button>
+  </div>
+  <div class="box board reminder">
+    <div class="sectionhead"><svg><use href="#i-bell"/></svg><h2 data-t="reminders"></h2><button class="icon new" id="addReminder"><svg><use href="#i-plus"/></svg></button></div>
+    <div class="items" id="reminders"></div>
+    <button class="link" id="reminderQuick"><svg><use href="#i-plus"/></svg><span data-t="newReminder"></span></button>
+    <div class="note" data-t="remNote"></div>
+  </div>
+</aside>
+</main>
+<footer><span><svg><use href="#i-lock"/></svg><span id="privacy"></span></span><span>BilgiliMedia <em>·</em> v0.1.1</span></footer>
+</div>
+<dialog id="dialog" aria-labelledby="dlgTitle"><div class="sectionhead"><h2 id="dlgTitle"></h2><button class="icon" id="close"><svg><use href="#i-close"/></svg></button></div><div id="body"></div></dialog>
+<script src="commands.js"></script>
+<script src="extensions.js"></script>
+<script src="app.js"></script>
+</body></html>

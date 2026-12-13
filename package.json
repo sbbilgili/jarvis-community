@@ -1,0 +1,15 @@
+{
+  "name": "jarvis-community",
+  "version": "0.1.1",
+  "private": true,
+  "description": "Parse Turkish and English task commands locally. Preview each change before confirming it.",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node server.mjs --open",
+    "test": "node --test"
+  },
+  "license": "MIT",
+  "main": "web/commands.js"
+}

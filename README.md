@@ -1,2 +1,89 @@
-# jarvis-community
-Turkish and English task commands with local processing and explicit confirmation
+# Jarvis Community
+
+**Türkçe** · [English](#english) · [MIT](LICENSE) · [Değişiklikler / Changes](CHANGELOG.md)
+
+Türkçe ve İngilizce görev komutlarını tarayıcıda veya Node.js içinde işle. “Görev 2’nin adını Sunum olarak değiştir” komutuyla önce bir taslak oluşur. Kullanıcı onayladığında kayıt güncellenir. Başka bir değişiklik yapıldıysa eski taslak reddedilir.
+
+**Jarvis Community** includes a reusable Turkish and English command parser, a two-step task editor and a local web panel. No package installation or API key is required for text commands. Voice and AI are optional.
+
+[Komutları dene / Try the parser](#geliştirici-örneği) · [Katkı rehberi / Contributing](CONTRIBUTING.md) · [Ses testi / Voice test](VOICE-CHECK.md)
+
+## Windows’ta başla
+
+1. GitHub’da **Code → Download ZIP** ile indir. ZIP dosyasına sağ tıkla ve **Tümünü ayıkla** seçeneğini kullan. Yeni bir klasör seç.
+2. **BASLAT.cmd** dosyasını aç. Node.js 20 veya üstü bulunuyorsa yerel sunucu başlar. Ek paket kurulmaz. Pencereyi açık tut.
+3. Panel otomatik açılmazsa [http://127.0.0.1:48321/](http://127.0.0.1:48321/) adresini aç. İstersen komut satırında bu klasörden `node server.mjs` çalıştır. Bitince bu terminalde Ctrl+C kullan.
+4. Node.js yoksa başlatıcı `web/index.html` dosyasını açar. Dosya modunda yapay zekâ etkinleştirilemez. Mikrofon ve kalıcı kayıt desteği tarayıcıya bağlıdır. Dosya modu ile yerel sunucunun listeleri ayrıdır.
+5. Görev kutusuna **Görev ekle sunum hazırla** yaz. Önizlemede başlığı kontrol edip **Onayla** düğmesine bas. F5 sonrasında görev kalmalı. Aynı tarayıcı profili ve adresini kullan.
+6. Testleri çalıştırmak için **TEST.cmd** dosyasını aç veya `node --test` çalıştır. Bu adım için Node.js gerekir.
+
+Yeni bir listede aşağıdaki örnekler çalışır. Listendeki görev numarasını kullan. Silme ve yeniden ekleme numaraları değiştirebilir.
+
+| Türkçe komut | English command |
+| --- | --- |
+| Görev ekle sunum hazırla | Add task prepare slides |
+| Onaylıyorum | Confirm |
+| İptal et | Cancel |
+| Görevlerimi göster | List my tasks |
+| Görev 1 adını Sunum provası olarak değiştir | Rename task 1 to Rehearsal |
+| 1. görevi tamamla | Complete task 1 |
+| 1. görevi yeniden aç | Reopen task 1 |
+| Görev 1 sil | Delete task 1 |
+| Kaç görevim kaldı? | How many tasks are left? |
+| 10 saniye sonra mola ver | Remind me in 10 seconds to take a break |
+| Saat kaç? | What time is it? |
+
+## Ses ve kayıtlar
+
+- TR veya EN seçip mikrofona bas. Açıklamayı oku, istersen izin ver. Her basış bir komut içindir. Yeniden basmak dinlemeyi durdurur. Arka planda sürekli dinleme yoktur.
+- Bazı tarayıcılar ses tanıma için sesi kendi hizmetlerine gönderebilir. [Tarayıcı davranışı](https://developer.mozilla.org/en-US/docs/Web/API/SpeechRecognition). Özel konuşmaları kullanma. Hoparlör düğmesi yalnızca cihazda bulunan uygun dildeki sesleri kullanır.
+- Görevler bu tarayıcı profilinin yerel depolamasındadır. Şifrelenmiş bir kasa değildir. Site verilerini silmek listeyi de siler. Özel veya ticari kayıt tutma. Oturumluk modda kapatınca kayıtlar gider.
+- Başlık sınırı 100 karakterdir. Hatırlatıcılar onaydan itibaren 1 saniye ile 7 gün arasında ayarlanabilir. Bunlar sayfa içi uyarılardır. Sekme açık kalmalı. Uyku veya arka plan kısıtlamalarında gecikebilir. Kapalıyken süresi dolan kayıt yeniden açınca görünür.
+- Yardım ekranında tüm listeyi temizleyebilirsin. Bu işlem onay ister. Birden fazla sekmede aynı anda düzenleme yapmaktan kaçın. Taslaklar yenileme sırasında silinir.
+
+## İsteğe bağlı yapay zekâ
+
+İlk denemeyi anahtarsız yap. Yalnızca `Yapay zekâya sor` penceresine yazılan soru ve seçilen yanıt dili, açık gönderme işlemiyle yerel sunucuya iletilir. Sunucu OpenAI Responses API üzerinden `gpt-5-mini` modelini çağırır. Yanıt, görev komutu olarak çalıştırılmaz. Kayıt listesi otomatik eklenmez. Gerçek istek ücret doğurabilir. Bu sürümde bağlantı yalnızca benzetilmiş yanıtla test edildi.
+
+Kişisel kullanım için istersen ayrı bir OpenAI API anahtarını yalnızca sunucu sürecine `JARVIS_COMMUNITY_OPENAI_KEY` ortam değişkeni olarak tanımla. Windows PowerShell'de proje klasöründeyken aşağıdaki yöntem anahtarı komut metnine yazmaz. Açık Community sunucusunu önce durdur. Kodu yalnızca gerçek istek kullanmak istediğinde çalıştır.
+
+```powershell
+$secret = Read-Host "Community API key" -AsSecureString
+try {
+  $env:JARVIS_COMMUNITY_OPENAI_KEY = [System.Net.NetworkCredential]::new("", $secret).Password
+  node server.mjs
+} finally {
+  Remove-Item Env:JARVIS_COMMUNITY_OPENAI_KEY -ErrorAction SilentlyContinue
+  $secret.Dispose()
+}
+```
+
+Paneli aynı yerel adreste aç. Oturumu kapatmak için Ctrl+C kullan, ardından terminali kapat. Bu sunucuyu ortak bilgisayara veya internete açma. Bilgisayardaki başka bir program da yerel hizmete erişebilir. Anahtarı dosyaya, tarayıcıya, GitHub'a veya destek mesajına ekleme. [OpenAI anahtar kullanım rehberi](https://help.openai.com/en/articles/5112595-best-practices-for-api-key-safety).
+
+## Geliştirici örneği
+
+```js
+const cmd = require('./web/commands.js');
+const state = cmd.initial();
+const intent = cmd.parse('Görev ekle sunum hazırla');
+const draft = cmd.preview(state, intent);
+console.log(draft); // Liste henüz boş
+// Kullanıcı onaylarsa cmd.apply(state, draft) çağrılır.
+```
+
+`node examples/demo.cjs` ile çalıştır. `web/extensions.js` salt okunur bir yanıt örneği sağlar. [Geliştirme ve gizlilik notları](CONTRIBUTING.md).
+
+## English
+
+Jarvis Community is a local, bilingual task assistant with a reusable, dependency-free command parser. Typing needs no API key. It proposes a change before applying it and checks the stored result. The command module works independently of the web interface and uses no third-party packages.
+
+1. Extract the complete ZIP to a new folder. On Windows, run **BASLAT.cmd**. On other platforms, run `node server.mjs` using Node.js 20+ and open [the local panel](http://127.0.0.1:48321/). No install step is needed. Stop with Ctrl+C.
+2. Select **EN**. Enter **Add task prepare slides** and select **Confirm**. Reload to verify storage. See the bilingual table above. Select **Commands** for interactive examples.
+3. Without Node.js, open `web/index.html`. File mode has separate storage and no AI. Keep the tab open for reminders. Background tabs may be delayed. Storage belongs to this browser profile and is not encrypted.
+4. Voice input is optional, activated one command at a time. Your browser may send audio to its provider. Spoken replies require an installed local voice in the selected language. Do not use confidential data. To clear the list, open Help, choose the delete option and confirm.
+5. Optional AI uses the server-only environment variable `JARVIS_COMMUNITY_OPENAI_KEY`. See the PowerShell example above. Use a dedicated key on a trusted personal device. Do not expose this local server to other people or networks. Only a question explicitly submitted in **Ask AI** is forwarded to OpenAI. Responses cannot execute commands. API charges may apply. Live AI and audio hardware still require device testing.
+6. Run `node --test` or **TEST.cmd**. These checks use simulated speech, simulated UI elements and a mock API provider. For a parser example run `node examples/demo.cjs`.
+
+## Lisans / License
+
+[MIT](LICENSE) · BilgiliMedia contributors. This project is independent and is not affiliated with OpenAI.

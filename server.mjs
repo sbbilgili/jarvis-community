@@ -1,0 +1,87 @@
+import {createServer} from 'node:http';
+import {readFile} from 'node:fs/promises';
+import {fileURLToPath} from 'node:url';
+import {resolve} from 'node:path';
+import {spawn} from 'node:child_process';
+
+const routes = new Map([
+  ['/', ['index.html','text/html']], ['/app.css',['app.css','text/css']],
+  ['/commands.js',['commands.js','text/javascript']], ['/app.js',['app.js','text/javascript']],
+  ['/extensions.js',['extensions.js','text/javascript']]
+]);
+const csp="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'; frame-ancestors 'none'";
+
+export function makeServer({key='',request=fetch}={}) {
+  let busy=false, last=0;
+  return createServer(async (req,res)=>{
+    const origin='http://127.0.0.1:'+req.socket.localPort;
+    res.setHeader('Content-Security-Policy',csp);
+    res.setHeader('Referrer-Policy','no-referrer');
+    res.setHeader('Cache-Control','no-store');
+    res.setHeader('X-Content-Type-Options','nosniff');
+    res.setHeader('Permissions-Policy','camera=(), geolocation=(), microphone=(self)');
+    function json(status,data={}) {
+      res.writeHead(status,{'Content-Type':'application/json; charset=utf-8'});
+      res.end(JSON.stringify(data));
+    }
+    if ('http://'+req.headers.host!==origin ||
+        (req.headers.origin && req.headers.origin!==origin)) return json(403);
+    try {
+      if (req.method==='GET' && routes.has(req.url)) {
+        const [file,type]=routes.get(req.url);
+        const data=await readFile(new URL('./web/'+file,import.meta.url));
+        res.writeHead(200,{'Content-Type':type+'; charset=utf-8'});
+        return res.end(data);
+      }
+      if (req.method==='GET' && req.url==='/api/status') return json(200,{ai:Boolean(key)});
+      if (req.url!=='/api/ask' || req.method!=='POST') return json(404);
+      if (req.headers.origin!==origin || req.headers['content-type']!=='application/json' ||
+          req.headers['x-jarvis-intent']!=='single-question') return json(403);
+      if (!key) return json(503);
+      const chunks=[];
+      let size=0;
+      for await (const chunk of req) {
+        size+=chunk.length;
+        if(size>8192) return json(413);
+        chunks.push(chunk);
+      }
+      let payload;
+      try { payload=JSON.parse(Buffer.concat(chunks).toString()); } catch {return json(400);}
+      if(typeof payload?.question!=='string' || !payload.question.trim() ||
+        payload.question.length>1000 || !['tr','en'].includes(payload.language)) return json(400);
+      if (busy || Date.now()-last<4000) return json(429);
+      busy=true; last=Date.now();
+      try {
+        const result=await request('https://api.openai.com/v1/responses',{
+          method:'POST',headers:{'Authorization':'Bearer '+key,'Content-Type':'application/json'},
+          body:JSON.stringify({model:'gpt-5-mini',store:false,
+            reasoning:{effort:'low'},max_output_tokens:800,
+            instructions:'Give a short plain text answer in '+(payload.language==='tr'?'Turkish':'English')+
+              '. You have no access to tasks, user data or the device. Never claim to have performed actions.',
+            input:payload.question.trim()}),
+          signal:AbortSignal.timeout(35000),redirect:'error'
+        });
+        if(!result.ok) return json(502);
+        const data=await result.json();
+        const answer=data.output?.filter(x=>x.type==='message').flatMap(x=>x.content||[])
+          .filter(x=>x.type==='output_text').map(x=>x.text).join('\n').trim();
+        if(!answer || data.status==='incomplete') return json(502);
+        return json(200,{answer});
+      } finally {busy=false;}
+    } catch { if(!res.headersSent) json(502); }
+  });
+}
+if (process.argv[1] && resolve(process.argv[1])===fileURLToPath(import.meta.url)) {
+  const server=makeServer({key:process.env.JARVIS_COMMUNITY_OPENAI_KEY?.trim()});
+  server.once('error',e=>{
+    console.error(e.code==='EADDRINUSE'?'Port 48321 kullanimda / Port already in use.':'Sunucu baslatilamadi / Could not start server.');
+    process.exitCode=1;
+  });
+  server.listen(48321,'127.0.0.1',()=>{
+    const url='http://127.0.0.1:48321/';
+    console.log('Jarvis Community   '+url+'\nKapat / Stop: Ctrl+C');
+    if (process.platform==='win32' && process.argv.includes('--open')) {
+      spawn('rundll32.exe',['url.dll,FileProtocolHandler',url],{stdio:'ignore',windowsHide:true,env:{SystemRoot:process.env.SystemRoot,PATH:process.env.PATH,LOCALAPPDATA:process.env.LOCALAPPDATA,USERPROFILE:process.env.USERPROFILE,APPDATA:process.env.APPDATA,TEMP:process.env.TEMP}}).on('error',()=>console.log(url)).unref();
+    }
+  });
+}

@@ -1,0 +1,383 @@
+(() => {
+'use strict';
+const C=globalThis.JarvisCommands;
+const $=id=>document.getElementById(id);
+const words={
+  ready:['Komut bekliyor','Ready'], listening:['Dinliyorum','Listening'], pending:['Onay bekliyor','Review change'],
+  title:['Nasıl yardımcı olayım?','How can I help?'],
+  intro:['Mikrofona dokun veya aşağıya bir komut yaz.','Tap the microphone or type a command below.'],
+  type:['Örn. Görev ekle sunum hazırla','Try “Add task prepare slides”'],
+  mic:['Sesli komut ver','Voice input'], sound:['Sesli yanıtlar','Spoken replies'], send:['Komutu çalıştır','Run command'],
+  help:['Komutlar ve gizlilik','Commands and privacy'], close:['Kapat','Close'], commands:['Komutlar','Commands'],
+  confirm:['Onayla','Confirm'], cancel:['İptal','Cancel'], next:['Önizle','Preview'],
+  tasks:['Görevlerim','My tasks'], reminders:['Hatırlatıcılar','Reminders'], add:['Görev ekle','Add task'],
+  newReminder:['Hatırlatıcı ekle','Add reminder'], noTasks:['Henüz görevin yok.','No tasks yet.'],
+  noRem:['Planlanmış hatırlatıcı yok.','No scheduled reminders.'],
+  remNote:['Hatırlatmalar için sekmeyi açık tut.','Keep this tab open for reminders.'],
+  privacy:['Görevler bu tarayıcıda saklanır.','Tasks stay in this browser.'],
+  volatile:['Kalıcı kayıt kapalı. Bu sekmeyi kapatırsan değişiklikler kaybolur.','No persistent storage. Changes will be lost when this tab closes.'],
+  invalid:['Kayıt okunamadı. Var olan verilere dokunulmadı.','Could not read saved data. Existing data was left untouched.'],
+  storage:['Kayıt doğrulanamadı. Sayfayı yenile ve listeyi kontrol et.','Save could not be verified. Refresh to check the list.'],
+  time:['Saat kaç?','What time is it?'], list:['Görevlerimi göster','List my tasks'],
+  addExample:['Sunum taslağını hazırla','Prepare the presentation'], remExample:['Mola ver','Take a break'],
+  formTitle:['Görev adı','Task name'], min:['dakika','minutes'], sec:['saniye','seconds'], hour:['saat','hours'], after:['Ne kadar sonra?','After'],
+  text:['Hatırlatma metni','Reminder text'], rename:['Görevi yeniden adlandır','Rename task'],
+  done:['Görevi tamamla','Complete task'],reopen:['Görevi yeniden aç','Reopen task'], remove:['Görevi sil','Delete task'],
+  clear:['Tüm görev ve hatırlatıcıları sil','Delete all tasks and reminders'],clearNote:['Bu tarayıcıdaki Community listesi silinecek. Geri alınamaz.','This will permanently clear the Community list in this browser.'],
+  remind:['Hatırlatıcı kur','Set reminder'], dismiss:['Hatırlatıcıyı kaldır','Dismiss reminder'], empty:['Liste boş','List is empty'],
+  saved:['Kaydedildi ve doğrulandı','Saved and verified'],tempSaved:['Bu oturumda uygulandı','Applied in this session'],
+  cancelled:['İşlem iptal edildi','Change cancelled'], unchanged:['Liste değişmedi.','List unchanged.'],
+  review:['Onayla veya iptal et.','Confirm or cancel.'], blocked:['Önce mevcut işlemi onayla veya iptal et.','Confirm or cancel the current change first.'],
+  nothing:['Onay bekleyen bir işlem yok.','There is no pending change.'],error:['Kontrol edelim','Please check'],
+  stale:['Liste değişti. Güncel listeyi kontrol edip tekrar dene.','List changed. Review the latest list and retry.'],
+  duplicate:['Bu görev adı zaten var.','This task name already exists.'],same:['Görev zaten bu durumda.','This change is already in place.'],
+  missing:['Bu numarada bir kayıt bulunamadı.','No item with this number.'],input:['Daha kısa bir komut dene.','Try a shorter command.'],
+  badTitle:['Başlık 1–100 karakter olmalı.','Use a title of 1–100 characters.'],duration:['1 saniye ile 7 gün arası bir süre seç.','Choose a delay from 1 second to 7 days.'],
+  unknown:['Komutu tanıyamadım. Örnekler için Komutlar’a dokun.','Unrecognized command. Select Commands for examples.'],
+  noMic:['Bu tarayıcıda ses tanıma kullanılamıyor. Yazılı komutları kullanabilirsin.','Voice recognition unavailable here. You can still use text commands.'],
+  micFail:['Ses alınamadı. Mikrofon iznini, dili ve bağlantıyı kontrol et veya komut yaz.','No voice input. Check permissions, language and connection or type a command.'],
+  consent:['Sesli komut isteğe bağlıdır. Tarayıcın sesi tanıma hizmetine gönderebilir. Özel bilgi söyleme. Jarvis ses dosyası kaydetmez.','Voice is optional. Your browser may send audio to its recognition provider. Avoid private details. Jarvis records no audio files.'],
+  listen:['Mikrofonu başlat','Start microphone'],stop:['Dinlemeyi durdur','Stop listening'],talk:['Şimdi konuşabilirsin.','Speak now.'],
+  mute:['Sesli yanıt kapalı','Spoken replies off'],speak:['Sesli yanıt açık','Spoken replies on'],
+  noVoice:['Bu dil için yerel ses bulunamadı. Yazılı yanıtlar açık.','No local voice found for this language. Text replies remain available.'],
+  due:['Hatırlatma zamanı','Reminder due'], remaining:['kaldı','left'],ask:['Yapay zekâya sor','Ask AI'],
+  aiIntro:['İsteğe bağlı bağlantı kapalı. Yazılı görevler ve hatırlatıcılar çalışır. Etkinleştirmek için paketteki README dosyasına bak.','Optional connection is off. Local tasks and reminders still work. See the package README for setup.'],
+  aiConsent:['Yalnızca buraya yazdığın soru OpenAI API’ye gönderilir. API ücreti oluşabilir. Özel bilgi girme.','Only the question you type below is sent to the OpenAI API. Charges may apply. Avoid sensitive information.'],
+  question:['Sorun','Question'], aiSend:['Ücret oluşabilir · Gönder','May incur charges · Send'], aiWait:['Yanıt bekleniyor…','Waiting for reply…'],
+  aiError:['Yanıt alınamadı. Ayarları ve bağlantını kontrol et. Otomatik yeniden deneme yapılmadı.','No reply. Check your settings and connection. No automatic retry.'],
+  aiResult:['Yapay zekâ yanıtı','AI response'],helpIntro:['Örneğe tıklayarak komut kutusuna taşı. Değişiklikleri “Onaylıyorum” veya “İptal et” diyerek de yönetebilirsin.','Select a sample to fill the input. You can also say “Confirm” or “Cancel” when reviewing changes.'],
+  helpEnd:['Görevler bu tarayıcı profilinde saklanır. Ortak bir bilgisayarda özel bilgi yazma. Mikrofon ve yapay zekâ isteğe bağlıdır. Sekme uyurken hatırlatmalar gecikebilir.','Tasks use this browser profile. Avoid private information on shared devices. Voice and AI are optional. Sleeping tabs can delay reminders.']
+};
+const localKey='jarvis.community.v1.tasks';
+const isServer=location.origin==='http://127.0.0.1:48321';
+let lang='tr',persistent=true,invalid=false,draft=null,voice=false,consent=false,active=null,ai=false,busy=false;
+let data=C.initial(),tabOnly=C.initial();
+const tr=()=>lang==='tr';
+const t=k=>words[k]?.[tr()?0:1]||k;
+const locale=()=>tr()?'tr-TR':'en-US';
+const stamp=(ms=Date.now())=>new Date(ms).toLocaleTimeString(locale(),{hour:'2-digit',minute:'2-digit'});
+const calendar=()=>new Date().toLocaleDateString(locale(),{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+const node=(tag,cls='',value='')=>{const el=document.createElement(tag);el.className=cls;el.textContent=value;return el};
+function icon(name) {
+  const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+  const use=document.createElementNS(svg.namespaceURI,'use');
+  use.setAttribute('href','#i-'+name);svg.setAttribute('aria-hidden','true');svg.append(use);return svg;
+}
+function label(el,s){el.title=s;el.setAttribute('aria-label',s)}
+function button(s,fn,cls='',symbol='') {
+  const el=node('button',cls,symbol?'':s);el.type='button';el.onclick=fn;
+  if(symbol){el.append(icon(symbol));label(el,s)}
+  return el;
+}
+function read() {
+  if(!persistent) return tabOnly;
+  const raw=localStorage.getItem(localKey);
+  if(raw===null)return C.initial();
+  const state=JSON.parse(raw);
+  if(!C.valid(state))throw Error('invalid');
+  return state;
+}
+try { localStorage.getItem(localKey); lang=localStorage.getItem('jarvis.community.lang')==='en'?'en':'tr'; }
+catch {persistent=false}
+try {data=read()} catch {invalid=true}
+const say=text=>{
+  if(!voice || active) return;
+  const chosen=localVoice();
+  if(chosen) {
+    const utter=new SpeechSynthesisUtterance(text.slice(0,650));utter.voice=chosen;utter.lang=chosen.lang;
+    speechSynthesis.cancel();speechSynthesis.speak(utter);
+  }
+};
+function localVoice(){return window.speechSynthesis?.getVoices().find(v=>v.localService && v.lang.toLowerCase().startsWith(lang))}
+function status(){ $('mode').textContent=t(active?'listening':draft?'pending':'ready') }
+function message(heading,info='',readOut=true) {
+  $('headline').textContent=heading;$('info').textContent=info;$('info').scrollTop=0;
+  $('draft').hidden=!draft;$('suggestions').hidden=!!draft;status();
+  if(readOut)say(heading+'. '+info);
+}
+function home(){message(t('title'),t('intro'),false)}
+function error(code){message(t('error'),t(code==='title'?'badTitle':code))}
+function drawText(){
+  document.documentElement.lang=lang;
+  document.querySelectorAll('[data-t]').forEach(el=>el.textContent=t(el.dataset.t));
+  ['tr','en'].forEach(k=>$(k).setAttribute('aria-pressed',String(k===lang)));
+  for(const [id,key] of Object.entries({help:'help',sound:'sound',microphone:'mic',close:'close',send:'send',addTask:'add',addReminder:'newReminder',text:'type'})) label($(id),t(key));
+  $('text').placeholder=t('type');$('privacy').textContent=t(invalid?'invalid':persistent?'privacy':'volatile');
+  $('sound').setAttribute('aria-pressed',String(voice));$('sound').replaceChildren(icon(voice?'on':'off'));
+}
+function changeLanguage(next) {
+  if (lang===next) return;
+  if(active)endVoice();
+  window.speechSynthesis?.cancel();voice=false;lang=next;
+  try{localStorage.setItem('jarvis.community.lang',lang)}catch{}
+  drawText();render();
+  if(draft)showDraft();else if(invalid)error('invalid');else home();
+}
+function countText(){
+  const completed=data.tasks.filter(task=>task.done).length;
+  return tr()?completed+' / '+data.tasks.length+' tamamlandı':completed+' of '+data.tasks.length+' complete';
+}
+function render(){
+  const completed=data.tasks.filter(task=>task.done).length;
+  const pct=data.tasks.length?Math.round(100*completed/data.tasks.length):0;
+  $('progressText').textContent=countText();$('progress').value=pct;
+  label($('progress'),t('tasks'));$('percentage').textContent=pct+'%';
+  $('tasks').replaceChildren();
+  if(!data.tasks.length) {
+    $('tasks').append(node('p','empty',t('noTasks')),button((tr()?'Örnek · ':'Try · ')+t('addExample'),
+      ()=>begin({kind:'add',title:t('addExample')}),'small'));
+  }
+  for (const task of data.tasks) {
+    const row=node('div','row'+(task.done?' done':''));
+    const toggle=button(t(task.done?'reopen':'done')+' #'+task.id,()=>begin({kind:task.done?'reopen':'done',id:task.id}),'tick');
+    label(toggle,t(task.done?'reopen':'done')+' #'+task.id);toggle.replaceChildren(...(task.done?[icon('check')]:[]));
+    const title=node('div','name',task.title);title.prepend(node('small','','#'+task.id));
+    row.append(toggle,title,button(t('rename')+' #'+task.id,()=>edit('rename',task),'icon','edit'),
+      button(t('remove')+' #'+task.id,()=>begin({kind:'remove',id:task.id}),'icon','close'));
+    $('tasks').append(row);
+  }
+  renderAlarms();
+}
+function duration(n){return n%3600===0?n/3600+' '+t('hour'):n%60===0?n/60+' '+t('min'):n+' '+t('sec')}
+const notified=new Set();
+function renderAlarms() {
+  const now=Date.now();
+  $('reminders').replaceChildren();
+  if(!data.reminders.length) {
+    $('reminders').append(node('p','empty',t('noRem')),button(tr()?'10 sn sonra mola ver':'Take a break in 10 s',
+      ()=>begin({kind:'remind',title:t('remExample'),seconds:10}),'small'));
+  }
+  for(const r of [...data.reminders].sort((a,b)=>a.at-b.at)) {
+    const due=r.at<=now,row=node('div','row'+(due?' due':''));
+    const item=node('div','name',r.title);
+    const dt=new Date(r.at).toLocaleString(locale(),{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',second:'2-digit'});
+    item.prepend(node('small','',due?t('due')+' · '+dt:dt));
+    row.append(icon('bell'),item,button(t('dismiss')+' '+r.title,()=>begin({kind:'dismiss',id:r.id}),'icon','close'));
+    $('reminders').append(row);
+    if(due && !notified.has(r.id) && !draft && !active && !$('dialog').open) {
+      notified.add(r.id);message(t('due'),r.title);
+    }
+  }
+}
+setInterval(()=>{if(data.reminders.some(r=>r.at<=Date.now()&&!notified.has(r.id)))renderAlarms()},1000);
+function showDraft(){
+  const d=draft;
+  const note=d.action==='clear'?t('clearNote'):d.action==='rename'?'#'+d.id+'  '+d.before+' → '+d.title:
+    d.action==='remind'?d.title+' · '+duration(d.seconds):(d.id?'#'+d.id+'  ':'')+d.title;
+  message(t(d.action),note+'\n'+t('review'));
+}
+function block(){
+  if(invalid){error('invalid');return true}
+  if(!draft)return false;
+  showDraft();$('info').textContent+='\n'+t('blocked');$('answer').scrollIntoView({block:'nearest'});return true;
+}
+function begin(cmd){
+  if(active)endVoice();
+  if(block())return;
+  const d=C.preview(data,cmd);
+  if(d.kind==='error')return error(d.code);
+  draft=d;showDraft();
+  if($('draft').getBoundingClientRect().top>innerHeight||$('headline').getBoundingClientRect().top<0)
+    $('answer').scrollIntoView({block:'center'});
+}
+function cancel(){
+  if(!draft) return error('nothing');
+  draft=null;message(t('cancelled'),t('unchanged'));
+}
+function confirm(){
+  if(!draft)return error('nothing');
+  const d=draft;draft=null;
+  try {
+    const current=read(),out=C.apply(current,d);
+    if(out.kind!=='saved') {data=current;render();return error(out.code)}
+    const json=JSON.stringify(out.state);
+    if(persistent)localStorage.setItem(localKey,json);else tabOnly=out.state;
+    const check=read();
+    if(JSON.stringify(check)!==json)throw Error('storage');
+    data=check;render();message(t(persistent?'saved':'tempSaved'),d.title||t('empty'));
+    if(d.action==='add')$('tasks').scrollTop=$('tasks').scrollHeight;
+  } catch {error('storage')}
+}
+window.addEventListener('storage',ev=>{
+  if(!persistent || (ev.key!==localKey && ev.key!==null))return;
+  const pending=!!draft;draft=null;
+  try {data=read();invalid=false;drawText();render();if(pending)error('stale');else home()}
+  catch {invalid=true;drawText();error('invalid')}
+});
+function run(value){
+  const command=C.parse(value);
+  if(command.kind==='confirm')return confirm();
+  if(command.kind==='cancel')return cancel();
+  if(block())return;
+  switch(command.kind) {
+    case 'error': {
+      const extra=window.JarvisReply?.(value,{lang,open:data.tasks.filter(x=>!x.done).length});
+      if(extra)return message(...extra);
+      return error(command.code);
+    }
+    case 'time':return message(stamp(),calendar());
+    case 'date':return message(calendar(),stamp());
+    case 'list':return message(t('tasks'),data.tasks.map(x=>(x.done?'✓ ':'')+'#'+x.id+'  '+x.title).join('\n')||t('noTasks'));
+    case 'help':return help();
+    default:return begin(command);
+  }
+}
+function dialog(title) {
+  if(active) endVoice();
+  $('dlgTitle').textContent=title;$('body').replaceChildren();
+  $('dialog').showModal();return $('body');
+}
+function close(){$('dialog').close()}
+function help() {
+  const body=dialog(t('help'));
+  const id=data.tasks[0]?.id||1;
+  body.append(node('p','',t('helpIntro')));
+  const examples=tr()?['Görev ekle sunum hazırla','Görevlerimi göster','Görev '+id+' adını Yeni sunum olarak değiştir',
+    id+'. görevi tamamla','10 saniye sonra mola ver','Kaç görevim kaldı?','Bugün günlerden ne?']:
+    ['Add task prepare slides','List my tasks','Rename task '+id+' to New slides','Complete task '+id,'Remind me in 10 seconds to stretch','How many tasks are left?','What day is it?'];
+  for(const s of examples){
+    const b=button(s,()=>{close();$('text').value=s;$('text').focus()},'sample');b.append(icon('send'));body.append(b);
+  }
+  body.append(node('p','hint',t('helpEnd')));
+  if(data.tasks.length || data.reminders.length)body.append(button(t('clear'),()=>{close();begin({kind:'clear'})},'danger'));
+}
+function field(form,name,control){
+  const l=node('label','',name);l.append(control);form.append(l);
+}
+function submit(form,s,fn) {
+  const a=node('div','actions'),go=node('button','primary',s);
+  go.type='submit';a.append(button(t('cancel'),close,'secondary'),go);form.append(a);
+  form.onsubmit=e=>{e.preventDefault();fn()};
+}
+function edit(kind,task){
+  if(block())return;
+  const body=dialog(t(kind)),form=node('form'),input=node('input');
+  input.required=true;input.maxLength=100;input.autocomplete='off';input.value=task?.title||'';
+  input.placeholder=t(kind==='remind'?'remExample':'addExample');
+  field(form,t(kind==='remind'?'text':'formTitle'),input);
+  const n=node('input'),units=node('select');
+  if(kind==='remind') {
+    n.type='number';n.min=1;n.max=10080;n.value=5;n.required=true;
+    field(form,t('after'),n);
+    for(const [v,k] of [[1,'sec'],[60,'min'],[3600,'hour']])units.add(new Option(t(k),v));
+    units.value='60';units.onchange=()=>{n.max=604800/Number(units.value)};field(form,tr()?'Birim':'Unit',units);
+  }
+  submit(form,t('next'),()=>{close();begin({kind,id:task?.id,title:input.value.trim(),seconds:Number(n.value)*Number(units.value)})});
+  body.append(form);input.focus();
+}
+function ask(){
+  if(block()||busy)return;
+  const body=dialog(t('ask'));
+  if(!ai){body.append(node('p','',t('aiIntro')));return}
+  body.append(node('p','',t('aiConsent')));
+  const form=node('form'),input=node('textarea');input.required=true;input.maxLength=1000;
+  field(form,t('question'),input);
+  submit(form,t('aiSend'),async()=>{
+    const question=input.value.trim();if(!question||busy)return;
+    busy=true;$('ask').disabled=true;form.remove();body.replaceChildren(node('p','',t('aiWait')));
+    const turn=body.firstChild;
+    try {
+      const result=await fetch('/api/ask',{method:'POST',headers:{'Content-Type':'application/json','X-Jarvis-Intent':'single-question'},
+        body:JSON.stringify({question,language:lang}),signal:AbortSignal.timeout(40000)});
+      if(!result.ok)throw Error();
+      const out=await result.json();
+      if($('dialog').open && body.contains(turn)){turn.textContent=out.answer;$('dlgTitle').textContent=t('aiResult');say(out.answer)}
+    } catch {turn.textContent=t('aiError')}
+    finally{busy=false;$('ask').disabled=false}
+  });
+  body.append(form);input.focus();
+}
+let micTimeout;
+function resetMic(){clearTimeout(micTimeout);active=null;$('microphone').classList.remove('listening');label($('microphone'),t('mic'));status()}
+function endVoice(){
+  const recognizer=active;resetMic();recognizer?.abort();
+  if(draft)showDraft();else home();
+}
+const Recognizer=window.SpeechRecognition||window.webkitSpeechRecognition;
+function listen(){
+  if(active)return endVoice();
+  if(!Recognizer) {if(draft){showDraft();$('info').textContent+='\n'+t('noMic')}else error('noMic');return}
+  if(!consent){
+    const body=dialog(t('mic')),row=node('div','actions');
+    row.append(button(t('cancel'),close,'secondary'),button(t('listen'),()=>{close();consent=true;listen()},'primary'));
+    body.append(node('p','',t('consent')),row);return;
+  }
+  window.speechSynthesis?.cancel();
+  function fail(){
+    resetMic();
+    if(draft){showDraft();$('info').textContent+='\n'+t('micFail')}else error('micFail');
+  }
+  try {
+    const mic=new Recognizer();active=mic;mic.lang=locale();mic.interimResults=false;mic.continuous=false;
+    mic.onresult=e=>{
+      if(active!==mic)return;
+      const words=e.results?.[0]?.[0]?.transcript;
+      if(!words){fail();return}
+      resetMic();
+      if($('dialog').open)return;
+      run(words);
+    };
+    mic.onerror=mic.onend=()=>{if(active===mic)fail()};
+    $('microphone').classList.add('listening');label($('microphone'),t('stop'));status();
+    if(!draft)message(t('listening'),t('talk'),false);
+    mic.start();
+    micTimeout=setTimeout(()=>{if(active===mic){fail();mic.abort()}},18000);
+  } catch {fail()}
+}
+$('command').onsubmit=e=>{e.preventDefault();if(active)endVoice();const s=$('text').value.trim();if(s){$('text').value='';run(s)}};
+$('tr').onclick=()=>changeLanguage('tr');$('en').onclick=()=>changeLanguage('en');
+$('addTask').onclick=$('taskQuick').onclick=()=>edit('add');
+$('addReminder').onclick=$('reminderQuick').onclick=()=>edit('remind');
+$('clock').onclick=()=>run('time');$('list').onclick=()=>run('list tasks');
+$('examples').onclick=$('help').onclick=help;$('close').onclick=close;
+$('confirm').onclick=()=>{if(active)endVoice();confirm()};$('cancel').onclick=()=>{if(active)endVoice();cancel()};
+$('ask').onclick=ask;$('microphone').onclick=listen;
+$('sound').onclick=()=>{
+  if(active)endVoice();
+  window.speechSynthesis?.cancel();voice=!voice && !!localVoice();drawText();
+  const msg=voice?'speak':localVoice()?'mute':'noVoice';
+  if(draft){showDraft();$('info').textContent+='\n'+t(msg)}
+  else message(t(msg),t('intro'));
+};
+document.addEventListener('visibilitychange',()=>{if(document.hidden && active)endVoice()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('dialog').open){if(active)endVoice();else if(draft)cancel()}});
+if(isServer) fetch('/api/status').then(r=>r.json()).then(s=>{ai=s.ai===true}).catch(()=>{});
+window.speechSynthesis?.getVoices();
+drawText();home();render();if(invalid)error('invalid');
+
+// Generative waveform. The shape indicates listening state, not microphone amplitude.
+const canvas=document.querySelector('canvas'),ctx=canvas.getContext('2d');
+const motion=matchMedia('(prefers-reduced-motion: reduce)');
+let last=-100;
+function draw(ms) {
+  if(!document.hidden && ms-last>=48){
+    last=ms;
+    const w=canvas.clientWidth,h=canvas.clientHeight,px=Math.min(2,devicePixelRatio||1);
+    if(canvas.width!==Math.round(w*px)||canvas.height!==Math.round(h*px)){canvas.width=Math.round(w*px);canvas.height=Math.round(h*px)}
+    const time=motion.matches?0:ms/2600;
+    ctx.setTransform(px,0,0,px,w*px/2,h*px/2);ctx.clearRect(-w/2,-h/2,w,h);
+    const scale=Math.min(h*.47,w*.37);
+    const grad=ctx.createLinearGradient(-scale*.85,-scale*.55,scale*.72,scale*.62);
+    grad.addColorStop(0,'#52ffd1');grad.addColorStop(.43,'#4adff7');grad.addColorStop(.73,'#538bff');grad.addColorStop(1,'#b09aff');
+    ctx.strokeStyle=grad;ctx.fillStyle=grad;
+    for(let k=0;k<44;k++){
+      ctx.beginPath(); const a=k/43;ctx.globalAlpha=.16+.44*a;ctx.lineWidth=.65;
+      for(let i=0;i<=240;i++){
+        const theta=i*Math.PI/120;
+        const drift=(.055*Math.sin(theta*4+time+a*4)+.074*Math.sin(theta*3-time*1.5-a*2)+.047*Math.cos(theta*7+a*3+time*2));
+        const rad=scale*(.53+.30*a+drift*(active?1.42:1));
+        const x=rad*Math.cos(theta)*1.08,y=rad*Math.sin(theta);
+        if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);
+      }
+      ctx.closePath();ctx.stroke();
+    }
+    for(let i=0;i<350;i++){
+      const angle=i*2.399+time*.08,r=scale*(.87+.18*Math.sin(37*i));
+      ctx.globalAlpha=.25+.23*Math.cos(i+time);ctx.beginPath();
+      ctx.arc(1.09*r*Math.cos(angle),r*Math.sin(angle),.55+(i%6)/8,0,2*Math.PI);ctx.fill();
+    }
+  }
+  if(!motion.matches)requestAnimationFrame(draw);
+}
+draw(0);motion.addEventListener?.('change',()=>draw(performance.now()));window.addEventListener('resize',()=>{if(motion.matches)draw(performance.now())});
+})();

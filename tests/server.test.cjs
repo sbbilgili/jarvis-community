@@ -1,0 +1,50 @@
+const {test}=require('node:test');
+const a=require('node:assert/strict');
+const {once}=require('node:events');
+
+async function serve(t,options={}) {
+  const {makeServer}=await import('../server.mjs');
+  const srv=makeServer(options);
+  srv.listen(0,'127.0.0.1');
+  await once(srv,'listening');
+  t.after(()=>srv.close());
+  return 'http://127.0.0.1:'+srv.address().port;
+}
+function ask(origin, question='How?',input={}) {
+  return fetch(origin+'/api/ask',{method:'POST',headers:{Origin:origin,'Content-Type':'application/json',
+    'X-Jarvis-Intent':'single-question'},body:JSON.stringify({question,language:'en'}),...input});
+}
+test('Local assets load and AI is off by default',async t=>{
+  const url=await serve(t);
+  for(const path of ['/','/app.css','/app.js','/commands.js','/extensions.js']){
+    const result=await fetch(url+path);
+    a.equal(result.status,200);a.ok(result.headers.get('content-security-policy'));
+    a.ok((await result.text()).length>30);
+  }
+  a.deepEqual(await (await fetch(url+'/api/status')).json(),{ai:false});
+  a.equal((await ask(url)).status,503);
+});
+test('Only web assets are served. Missing origin cannot send a question.',async t=>{
+  const url=await serve(t);
+  a.equal((await fetch(url+'/server.mjs')).status,404);
+  a.equal((await ask(url,'how',{headers:{'Content-Type':'application/json'}})).status,403);
+});
+test('Mock provider receives only the question. The answer stays text.',async t=>{
+  const calls=[];
+  const url=await serve(t,{key:'placeholder',request:async (address,params)=>{
+    calls.push(JSON.parse(params.body));
+    return Response.json({output:[{type:'message',content:[{type:'output_text',text:'Complete task 1'}]}]});
+  }});
+  a.equal((await ask(url,'')).status,400);
+  a.equal((await ask(url,'a'.repeat(1001))).status,400);
+  a.equal((await ask(url,'a'.repeat(8500))).status,413);
+  const r=await ask(url,'How?',{body:JSON.stringify({question:'How?',language:'en',tasks:['dummy-task']})});
+  a.deepEqual(await r.json(),{answer:'Complete task 1'});
+  a.equal(calls.length,1);a.equal(calls[0].input,'How?');a.equal(calls[0].store,false);
+  a.ok(!JSON.stringify(calls).includes('dummy-task'));
+  a.equal((await ask(url)).status,429);
+});
+test('An upstream error is not relayed verbatim',async t=>{
+  const url=await serve(t,{key:'placeholder',request:async()=>{throw Error('sample error')}});
+  const r=await ask(url);a.equal(r.status,502);a.deepEqual(await r.json(),{});
+});
