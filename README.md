@@ -14,6 +14,7 @@ Türkçe ve İngilizce görev komutlarını tarayıcıda veya Node.js içinde i�
 | --- | --- | --- |
 | Yazılı deneme / Practice | `web/pilot.html` | Örnek listeyle dört adım. Mikrofon kullanmaz. / Four steps with sample tasks, no microphone. |
 | Sohbet / Chat | [web/chat.html](web/chat.html) | Bir sunum planını adım adım incele. / Explore a presentation outline offline. |
+| Sesli sohbet / Voice chat | [web/talk.html](web/talk.html) | Söylediğin metni kontrol et, ardından yanıtı dinle. / Review dictation and play a reply. The browser may send audio to a speech provider. |
 | Giriş seviyesi / Input level | `web/level.html` | Sesi cihazda ölçer. / Measures the input locally. |
 | Sesli komut / Speech | `web/voice.html` | Üç komutu sınar. Tarayıcı sesi bir hizmete gönderebilir. / Checks three phrases. The browser may send audio to a speech provider. |
 
@@ -88,7 +89,7 @@ Yedek sadece Community görevlerini ve hatırlatıcılarını içerir. Ses, dil 
 
 ## Üç adımda mikrofon testi
 
-**v0.10.0** sürümünde komut kutusunun üstündeki **Mikrofon testi** düğmesini aç. Mikrofon izni isteğe bağlıdır. Tarayıcı sesi kendi hizmetine gönderebilir. Her adım için düğmeye basıp ekranda vurgulanan cümleyi söyle. Test görevlerini değiştirmez. Başarı durumunda **3/3** görünür. Sorun yaşarsan [hata kodlarına bak](VOICE-CHECK.md).
+**v0.11.0** sürümünde komut kutusunun üstündeki **Mikrofon testi** düğmesini aç. Mikrofon izni isteğe bağlıdır. Tarayıcı sesi kendi hizmetine gönderebilir. Her adım için düğmeye basıp ekranda vurgulanan cümleyi söyle. Test görevlerini değiştirmez. Başarı durumunda **3/3** görünür. Sorun yaşarsan [hata kodlarına bak](VOICE-CHECK.md).
 
 Ayrı deneme için ayıkladığın klasörde [web/voice.html](web/voice.html) dosyasını aç. **Sonuç raporunu incele** bölümünde her adımın kaçıncı denemede geçtiğini ve son hata kodunu görebilirsin. **Raporu indir (.txt)** ile yalnızca bu özeti kaydedersin. Söylediklerin, görevlerin ve cihaz bilgilerin özete eklenmez. Dosyadan izin alamazsan yerel paneli kullan.
 
@@ -106,11 +107,22 @@ Ayrı deneme için ayıkladığın klasörde [web/voice.html](web/voice.html) do
 
 ## Sohbeti ücretsiz dene
 
-[web/chat.html](web/chat.html) dosyasını aç. **Güneş enerjisi → Planı oluştur → 2. Örnek → Özetle** adımlarını izle. Konu her yanıtta görünür. Yeni bir konu için **Sohbeti temizle** seçeneğini kullan. Bu ekran yerel şablonlarla çalışır. Ağ isteği yapmaz, mikrofonu açmaz ve görevlerini okumaz. API anahtarı olmadan ana panelde **Yapay zekâya sor** aynı örneği açar.
+[web/chat.html](web/chat.html) dosyasını aç. **Güneş enerjisi → Planı oluştur → 2. Örnek → Özetle** adımlarını izle. Konu her yanıtta görünür. Yeni bir konu için **Sohbeti temizle** seçeneğini kullan. Bu ekran yerel şablonlarla çalışır. Ağ isteği yapmaz, mikrofonu açmaz ve görevlerini okumaz. API anahtarı olmadan ana panelde **Yapay zekâya sor** aynı örneğin sesli sürümünü açar.
+
+## Sesli sohbet
+
+[web/talk.html](web/talk.html) dosyasını aç. Dosyadan izin alamazsan yerel sunucuyu başlat ve [sesli denemeyi aç](http://127.0.0.1:48321/talk.html). Bu sayfa sunum örneğini kullanır. Anahtar gerektirmez ve OpenAI API’sini çağırmaz. [Tarayıcı ses tanıma hizmeti](https://developer.mozilla.org/en-US/docs/Web/API/SpeechRecognition) sesi internet üzerinden işleyebilir. Özel bilgi söyleme.
+
+1. **Konuş → Dinlemeyi başlat** ile “Güneş enerjisi” de. Metni düzelt ve **Planı oluştur** seç.
+2. **Konuş** ile “Örnek ver” de, metni gözden geçir ve **Bölümü göster** seç. İki çatıyı karşılaştıran bir örnek görmelisin.
+3. Aynı şekilde “Özetle” de ve **Bölümü göster** seç. **Yanıtı dinle** son yanıtı cihazdaki uygun sesle okur. **Yanıtları sesli oku** seçeneği yeni yanıtların otomatik okunmasını sağlar.
+4. **Sohbeti temizle** yeni bir konu başlatır. Ses tanıma veya [cihazda uygun bir ses](https://developer.mozilla.org/en-US/docs/Web/API/SpeechSynthesisVoice/localService) yoksa metinle devam edebilirsin. [Cihaz kontrolü](VOICE-CHECK.md)
+
+Her konuşma için yeniden bas. Sesli metin yazdıklarının sonuna eklenir. Dinlerken yazmak dinlemeyi bitirir. Tekrar **Konuş** seçmek önce okumayı durdurur. Sekmeden ayrılmak ses girişini ve okunmakta olan yanıtı durdurur. Yanıt sonrası mikrofon kendi kendine açılmaz.
 
 ## İsteğe bağlı yapay zekâ
 
-Anahtar tanımlandığında **Yapay zekâya sor** penceresinden gönderilen soru ve yanıt dili yerel sunucu üzerinden OpenAI Responses API’ye gider. Sunucu `gpt-5-mini` kullanır. Görevler ve yedekler isteğe eklenmez. Yanıtlar komut çalıştırmaz.
+Anahtar tanımlandığında **Yapay zekâya sor** penceresinden gönderilen soru ve yanıt dili yerel sunucu üzerinden OpenAI Responses API’ye gider. Sunucu `gpt-5-mini` kullanır. Görevler ve yedekler isteğe eklenmez. Yanıtlar komut çalıştırmaz. **Konuş** ile oluşturduğun taslak da düzenlenebilir. OpenAI isteği için gönder düğmesini kullan. **Konuş** tek başına bir OpenAI isteği yapmaz. Ana paneldeki görev mikrofonu ayrı çalışır.
 
 1. Örneğin “Yağmur nasıl oluşur?” diye sor. İlk yanıtı bekle.
 2. “Bunu iki cümleye indir” yaz. Önceki konuşma gerekiyorsa gönderimden önce geçmiş kutusunu işaretle. Penceredeki en fazla üç soru ve yanıt eklenir. Her takip sorusu için yeniden seçim gerekir.
@@ -161,7 +173,9 @@ Jarvis Community is a local, bilingual task assistant with a reusable, dependenc
 
 **Practice chat offline.** Open [web/chat.html](web/chat.html), select **EN** and choose **Create outline → 2. Example → Summarize**. This uses templates. It requires no key and makes no network requests. Switching language or refreshing clears the exercise.
 
-**With a key.** Submit a question in **Ask AI**. Check the history option before each follow-up that needs context. Previous messages add input tokens. Clear, close or refresh to discard the local conversation. Requests use `store: false` and never include your task list or backup automatically. Stopping a request cannot recall sent data or guarantee cancellation of any charge. Failed attempts are never retried automatically.
+**Practice voice chat.** Open [web/talk.html](web/talk.html) and switch to **EN**. If file permissions prevent recognition, use [the local exercise](http://127.0.0.1:48321/talk.html) with the server running. Choose **Speak → Start listening**, say “Solar energy”, review the draft and select **Create outline**. Press **Speak** again for “Give an example” and “Summarize”, choosing **Show section** after each. Use **Play reply** or enable **Read replies aloud**. Only matching local voices are used. You can type if audio is unavailable. This page uses templates without an API key. Your browser may send audio to its speech service. Avoid private information.
+
+**With a key.** Submit a question in **Ask AI**. Dictation appends to a draft. Review it before sending. Capturing speech never submits a question or runs a command by itself. Check the history option before each follow-up that needs context. Previous messages add input tokens. Clear, close or refresh to discard the local conversation. Requests use `store: false` and never include your task list or backup automatically. Stopping a request cannot recall sent data or guarantee cancellation of any charge. Failed attempts are never retried automatically.
 
 For a local input check, open **Microphone test → Check input level locally** or [web/level.html](web/level.html) in the extracted folder. Start the five-second check and count aloud. Sound stays on the device. Stop, Escape and hiding the tab release the input. Background noise can also register.
 

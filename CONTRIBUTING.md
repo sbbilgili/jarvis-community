@@ -11,6 +11,8 @@
 
 [Sohbet modülünü](web/chat.js) `node examples/chat.cjs` ile çevrimdışı dene. Her pencere için ayrı bir oturum oluştur. İstek alanlarını genişletmeden önce tek soru, geçmiş izni, temizleme ve geç yanıt testlerini çalıştır.
 
+Dikte testi için `node --test tests/chat-voice.test.cjs tests/ui.test.cjs` çalıştır. Sesli sohbetin metin taslağı görev komutlarına bağlanmamalı. Tarayıcıdaki izin, ses tanıma ve seslendirme sonuçlarını [cihazda](VOICE-CHECK.md) ayrıca kontrol et.
+
 Ses girişini değiştirirken ses, sessizlik, izin reddi, geç gelen izin ve iptal durumlarını kontrol et. Chrome testi yapay sinyal üretir. Gerçek cihaz sonucunu ayrıca belirt.
 
 ## English
@@ -32,6 +34,7 @@ Run [the offline example](examples/chat.cjs) with `node examples/chat.cjs`. Crea
 - [ ] The ten-second reminder appears in the open tab and can be dismissed.
 - [ ] The [workload sample](examples/workload.json) activates only after confirmation and disappears on reload.
 - [ ] Follow-up chat keeps the topic, clearing removes it, and task data stays unchanged.
+- [ ] Voice chat waits for an explicit submission. Typing interrupts dictation. A late transcript after closing cannot reach the next session.
 - [ ] No personal data, secrets or machine-specific files in the release archive.
 
 ## Otomatik kontroller / Automated checks

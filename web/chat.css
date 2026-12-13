@@ -66,3 +66,26 @@
   #demo .chat-head{gap:4px}
   #demo .chat-log{max-height:42vh}
 }
+
+/* Voice controls are only mounted in the main dialog and voice exercise. */
+.chat-voice{display:grid;gap:10px;grid-template-columns:minmax(0,1fr)}
+.chat-voice-tools,.chat-consent{display:flex;gap:8px;flex-wrap:wrap}
+.chat-voice button{flex:1 1 auto;border:1px solid #517081;color:#d7eeff;min-height:42px}
+.chat-voice .chat-mic,.chat-voice .chat-allow{border-color:#408879;background:#163434;color:var(--a)}
+.chat-panel .chat-mic::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:currentColor;margin-right:6px}
+.chat-voice button:hover{background:#22354e;color:#fcfdff}
+.chat-voice button:disabled,#chatDemo button:disabled{opacity:.62;cursor:default}
+.chat-consent{border:1px solid #485d7b;border-radius:14px;padding:12px;background:#0b1724}
+.chat-consent .chat-notice{flex:1 0 100%}
+.chat-read-label,#body .chat-read-label{display:flex;align-items:center;gap:10px;font-size:14px;color:#dbe6f9;cursor:pointer;min-height:28px}
+.chat-auto,#body .chat-auto{width:20px;height:20px;flex-shrink:0;margin:0;accent-color:var(--a)}
+.chat-voice .chat-voice-status,#body .chat-voice-status{color:#94efd7;font-size:14px;font-weight:500}
+.chat-voice-status:empty{display:none}
+#body .chat-voice button{padding:7px 10px}
+#chatDemo .chat-panel:has(.chat-voice) .chat-log{max-height:min(29vh,250px)}
+#chatDemo .chat-panel:has(.chat-voice) .chat-input{min-height:70px}
+#chatDemo .chat-panel:has(.chat-voice){gap:13px}
+@media(max-width:480px){
+  #body .chat-panel:has(.chat-voice) .chat-log{max-height:24vh}
+  #body .chat-panel:has(.chat-voice),#body .chat-panel .chat-form{gap:10px}
+}

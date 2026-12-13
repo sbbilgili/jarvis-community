@@ -1,0 +1,183 @@
+// Dictation only edits the draft. Sending and task commands are outside this module.
+(() => {
+  'use strict';
+  function element(tag,name,text=''){
+    const el=document.createElement(tag);
+    el.className='chat-'+name;
+    el.textContent=text;
+    if(tag==='button')el.type='button';
+    return el;
+  }
+
+  // Keep punctuation, spaces and surrogate pairs intact across utterances.
+  function split(text){
+    const chunks=[];
+    const chars=Array.from(text);
+    while(chars.length>220){
+      let n=220;
+      while(n>110&&!/\s/.test(chars[n-1]))n--;
+      chunks.push(chars.splice(0,n===110?220:n).join(''));
+    }
+    if(chars.length)chunks.push(chars.join(''));
+    return chunks;
+  }
+
+  function attach(root,{language,input,autoRead=false,onCapture}){
+    const speech=globalThis.JarvisSpeech;
+    const synthesizer=window.speechSynthesis;
+    const canRead=!!(synthesizer&&window.SpeechSynthesisUtterance);
+    const t=(tr,en)=>language==='tr'?tr:en;
+    const locale=t('tr-TR','en-US');
+    let active=null,playing=null,allowed=false,waiting=false,disposed=false,answer='';
+    const box=element('div','voice');
+    const tools=element('div','voice-tools');
+    const mic=element('button','mic');
+    const play=element('button','play');
+    const label=element('label','read-label');
+    const auto=element('input','auto');
+    auto.type='checkbox';auto.checked=canRead&&autoRead;
+    label.append(auto,element('span','read-text',t('Yanıtları sesli oku','Read replies aloud')));
+    const consent=element('div','consent');
+    consent.hidden=true;
+    const notice=element('p','notice',t(
+      'Tarayıcın sesi tanıma hizmetine gönderebilir. Özel bilgi söyleme. Her basışta bir cümle dinlenir. Metni kontrol edip kendin gönder.',
+      'Your browser may send audio to a speech service. Avoid private details. Speak once per press, then review and submit the text yourself.'));
+    const allow=element('button','allow',t('Dinlemeyi başlat','Start listening'));
+    const deny=element('button','deny',t('Vazgeç','Cancel'));
+    const status=element('p','voice-status');
+    status.setAttribute('role','status');
+    consent.append(notice,deny,allow);
+    tools.append(mic,play);
+    box.append(tools,consent,label,status);
+    root.append(box);
+    const locked=()=>disposed||waiting||document.hidden;
+    const capturing=()=>!!active||!consent.hidden;
+    const fallback=t('Ses tanıma kullanılamıyor. Yazabilirsin.','Dictation unavailable. You can type.');
+    const noVoice=t('Bu dilde yerel ses bulunamadı. Yanıtı ekranda okuyabilirsin.',
+                    'No local voice for this language. You can read the reply on screen.');
+    function update(){
+      mic.disabled=disposed||waiting||!speech.supported;
+      mic.textContent=active?t('Dinlemeyi durdur','Stop listening'):
+        !consent.hidden?t('Vazgeç','Cancel'):t('Konuş','Speak');
+      play.hidden=!answer||!canRead;
+      play.disabled=disposed||waiting||!answer||capturing()||!canRead;
+      play.textContent=playing?t('Okumayı durdur','Stop reading'):t('Yanıtı dinle','Play reply');
+      auto.disabled=!canRead||disposed;
+      label.hidden=!canRead;
+      onCapture(capturing());
+    }
+    function stopPlayback(){
+      if(!playing)return;
+      playing=null;
+      try{ synthesizer.cancel() }catch{ /* Ignore an already closed output. */ }
+    }
+    function stop(){
+      const previous=active;
+      active=null;consent.hidden=true;
+      previous?.stop();stopPlayback();
+      status.textContent=!speech.supported?fallback:!canRead?noVoice:'';
+      update();
+    }
+    function complete(session,message){
+      if(disposed||active!==session)return false;
+      active=null;
+      update();
+      if(document.hidden)return false;
+      status.textContent=message;
+      return true;
+    }
+    function listen(){
+      if(locked()||!allowed||active||!speech.supported)return;
+      consent.hidden=true;
+      stopPlayback();
+      const session=speech.session(locale,()=>{
+        if(active===session)status.textContent=t('Dinliyorum…','Listening…');
+      },choices=>{
+        if(!complete(session,''))return;
+        const next=[input.value.trimEnd(),choices[0]].filter(Boolean).join(' ');
+        if(next.length>input.maxLength){
+          status.textContent=t('Cümle çok uzun. Taslak korunuyor. Daha kısa söyle.',
+            'Too long. Your draft is unchanged. Try a shorter phrase.');
+        }else{
+          input.value=next;
+          status.textContent=t('Metni kontrol et. Henüz gönderilmedi.','Review the text. Nothing submitted yet.');
+        }
+        input.focus();
+      },code=>{
+        if(active===session&&['not-allowed','service-not-allowed'].includes(code))allowed=false;
+        if(complete(session,speech.explain(code,language)))mic.focus();
+      });
+      active=session;update();
+      status.textContent=t('Mikrofon açılıyor…','Starting microphone…');
+      mic.focus();
+      session.start();
+    }
+    mic.onclick=()=>{
+      if(locked()||!speech.supported)return;
+      if(capturing()){stop();mic.focus();return}
+      stopPlayback();status.textContent='';
+      if(allowed){listen();return}
+      consent.hidden=false;
+      update();deny.focus();
+    };
+    allow.onclick=()=>{
+      if(locked()||consent.hidden)return;
+      allowed=true;listen();
+    };
+    deny.onclick=()=>{stop();mic.focus()};
+    input.oninput=()=>{if(!disposed)stop()};
+
+    function read(){
+      if(locked()||capturing()||!answer||!canRead)return;
+      const problem=t('Okuma durdu. Yanıt ekranda duruyor.','Playback stopped. The reply is still on screen.');
+      let voice;
+      try{
+        voice=synthesizer.getVoices().find(v=>v.localService===true&&
+          v.lang.toLowerCase().split(/[-_]/)[0]===language);
+      }catch{status.textContent=problem;return}
+      if(!voice){status.textContent=noVoice;return}
+      const parts=split(answer);
+      const run={};
+      playing=run;update();
+      status.textContent=t('Yanıt okunuyor…','Reading the reply…');
+      function finish(message){
+        if(playing!==run)return;
+        playing=null;status.textContent=message;update();
+      }
+      function next(){
+        if(playing!==run)return;
+        if(!parts.length||locked()){finish('');return}
+        try{
+          const line=new SpeechSynthesisUtterance(parts.shift());
+          line.voice=voice;line.lang=voice.lang;
+          run.line=line;
+          line.onend=()=>{if(run.line===line)next()};
+          line.onerror=()=>{if(run.line===line)finish(problem)};
+          synthesizer.speak(line);
+        }catch{finish(problem)}
+      }
+      next();
+    }
+    play.onclick=()=>playing?stop():read();
+    auto.onchange=()=>{
+      if(!auto.checked&&playing)stop();
+    };
+    function clear(){
+      answer='';allowed=false;waiting=false;stop();
+    }
+    stop();
+    return Object.freeze({
+      get capturing(){return capturing()},
+      busy(value){waiting=value;if(value)stop();else update()},
+      reply(text){
+        if(disposed)return;
+        stopPlayback();answer=text;update();
+        if(!canRead)status.textContent=noVoice;
+        else if(auto.checked)read();
+      },
+      stop,clear,
+      dispose(){disposed=true;clear();input.oninput=null}
+    });
+  }
+  globalThis.JarvisChatVoice=Object.freeze({attach});
+})();

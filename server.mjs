@@ -6,6 +6,7 @@ import {resolve} from 'node:path';
 import {spawn} from 'node:child_process';
 
 const routes = new Map([
+  ['/talk.html',['talk.html','text/html']], ['/chat-voice.js',['chat-voice.js','text/javascript']],
   ['/chat.html',['chat.html','text/html']], ['/chat.css',['chat.css','text/css']],
   ['/chat.js',['chat.js','text/javascript']], ['/chat-panel.js',['chat-panel.js','text/javascript']],
   ['/chat-demo.js',['chat-demo.js','text/javascript']],
@@ -29,7 +30,7 @@ export function makeServer({key='',request=fetch,now=Date.now}={}) {
   return createServer(async (req,res)=>{
     const origin='http://127.0.0.1:'+req.socket.localPort;
     const practice=req.url==='/pilot.html' || req.url==='/chat.html';
-    const isolated=practice || req.url==='/level.html' || req.url==='/voice.html';
+    const isolated=practice || req.url==='/talk.html' || req.url==='/level.html' || req.url==='/voice.html';
     res.setHeader('Content-Security-Policy',isolated?csp.replace("connect-src 'self'","connect-src 'none'"):csp);
     res.setHeader('Referrer-Policy','no-referrer');
     res.setHeader('Cache-Control','no-store');

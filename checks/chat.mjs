@@ -6,6 +6,7 @@ import {join} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {buildChat} from './build-pilot.mjs';
 import {audit} from './keyboard.mjs';
+import {checkTalk,simulateConversation} from './talk.mjs';
 import {makeServer} from '../server.mjs';
 
 async function practice(browser,work){
@@ -74,6 +75,7 @@ async function simulated(browser){
   page.setDefaultTimeout(5500);
   page.on('pageerror',e=>errors.push(e.message));
   try{
+    await page.addInitScript(simulateConversation);
     // The app trusts just its launch URL. Never bind to or contact a running copy.
     await page.route('**/*',async route=>{
       const req=route.request(),url=new URL(req.url());
@@ -110,9 +112,24 @@ async function simulated(browser){
       await page.waitForFunction(()=>document.querySelector('.chat-input')?.value==='');
       assert.ok(!(await include.isChecked()));
     };
+    await page.click('.chat-mic');
+    await page.click('.chat-allow');
+    await page.evaluate(()=>window.sayToChat('Görev 1 sil'));
+    assert.equal(await page.inputValue('.chat-input'),'Görev 1 sil');
+    assert.equal(calls.length,0);
+    assert.ok(await page.locator('#draft').isHidden());
     await send('Bir soru');
     await include.check();
-    await send('Kısalt');
+    await page.click('.chat-mic');
+    await page.evaluate(()=>window.sayToChat('Kısalt'));
+    assert.equal(calls.length,1);
+    assert.equal(await page.inputValue('.chat-input'),'Kısalt');
+    await page.click('.chat-send');
+    await page.locator('.chat-answer').nth(1).waitFor();
+    assert.ok(!(await include.isChecked()));
+    await page.click('.chat-play');
+    assert.equal(await page.evaluate(()=>window.outputs.at(-1).text),answer);
+    await page.click('.chat-play');
     assert.equal(await page.locator('.chat-answer').count(),2);
     assert.equal(await page.locator('.chat-answer b').count(),0);
     assert.deepEqual(calls[1].input,[
@@ -127,8 +144,12 @@ async function simulated(browser){
     await page.click('.chat-reset');
     assert.ok(await include.isHidden());
     await send('Son soru');
+    await page.click('.chat-mic');
+    await page.click('.chat-allow');
     await page.keyboard.press('Escape');
     await page.click('#ask');
+    await page.evaluate(()=>window.sayToChat('Old input'));
+    assert.equal(await page.inputValue('.chat-input'),'');
     assert.ok(await include.isHidden());
     assert.equal(await page.locator('.chat-message').count(),0);
     await page.click('#close');
@@ -145,4 +166,5 @@ async function simulated(browser){
 export async function checkChat(browser,work){
   await practice(browser,work);
   await simulated(browser);
+  await checkTalk(browser,work);
 }

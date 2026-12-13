@@ -681,7 +681,7 @@ test('No-key chat remembers an example without changing tasks, settings or a pen
   ui.click('ask');
   const panel=ui.el.body.children.at(-1);
   const [, ,log,form,actions]=panel.children;
-  const input=form.children[1].children[0];
+  const input=form.children[1].children.find(el=>el.className==='chat-input');
   input.value='Görev 1 sil';
   await form.onsubmit({preventDefault(){}});
   a.equal(actions.children.length,4);
@@ -691,4 +691,69 @@ test('No-key chat remembers an example without changing tasks, settings or a pen
   ui.events.pagehide();
   a.equal(log.children.length,0);
   a.equal(ui.el.dialog.open,false);
+});
+function chatElements(ui){
+  const body=ui.el.body.children.at(-1);
+  function find(root,cls){
+    if(root.className?.split(' ').includes(cls))return root;
+    for(const child of root.children){
+      const hit=find(child,cls);
+      if(hit)return hit;
+    }
+  }
+  const el=key=>find(body,'chat-'+key);
+  return {el,submit:()=>el('form').onsubmit({preventDefault(){}})};
+}
+test('Three Turkish spoken turns require review, preserve the presentation topic and keep tasks untouched',async()=>{
+  const ui=screen(new Map(),true);
+  ui.type('Görev ekle Özel');ui.click('confirm');
+  const before=[...ui.storage.entries()];
+  ui.click('ask');
+  const {el,submit}=chatElements(ui);
+  for(const [index,text] of ['Güneş enerjisi.','Örnek ver!','Bunu özetle.'].entries()){
+    el('mic').click();
+    if(!index)el('allow').click();
+    a.equal(el('send').disabled,true);
+    await submit();
+    a.equal(el('log').children.length,index*2);
+    hear(ui.mics[index],text);
+    a.equal(el('input').value,text);a.equal(el('log').children.length,index*2);
+    a.equal(el('send').disabled,false);
+    await submit();
+    a.equal(el('log').children.length,(index+1)*2);
+    a.ok(el('log').children.at(-1).children[1].textContent.startsWith('Güneş enerjisi.'));
+  }
+  a.match(el('log').children.at(-1).children[1].textContent,/iki çatıyı/);
+  el('mic').click();hear(ui.mics.at(-1),'Görev 1 sil');await submit();
+  a.equal(el('input').value,'Görev 1 sil');a.match(el('status').textContent,/özetle/);
+  a.equal(el('log').children.length,6);
+  a.deepEqual([...ui.storage.entries()],before);a.ok(ui.el.draft.hidden);
+});
+test('English dictation accepts corrections and distinguishes an unrelated phrase from a section',async()=>{
+  const ui=screen(new Map(),true);ui.click('en');ui.click('ask');
+  const {el,submit}=chatElements(ui);
+  el('mic').click();el('allow').click();
+  hear(ui.mics[0],'sola energy');
+  el('input').value='Solar energy';el('input').oninput();await submit();
+  for(const text of ['Opening.','Show an example!','Closing','Summarise']){
+    el('mic').click();hear(ui.mics.at(-1),text);await submit();
+    a.equal(el('input').value,'');a.equal(ui.mics.at(-1).lang,'en-US');
+  }
+  a.equal(el('log').children.length,6);
+  a.match(el('log').children.at(-1).children[1].textContent,/rooftops/);
+  el('input').value='Do not summarize';await submit();a.match(el('status').textContent,/Try/);
+  a.equal(el('input').value,'Do not summarize');
+});
+test('Chat has its own microphone consent, ignores hidden-tab results and releases the dialog on exit',()=>{
+  const ui=screen(new Map(),true);
+  ui.click('ask');
+  const {el}=chatElements(ui);
+  el('mic').click();el('allow').click();a.equal(ui.mics.length,1);
+  ui.document.hidden=true;ui.events.visibilitychange();hear(ui.mics[0],'Onayla');
+  a.equal(el('input').value,'');
+  ui.document.hidden=false;el('mic').click();a.equal(ui.mics.length,2);
+  ui.click('close');hear(ui.mics[1],'Görev ekle test');
+  a.equal(el('input').value,'');a.equal(ui.state(),null);
+  ui.click('microphone');a.equal(ui.mics.length,2);
+  a.ok(ui.el.dialog.open);
 });

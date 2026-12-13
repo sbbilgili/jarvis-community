@@ -31,7 +31,7 @@ Tek dosyalık **SesTesti** sayfasını tarayıcıda aç. ZIP kullandıysan tamam
 
 ### Ardından komutları kontrol et
 
-1. Önceki Community sürümü açıksa yalnızca onun terminalinde **Ctrl+C** ile durdur. Yeni paketi ayrı bir klasöre ayıkla. **BASLAT.cmd** dosyasını aç ve terminali açık tut. Node.js 20 veya üstüyle [yerel panel](http://127.0.0.1:48321/) açılır. Sağ altta **v0.10.0** yazdığını kontrol et.
+1. Önceki Community sürümü açıksa yalnızca onun terminalinde **Ctrl+C** ile durdur. Yeni paketi ayrı bir klasöre ayıkla. **BASLAT.cmd** dosyasını aç ve terminali açık tut. Node.js 20 veya üstüyle [yerel panel](http://127.0.0.1:48321/) açılır. Sağ altta **v0.11.0** yazdığını kontrol et.
 2. **TR** seç. Onay bekleyen bir değişiklik varsa önce sonuçlandır. Komut kutusunun üstündeki **Mikrofon testi** düğmesine bas. Sadece bu pencereyi açmak mikrofonu çalıştırmaz.
 3. Tarayıcın sesi bir tanıma hizmetine gönderebilir. Özel bilgi söyleme. Bunu kabul ediyorsan **Mikrofonu başlat** düğmesine bas ve istenirse izin ver. Test için API anahtarı gerekmez.
 4. **Şimdi konuşabilirsin** yazısını bekle ve vurgulanan komutu söyle. Her yeni adımda düğmeye tekrar bas. Arada F5 yapma.
@@ -43,6 +43,21 @@ Tek dosyalık **SesTesti** sayfasını tarayıcıda aç. ZIP kullandıysan tamam
 | 3 | Kaç görevim kaldı? | 3/3 |
 
 **3/3**, üç komutun da tanındığını gösterir. Test görev listesini açmaz, komutları çalıştırmaz ve sonuçları yalnızca test süresince bellekte tutar. İndirdiğin rapor cihazında kalır. Ses çıkışını da denemek için pencereyi kapat. Ana panelde hoparlörü açıp ortadaki mikrofonla “Saat kaç?” de. Bu işlem ayrı bir mikrofon onayı isteyebilir. Cihazda uygun yerel ses yoksa yazılı yanıt devam eder.
+
+### Sesli sohbeti cihazda kontrol et
+
+[Sesli sohbet denemesini](web/talk.html) aç. Metin denemesi [ayrı bir sayfada](web/chat.html) mikrofon kullanmadan çalışır. Sesli denemede tarayıcı sesini tanıma hizmetine gönderebilir. Yalnızca örnek cümle kullan.
+
+| Deneme | Beklenen davranış |
+| --- | --- |
+| Konuş → Vazgeç | Dinleme başlamaz. |
+| Konuş → Dinlemeyi başlat → “Güneş enerjisi” | Metin kutuya gelir. Planı oluştur seçilene kadar yanıt oluşmaz. |
+| Planı oluştur → Konuş → “Örnek ver” → Bölümü göster | Yanıtta güneşli ve gölgeli çatılar karşılaştırılır. |
+| Konuş → “Özetle” → Bölümü göster → Yanıtı dinle | Üçüncü konuşmada da konu korunur. Yerel ses varsa yanıt okunur. |
+| Okuma sırasında Konuş veya dinleme sırasında yazma | Önceki ses işlemi durur. Yazdığın metin korunur. |
+| Dili değiştir veya F5 kullan | Önceki konuşma temizlenir. Mikrofon kendiliğinden açılmaz. |
+
+İzin verilmezse yazı yazarak aynı adımları dene. Sorun bildirirken yalnızca tarayıcı sürümü, dil, adım ve beklenen davranışı belirt. Kayıt, anahtar veya kişisel konuşma paylaşma.
 
 ### Hata olursa
 
@@ -77,9 +92,13 @@ Open the standalone **SesTesti** HTML or extract the full ZIP and open [web/voic
 
 **Review results** opens a summary after an attempt or if recognition is unsupported. A successful retry keeps the last error code. For example, `2 list | passed | attempts=2 | last_error=network` means the second phrase passed on a retry after a network error. Pending steps have zero attempts. Only version, language, progress, step counts and fixed codes are included. Downloading saves a local text file. No report is sent automatically. Resetting, reloading, changing languages on the standalone page or closing the test dialog discards the in-memory results.
 
+### Check voice chat on a device
+
+Open [the voice chat exercise](web/talk.html) and switch to **EN**. Your browser may send audio to its speech service. Decline the first prompt and check that nothing starts. Then choose **Speak → Start listening**, say “Solar energy” and verify that the draft is editable before you select **Create outline**. Dictate “Give an example” and “Summarize” in separate turns. Review and choose **Show section** each time. Check that the example compares two rooftops and the last answer keeps the topic. Try **Play reply** with a local voice. Starting the microphone stops readout. Typing stops capture. Switching language or reloading clears the exercise. If permission is denied you can still type.
+
 ### Check speech recognition separately
 
-Extract to a new folder and stop any older Community server on the same port. Run **BASLAT.cmd** with Node 20+, keep the terminal open and check **v0.10.0** at [the local panel](http://127.0.0.1:48321/). Choose **EN** and finish any pending edit. Select **Microphone test** above the command box.
+Extract to a new folder and stop any older Community server on the same port. Run **BASLAT.cmd** with Node 20+, keep the terminal open and check **v0.11.0** at [the local panel](http://127.0.0.1:48321/). Choose **EN** and finish any pending edit. Select **Microphone test** above the command box.
 
 Your browser may send audio to its speech provider. Avoid sensitive details. To opt in, choose **Start microphone**. Wait for **Speak now.** and say the highlighted phrase. Press the button for each step without refreshing.
 

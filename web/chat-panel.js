@@ -8,10 +8,23 @@
     ['3. Kapanış','3. Closing'],
     ['Özetle','Summarize']
   ];
+  // The local practice understands a small, explicit set of section requests.
+  const prompts=[
+    [['giriş','başla','birinci bölüm','girişi aç'],['opening','start','first section','open the introduction']],
+    [['örnek','örnek ver','bir örnek ver','ikinci bölüm','ikinci bölümü aç'],['example','give an example','show an example','second section']],
+    [['kapanış','kapanışı aç','üçüncü bölüm'],['closing','close','third section']],
+    [['özet','özetle','kısaca özetle','bunu özetle'],['summary','summarize','summarise','summarize it']]
+  ];
+  function sectionFor(text,i){
+    const normalize=value=>value.toLocaleLowerCase(i?'en':'tr').normalize('NFC')
+      .replace(/[.?!,]/g,' ').replace(/\s+/g,' ').trim();
+    const key=normalize(text);
+    return steps.findIndex((names,n)=>normalize(names[i])===key||prompts[n][i].includes(key));
+  }
   function plan({language,question,history}){
     const i=language==='en'?1:0;
     const topic=history?history.at(-1).answer.split('\n')[0]:question.replace(/\s+/g,' ');
-    const section=history?steps.findIndex(label=>label[i]===question):-1;
+    const section=history?sectionFor(question,i):-1;
     const lines=i?[
       'Open with a question. “Where does this come up in daily life?” Ask the audience for one prediction.',
       'Show a before and after example. Describe the situation, what changed and one measurable result. Cite the source of any figures.',
@@ -23,7 +36,7 @@
       'Başlangıçtaki soruya dön. Tek cümleyle yanıtla ve dinleyicilerin deneyebileceği bir adım öner.',
       'Bir soruyla aç, yanıtı somut bir örnekle göster ve uygulanabilir bir adımla bitir.'
     ];
-    if(topic.toLowerCase()===topics[i].toLowerCase()){
+    if(topic.replace(/[.?!]+$/,'').toLocaleLowerCase(language)===topics[i].toLocaleLowerCase(language)){
       lines[1]=i?
         'Draw two rooftops, one sunny and one shaded. Ask which panel would supply more electricity under otherwise identical conditions. Compare measurements from the same hour if available.':
         'Biri güneşli, diğeri gölgeli iki çatı çiz. Diğer koşullar aynıyken hangi panelin daha çok elektrik üreteceğini sor. Varsa aynı saatte alınmış ölçümleri karşılaştır.';
@@ -41,7 +54,7 @@
     if(tag==='button')el.type='button';
     return el;
   }
-  function mount(root,{language,respond,speak,stopSpeech}){
+  function mount(root,{language,respond,voice,autoRead=false}){
     const i=language==='en'?1:0;
     const t=(tr,en)=>i?en:tr;
     const live=typeof respond==='function';
@@ -56,6 +69,7 @@
     const note=node('p','chat-note',live?
       t('Yazdığın soru, yanıt dili ve seçtiğin geçmiş OpenAI’a gider. Özel bilgi girme. Pencereyi kapattığında yerel geçmiş silinir.',
         'Your question, language and any selected history go to OpenAI. Avoid private details. Closing the dialog clears local history.'):
+      voice?t('Sunum planı hazır bir şablon kullanır. API anahtarı gerekmez.','This presentation exercise uses a template. No API key needed.'):
       t('Bir sunum konusu yaz, ardından bir bölümü seç. Bu örnek hazır metinler kullanır. Veri göndermez.',
         'Enter a presentation topic, then choose a section. This demo uses templates and sends nothing.'));
     const log=node('div','chat-log');
@@ -67,22 +81,29 @@
     const include=node('input','chat-toggle');include.type='checkbox';
     const context=node('span','chat-context');
     row.append(include,context);
-    const field=node('label','chat-field',live?t('Sorunu yaz','Your question'):t('Sunum konusu','Presentation topic'));
+    const field=node('label','chat-field');
+    const caption=node('span','chat-caption');
     const input=node('textarea','chat-input');
     input.rows=live?3:2;input.maxLength=live?globalThis.JarvisChat.limits.question:90;
     input.placeholder=live?t('Bir soru yaz…','Ask a question…'):topics[i];
     input.required=true;input.autocomplete='off';input.spellcheck=false;
-    field.append(input);
+    field.append(caption,input);
     const send=node('button','primary chat-send');send.type='submit';
     const actions=node('div','chat-actions');
     const status=node('p','chat-status');
     status.setAttribute('role','status');
     heading.append(mode,reset);
-    form.append(row,field,send);
+    form.append(row,field);
+    const audio=voice?.attach(form,{input,language,autoRead,onCapture(locked){
+      send.disabled=busy||locked;
+      for(const option of actions.children)option.disabled=busy||locked;
+      if(locked)status.textContent='';
+    }});
+    form.append(send);
     panel.append(heading,note,log,form,actions,status);
     root.append(panel);
     function sendLabel(){
-      send.textContent=!live?t('Planı oluştur','Create outline'):
+      send.textContent=!live?(chat.recent().length?t('Bölümü göster','Show section'):t('Planı oluştur','Create outline')):
         include.checked?t('Geçmişle gönder · Ücretli olabilir','Send with history · Charges may apply'):
         t('Yalnızca soruyu gönder · Ücretli olabilir','Send question only · Charges may apply');
     }
@@ -108,7 +129,12 @@
         'Include '+count+' previous '+(count===1?'exchange':'exchanges'));
       include.checked=false;
       sendLabel();
-      form.hidden=!live&&!!count;
+      const follow=!live&&!!count;
+      caption.textContent=live?t('Sorunu yaz','Your question'):follow?
+        t('Bölüm veya özet','Section or summary'):t('Sunum konusu','Presentation topic');
+      input.placeholder=live?t('Bir soru yaz…','Ask a question…'):follow?
+        t('Örnek ver, özetle…','Give an example, summarize…'):topics[i];
+      form.hidden=follow&&!audio;
       actions.hidden=live||!count;
       actions.replaceChildren();
       if(!actions.hidden){
@@ -124,12 +150,19 @@
     function setBusy(value){
       busy=value;
       input.disabled=include.disabled=send.disabled=value;
+      audio?.busy(value);
       reset.hidden=!value&&!chat.recent().length;
       reset.textContent=value?t('Durdur ve temizle','Stop and clear'):t('Sohbeti temizle','Clear chat');
     }
     async function submit(raw,useHistory){
-      if(disposed||busy)return;
+      if(disposed||busy||audio?.capturing)return;
       if(!raw.trim()){input.focus();return}
+      if(!live&&useHistory&&sectionFor(raw,i)<0){
+        status.textContent=t('“Giriş”, “örnek ver”, “kapanış” veya “özetle” diyebilirsin.',
+          'Try “opening”, “give an example”, “closing” or “summarize”.');
+        input.focus();
+        return;
+      }
       setBusy(true);
       status.textContent=live?t('Yanıt bekleniyor…','Waiting for reply…'):'';
       const result=await chat.send(raw,useHistory);
@@ -147,15 +180,16 @@
       render();
       status.textContent=live?t('Bu pencere en fazla son üç soru ve yanıtı tutar.','This dialog keeps up to three exchanges.'):
         t('Bir bölüm seç veya yeni konu için sohbeti temizle.','Choose a section or clear the chat to start a new topic.');
-      if(live){input.focus();speak?.(result.answer)}
+      if(live||audio)log.focus();
       else actions.children[0].focus();
+      audio?.reply(result.answer);
     }
     form.onsubmit=event=>{
       event.preventDefault();
-      if(!form.hidden)return submit(input.value,live&&include.checked);
+      if(!form.hidden)return submit(input.value,live?include.checked:chat.recent().length>0);
     };
     function clear(){
-      chat.clear();stopSpeech?.();
+      chat.clear();audio?.clear();
       setBusy(false);input.value='';status.textContent='';
       render();
     }
@@ -168,10 +202,10 @@
         t('Sohbet temizlendi.','Chat cleared.');
     };
     render();
-    return {input,clear,dispose(){
+    return {input,clear,stopAudio:()=>audio?.stop(),dispose(){
       disposed=true;
       clear();
-      panel.remove();
+      audio?.dispose();panel.remove();
     }};
   }
   globalThis.JarvisChatPanel=Object.freeze({mount});
