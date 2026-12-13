@@ -4,6 +4,7 @@ const C=globalThis.JarvisCommands;
 const $=id=>document.getElementById(id);
 let replies=globalThis.JarvisReply,disposePack=null;
 const words={
+  pilot:['Deneme modu ↗','Try demo ↗'],
   packs:['Eklentiler','Extensions'],packLabel:['Eklenti','Extension'],
   packOn:['Eklenti etkin','Extension enabled'],packOff:['Eklenti kapatıldı','Extension disabled'],
   tryCommand:['Şunu dene','Try this command'],

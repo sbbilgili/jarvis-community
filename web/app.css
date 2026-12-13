@@ -127,3 +127,6 @@ dialog::backdrop{background:#01050bd9;backdrop-filter:blur(5px)}
   .local-tools #backups,.local-tools #extensions{order:0;padding:10px 8px;font-size:13px}
   .local-tools #backups svg{display:none}
 }
+.pilot-link{color:#bdf5ff;display:flex;align-items:center;justify-content:center;text-decoration:none;border-radius:20px;font-weight:600}
+.pilot-link:hover{background:#203747}
+@media(max-width:760px){.pilot-link{grid-column:1/-1;padding:10px;font-size:13px}}

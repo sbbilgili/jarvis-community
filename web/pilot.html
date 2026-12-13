@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="referrer" content="no-referrer">
+<title>Jarvis Community · Deneme</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="pilot.css">
+</head>
+<body>
+<div class="shell">
+  <header>
+    <div class="brand">
+      <svg viewBox="0 0 40 40" aria-hidden="true"><rect x="1" y="1" width="38" height="38" rx="12"/><path d="M10 18v5m5-9v13m5-18v21m5-16v11m5-8v6"/></svg>
+      <b>Jarvis <span>Community</span></b>
+    </div>
+    <div class="langs"><button id="tr" lang="tr" aria-pressed="true">TR</button><button id="en" lang="en" aria-pressed="false">EN</button></div>
+  </header>
+  <main>
+    <div class="intro">
+      <div><p class="kicker"><i></i><span data-t="mode"></span></p>
+      <h1 data-t="hero"></h1><p class="intro-copy" data-t="intro"></p></div>
+      <button id="reset" class="plain" data-t="restart"></button>
+    </div>
+    <div class="grid">
+      <section class="panel work">
+        <div class="step-top"><span id="counter"></span><span id="stepLabel"></span></div>
+        <ol id="segments" aria-hidden="true"><li></li><li></li><li></li><li></li></ol>
+        <h2 id="stageTitle" tabindex="-1"></h2>
+        <p id="instruction"></p>
+        <form id="entry" autocomplete="off">
+          <label for="command" data-t="label"></label>
+          <input id="command" maxlength="300" required spellcheck="false" autocapitalize="off" autocomplete="off">
+          <div class="row"><button type="button" class="plain" id="restore" data-t="sample"></button><button class="primary" id="submit" type="submit"></button></div>
+        </form>
+        <div id="review" hidden>
+          <div id="changes"></div>
+          <div class="row"><button id="cancel" class="plain" data-t="cancel"></button><button class="primary" id="confirm" data-t="confirm"></button></div>
+        </div>
+        <div id="finish" hidden><strong id="score"></strong><span id="detail"></span></div>
+        <p role="status" id="status" aria-live="polite"></p>
+      </section>
+      <aside class="panel side">
+        <div class="side-top"><h2 data-t="board"></h2><span class="badge" id="count"></span></div>
+        <div class="task" id="task"><span id="mark" aria-hidden="true"></span><div><small id="taskState"></small><div id="taskName"></div></div></div>
+        <div class="strip"><span id="bar"></span></div>
+        <p class="aside-note" data-t="aside"></p>
+        <div class="support"><h3 data-t="help"></h3><p data-t="helpText"></p>
+        <button class="outline" id="feedback" aria-haspopup="dialog" data-t="feedback"></button></div>
+      </aside>
+    </div>
+  </main>
+  <footer><span data-t="privacy"></span><span id="version"></span></footer>
+  <noscript>JavaScript'i etkinleştirip dosyayı tarayıcıda aç. This demo requires JavaScript.</noscript>
+</div>
+<dialog id="report" aria-labelledby="reportTitle">
+  <div class="side-top"><h2 id="reportTitle" data-t="feedback"></h2><button id="close" data-t="close" class="plain"></button></div>
+  <p data-t="explain"></p>
+  <label for="topic" data-t="topic"></label>
+  <select id="topic">
+    <option value="unclear" data-t="unclear"></option><option value="recognition" data-t="recognition"></option>
+    <option value="display" data-t="display"></option><option value="suggestion" data-t="suggestion"></option>
+    <option value="other" data-t="other"></option>
+  </select>
+  <label for="content" data-t="preview"></label>
+  <textarea id="content" readonly rows="6" spellcheck="false"></textarea>
+  <div class="row">
+    <button id="select" class="plain" data-t="select"></button>
+    <button id="download" class="primary" data-t="download"></button>
+  </div>
+  <p id="reportStatus" role="status"></p>
+  <p data-t="public"></p>
+  <a href="https://github.com/sbbilgili/jarvis-community/issues" target="_blank" rel="noopener noreferrer" data-t="issues"></a>
+</dialog>
+<script src="commands.js"></script>
+<script src="extensions.js"></script>
+<script src="pilot.js"></script>
+<script src="pilot-ui.js"></script>
+</body>
+</html>
