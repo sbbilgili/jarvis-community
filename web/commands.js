@@ -73,7 +73,8 @@
     if (/^(yardim|ne yapabilirsin|help|commands)$/.test(s)) return {kind:'help'};
     let m = s.match(/^(?:(?:yeni )?gorev (?:ekle|olustur)|(?:add|create)(?: a)? task)(?:\s*[:,\-]\s*|\s+)(.+)$/d);
     if (m && !/^[:,-]+$/.test(m[1])) return {kind:'add',title:capture(raw,m,1)};
-    m = s.match(/^(?:gorev (\S+(?: \S+)?) (?:ad(?:i|ini)|ismini)|(\S+(?: \S+)?) gorev(?:i|in|inin) adini|rename task (\S+(?: \S+)??) to)\s*[:,]?\s+(.+?)(?: (?:olarak )?degistir)?$/d);
+    // Prefer a one-word ID when the first word of a title repeats a command word.
+    m = s.match(/^(?:gorev (\S+(?: \S+)??) (?:ad(?:i|ini)|ismini)|(\S+(?: \S+)?) gorev(?:i|in|inin) adini|rename task (\S+(?: \S+)??) to)\s*[:,]?\s+(.+?)(?: (?:olarak )?degistir)?$/d);
     if (m) {
       const id=taskId(m[1]||m[2]||m[3],m[1] ? genitive : undefined);
       if (!id || /(?:^| )degistirme(?:yin)?$/.test(m[4])) return failure('unknown');

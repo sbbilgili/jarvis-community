@@ -41,6 +41,8 @@ test('Turkish inflections refer to the displayed ID, including after prior delet
 test('Typed numeric forms, command prefixes, wording and title accents are preserved',()=>{
   a.deepEqual(C.parse('Jarvis, bana yirmi beş dakika sonra Çizimi gözden geçir hatırlat.'),
     {kind:'remind',title:'Çizimi gözden geçir',seconds:1500});
+  a.deepEqual(C.parse('Görev 1 adını Adı saklı olarak değiştir'),{kind:'rename',id:1,title:'Adı saklı'});
+  a.deepEqual(C.parse('Görev iki adını İsmini sor olarak değiştir'),{kind:'rename',id:2,title:'İsmini sor'});
   a.deepEqual(C.parse('Rename task one to to do'),{kind:'rename',id:1,title:'to do'});
   a.deepEqual(C.parse('Görev 102’nin adını İŞ PLANI olarak değiştir'),{kind:'rename',id:102,title:'İŞ PLANI'});
   a.deepEqual(C.parse('görev 7yi sil'),{kind:'remove',id:7});
