@@ -23,6 +23,8 @@
   function create({language,mode,crypto,storage,locks}){
     if(!['tr','en'].includes(language)||!['sample','practice','live'].includes(mode))fail('scope');
     const slot='jarvis.community.v1.memory.'+mode+'.'+language;
+    // Existing personal and standalone saves retain their original authenticated scope.
+    const scope=typeof storage?.keyFor==='function'?storage.keyFor(slot):slot;
     const inspect=()=>{
       try{return storage.getItem(slot)}catch{fail('storage')}
     };
@@ -39,7 +41,7 @@
         }catch{fail('storage')}
         if(inspect()!==value)fail('storage');
       };
-      return locks?.request?locks.request(slot,write):write();
+      return locks?.request?locks.request(scope,write):write();
     }
     function credentials(password){
       if(typeof password!=='string'||password.trim().length<12||password.length>128)fail('password');
@@ -50,7 +52,7 @@
       return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:600000,hash:'SHA-256'},
         material,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
     }
-    const params=iv=>({name:'AES-GCM',iv,additionalData:encode(slot),tagLength:128});
+    const params=iv=>({name:'AES-GCM',iv,additionalData:encode(scope),tagLength:128});
     async function save({turns,password,expected,replace=false,signal}){
       guard(expected,signal);
       if(expected!==null&&replace!==true)fail('confirm');

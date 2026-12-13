@@ -63,6 +63,26 @@ Yeni bir listede aşağıdaki örnekler çalışır. Listendeki görev numarası
 
 Görev numaraları ve hatırlatma süreleri için 1–99 arasındaki sayıları Türkçe veya İngilizce yazıyla belirtebilirsin. Örneğin **Görev on ikinin adını Prova olarak değiştir** komutu 12 numaralı göreve başvurur. **Yirmi beş dakika sonra mola ver** komutu 25 dakikalık hatırlatıcı önerir. Daha büyük sayılar için rakam kullan. İşlemden önce görev numarasını, adı ve süreyi önizlemede kontrol et.
 
+## Kişisel ve İş profilleri
+
+Üstteki **Kişisel · Düzenleme** düğmesini aç. **İş** ve **Düzenleme** seçeneklerini seç. **Seçimi uygula** ile sayfayı yenile. Her sekme seçimini F5 sonrasında korur. Yeni ve bağımsız bir sekmenin ilk seçimi **Kişisel · Düzenleme** olur. Oturum verilerini kopyalayan tarayıcılar çoğaltılan sekmede ilk seçimi de kopyalayabilir.
+
+1. Önceki görevlerini Kişisel profilinde kontrol et. Uygulama eski kayıtları taşımaz. Dosyayı doğrudan açtıysan adres değiştiğinde eski listeye erişmek için eski kopyadan yedek alıp Kişisel profilinde aç.
+2. İş profilinde **Görev ekle Teklif hazırla** yaz ve onayla. F5 ile listeyi kontrol et.
+3. **İş · Düzenleme** düğmesine bas, **Salt okunur** seç ve uygula. **Görev özeti** çalışır. **Görev 1 sil** işlem başlatmaz.
+4. **Kişisel** ve **Düzenleme** seç. İş profilindeki görev kişisel listede görünmemeli. İş'e döndüğünde görev yerinde olmalı.
+
+| İşlem | Düzenleme | Salt okunur |
+| --- | --- | --- |
+| Görevleri, hatırlatıcıları ve özetleri görme | Açık | Açık |
+| Kayıtlı etkin eklentilerden bilgi alma | Açık | Açık |
+| Görev veya hatırlatıcı değiştirme | Onayla | Kapalı |
+| Yedek alma, geri yükleme, paket yönetimi ve sohbet | Açık | Kapalı |
+
+**Kapsam.** Bu iki profil aynı bilgisayardaki listeleri düzenlemek içindir. Ekrana erişen biri profili ve modu değiştirebilir. Kullanıcı girişi, işletmeler arası erişim kontrolü ve sunucu tarafında rol denetimi yoktur. Gerçek müşteri verisi ekleme. Görevler ve paketler şifresizdir. Dil tercihi iki profil için ortaktır. Salt okunur moddaki dil değişikliği kalıcı kaydedilmez.
+
+**Geçişten önce** bekleyen komutu tamamla veya iptal et. Geçici eklentiler kapanır. Kaydedilen eklentiler ve önceki sürümleri ilgili profilde kalır. Her profilin hatırlatıcıları yalnızca o profilin açık olduğu panelde görünür. İki listenin de hatırlatıcılarını görmek için profilleri iki ayrı sekmede açık tut. Tarayıcı sekme verilerine izin vermediğinde ayarları kontrol et ve sayfayı yenile.
+
 ## Kendi komutunu ekle
 
 **Görev özeti** yazdığında tamamlanan görevleri, açık görev sayısını ve ilerleme yüzdesini görürsün. **İş yüküm** örneğinde görevlerle birlikte gelecek ve zamanı gelmiş hatırlatıcıları da sayabilirsin.
@@ -85,6 +105,8 @@ Panel sayısal alanları yerel olarak doldurur. JSON içeriği kod olarak çalı
 
 ## Yedekle ve geri yükle
 
+Yedek alma ve geri yükleme **Düzenleme** modundadır. Kişisel, eski sürümlerle uyumlu v1 dosyalarını kullanır. İş, profil alanını içeren v2 dosyalarını kullanır. İçe aktarmadan önce doğru profili seç. Uyumsuz dosyalar önizlemeden önce reddedilir. Bir profil etiketi dosyanın gerçekliğini doğrulamaz.
+
 1. Panelin altındaki **Yedekle ve geri yükle** düğmesini aç. **JSON yedeğini indir** seçeneğiyle dosyayı özel bir klasöre kaydet. Dosya şifresizdir. GitHub'a yükleme ve hata bildirimine ekleme.
 2. Hedef tarayıcıda **Yedek dosyası seç** düğmesine bas. Dosya yalnızca tarayıcıda okunur. Görev adlarını, durumlarını, hatırlatma zamanlarını ve atlanan kayıt sayısını kontrol et.
 3. **Kayıtları ekle** ile onayla veya **İptal** ile vazgeç. Onaydan sonra normal kayıt modunda F5 ile kontrol et. Oturumluk modda tarayıcı kapanınca veriler kaybolur.
@@ -101,7 +123,7 @@ Yedek sadece Community görevlerini ve hatırlatıcılarını içerir. Ses, dil 
 
 ## Üç adımda mikrofon testi
 
-**v0.14.0** sürümünde komut kutusunun üstündeki **Mikrofon testi** düğmesini aç. Mikrofon izni isteğe bağlıdır. Tarayıcı sesi kendi hizmetine gönderebilir. Her adım için düğmeye basıp ekranda vurgulanan cümleyi söyle. Test görevlerini değiştirmez. Başarı durumunda **3/3** görünür. Sorun yaşarsan [hata kodlarına bak](VOICE-CHECK.md).
+**v0.15.0** sürümünde komut kutusunun üstündeki **Mikrofon testi** düğmesini aç. Mikrofon izni isteğe bağlıdır. Tarayıcı sesi kendi hizmetine gönderebilir. Her adım için düğmeye basıp ekranda vurgulanan cümleyi söyle. Test görevlerini değiştirmez. Başarı durumunda **3/3** görünür. Sorun yaşarsan [hata kodlarına bak](VOICE-CHECK.md).
 
 Ayrı deneme için ayıkladığın klasörde [web/voice.html](web/voice.html) dosyasını aç. **Sonuç raporunu incele** bölümünde her adımın kaçıncı denemede geçtiğini ve son hata kodunu görebilirsin. **Raporu indir (.txt)** ile yalnızca bu özeti kaydedersin. Söylediklerin, görevlerin ve cihaz bilgilerin özete eklenmez. Dosyadan izin alamazsan yerel paneli kullan.
 
@@ -209,6 +231,14 @@ To test speech recognition, select **Microphone test** above the command input. 
 
 For a standalone check, open [web/voice.html](web/voice.html) after extraction. Choose **EN**. Under **Review results** you can inspect the attempt counts and last error for each phrase, then optionally download a TXT report. It excludes speech, task data and device identifiers. Try the local panel if the browser restricts recognition from a file.
 
+### Personal and Work profiles
+
+Use the profile control in the top bar. Select **Work → Edit → Apply selection**, enter **Add task Draft a quote**, then confirm. Reload to verify the task. Choose **Read only** in Work. **Task summary** still works. **Delete task 1** must leave the list unchanged. Switch back to **Personal → Edit** and verify the work task is absent.
+
+The panel keeps this setting per tab across reloads. A fresh independent tab defaults to Personal with editing enabled. Duplicating a tab can copy its selection. Switching reloads the page and drops temporary packs. Finish pending commands first. Each profile has separate tasks, reminders, saved packs and encrypted chat slots. Keep a tab for each profile open to receive both sets of reminders. The saved interface language is shared.
+
+Read-only mode allows queries and active pack replies. It disables edits, backup and restore, extension management and chat in the panel. Anyone using the browser can change modes. These profiles provide local organization only. There is no sign-in or server-enforced access control. Keep real customer information out of the demo. Tasks and packs remain unencrypted.
+
 ### First task by keyboard
 
 On a freshly opened page, press **Tab** and then **Enter** to skip to the command box. Use the demo sample or type **Add task Slides** in the panel. Press **Enter** to preview. Focus starts on **Cancel**. Press **Esc** to discard, or **Tab** to **Confirm** and **Enter** to save. After a row action, focus returns to its button or to the matching add button when the row is gone.
@@ -227,7 +257,9 @@ To test updates, save [the first version](examples/day-review.json), reload and 
 
 ### Backup and restore
 
-At the bottom of the panel, select **Backup and restore → Download JSON backup**. The unencrypted file contains task titles, completion flags and reminders with their original timestamps. Keep it private. Never attach a real backup to an issue.
+Personal retains v1 compatibility, including all previous backups. Work requires v2 files marked for Work. A mismatched file is refused before preview. Backups can be edited externally, so only open files you trust.
+
+In Edit mode at the bottom of the panel, select **Backup and restore → Download JSON backup**. The unencrypted file contains task titles, completion flags and reminders with their original timestamps. Keep it private. Never attach a real backup to an issue.
 
 Use **Choose backup file**, review the additions and skipped count and press **Add items** to confirm. The browser reads the file locally. Existing tasks keep their status when their normalized titles match. Matching reminders keep their original time. Imported items get new local IDs. Importing the same file again adds nothing. Limits are 2 MiB and 5,000 combined entries. In session-only mode, closing the tab loses the imported items.
 

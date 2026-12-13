@@ -51,7 +51,7 @@ Paneldeki **Görev özeti** komutu kurulum gerektirmez. Kendi komutunu eklemek i
 
 ### Bu tarayıcıda sakla
 
-Kayıt isteğe bağlıdır. **Bu tarayıcıda sakla ve açılışta etkinleştir** seçeneği yalnızca o dosyaya uygulanır. Dosyayı önce geçici olarak denediysen **Bu tarayıcıda sakla** ile kaydedebilirsin. Kaydedilen metinler aynı tarayıcı profili ve adresindeki `localStorage` içinde şifresiz tutulur. Kişisel bilgi kullanma. Gizli pencerede, dosya modunda veya site verileri temizlendiğinde kalıcılık değişebilir. Özgün dosyalarını ayrıca sakla. Kayıt için yerel sunucu önerilir.
+Kayıt isteğe bağlıdır. Kişisel ve İş profilleri etkin paketleri ve geçmiş sürümleri ayrı saklar. Salt okunur modda kayıtlı komutlar çalışır. Paket yönetimi için Düzenleme modunu seç. **Bu tarayıcıda sakla ve açılışta etkinleştir** seçeneği yalnızca o dosyaya uygulanır. Dosyayı önce geçici olarak denediysen **Bu tarayıcıda sakla** ile kaydedebilirsin. Kaydedilen metinler aynı tarayıcı profili ve adresindeki `localStorage` içinde şifresiz tutulur. Kişisel bilgi kullanma. Gizli pencerede, dosya modunda veya site verileri temizlendiğinde kalıcılık değişebilir. Özgün dosyalarını ayrıca sakla. Kayıt için yerel sunucu önerilir.
 
 | İşlem | Beklenen davranış |
 | --- | --- |
@@ -103,7 +103,7 @@ Choose **Extensions → Choose JSON file**, inspect the preview, and select **En
 
 ### Saved packs and recovery
 
-Storage is opt-in for each file. **Save in this browser** keeps a temporary trial for future visits. Stored text is unencrypted, local to the current profile and address, and separate from task backups. Keep original files and avoid secrets. Private browsing, opening a file directly or clearing site data can affect persistence. Use the local server for repeat visits.
+Storage is opt-in for each file. Personal and Work have separate saved packs and revision histories. Read-only mode supports saved queries. Open Edit mode to manage packs. **Save in this browser** keeps a temporary trial for future visits. Stored text is unencrypted, local to the current profile and address, and separate from task backups. Keep original files and avoid secrets. Private browsing, opening a file directly or clearing site data can affect persistence. Use the local server for repeat visits.
 
 The limit is six saved packs including disabled ones and six active packs including trials. **Disable pack** pauses a saved pack across reloads. Use **Enable again** to resume it. **Forget pack** removes both stored versions after confirmation. Disabling a temporary pack drops it.
 

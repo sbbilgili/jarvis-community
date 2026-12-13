@@ -22,13 +22,14 @@ class Element {
   scrollIntoView(){}
   focus(){this.onfocus?.()}
 }
-function screen(storage=new Map(),voice=false){
+function screen(storage=new Map(),voice=false,tab=new Map()){
   const elements=Object.fromEntries([...html.matchAll(/\bid="([^"]+)"/g)].map(m=>[m[1],new Element()]));
   const events={},timers=[],mics=[];
   const downloads=[];
   const context={
     AbortController,TextDecoder,TextEncoder,Blob,URL:{createObjectURL:blob=>{downloads.push(blob);return 'blob:local'},revokeObjectURL(){}},
-    location:{origin:'null'},innerHeight:900,
+    location:{origin:'null',reload(){events.reloaded=true}},innerHeight:900,
+    sessionStorage:{getItem:k=>tab.get(k)??null,setItem:(k,v)=>tab.set(k,v)},
     localStorage:{getItem:key=>storage.get(key)??null,setItem:(key,val)=>storage.set(key,val),removeItem:key=>storage.delete(key)},
     document:{hidden:true,documentElement:{},getElementById:id=>elements[id],
       querySelector:()=>new Element(),querySelectorAll:()=>[],createElement:()=>new Element(),
@@ -906,4 +907,130 @@ test('An old approval cannot authorize a different action after a late file read
   packControl(ui,'pack-forget').onclick();release(new TextEncoder().encode(reviewV2));await pending;
   a.equal(menu.enable.textContent,'Kaydı sil');a.ok(menu.enable.disabled);
   ui.click('close');a.equal(ui.storage.get(savedKey),before);
+});
+
+const profileKey=require('../web/profiles.js').key;
+const workKey='jarvis.community.v1.work.tasks';
+const profileTab=(value='work:editor')=>new Map([[profileKey,value]]);
+function profileControl(ui,cls){
+  function lookup(el){
+    if(el.className?.split(' ').includes('profile-'+cls))return el;
+    for(const child of el.children||[]){
+      const nested=lookup(child);if(nested)return nested;
+    }
+  }
+  return lookup(ui.el.body);
+}
+function selectProfile(ui,id,mode){
+  ui.click('profiles');
+  profileControl(ui,id).click();profileControl(ui,mode).click();
+  return profileControl(ui,'apply');
+}
+test('Profile switch, cancel, reload and switching back preserve the original list',()=>{
+  const tab=new Map(),personal=screen(new Map(),false,tab);
+  personal.type('Görev ekle Özel');personal.click('confirm');
+  const raw=personal.storage.get(storageKey);
+  const discarded=selectProfile(personal,'work','editor');
+  profileControl(personal,'cancel').click();discarded.click();a.equal(tab.size,0);
+  selectProfile(personal,'work','editor').click();
+  a.ok(personal.events.reloaded);a.equal(tab.get(profileKey),'work:editor');
+  const work=screen(personal.storage,false,tab);a.equal(work.el.profileName.textContent,'İş');
+  a.equal(work.el.tasks.children[0].textContent,'Henüz görevin yok.');
+  work.type('Görev ekle Teklif');work.click('confirm');
+  work.type('10 dakika sonra Teslim');work.click('confirm');
+  const refresh=screen(personal.storage,false,tab);
+  refresh.type('Görevlerimi göster');a.match(refresh.el.info.textContent,/Teklif/);
+  a.doesNotMatch(refresh.el.info.textContent,/Özel/);
+  selectProfile(refresh,'personal','editor').click();
+  const orig=screen(personal.storage,false,tab);a.equal(orig.storage.get(storageKey),raw);
+  a.equal(orig.state().reminders.length,0);a.equal(orig.state().tasks[0].title,'Özel');
+});
+test('Pending drafts, unsent text and dialogs prevent profile changes',()=>{
+  const ui=screen();ui.type('Görev ekle Koru');ui.click('profiles');
+  a.ok(!ui.el.dialog.open&&!ui.el.draft.hidden);
+  ui.click('cancel');ui.el.text.value='Deneme';ui.click('profiles');
+  a.equal(ui.el.text.value,'Deneme');a.ok(!ui.el.dialog.open);
+  ui.el.text.value='';ui.click('addTask');ui.click('profiles');
+  a.ok(!profileControl(ui,'apply'));a.equal(ui.el.dialog.open,true);
+});
+test('Viewer can list tasks and query saved packs, never write through forms or typed actions',async()=>{
+  const db=new Map(),edit=screen(db,false,profileTab());
+  edit.type('Görev ekle Sunum');edit.click('confirm');
+  edit.type('3 dakika sonra Ara');edit.click('confirm');
+  await savePack(edit,workload);
+  const before=[...db];
+  const ui=screen(db,false,profileTab('work:viewer'));
+  ui.type('İş yüküm');a.equal(ui.el.headline.textContent,'1 açık görev');
+  ui.type('Görevlerimi göster');a.match(ui.el.info.textContent,/Sunum/);
+  for(const text of ['Görev ekle Sahte','Görev 1 sil','Görev 1 tamamla','Görev 1 adını Plan olarak değiştir','5 dakika sonra Kahve','Onayla']){
+    ui.type(text);a.ok(ui.el.draft.hidden);a.match(ui.el.info.textContent,/Salt okunur/);
+  }
+  for(const id of ['backups','extensions','ask','addTask','addReminder','taskQuick','reminderQuick']){
+    a.ok(ui.el[id].disabled);ui.click(id);a.ok(!ui.el.dialog.open);
+  }
+  const list=ui.el.tasks.children[0].children;
+  for(const el of [list[0],list[2],list[3],ui.el.reminders.children[0].children[2]]){
+    a.ok(el.disabled);el.click();a.ok(!ui.el.dialog.open&&ui.el.draft.hidden);
+  }
+  ui.click('help');a.ok(!ui.el.body.children.find(x=>x.className==='danger'));ui.click('close');
+  ui.click('en');a.equal(ui.el.profileMode.textContent,'Read only');ui.type('Add task abc');
+  a.match(ui.el.info.textContent,/Read-only/);a.deepEqual([...db],before);
+});
+test('Recognized speech can query read-only counts but cannot create or approve a draft',()=>{
+  const ui=screen(new Map(),true,profileTab('personal:viewer'));
+  ui.click('microphone');ui.el.body.children.at(-1).children.at(-1).click();
+  hear(ui.mics[0],'Görev ekle Kişisel');a.match(ui.el.info.textContent,/Salt okunur/);
+  ui.click('microphone');hear(ui.mics[1],'Onaylıyorum');
+  a.ok(ui.el.draft.hidden);a.equal(ui.storage.size,0);
+  ui.click('microphone');hear(ui.mics[2],'Kaç görevim kaldı?');a.equal(ui.el.headline.textContent,'0 açık görev');
+});
+test('Opening the picker cancels listening and ignores late voice input',()=>{
+  const ui=screen(new Map(),true);ui.click('microphone');ui.el.body.children.at(-1).children.at(-1).click();
+  ui.click('profiles');hear(ui.mics[0],'Görev ekle Geç gelen');
+  a.ok(ui.el.dialog.open&&ui.el.draft.hidden);a.equal(ui.storage.size,0);
+});
+test('Backup preview rejects the wrong profile before showing any rows',async()=>{
+  const work=screen(new Map(),false,profileTab());work.type('Görev ekle Kurumsal');work.click('confirm');
+  const dialog=backupPanel(work);
+  await dialog.select(makeBackup());a.match(dialog.notice.textContent,/farklı bir profile/);
+  a.equal(dialog.preview.children.length,0);a.ok(dialog.go.disabled);
+  dialog.download.click();const file=work.downloads[0];a.equal(JSON.parse(await file.text()).profile,'work');
+  const personal=screen(work.storage),other=backupPanel(personal);await other.select(file);
+  a.ok(other.go.disabled);a.equal(other.preview.children.length,0);
+  const again=screen(new Map(),false,profileTab()),target=backupPanel(again);
+  await target.select(file);target.go.click();
+  a.equal(JSON.parse(again.storage.get(workKey)).tasks[0].title,'Kurumsal');a.equal(again.state(),null);
+});
+test('Data events from a different workspace leave draft and extension state untouched',async()=>{
+  const db=new Map(),ui=screen(db,false,profileTab());
+  await savePack(ui,reviewPack);ui.type('Görev ekle İş');
+  const other=screen(db);other.type('Görev ekle Özel');other.click('confirm');await savePack(other,workload);
+  ui.events.storage({key:storageKey});ui.events.storage({key:savedKey});
+  a.ok(!ui.el.draft.hidden);ui.click('confirm');
+  ui.type('Gün sonu');a.equal(ui.el.headline.textContent,'0 / 1 tamamlandı');
+  ui.type('İş yüküm');a.match(ui.el.info.textContent,/tanıyamadım/);
+  ui.type('Görev ekle İkinci');ui.events.storage({key:workKey});a.ok(ui.el.draft.hidden);
+});
+test('Malformed session data starts blank and may be recovered without touching either list',()=>{
+  const db=new Map(),first=screen(db);first.type('Görev ekle Gizli');first.click('confirm');
+  const keep=[...db],tab=profileTab('unexpected'),ui=screen(db,false,tab);
+  ui.type('Görevlerimi göster');a.doesNotMatch(ui.el.info.textContent,/Gizli/);
+  a.equal(ui.el.addTask.disabled,true);
+  selectProfile(ui,'work','viewer').click();a.equal(tab.get(profileKey),'work:viewer');
+  a.deepEqual([...db],keep);
+});
+test('A refused switch leaves the current tab and its records intact',()=>{
+  const tab=new Map();tab.set=()=>{throw Error('denied')};
+  const ui=screen(new Map(),false,tab);
+  selectProfile(ui,'work','editor').click();
+  a.ok(ui.el.dialog.open&&!ui.events.reloaded);a.match(profileControl(ui,'notice').textContent,/doğrulanamadı/);
+  ui.click('close');ui.type('Görev ekle Hâlâ burada');ui.click('confirm');a.equal(ui.state().tasks.length,1);
+});
+test('A tab-only task needs a separate loss acknowledgement before reload',()=>{
+  const db=new Map();db.get=()=>{throw Error('denied')};
+  const ui=screen(db);ui.type('Görev ekle Taslak');ui.click('confirm');
+  const apply=selectProfile(ui,'work','editor');a.ok(apply.disabled);
+  apply.click();a.ok(!ui.events.reloaded);
+  const agree=profileControl(ui,'accept');agree.checked=true;agree.onchange();
+  a.ok(!apply.disabled);apply.click();a.ok(ui.events.reloaded);
 });
