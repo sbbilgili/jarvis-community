@@ -73,6 +73,7 @@ dialog::backdrop{background:#01050bd9;backdrop-filter:blur(5px)}
 
 /* Guided microphone test */
 #voiceCheck svg{color:var(--a)}
+.check-level{display:inline-block;max-width:100%;margin-top:12px;color:var(--a);text-underline-offset:4px;font-size:14px;overflow-wrap:anywhere}
 .check-list{padding:0;margin:16px 0 20px;list-style:none;display:grid;gap:7px}
 .check-row{display:flex;gap:12px;align-items:center;font-size:15px;border:1px solid var(--line);border-radius:12px;color:var(--dim);padding:11px 14px}
 .check-row b{display:grid;place-items:center;flex-shrink:0;width:25px;height:25px;background:#233043;border-radius:50%;font-size:13px;font-weight:650}

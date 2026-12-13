@@ -5,6 +5,8 @@ import {resolve} from 'node:path';
 import {spawn} from 'node:child_process';
 
 const routes = new Map([
+  ['/level.html',['level.html','text/html']], ['/level.css',['level.css','text/css']],
+  ['/input-meter.js',['input-meter.js','text/javascript']], ['/level.js',['level.js','text/javascript']],
   ['/pilot.html',['pilot.html','text/html']], ['/pilot.css',['pilot.css','text/css']],
   ['/pilot.js',['pilot.js','text/javascript']], ['/pilot-ui.js',['pilot-ui.js','text/javascript']],
   ['/', ['index.html','text/html']], ['/app.css',['app.css','text/css']],
@@ -21,7 +23,8 @@ export function makeServer({key='',request=fetch}={}) {
   return createServer(async (req,res)=>{
     const origin='http://127.0.0.1:'+req.socket.localPort;
     const practice=req.url==='/pilot.html';
-    res.setHeader('Content-Security-Policy',practice?csp.replace("connect-src 'self'","connect-src 'none'"):csp);
+    const isolated=practice || req.url==='/level.html';
+    res.setHeader('Content-Security-Policy',isolated?csp.replace("connect-src 'self'","connect-src 'none'"):csp);
     res.setHeader('Referrer-Policy','no-referrer');
     res.setHeader('Cache-Control','no-store');
     res.setHeader('X-Content-Type-Options','nosniff');

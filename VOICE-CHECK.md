@@ -2,7 +2,28 @@
 
 ## Türkçe
 
-1. Önceki Community sürümü açıksa yalnızca onun terminalinde **Ctrl+C** ile durdur. Yeni paketi ayrı bir klasöre ayıkla. **BASLAT.cmd** dosyasını aç ve terminali açık tut. Node.js 20 veya üstüyle [yerel panel](http://127.0.0.1:48321/) açılır. Sağ altta **v0.5.0** yazdığını kontrol et.
+### Önce ses girişini ölç
+
+Tek dosyalık mikrofon ekranını tarayıcıda açabilirsin. Alternatif olarak **BASLAT.cmd** ile açılan panelde **Mikrofon testi → Ses girişini yerel olarak ölç** seç. Bağlantı yeni bir sekme açar. Ölçüm ve konuşma tanıma ayrı işlemlerdir.
+
+1. **5 saniyelik ölçümü başlat** düğmesine bas ve istersen mikrofon izni ver. **Şimdi konuşabilirsin** yazısını bekle.
+2. Normal sesinle birden beşe say. Ölçüm beş saniye sonra biter. **Durdur**, Esc veya başka sekmeye geçmek de ölçümü durdurur.
+3. Sonucu kontrol et. Bekleyen izin penceresi varsa kapat. Süre dolduktan veya ölçümü durdurduktan sonra gelen izin kullanılmaz.
+
+| Ekran kodu | Anlamı ve sonraki adım |
+| --- | --- |
+| input / signal | Sinyal geldi. Ortam sesi de olabilir. Panelden üç komutu ayrıca dene. |
+| input / quiet | Giriş zayıf veya sessiz. Windows ses ayarlarından varsayılan giriş cihazını ve ses düzeyini kontrol et. |
+| input / denied | Tarayıcı ve Windows mikrofon izinlerini kontrol et. |
+| input / missing, busy, disconnected | Bağlantıyı, ses aygıtını ve mikrofonu kullanan programları kontrol et. |
+| input / unsupported, unavailable | Güncel bir tarayıcıda **BASLAT.cmd** ile açılan yerel paneli dene. |
+| input / timeout, stopped | Eski izin penceresini kapatıp tekrar başlat. |
+
+Seviye ekranı mikrofonu kendiliğinden açmaz. Ses dosyası oluşturmaz, cihaza ait bilgileri listelemez ve işlem sonucunu göndermez. Tarayıcı verdiğin izni hatırlayabilir. Sonucu bildirirken yalnızca ekrandaki kodu ilet.
+
+### Ardından komutları kontrol et
+
+1. Önceki Community sürümü açıksa yalnızca onun terminalinde **Ctrl+C** ile durdur. Yeni paketi ayrı bir klasöre ayıkla. **BASLAT.cmd** dosyasını aç ve terminali açık tut. Node.js 20 veya üstüyle [yerel panel](http://127.0.0.1:48321/) açılır. Sağ altta **v0.6.0** yazdığını kontrol et.
 2. **TR** seç. Onay bekleyen bir değişiklik varsa önce sonuçlandır. Komut kutusunun üstündeki **Mikrofon testi** düğmesine bas. Sadece bu pencereyi açmak mikrofonu çalıştırmaz.
 3. Tarayıcın sesi bir tanıma hizmetine gönderebilir. Özel bilgi söyleme. Bunu kabul ediyorsan **Mikrofonu başlat** düğmesine bas ve istenirse izin ver. Test için API anahtarı gerekmez.
 4. **Şimdi konuşabilirsin** yazısını bekle ve vurgulanan komutu söyle. Her yeni adımda düğmeye tekrar bas. Arada F5 yapma.
@@ -31,7 +52,15 @@
 
 ## English
 
-Extract to a new folder and stop any older Community server on the same port. Run **BASLAT.cmd** with Node 20+, keep the terminal open and check **v0.5.0** at [the local panel](http://127.0.0.1:48321/). Choose **EN** and finish any pending edit. Select **Microphone test** above the command box.
+### Check local input first
+
+Open the standalone microphone page or choose **Microphone test → Check input level locally** in the main panel. Start the five-second check, allow access if you wish and count from one to five. No audio is stored or transmitted by the level page. Stop, Escape or switching tabs ends the check. Close any outstanding permission prompt. The browser may remember your permission.
+
+**signal** means input was detected, including possible background sound. For **quiet**, check input volume and mute. For **denied**, check browser and Windows permissions. For **missing**, **busy** or **disconnected**, check your device or other programs. For **unsupported** or **unavailable**, try the local panel via **BASLAT.cmd** in an up-to-date browser. After a timeout or stop, dismiss any old prompt and retry.
+
+### Check speech recognition separately
+
+Extract to a new folder and stop any older Community server on the same port. Run **BASLAT.cmd** with Node 20+, keep the terminal open and check **v0.6.0** at [the local panel](http://127.0.0.1:48321/). Choose **EN** and finish any pending edit. Select **Microphone test** above the command box.
 
 Your browser may send audio to its speech provider. Avoid sensitive details. To opt in, choose **Start microphone**. Wait for **Speak now.** and say the highlighted phrase. Press the button for each step without refreshing.
 

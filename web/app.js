@@ -53,6 +53,7 @@ const words={
   badTitle:['Başlık 1–100 karakter olmalı.','Use a title of 1–100 characters.'],duration:['1 saniye ile 7 gün arası bir süre seç.','Choose a delay from 1 second to 7 days.'],
   unknown:['Komutu tanıyamadım. Örnekler için Komutlar’a dokun.','Unrecognized command. Select Commands for examples.'],
   check:['Mikrofon testi','Microphone test'],count:['Kaç görevim kaldı?','How many tasks are left?'],
+  inputLevel:['Ses girişini yerel olarak ölç ↗','Check input level locally ↗'],
   practice:['Üç komutu sırayla söyle. Test sırasında görevlerine erişilmez ve hiçbir komut uygulanmaz.','Say the three phrases in order. This test never reads your tasks or runs a command.'],
   starting:['Mikrofon açılıyor…','Starting microphone…'],nextPhrase:['Her adımda düğmeye bas ve “Şimdi konuşabilirsin” yazısını bekle.','Press the button for each step and wait for “Speak now.”'],
   passed:['Üç komut da tanındı. Pencereyi kapatıp panele dönebilirsin.','All three commands were recognized. Close this window to return to the panel.'],
@@ -529,7 +530,12 @@ function voiceCheck(){
   const note=node('p','check-note');
   note.setAttribute('role','status');
   const go=button('',toggle,'primary check-go');
-  body.append(node('p','',t('practice')),list,result,note,go,node('p','hint check-privacy',t('consent')));
+  const level=node('a','check-level',t('inputLevel'));
+  level.href='level.html#'+lang;
+  level.target='_blank';
+  level.rel='noopener noreferrer';
+  level.onclick=()=>{if(active)endVoice()};
+  body.append(node('p','',t('practice')),list,result,note,go,node('p','hint check-privacy',t('consent')),level);
   let index=0;
   function render(code='',starting=false){
     const complete=index===steps.length;

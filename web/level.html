@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="referrer" content="no-referrer">
+<title>Jarvis Community · Mikrofon seviyesi</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="level.css">
+</head>
+<body>
+<div class="shell">
+  <header>
+    <div class="brand">
+      <svg viewBox="0 0 40 40" aria-hidden="true"><rect x="1" y="1" width="38" height="38" rx="12"/><path d="M10 18v5m5-9v13m5-18v21m5-16v11m5-8v6"/></svg>
+      <strong>Jarvis <span>Community</span></strong>
+    </div>
+    <div class="langs"><button id="tr" lang="tr" aria-pressed="true">TR</button><button id="en" lang="en" aria-pressed="false">EN</button></div>
+  </header>
+  <main>
+    <p class="tag" data-t="local"></p>
+    <h1 data-t="title"></h1>
+    <p data-t="intro"></p>
+    <section class="card" aria-labelledby="label">
+      <div class="line"><h2 id="label" data-t="level"></h2><span id="timer" aria-hidden="true"></span></div>
+      <div role="meter" id="meter" aria-labelledby="label" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></div>
+      <div class="line ticks" aria-hidden="true"><span data-t="low"></span><span data-t="high"></span></div>
+      <div role="status" aria-live="polite" aria-atomic="true">
+        <h2 id="status"></h2>
+        <p id="reason"></p>
+      </div>
+      <button id="toggle"></button>
+    </section>
+    <div class="notice">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 3.5 5v6c0 5 3.5 9 8.5 11 5-2 8.5-6 8.5-11V5zM8 12l3 3 5-6"/></svg>
+      <p data-t="privacy"></p>
+    </div>
+    <noscript>JavaScript'i etkinleştir. Please enable JavaScript.</noscript>
+  </main>
+  <footer><span>Jarvis Community · v0.6.0</span><span id="code"></span></footer>
+</div>
+<script src="input-meter.js"></script>
+<script src="level.js"></script>
+</body>
+</html>

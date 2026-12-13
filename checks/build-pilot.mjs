@@ -6,17 +6,18 @@ import {fileURLToPath} from 'node:url';
 const root=dirname(dirname(fileURLToPath(import.meta.url)));
 const read=async name=>(await readFile(join(root,name),'utf8')).replace(/\r\n?/g,'\n');
 const hash=text=>"'sha256-"+createHash('sha256').update(text).digest('base64')+"'";
-export async function buildPilot(){
-  const files=['commands.js','extensions.js','pilot.js','pilot-ui.js'];
+export const buildPilot=()=>bundle('pilot',['commands.js','extensions.js','pilot.js','pilot-ui.js']);
+export const buildLevel=()=>bundle('level',['input-meter.js','level.js']);
+async function bundle(page,files){
   const scripts=await Promise.all(files.map(name=>read('web/'+name)));
-  const style=await read('web/pilot.css');
+  const style=await read('web/'+page+'.css');
   if(scripts.some(js=>/<\/script/i.test(js))||/<\/style/i.test(style))throw Error('Invalid embedded source');
-  let html=await read('web/pilot.html');
+  let html=await read('web/'+page+'.html');
   const policy="default-src 'none'; connect-src 'none'; base-uri 'none'; form-action 'none'; img-src data:; "+
     'script-src '+scripts.map(hash).join(' ')+'; style-src '+hash(style);
   const license=await read('LICENSE');
   html=html.replace('<meta charset="utf-8">',()=>'<meta charset="utf-8">\n<meta http-equiv="Content-Security-Policy" content="'+policy+'">')
-    .replace('<link rel="stylesheet" href="pilot.css">',()=>'<style>'+style+'</style>')
+    .replace('<link rel="stylesheet" href="'+page+'.css">',()=>'<style>'+style+'</style>')
     .replace('</head>',()=>'<!--\n'+license+'-->\n</head>');
   files.forEach((name,i)=>{
     html=html.replace('<script src="'+name+'"></script>',()=>'<script>'+scripts[i]+'</script>');
@@ -27,9 +28,10 @@ export async function buildPilot(){
 }
 if(process.argv[1] && resolve(process.argv[1])===fileURLToPath(import.meta.url)){
   const {version}=JSON.parse(await read('package.json'));
-  const html=await buildPilot();
-  const output=join(root,'dist','Jarvis-Community-v'+version+'-Deneme.html');
-  await mkdir(dirname(output),{recursive:true});
-  await writeFile(output,html,'utf8');
-  console.log(output);
+  await mkdir(join(root,'dist'),{recursive:true});
+  for(const [label,generate] of [['Deneme',buildPilot],['Mikrofon',buildLevel]]){
+    const output=join(root,'dist','Jarvis-Community-v'+version+'-'+label+'.html');
+    await writeFile(output,await generate(),'utf8');
+    console.log(output);
+  }
 }
