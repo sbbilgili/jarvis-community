@@ -24,7 +24,7 @@ Hazır cümleyi değiştirebilirsin. Yanlış komutta **Örneği getir** seçene
 
 ### Tek dosya oluşturma
 
-Kaynak klasöründe Node.js 20 veya üstüyle `node checks/build-pilot.mjs` çalıştır. `dist` klasörüne yazılan HTML tek başına çalışır. Bu işlem paket kurulumu veya sunucu gerektirmez.
+Kaynak klasöründe Node.js 20 veya üstüyle `node checks/build-pilot.mjs` çalıştır. `dist` klasörüne yazılan Deneme HTML dosyası tek başına çalışır. Aynı komut ayrı bir mikrofon seviye ekranı da üretir. Bu işlem paket kurulumu veya sunucu gerektirmez.
 
 ## English
 
@@ -41,4 +41,4 @@ If you get stuck, choose **Prepare feedback** before refreshing. Select a topic,
 
 To report a reproducible issue, check [existing issues](https://github.com/sbbilgili/jarvis-community/issues) first. Summarize the steps and expected and actual results. Issues are public. Never share personal data, task backups or recordings.
 
-Run `node checks/build-pilot.mjs` with Node 20+ to produce a self-contained, offline HTML file in `dist`.
+Run `node checks/build-pilot.mjs` with Node 20+ to produce a self-contained, offline HTML file in `dist`. A separate microphone level page is built alongside the demo.

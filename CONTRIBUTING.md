@@ -9,6 +9,8 @@
 - `node --test` çalıştır. Başarılı otomatik testlerin ardından Windows'ta yazılı ve sesli deneme yap.
 - Hata raporu için tarayıcı sürümü, dil, sentetik komut, beklenen ve gözlenen sonuç yeterlidir. Gerçek isim, anahtar, özel kayıt, ekran görüntüsünde kimlik veya özel proje bağlantısı paylaşma.
 
+Ses girişini değiştirirken ses, sessizlik, izin reddi, geç gelen izin ve iptal durumlarını kontrol et. Chrome testi yapay sinyal üretir. Gerçek cihaz sonucunu ayrıca belirt.
+
 ## English
 
 Use `node examples/demo.cjs` to try the parser. Add command patterns to `web/commands.js` with both a positive and a negative test. Preserve original capitalization and accents. Write read-only replies as a [JSON pack](EXTENSIONS.md#english). Test both languages, conflicting phrases and disabled behavior. Check the pack with `node checks/extension.cjs file.json`. Mutations must support preview, cancellation, explicit confirmation, replay protection and stale state checks. Never run AI output as a command.
@@ -47,3 +49,7 @@ node checks/browser.mjs
 - Deneme sürümünde bir sorun bildirildiğinde önce aynı dil ve adımla yeniden üret. Hatayı gösteren bir test ekle. Düzeltmeyi hem ana panelde hem denemede doğrula. Özel bildirimleri sahibinin izni olmadan yayımlama.
 - `node --test tests/pilot.test.cjs` komutu önizleme, iptal, dil, rapor ve çevrimdışı paket kontrollerini çalıştırır. `node checks/build-pilot.mjs` dağıtılabilir HTML üretir.
 - Reproduce a report in the stated language and step. Add a failing test, fix the issue and check both the demo and the main app. Keep private reports private. The automated browser check exercises disposable copies of both pages.
+
+### Input meter
+
+The browser suite uses a Web Audio oscillator and a silent stream in isolated pages. It does not open a real microphone. Check that all tracks end on cancel, page exit and normal completion. Keep the local meter independent from speech recognition. The indicator displays the RMS level over short windows on a scale from −60 to 0 dBFS. Three samples at or above −50 dBFS count as a signal. This is a troubleshooting aid. Ambient noise can pass the threshold.

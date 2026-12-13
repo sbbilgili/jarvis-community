@@ -12,7 +12,7 @@ This issue is public. Omit private tasks, recordings, account details and keys.
 - Jarvis Community sürümü / Version
 - İşletim sistemi ve tarayıcı sürümü / OS and browser version
 - Panel dili / Language (TR, EN)
-- Açılış biçimi / Launch mode (BASLAT.cmd, web/index.html, web/pilot.html, standalone demo)
+- Açılış biçimi / Launch mode (BASLAT.cmd, web/index.html, web/pilot.html, standalone demo, level.html)
 - İsteğe bağlı deneme özeti / Optional demo report (review before sharing)
 
 **Adımlar / Steps**
@@ -24,5 +24,5 @@ This issue is public. Omit private tasks, recordings, account details and keys.
 
 **Gözlenen sonuç / Actual result**
 
-Mikrofon için yalnızca adım numarası ve hata kodu yeterli.
-For microphone issues, include just the step number and error code.
+Ses girişinde yalnızca sonuç kodunu, konuşma tanımada adım numarasını ve hata kodunu ekle.
+For input issues include just the level code. For recognition issues include the step number and error code.

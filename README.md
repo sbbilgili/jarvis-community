@@ -60,9 +60,13 @@ Yedek sadece Community görevlerini ve hatırlatıcılarını içerir. Ses, dil 
 
 **Silmeden dene.** Bir örnek görev ekle, yedek indir ve aynı dosyayı hemen seç. Yeni kayıt olmadığını görmelisin. Geri yüklemeyi baştan sona denemek için aynı paneli boş bir tarayıcı profilinde aç.
 
+## Ses girişini kontrol et
+
+**Mikrofon testi → Ses girişini yerel olarak ölç** ile yeni sekmeyi aç. İstersen [seviye ekranını](web/level.html) doğrudan ayıklanan klasörden de açabilirsin. **5 saniyelik ölçümü başlat** düğmesine basıp izin ver ve normal sesinle say. Ses cihazda ölçülür. Kayıt oluşturulmaz. **Durdur**, Esc veya sekmeden ayrılmak ölçümü bitirir. Ses sinyali ortam gürültüsünden de kaynaklanabilir.
+
 ## Üç adımda mikrofon testi
 
-**v0.5.0** sürümünde komut kutusunun üstündeki **Mikrofon testi** düğmesini aç. Mikrofon izni isteğe bağlıdır. Tarayıcı sesi kendi hizmetine gönderebilir. Her adım için düğmeye basıp ekranda vurgulanan cümleyi söyle. Test görevlerini değiştirmez. Başarı durumunda **3/3** görünür. Sorun yaşarsan [hata kodlarına bak](VOICE-CHECK.md).
+**v0.6.0** sürümünde komut kutusunun üstündeki **Mikrofon testi** düğmesini aç. Mikrofon izni isteğe bağlıdır. Tarayıcı sesi kendi hizmetine gönderebilir. Her adım için düğmeye basıp ekranda vurgulanan cümleyi söyle. Test görevlerini değiştirmez. Başarı durumunda **3/3** görünür. Sorun yaşarsan [hata kodlarına bak](VOICE-CHECK.md).
 
 Önceki Community sunucusu çalışıyorsa yalnızca o terminalde Ctrl+C kullan. Yeni klasörden başlat ve aynı adreste aynı tarayıcı profilini kullan. Dosyadan doğrudan açılan önceki listeler farklı bir konumda olabilir.
 
@@ -119,7 +123,9 @@ Jarvis Community is a local, bilingual task assistant with a reusable, dependenc
 5. Optional AI uses the server-only environment variable `JARVIS_COMMUNITY_OPENAI_KEY`. See the PowerShell example above. Use a dedicated key on a trusted personal device. Do not expose this local server to other people or networks. Only a question explicitly submitted in **Ask AI** is forwarded to OpenAI. Responses cannot execute commands. API charges may apply. Live AI and audio hardware still require device testing.
 6. Run `node --test` or **TEST.cmd**. These checks use simulated speech, simulated UI elements and a mock API provider. For a parser example run `node examples/demo.cjs`.
 
-Select **Microphone test** above the command input. Click once per phrase. A 3/3 score confirms recognition of the three sample commands. The test never executes them. See the [voice guide](VOICE-CHECK.md#english) for troubleshooting.
+For a local input check, open **Microphone test → Check input level locally** or [web/level.html](web/level.html) in the extracted folder. Start the five-second check and count aloud. Sound stays on the device. Stop, Escape and hiding the tab release the input. Background noise can also register.
+
+To test speech recognition, select **Microphone test** above the command input. Click once per phrase. A 3/3 score confirms recognition of the three sample commands. The test never executes them. See the [voice guide](VOICE-CHECK.md#english) for troubleshooting.
 
 ### Add a command
 

@@ -1,5 +1,12 @@
 # Sürüm notları / Changelog
 
+## 0.6.0
+
+- Beş saniyelik ses seviyesi ölçümü eklendi. Ana paneldeki mikrofon testinden veya tek HTML dosyasından açılabilir. Ses tanıma başlatmadan girişi kontrol eder.
+- Ölçüm durduğunda ses girişi bırakılır. İzin geç gelse bile eski ölçüm yeniden başlamaz.
+- Added a local input meter with a separate permission request, explicit stop and automatic cleanup. No changes to saved tasks or the voice command flow.
+- Automated checks use synthetic audio. Physical microphone results depend on the device and browser.
+
 ## 0.5.0
 
 - Dört adımlı denemede Türkçe ve İngilizce komutlarla örnek görev üzerinde çalışabilirsin. Deneme bellekte açılır ve kendi görev listene dokunmaz.

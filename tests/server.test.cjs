@@ -63,3 +63,16 @@ test('Demo assets load separately with no microphone or network access from the 
   }
   a.equal((await fetch(origin+'/tests/pilot.test.cjs')).status,404);
 });
+test('Local input meter has its own page, no outbound connections, and no camera permission',async t=>{
+  const origin=await serve(t);
+  const page=await fetch(origin+'/level.html');
+  a.equal(page.status,200);
+  a.match(page.headers.get('content-security-policy'),/connect-src 'none'/);
+  a.equal(page.headers.get('permissions-policy'),'camera=(), geolocation=(), microphone=(self)');
+  const body=await page.text();
+  for (const name of ['level.js','input-meter.js','level.css']){
+    a.ok(body.includes('"'+name+'"'));
+    a.equal((await fetch(origin+'/'+name)).status,200);
+  }
+  a.equal((await fetch(origin+'/tests/input-meter.test.cjs')).status,404);
+});

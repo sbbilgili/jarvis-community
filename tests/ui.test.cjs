@@ -441,3 +441,12 @@ test('Voice and text resolve the same loaded phrase using current counts and lan
   ui.click('examples');ui.el.body.children.find(el=>el.className.includes('pack-example')).onclick();
   a.equal(ui.el.text.value,'My workload');
 });
+test('Local input link keeps the language, stops recognition and never runs late commands',()=>{
+  const ui=screen(new Map(),true);ui.click('en');
+  const check=openCheck(ui);
+  const link=ui.el.body.children.find(el=>el.className==='check-level');
+  a.equal(link.href,'level.html#en');a.equal(link.rel,'noopener noreferrer');
+  check.go.onclick();link.onclick();hear(ui.mics[0],'What time is it?');
+  a.match(check.result.textContent,/0\/3.*stopped/);
+  a.equal(ui.state(),null);
+});

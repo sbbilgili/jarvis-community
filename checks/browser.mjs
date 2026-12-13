@@ -1,7 +1,9 @@
 // Runs an isolated copy of the file-mode app in real Chrome with synthetic speech.
 // Test-only driver. No microphone permission, persistent profile or API key is needed.
 import {chromium} from 'playwright-core';
-import {buildPilot} from './build-pilot.mjs';
+import {once} from 'node:events';
+import {makeServer} from '../server.mjs';
+import {buildPilot,buildLevel} from './build-pilot.mjs';
 import {cp, mkdtemp, readFile, rm, writeFile} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
@@ -200,8 +202,97 @@ async function check(browser, mode, target, width, manifest) {
   }
 }
 
+// Use a Web Audio signal as a stream. It is never routed to speakers or a physical mic.
+function syntheticInput() {
+  window.testInput = {mode:'tone', requests:0, streams:[]};
+  Object.defineProperty(navigator.mediaDevices, 'getUserMedia', {
+    value: async ({audio, video}) => {
+      const fixture = window.testInput;
+      fixture.requests++;
+      if (audio !== true || video !== false) throw Error('constraints');
+      if (fixture.mode === 'denied') throw new DOMException('test refusal','NotAllowedError');
+      const ctx = new AudioContext();
+      const source = ctx.createOscillator();
+      const gain = ctx.createGain();
+      const output = ctx.createMediaStreamDestination();
+      gain.gain.value = fixture.mode === 'tone' ? 0.15 : 0;
+      source.connect(gain);
+      gain.connect(output);
+      source.start();
+      await ctx.resume();
+      fixture.streams.push({ctx,stream:output.stream});
+      return output.stream;
+    }
+  });
+}
+
+async function checkInput(browser, url, width, mode) {
+  const page = await browser.newPage({viewport:{width, height:850}});
+  const errors = [];
+  const waitStatus = async status => {
+    try {
+      await page.getByText('input / '+status,{exact:true}).waitFor({timeout:11000});
+    } catch {
+      throw Error('Expected '+status+' but got '+await page.locator('#code').innerText()+' '+errors.join(' '));
+    }
+  };
+  const checkClosed = async () => {
+    const ended = await page.evaluate(async () => {
+      const items=window.testInput.streams.splice(0);
+      const closed = items.length===1 && items[0].stream.getAudioTracks()[0].readyState==='ended';
+      for(const {ctx} of items)await ctx.close();
+      return closed;
+    });
+    if (!ended) throw Error('Audio input was not released');
+  };
+  try {
+    page.on('pageerror', error=>errors.push(error.message));
+    page.on('request', req=>{
+      const {origin,pathname,protocol}=new URL(req.url());
+      if (protocol === 'data:' || protocol === 'file:') return;
+      if (origin !== new URL(url).origin ||
+          !['/level.html','/level.css','/input-meter.js','/level.js'].includes(pathname)) {
+        errors.push('unexpected network request');
+      }
+    });
+    if(url.startsWith('file:'))await page.context().setOffline(true);
+    await page.addInitScript(syntheticInput);
+    await page.goto(url);
+    await waitStatus('ready');
+    if (await page.evaluate(()=>window.testInput.requests!==0 || document.documentElement.scrollWidth>innerWidth+1))
+      throw Error('Unexpected activity or overflow on open');
+    await page.evaluate(value=>{window.testInput.mode=value},mode);
+    await page.click('#toggle');
+    await waitStatus('measuring');
+    await page.click('#en');
+    await waitStatus(mode==='tone' ? 'signal' : 'quiet');
+    await checkClosed();
+    if(await page.evaluate(()=>window.testInput.requests!==1 || document.documentElement.scrollWidth>innerWidth+1))
+      throw Error('Language switch reopens mic or overflows');
+    await page.click('#toggle');
+    await waitStatus('measuring');
+    await page.keyboard.press('Escape');
+    await waitStatus('stopped');
+    await checkClosed();
+    await page.click('#toggle');
+    await waitStatus('measuring');
+    await page.evaluate(()=>window.dispatchEvent(new Event('pagehide')));
+    await waitStatus('stopped');
+    await checkClosed();
+    await page.evaluate(()=>{window.testInput.mode='denied'});
+    await page.click('#toggle');
+    await waitStatus('denied');
+    await page.click('#tr');
+    if ((await page.innerText('#status'))!=='Mikrofon izni yok') throw Error('language');
+    if (errors.length) throw Error(errors.join(', '));
+    console.log('PASS Chrome · input · '+width+'px · '+mode+' · release · cancel · pagehide · refusal');
+  } finally {
+    await page.close();
+  }
+}
+
 const work = await mkdtemp(join(tmpdir(), 'jarvis-check-'));
-let browser;
+let browser,server;
 try {
   const dir = join(work, 'web');
   await cp(new URL('../web/',import.meta.url), dir, {recursive:true});
@@ -218,7 +309,16 @@ try {
   ]) {
     await check(browser, mode, target, width, manifest);
   }
+  const meter = join(work,'input.html');
+  await writeFile(meter,await buildLevel());
+  server = makeServer();
+  server.listen(0,'127.0.0.1');
+  await once(server,'listening');
+  const address = 'http://127.0.0.1:'+server.address().port+'/level.html#en';
+  await checkInput(browser, pathToFileURL(meter).href, 360, 'tone');
+  await checkInput(browser, address, 1280, 'silent');
 } finally {
+  server?.close();
   await browser?.close();
   await rm(work,{recursive:true,force:true,maxRetries:4});
 }
