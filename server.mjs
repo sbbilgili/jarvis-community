@@ -5,6 +5,8 @@ import {resolve} from 'node:path';
 import {spawn} from 'node:child_process';
 
 const routes = new Map([
+  ['/voice.html',['voice.html','text/html']], ['/voice.js',['voice.js','text/javascript']],
+  ['/voice-check.css',['voice-check.css','text/css']], ['/voice-check.js',['voice-check.js','text/javascript']],
   ['/level.html',['level.html','text/html']], ['/level.css',['level.css','text/css']],
   ['/input-meter.js',['input-meter.js','text/javascript']], ['/level.js',['level.js','text/javascript']],
   ['/pilot.html',['pilot.html','text/html']], ['/pilot.css',['pilot.css','text/css']],
@@ -23,7 +25,7 @@ export function makeServer({key='',request=fetch}={}) {
   return createServer(async (req,res)=>{
     const origin='http://127.0.0.1:'+req.socket.localPort;
     const practice=req.url==='/pilot.html';
-    const isolated=practice || req.url==='/level.html';
+    const isolated=practice || req.url==='/level.html' || req.url==='/voice.html';
     res.setHeader('Content-Security-Policy',isolated?csp.replace("connect-src 'self'","connect-src 'none'"):csp);
     res.setHeader('Referrer-Policy','no-referrer');
     res.setHeader('Cache-Control','no-store');

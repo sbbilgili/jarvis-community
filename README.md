@@ -8,6 +8,14 @@ Türkçe ve İngilizce görev komutlarını tarayıcıda veya Node.js içinde i�
 
 [İlk deneme / First run](PILOT.md) · [Eklentiler / Extensions](EXTENSIONS.md) · [Komutları dene / Try the parser](#geliştirici-örneği) · [Katkı rehberi / Contributing](CONTRIBUTING.md) · [Ses testi / Voice test](VOICE-CHECK.md)
 
+**[ZIP indir / Download ZIP](https://github.com/sbbilgili/jarvis-community/archive/refs/heads/main.zip)** · Tamamını ayıkla ve aşağıdaki dosyalardan birini tarayıcıda aç. Extract all files before opening a page in your browser.
+
+| Başlangıç / Start | Dosya / File | Ne yapar? / Purpose |
+| --- | --- | --- |
+| Yazılı deneme / Practice | `web/pilot.html` | Örnek listeyle dört adım. Mikrofon kullanmaz. / Four steps with sample tasks, no microphone. |
+| Giriş seviyesi / Input level | `web/level.html` | Sesi cihazda ölçer. / Measures the input locally. |
+| Sesli komut / Speech | `web/voice.html` | Üç komutu sınar. Tarayıcı sesi bir hizmete gönderebilir. / Checks three phrases. The browser may send audio to a speech provider. |
+
 ## Kurmadan dene
 
 ZIP dosyasını ayıkladıktan sonra [web/pilot.html](web/pilot.html) dosyasını tarayıcıda aç. Panelde **Deneme modu** da aynı ekranı açar. Dört adımda örnek görev ekle, adını değiştir, tamamla ve özetini gör. Deneme, kişisel listeni açmaz. F5 ile sıfırlanır. [Deneme ve geri bildirim rehberi](PILOT.md)
@@ -79,7 +87,9 @@ Yedek sadece Community görevlerini ve hatırlatıcılarını içerir. Ses, dil 
 
 ## Üç adımda mikrofon testi
 
-**v0.8.0** sürümünde komut kutusunun üstündeki **Mikrofon testi** düğmesini aç. Mikrofon izni isteğe bağlıdır. Tarayıcı sesi kendi hizmetine gönderebilir. Her adım için düğmeye basıp ekranda vurgulanan cümleyi söyle. Test görevlerini değiştirmez. Başarı durumunda **3/3** görünür. Sorun yaşarsan [hata kodlarına bak](VOICE-CHECK.md).
+**v0.9.0** sürümünde komut kutusunun üstündeki **Mikrofon testi** düğmesini aç. Mikrofon izni isteğe bağlıdır. Tarayıcı sesi kendi hizmetine gönderebilir. Her adım için düğmeye basıp ekranda vurgulanan cümleyi söyle. Test görevlerini değiştirmez. Başarı durumunda **3/3** görünür. Sorun yaşarsan [hata kodlarına bak](VOICE-CHECK.md).
+
+Ayrı deneme için ayıkladığın klasörde [web/voice.html](web/voice.html) dosyasını aç. **Sonuç raporunu incele** bölümünde her adımın kaçıncı denemede geçtiğini ve son hata kodunu görebilirsin. **Raporu indir (.txt)** ile yalnızca bu özeti kaydedersin. Söylediklerin, görevlerin ve cihaz bilgilerin özete eklenmez. Dosyadan izin alamazsan yerel paneli kullan.
 
 Önceki Community sunucusu çalışıyorsa yalnızca o terminalde Ctrl+C kullan. Yeni klasörden başlat ve aynı adreste aynı tarayıcı profilini kullan. Dosyadan doğrudan açılan önceki listeler farklı bir konumda olabilir.
 
@@ -141,6 +151,8 @@ Jarvis Community is a local, bilingual task assistant with a reusable, dependenc
 For a local input check, open **Microphone test → Check input level locally** or [web/level.html](web/level.html) in the extracted folder. Start the five-second check and count aloud. Sound stays on the device. Stop, Escape and hiding the tab release the input. Background noise can also register.
 
 To test speech recognition, select **Microphone test** above the command input. Click once per phrase. A 3/3 score confirms recognition of the three sample commands. The test never executes them. See the [voice guide](VOICE-CHECK.md#english) for troubleshooting.
+
+For a standalone check, open [web/voice.html](web/voice.html) after extraction. Choose **EN**. Under **Review results** you can inspect the attempt counts and last error for each phrase, then optionally download a TXT report. It excludes speech, task data and device identifiers. Try the local panel if the browser restricts recognition from a file.
 
 ### First task by keyboard
 

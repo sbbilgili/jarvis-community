@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import {pathToFileURL} from 'node:url';
 import axe from 'axe-core';
 
-async function audit(page, state) {
+export async function audit(page, state) {
+  if(!await page.evaluate(()=>Boolean(window.axe)))await page.evaluate(axe.source);
   const result = await page.evaluate(async () => {
     const {violations, passes} = await window.axe.run(document, {
       runOnly: {type:'tag', values:['wcag2a','wcag2aa','wcag21a','wcag21aa']},
@@ -47,7 +48,6 @@ async function keyboardJourney(browser,target,width,panel) {
     await page.context().setOffline(true);
     await page.goto(pathToFileURL(target).href);
     // Evaluate in this disposable document. Leave the distributable and its CSP intact.
-    await page.evaluate(axe.source);
     await audit(page,name+' start');
     const input = panel?'#text':'#command';
     const shortcut = 'a.skip[href="'+input+'"]';

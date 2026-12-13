@@ -1,5 +1,12 @@
 # Sürüm notları / Changelog
 
+## 0.9.0
+
+- Üç adımlık sesli komut testi ana panelden bağımsız olarak da açılabilir. Sadece örnek komutları tanır ve görevleri çalıştırmaz.
+- Sonuç raporunda her adımın deneme sayısı ve son hata kodu görünür. Daha sonra başarılı olan adımda önceki hata kodu korunur. Rapor isteğe bağlı olarak TXT biçiminde indirilebilir.
+- The panel and standalone speech page share one three-step check. The report keeps retry counts and the last error without including transcripts or task names. Switching languages on the standalone page clears the test.
+- Browser tests exercise simulated speech, retries, cancellation and local downloads. A physical microphone and speech provider require separate checks. The local input level meter and text practice stay independent.
+
 ## 0.8.0
 
 - Panel ve deneme ekranındaki önizlemelerde ilk odak İptal düğmesine gelir. Tab ile Onayla’ya geçilir. Esc işlemi iptal eder. Geri bildirim penceresinde Esc yalnızca pencereyi kapatır.

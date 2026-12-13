@@ -46,10 +46,11 @@ function screen(storage=new Map(),voice=false){
   vm.createContext(context);
   for(const [,file] of html.matchAll(/<script src="(.+?)"><\/script>/g))
     vm.runInContext(read(file),context,{filename:file});
+  context.document.hidden=false;
   const type=str=>{elements.text.value=str;elements.command.onsubmit({preventDefault(){}})};
   const click=id=>elements[id].onclick();
   const state=()=>JSON.parse(storage.get(storageKey)||'null');
-  return {el:elements,click,type,state,storage,events,timers,mics,downloads,focused:()=>context.document.activeElement?.id};
+  return {el:elements,click,type,state,storage,events,timers,mics,downloads,document:context.document,focused:()=>context.document.activeElement?.id};
 }
 test('Written add, draft protection, cancellation, confirmation and reload',()=>{
   const ui=screen();ui.type('Görev ekle test');
@@ -571,4 +572,105 @@ test('Row actions identify both the item number and its actual title in TR and E
       a.match(row.children[i]['aria-label'],/İşyeri <A>/);
     }
   }
+});
+
+function diagnostic(ui){
+  const check=openCheck(ui);
+  const find=(el,cls)=>el.className?.split(' ').includes(cls)?el:
+    el.children?.map(c=>find(c,cls)).find(Boolean);
+  const part=cls=>find(ui.el.body,'check-'+cls);
+  return {...check,preview:part('preview'),download:part('download'),restart:part('restart'),report:part('report')};
+}
+test('A recovered voice step retains its count and last error, without task or transcript text',async()=>{
+  const ui=screen(new Map(),true);
+  ui.type('Görev ekle Gizli Dosya');ui.click('confirm');
+  const before=JSON.stringify([...ui.storage]), c=diagnostic(ui);
+  c.go.onclick();hear(ui.mics.at(-1),'Saat kaç?');
+  c.go.onclick();ui.mics.at(-1).onerror({error:'network',message:'Private details'});
+  c.go.onclick();hear(ui.mics.at(-1),'Görevlerimi göster');
+  c.go.onclick();hear(ui.mics.at(-1),'Görev ekle Kişisel');
+  c.go.onclick();hear(ui.mics.at(-1),'Kaç görevim kaldı?');
+  a.equal(c.result.textContent,'tr-TR · 3/3');
+  const report=['Jarvis Community '+require('../package.json').version+' | recognition',
+    'Language = tr-TR','Passed = 3/3','Status = complete',
+    '1 time | passed | attempts=1 | last_error=-',
+    '2 list | passed | attempts=2 | last_error=network',
+    '3 count | passed | attempts=2 | last_error=mismatch'].join('\n');
+  a.equal(c.preview.value,report);
+  a.equal(ui.downloads.length,0);
+  c.download.onclick();
+  a.equal(await ui.downloads[0].text(),report);
+  a.equal(JSON.stringify([...ui.storage]),before);
+});
+test('Voice report is unavailable while listening and sanitizes provider and preview text',async()=>{
+  const ui=screen(new Map(),true), c=diagnostic(ui);
+  a.ok(c.report.hidden);
+  c.go.onclick();
+  c.download.onclick();a.equal(ui.downloads.length,0);
+  ui.mics[0].onerror({error:'private failure',message:'secret'});
+  a.equal(c.report.hidden,false);
+  a.match(c.preview.value,/1 time \| retry \| attempts=1 \| last_error=unknown/);
+  a.match(c.preview.value,/3 count \| pending \| attempts=0/);
+  c.preview.value='private changed preview';c.download.onclick();
+  const output=await ui.downloads[0].text();
+  a.doesNotMatch(output,/private|secret/);
+  a.match(output,/Status = unknown/);
+  c.go.onclick();a.ok(c.report.hidden);c.download.onclick();a.equal(ui.downloads.length,1);
+});
+test('Voice restart clears diagnostics without opening the mic or accepting an old result',()=>{
+  const ui=screen(new Map(),true), c=diagnostic(ui);
+  c.go.onclick();hear(ui.mics[0],'Saat kaç?');
+  c.go.onclick();c.go.onclick();
+  a.match(c.preview.value,/2 list \| retry \| attempts=1 \| last_error=stopped/);
+  c.restart.onclick();
+  hear(ui.mics[1],'Görevlerimi göster');
+  a.equal(c.result.textContent,'tr-TR · 0/3');a.equal(c.preview.value,'');a.ok(c.report.hidden);
+  a.equal(ui.mics.length,2);
+  c.go.onclick();hear(ui.mics[2],'Saat kaç?');
+  a.match(c.preview.value,/1 time \| passed \| attempts=1/);
+  a.doesNotMatch(c.preview.value,/stopped/);
+});
+test('Unsupported speech can be reported without pretending to have attempted any phrase',()=>{
+  const ui=screen();ui.click('en');const c=diagnostic(ui);
+  a.match(c.preview.value,/Language = en-US\nPassed = 0\/3\nStatus = unsupported/);
+  a.equal(c.preview.value.match(/attempts=0/g).length,3);
+  a.equal(ui.mics.length,0);
+});
+test('Leaving the panel voice check invalidates a pending session and its export',()=>{
+  const ui=screen(new Map(),true), c=diagnostic(ui);
+  c.go.onclick();ui.events.pagehide();
+  a.match(c.preview.value,/last_error=stopped/);
+  ui.click('close');c.download.onclick();c.go.onclick();hear(ui.mics[0],'Saat kaç?');
+  a.equal(ui.downloads.length,0);a.equal(ui.mics.length,1);
+  const next=diagnostic(ui);a.equal(next.preview.value,'');a.ok(next.report.hidden);
+});
+test('A late third phrase after closing the dialog cannot finish the next run',()=>{
+  const ui=screen(new Map(),true), c=diagnostic(ui);
+  for(const text of ['Saat kaç?','Görevlerimi göster']){
+    c.go.onclick();hear(ui.mics.at(-1),text);
+  }
+  c.go.onclick();const third=ui.mics.at(-1);ui.click('close');
+  const next=diagnostic(ui);
+  next.go.onclick();hear(third,'Kaç görevim kaldı?');
+  a.equal(next.result.textContent,'tr-TR · 0/3');
+  hear(ui.mics.at(-1),'Saat kaç?');
+  a.equal(next.result.textContent,'tr-TR · 1/3');
+  a.match(next.preview.value,/3 count \| pending \| attempts=0/);
+});
+test('Blocked or malformed speech results do not advance the step or expose raw input',()=>{
+  const ui=screen(new Map(),true), c=diagnostic(ui);
+  c.go.onclick();candidates(ui.mics.at(-1),'Saat kaç?','Görev ekle özel');
+  a.match(c.preview.value,/0\/3\nStatus = ambiguous/);
+  c.go.onclick();ui.mics.at(-1).onerror({error:['network'],message:'private'});
+  a.match(c.preview.value,/attempts=2 \| last_error=unknown/);
+  a.doesNotMatch(c.preview.value,/network|private|özel/);
+});
+test('Hidden tabs stop a voice test and a new attempt requires a visible page and fresh press',()=>{
+  const ui=screen(new Map(),true), c=diagnostic(ui);
+  c.go.onclick();ui.document.hidden=true;ui.events.visibilitychange();
+  c.go.onclick();hear(ui.mics[0],'Saat kaç?');
+  a.equal(ui.mics.length,1);a.match(c.preview.value,/0\/3\nStatus = stopped/);
+  ui.document.hidden=false;ui.events.visibilitychange();a.equal(ui.mics.length,1);
+  c.go.onclick();hear(ui.mics[1],'Saat kaç?');
+  a.match(c.preview.value,/attempts=2 \| last_error=stopped/);
 });

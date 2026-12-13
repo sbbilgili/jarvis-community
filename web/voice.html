@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="referrer" content="no-referrer">
+<title>Jarvis Community · Sesli komut testi</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="level.css">
+<link rel="stylesheet" href="voice-check.css">
+</head>
+<body id="voicePage">
+<div class="shell">
+  <header>
+    <div class="brand">
+      <svg viewBox="0 0 40 40" aria-hidden="true"><rect x="1" y="1" width="38" height="38" rx="12"/><path d="M10 18v5m5-9v13m5-18v21m5-15v10m5-8v6"/></svg>
+      <strong>Jarvis <span>Community</span></strong>
+    </div>
+    <div class="langs">
+      <button id="tr" lang="tr" aria-pressed="true" aria-describedby="changeHint">TR</button>
+      <button id="en" lang="en" aria-pressed="false" aria-describedby="changeHint">EN</button>
+    </div>
+  </header>
+  <main>
+    <p id="tag" class="tag"></p>
+    <h1 id="heading"></h1>
+    <section class="card" id="test" aria-labelledby="heading"></section>
+    <p id="changeHint"></p>
+    <noscript>Bu test için JavaScript gerekli. This test requires JavaScript.</noscript>
+  </main>
+  <footer><span id="version"></span><span id="privacy"></span></footer>
+</div>
+<script src="commands.js"></script>
+<script src="extensions.js"></script>
+<script src="speech.js"></script>
+<script src="voice-check.js"></script>
+<script src="voice.js"></script>
+</body>
+</html>
