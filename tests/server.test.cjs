@@ -218,3 +218,16 @@ test('Closing a waiting request aborts the provider and releases the local serve
   a.deepEqual(await (await ask(url,'Next')).json(),{answer:'fresh'});
   a.equal(calls,2);
 });
+test('The voice conversation exercise has isolated assets and a distinct microphone policy',async t=>{
+  const origin=await serve(t);
+  const page=await fetch(origin+'/talk.html');
+  a.equal(page.status,200);
+  a.match(page.headers.get('content-security-policy'),/connect-src 'none'/);
+  a.match(page.headers.get('permissions-policy'),/microphone=\(self\)/);
+  const markup=await page.text();
+  for(const name of ['chat.css','chat.js','chat-panel.js','chat-voice.js','chat-demo.js','speech.js']){
+    a.ok(markup.includes('"'+name+'"'));
+    a.equal((await fetch(origin+'/'+name)).status,200);
+  }
+  a.doesNotMatch(await (await fetch(origin+'/chat.html')).text(),/chat-voice\.js|speech\.js/);
+});

@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sesli sohbet · Jarvis Community</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="chat.css">
+</head>
+<body id="chatDemo">
+<header>
+  <div class="chat-brand">
+    <svg viewBox="0 0 40 40" width="36" height="36" aria-hidden="true">
+      <rect width="40" height="40" rx="12" fill="currentColor"/>
+      <path d="M9 18v5m5.5-11v16M20 8v24m5.5-19v14M31 17v6" stroke="#052922" stroke-width="3" stroke-linecap="round"/>
+    </svg>
+    <b>Jarvis</b> Community
+  </div>
+  <div class="chat-lang">
+    <button id="tr" type="button" lang="tr" aria-label="Türkçe" aria-pressed="true">TR</button>
+    <button id="en" type="button" lang="en" aria-label="English" aria-pressed="false">EN</button>
+  </div>
+</header>
+<main>
+  <div class="chat-intro">
+    <div id="eyebrow">Türkçe ve İngilizce</div>
+    <h1 id="title">Sesli sohbet</h1>
+    <p id="intro"></p>
+    <ol><li id="topic"></li><li id="detail"></li><li id="summary"></li></ol>
+  </div>
+  <div id="demo"></div>
+</main>
+<footer><span id="privacy"></span><span>v0.11.0</span></footer>
+<script src="chat.js"></script>
+<script src="speech.js"></script>
+<script src="chat-voice.js"></script>
+<script src="chat-panel.js"></script>
+<script src="chat-demo.js"></script>
+</body>
+</html>

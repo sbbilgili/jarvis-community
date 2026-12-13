@@ -506,10 +506,10 @@ async function askOpenAI(payload,signal){
 function ask(){
   if(block()||$('dialog').open)return;
   const body=dialog(t('ask'));
+  window.speechSynthesis?.cancel();
   if(!ai)body.append(node('p','',t('aiIntro')));
   chatWindow=globalThis.JarvisChatPanel.mount(body,{
-    language:lang,respond:ai?askOpenAI:null,speak:say,
-    stopSpeech:()=>window.speechSynthesis?.cancel()
+    language:lang,respond:ai?askOpenAI:null,voice:globalThis.JarvisChatVoice,autoRead:voice
   });
   chatWindow.input.focus();
 }
@@ -581,6 +581,7 @@ function leaveCheck(){
 function stopListening(){
   if(active)endVoice();
   check?.stop();
+  chatWindow?.stopAudio();
 }
 $('voiceCheck').onclick=voiceCheck;
 $('dialog').oncancel=leaveDialog;

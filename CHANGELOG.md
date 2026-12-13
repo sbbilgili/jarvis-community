@@ -1,5 +1,12 @@
 # Sürüm notları / Changelog
 
+## 0.11.0
+
+- **Yapay zekâya sor** penceresi ve ayrı sesli sohbet denemesi, söylediğin cümleyi düzenlenebilir bir taslağa ekler. Gönderim için düğmeye basman gerekir. Türkçe ve İngilizce örnekler anahtar gerektirmez.
+- Son yanıt cihazda uygun ses varsa dinlenebilir. Yazmaya başlamak dinlemeyi, yeni bir konuşma başlatmak okumayı durdurur. Tarayıcı ses tanıma hizmeti internet kullanabilir.
+- Added push-to-talk dictation with separate consent, editable drafts and local readout in the panel and a standalone presentation exercise. Typing, switching tabs, clearing or closing interrupts capture. Recognition may use the browser’s online service.
+- Added simulated microphone and speaker tests for cancellation, delayed callbacks, three-turn follow-ups and provider payloads. Hardware and live API checks remain separate. The text-only exercise stays independent.
+
 ## 0.10.0
 
 - Takip sorularına son üç soru ve yanıtı ekleme seçeneği geldi. Varsayılan gönderim yalnızca yeni soruyu ve yanıt dilini içerir. Temizleme ve kapatma, bekleyen yanıtın ekrana geri dönmesini engeller.
