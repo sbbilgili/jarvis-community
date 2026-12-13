@@ -1,5 +1,12 @@
 # Sürüm notları / Changelog
 
+## 0.4.0
+
+- **Görev özeti** komutuyla tamamlanan, bekleyen ve toplam görev sayılarını gör.
+- Panelde [Türkçe ve İngilizce komut paketlerini](EXTENSIONS.md) önizleyip etkinleştir. Her paket sadece açık sekmede, sayfa yenilenene kadar çalışır.
+- Örnek paket, dosya denetleyicisi ve [ilk deneme rehberi](PILOT.md) eklendi. Görev ve yedek biçimi aynı kaldı.
+- Added a built-in progress summary, opt-in JSON replies with numerical fields, a validator, a workload example and a first-run guide. No migration is required.
+
 ## 0.3.0
 
 - Görevleri ve hatırlatıcıları JSON dosyasına yedekleme eklendi. Önizleme, mevcut listedeki kayıtları korur ve eksik kayıtları gösterir.

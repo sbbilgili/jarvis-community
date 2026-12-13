@@ -104,3 +104,26 @@ dialog::backdrop{background:#01050bd9;backdrop-filter:blur(5px)}
 .backup-rows small{display:block;color:var(--dim);font-size:12px;margin-bottom:2px}
 .backup-actions{margin-top:0;flex-wrap:wrap}
 @media(max-width:760px){#backups{order:-1;width:100%;padding:11px;font-size:14px}#backups svg{display:block}}
+
+/* Bilingual local command packs */
+.local-tools{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+#extensions{color:#ccbdff;border-color:#594783}
+#extensions[data-enabled=true]{background:#3a2b5c;color:#f0eaff}
+.pack-panel{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+.pack-panel>button{padding:11px 14px;font-size:14px}
+#body .pack-panel p{margin:0;overflow-wrap:anywhere}
+#body .pack-note{color:var(--a)}
+.pack-note:empty,.pack-preview:empty{display:none}
+.pack-list{padding:0;margin:0;max-height:28vh;overflow:auto;list-style:none;scrollbar-width:thin}
+.pack-list li{background:#0a131e;border:1px solid var(--line);border-radius:12px;padding:12px;overflow-wrap:anywhere}
+.pack-list li+li{margin-top:8px}
+.pack-list small,.pack-label{display:block;font-size:12px;color:#cdbfff;margin-bottom:3px}
+.pack-list strong{display:block;font-size:14px}
+.pack-list span{display:block;font-size:13px;color:var(--dim);margin-top:6px}
+.pack-panel .pack-disable{color:#d5c8ff}
+#body .sample.pack-example{border-color:#594783;color:#d8cbff;overflow-wrap:anywhere}
+@media(max-width:760px){
+  .local-tools{order:-1;display:grid;width:100%;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr)}
+  .local-tools #backups,.local-tools #extensions{order:0;padding:10px 8px;font-size:13px}
+  .local-tools #backups svg{display:none}
+}

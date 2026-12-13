@@ -15,7 +15,7 @@ function simulateSpeech() {
   };
 }
 
-async function exercisePanel() {
+async function exercisePanel(manifest) {
   const el = selector => document.querySelector(selector);
   const tap = selector => el(selector).click();
   const say = text => {
@@ -95,6 +95,32 @@ async function exercisePanel() {
     tap('#backups');await selectFile();
     assert(el('.backup-merge').disabled && el('.backup-notice').textContent.includes('Skipped 2'), 'backup-repeat');
     tap('#close');
+    const savedAfterRestore=localStorage.getItem(key);
+    const send=value=>{el('#text').value=value;tap('#send')};
+    send('Task summary');
+    assert(el('#headline').textContent==='1 of 2 complete','summary-after-restore');
+    tap('#extensions');
+    const loadPack=async raw=>{
+      const transfer=new DataTransfer();
+      transfer.items.add(new File([raw],'workload.json',{type:'application/json'}));
+      const field=el('.pack-file');
+      field.files=transfer.files;
+      await field.onchange();
+    };
+    await loadPack(manifest.replace('My workload','Confirm'));
+    assert(el('.pack-apply').disabled && el('.pack-note').textContent.includes('taken'),'pack-guard');
+    await loadPack(manifest);
+    assert(el('.pack-preview').textContent.includes('Open tasks · 1'),'pack-preview');
+    assert(el('dialog').scrollWidth <= el('dialog').clientWidth + 1,'pack-width');
+    tap('.pack-apply');send('My workload');
+    assert(el('#headline').textContent==='Open tasks · 1' && el('#info').textContent.includes('workload'),'pack-en');
+    tap('#tr');send('İş yüküm');
+    assert(el('#headline').textContent==='1 açık görev','pack-tr');
+    tap('#examples');tap('.pack-example');
+    assert(el('#text').value==='İş yüküm','pack-discovery');
+    tap('#extensions');tap('.pack-disable');send('İş yüküm');
+    assert(el('#info').textContent.includes('tanıyamadım'),'pack-off');
+    assert(localStorage.getItem(key)===savedAfterRestore,'pack-preserves-items');
     document.body.dataset.check = 'pass';
   } catch (error) {
     document.body.dataset.check = 'fail';
@@ -107,9 +133,11 @@ try {
   const dir = join(work, 'web');
   await cp(new URL('../web/',import.meta.url), dir, {recursive:true});
   const file = join(dir,'index.html');
+  const manifest=await readFile(new URL('../examples/workload.json',import.meta.url),'utf8');
+  const argument=JSON.stringify(manifest).replaceAll('<','\\u003c');
   const html = (await readFile(file,'utf8'))
     .replace('<head>', () => '<head><script>(' + simulateSpeech.toString() + ')()</script>')
-    .replace('</body>', () => '<script>(' + exercisePanel.toString() + ')()</script></body>');
+    .replace('</body>', () => '<script>(' + exercisePanel.toString() + ')(' + argument + ')</script></body>');
   await writeFile(file, html);
   for (const width of [390,1280]) {
     const {stdout} = await promisify(execFile)(process.env.CHROME_BIN || 'google-chrome', [
@@ -122,7 +150,7 @@ try {
       const step=stdout.match(/data-step="([^"]{1,120})"/)?.[1] || 'page did not complete';
       throw new Error('Browser check at '+width+'px failed at '+step);
     }
-    console.log('PASS Chrome, requested width '+width+'px, simulated speech and local backup round trip');
+    console.log('PASS Chrome, requested width '+width+'px, simulated speech, local backup and extensions');
   }
 } finally {
   await rm(work,{recursive:true,force:true,maxRetries:4});
