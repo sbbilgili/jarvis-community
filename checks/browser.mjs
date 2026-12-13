@@ -60,6 +60,27 @@ async function exercisePanel(manifest) {
   tap('#body .primary');
   say('How many tasks are left?');
   assert(el('#headline').textContent === '1 open task', 'return-to-panel');
+  // Conflicting interpretations and late approvals must not apply a deletion.
+  tap('#microphone');
+  const spoken = (...texts) => {
+    const mic = window.sessions.at(-1);
+    mic.onresult({results:[texts.map(transcript=>({transcript}))]});
+    mic.onend();
+  };
+  spoken('Delete task one','Görev 1 sil');
+  assert(!el('#draft').hidden && localStorage.getItem(key)===saved,'same-spoken-id');
+  tap('#microphone');
+  spoken('Confirm','Cancel');
+  assert(!el('#draft').hidden && el('#info').textContent.includes('Ambiguous') &&
+    localStorage.getItem(key)===saved,'ambiguous-approval');
+  tap('#microphone');
+  el('#text').value='Cancel';
+  el('#text').dispatchEvent(new Event('input',{bubbles:true}));
+  spoken('Confirm');
+  assert(el('#text').value==='Cancel' && !el('#draft').hidden &&
+    localStorage.getItem(key)===saved,'typing-wins');
+  tap('#send');
+  assert(el('#draft').hidden && localStorage.getItem(key)===saved,'text-cancel');
   tap('#backups');
   assert(el('.backup-panel') && el('dialog').open, 'backup-dialog');
   assert(el('dialog').scrollWidth <= el('dialog').clientWidth + 1, 'backup-width');
@@ -134,10 +155,18 @@ async function exercisePilot(){
   el('command').value='Görev ekle <b>demo</b>';click('submit');
   assert(!el('review').hidden && el('task').dataset.state==='empty','pilot-preview');
   assert(!el('changes').querySelector('b') && el('changes').textContent.includes('<b>'),'pilot-literal');
+  el('compare').open=true;
+  assert(el('comparison').textContent.includes('#12') && fits(),'spoken-demo');
+  click('opposites');
+  assert(el('comparison').dataset.result==='blocked' && !el('review').hidden,'opposites');
+  el('first').value='Bana yirmi beş dakika sonra Mola';
+  el('second').value='25 dakika sonra Mola';
+  el('second').dispatchEvent(new Event('input',{bubbles:true}));
+  assert(el('comparison').dataset.result==='matched' && fits(),'spoken-time');
   click('cancel');
   assert(el('task').dataset.state==='empty' && !el('entry').hidden,'pilot-cancel');
   click('submit');click('confirm');click('feedback');
-  assert(el('report').open && !el('content').value.includes('<b>'),'pilot-report');
+  assert(el('report').open && !el('content').value.includes('<b>') && !el('content').value.includes('Mola'),'pilot-report');
   el('topic').value='recognition';el('topic').dispatchEvent(new Event('change'));
   assert(el('report').scrollWidth<=el('report').clientWidth+1,'report-width');
   const create=URL.createObjectURL,save=HTMLAnchorElement.prototype.click;
@@ -150,6 +179,9 @@ async function exercisePilot(){
   assert(name.endsWith('.txt') && await blob.text()===el('content').value && el('content').value.endsWith('Topic = recognition'),'report-text');
   click('close');click('en');
   assert(el('command').value.startsWith('Rename task 1'),'pilot-language');
+  assert(el('first').value.includes('Mola') && el('comparison').dataset.result==='matched','comparison-language');
+  click('numbers');
+  assert(el('first').value==='Complete task twelve' && fits(),'english-comparison');
   click('submit');click('confirm');
   assert(el('taskName').textContent==='Final rehearsal','pilot-rename');
   click('submit');click('confirm');click('submit');
@@ -193,7 +225,7 @@ async function check(browser, mode, target, width, manifest) {
       throw Error('refresh-reset');
     }
     if (errors.length) throw Error(errors.join(', '));
-    console.log('PASS Chrome · '+mode+' · '+width+'px · refresh');
+    console.log('PASS Chrome · '+mode+' · '+width+'px · refresh · '+(mode==='panel'?'voice conflicts':'command comparison'));
   } catch (error) {
     throw new Error('Browser check '+mode+' at '+width+'px failed at '+error.message, {cause:error});
   } finally {

@@ -182,11 +182,11 @@ function renderAlarms() {
   }
 }
 setInterval(()=>{if(data.reminders.some(r=>r.at<=Date.now()&&!notified.has(r.id)))renderAlarms()},1000);
-function showDraft(){
+function showDraft(notice=''){
   const d=draft;
   const note=d.action==='clear'?t('clearNote'):d.action==='rename'?'#'+d.id+'  '+d.before+' → '+d.title:
     d.action==='remind'?d.title+' · '+duration(d.seconds):(d.id?'#'+d.id+'  ':'')+d.title;
-  message(t(d.action),note+'\n'+t('review'));
+  message(t(d.action),(notice ? notice+'\n' : '')+note+'\n'+t('review'));
 }
 function block(){
   if(invalid){error('invalid');return true}
@@ -226,6 +226,7 @@ function confirm(){
 let backupWindow=null;
 window.addEventListener('storage',ev=>{
   if(!persistent || (ev.key!==localKey && ev.key!==null))return;
+  if(active && !check)endVoice();
   const pending=!!draft;draft=null;
   try {data=read();invalid=false;drawText();render();if(pending)error('stale');else home()}
   catch {invalid=true;drawText();error('invalid')}
@@ -486,13 +487,18 @@ function endVoice(){
 }
 function micProblem(code){
   const reason=speech.explain(code,lang);
-  if(draft){showDraft();$('info').textContent+='\n'+reason}
+  if(draft)showDraft(reason);
   else message(t('error'),reason,false);
 }
 function capture(onStart,onResult,onError){
   window.speechSynthesis?.cancel();
   active=speech.session(locale(),onStart,
-    value=>{resetMic();onResult(value)},
+    choices=>{
+      resetMic();
+      const result=C.resolveSpeech(choices, replies.matchId);
+      if(result.kind==='error')return onError(result.code);
+      onResult(result.text);
+    },
     code=>{resetMic();onError(code)});
   active.start();
 }
@@ -579,6 +585,8 @@ function leaveCheck(){
 $('voiceCheck').onclick=voiceCheck;
 $('dialog').oncancel=leaveDialog;
 $('dialog').onclose=()=>{if(!$('dialog').open)leaveDialog()};
+$('text').oninput=()=>{if(active && !check)endVoice()};
+window.addEventListener('pagehide',()=>{if(active)endVoice()});
 $('command').onsubmit=e=>{e.preventDefault();if(active)endVoice();const s=$('text').value.trim();if(s){$('text').value='';run(s)}};
 $('tr').onclick=()=>changeLanguage('tr');$('en').onclick=()=>changeLanguage('en');
 $('addTask').onclick=$('taskQuick').onclick=()=>edit('add');

@@ -450,3 +450,75 @@ test('Local input link keeps the language, stops recognition and never runs late
   a.match(check.result.textContent,/0\/3.*stopped/);
   a.equal(ui.state(),null);
 });
+
+function startInput(ui) {
+  ui.click('microphone');
+  if (ui.el.dialog.open) ui.el.body.children.at(-1).children.at(-1).onclick();
+  return ui.mics.at(-1);
+}
+const candidates = (mic,...choices) => mic.onresult({results:[choices.map(transcript=>({transcript}))]});
+test('Conflicting voice approvals leave a removal pending and never write',()=>{
+  const ui=screen(new Map(),true);
+  ui.type('Görev ekle Deneme');ui.click('confirm');
+  const saved=ui.storage.get(storageKey);
+  ui.type('Görev 1 sil');
+  candidates(startInput(ui),'Onayla','İptal et');
+  a.equal(ui.storage.get(storageKey),saved);
+  a.equal(ui.el.draft.hidden,false);
+  a.match(ui.el.info.textContent,/Deneme/);
+  a.match(ui.el.info.textContent,/belirsiz/i);
+  ui.click('cancel');
+  a.equal(ui.storage.get(storageKey),saved);
+});
+test('Typing immediately stops a pending voice approval before form submit',()=>{
+  const ui=screen(new Map(),true);
+  ui.type('Add task Tea');
+  const mic=startInput(ui);
+  ui.el.text.value='cancel';
+  ui.el.text.oninput?.();
+  hear(mic,'Confirm');
+  a.equal(ui.state(),null);
+  a.equal(ui.el.text.value,'cancel');
+  a.equal(ui.el.draft.hidden,false);
+  ui.type('cancel');
+  a.equal(ui.state(),null);
+});
+test('A multi-part event cannot approve the first fragment on its own',()=>{
+  const ui=screen(new Map(),true);
+  ui.type('Add task Tea');
+  const mic=startInput(ui);
+  mic.onresult({resultIndex:0,results:[[{transcript:'Confirm'}],[{transcript:'do not continue'}]]});
+  a.equal(ui.state(),null);
+  a.equal(ui.el.draft.hidden,false);
+});
+test('Guided voice check does not advance on disagreement and accepts matching aliases on retry',()=>{
+  const ui=screen(new Map(),true);
+  const check=openCheck(ui);
+  check.go.onclick();
+  a.equal(ui.mics[0].maxAlternatives,3);
+  candidates(ui.mics[0],'Saat kaç?','Görevlerimi göster');
+  a.match(check.result.textContent,/0\/3 · ambiguous/);
+  check.go.onclick();candidates(ui.mics[1],'Saat kaç?','Şu an saat kaç?');
+  a.match(check.result.textContent,/1\/3/);
+  a.equal(ui.state(),null);
+});
+test('Page departure or a cross-tab change cancels outstanding speech',()=>{
+  for(const event of ['pagehide','storage']){
+    const ui=screen(new Map(),true),mic=startInput(ui);
+    ui.events[event]({key:storageKey});
+    hear(mic,'Add task late');
+    a.equal(ui.el.draft.hidden,true);
+    a.equal(ui.state(),null);
+  }
+});
+test('Compatible alternatives produce a single draft and require a separate confirmation',()=>{
+  const ui=screen(new Map(),true);
+  ui.type('Add task Example');ui.click('confirm');
+  candidates(startInput(ui),'Görev biri tamamla','Complete task 1');
+  a.equal(ui.el.draft.hidden,false);a.equal(ui.state().tasks[0].done,false);
+  const approval=startInput(ui);
+  candidates(approval,'Onayla','I confirm');hear(approval,'Delete task one');
+  a.equal(ui.state().tasks[0].done,true);
+  a.equal(ui.state().revision,2);
+  a.equal(ui.el.draft.hidden,true);
+});
