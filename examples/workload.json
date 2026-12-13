@@ -1,0 +1,19 @@
+{
+  "format": "jarvis-community-replies",
+  "version": 1,
+  "commands": [
+    {
+      "id": "workload",
+      "tr": {
+        "phrases": ["İş yüküm", "İş yükümü göster"],
+        "title": "{open} açık görev",
+        "detail": "{scheduled} hatırlatıcı bekliyor. Zamanı gelen hatırlatıcı sayısı {due}."
+      },
+      "en": {
+        "phrases": ["My workload", "Show my workload"],
+        "title": "Open tasks · {open}",
+        "detail": "Upcoming reminders · {scheduled}. Due reminders · {due}."
+      }
+    }
+  ]
+}

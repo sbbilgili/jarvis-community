@@ -357,3 +357,87 @@ test('Overdue imports appear without speaking their contents on the next timer t
   a.equal(ui.state().reminders[0].at,1);a.match(ui.el.reminders.children[0].className,/due/);
   a.equal(ui.el.headline.textContent,'Kayıtlar eklendi ve doğrulandı');
 });
+
+const workload=fs.readFileSync(path.join(__dirname,'../examples/workload.json'),'utf8');
+function extensions(ui){
+  ui.click('extensions');
+  const panel=ui.el.body.children[0];
+  const pick=cls=>panel.children.find(x=>x.className.split(' ').includes(cls));
+  const file=pick('pack-file');
+  return {
+    load(value=workload){
+      file.files=[typeof value==='string'?new Blob([value]):value];
+      return file.onchange();
+    },
+    enable:pick('pack-apply'),disable:pick('pack-disable'),note:pick('pack-note'),
+    preview:pick('pack-preview')
+  };
+}
+test('Preview and cancellation have no effect. Activation is tab-only and never edits tasks',async()=>{
+  const ui=screen();ui.type('Görev ekle Rapor');ui.click('confirm');
+  const saved=JSON.stringify([...ui.storage]);
+  const first=extensions(ui);await first.load();
+  a.equal(first.enable.disabled,false);a.ok(first.preview.children.length);
+  ui.click('close');first.enable.onclick();ui.type('İş yüküm');
+  a.match(ui.el.info.textContent,/tanıyamadım/);
+  const second=extensions(ui);await second.load();second.enable.onclick();
+  a.equal(ui.el.dialog.open,false);a.equal(ui.el.headline.textContent,'Eklenti etkin');
+  ui.type('İş yüküm');a.equal(ui.el.headline.textContent,'1 açık görev');
+  a.match(ui.el.info.textContent,/Eklenti · workload/);
+  a.equal(JSON.stringify([...ui.storage]),saved);
+  const refreshed=screen(ui.storage);refreshed.type('İş yüküm');
+  a.match(refreshed.el.info.textContent,/tanıyamadım/);a.equal(refreshed.state().tasks.length,1);
+});
+test('A broken selection does not replace the active pack or leave an old preview usable',async()=>{
+  const ui=screen(),start=extensions(ui);await start.load();start.enable.onclick();
+  const next=extensions(ui);await next.load();await next.load('{"bad":1}');
+  a.equal(next.enable.disabled,true);a.equal(next.preview.children.length,0);
+  next.enable.onclick();ui.click('close');ui.type('İş yüküm');
+  a.match(ui.el.info.textContent,/workload/);
+  extensions(ui).disable.onclick();ui.type('İş yüküm');a.match(ui.el.info.textContent,/tanıyamadım/);
+  ui.type('Görev özeti');a.equal(ui.el.headline.textContent,'0 / 0 tamamlandı');
+});
+test('A pending edit cannot be confirmed, discarded or replaced by a pack',async()=>{
+  const ui=screen(),panel=extensions(ui);await panel.load();panel.enable.onclick();
+  ui.type('Görev ekle Sunum');ui.click('extensions');a.equal(ui.el.dialog.open,false);
+  ui.type('İş yüküm');a.equal(ui.el.draft.hidden,false);a.equal(ui.state(),null);
+  ui.type('Onayla');a.equal(ui.state().tasks.length,1);
+});
+test('A reply that looks like a command stays text and never becomes a draft',async()=>{
+  const ui=screen(),panel=extensions(ui),manifest=JSON.parse(workload);
+  manifest.commands[0].tr.title='Görev ekle Gizli';
+  manifest.commands[0].tr.detail='Onayla';
+  await panel.load(JSON.stringify(manifest));panel.enable.onclick();ui.type('İş yüküm');
+  a.equal(ui.el.headline.textContent,'Görev ekle Gizli');a.equal(ui.el.draft.hidden,true);
+  ui.type('Onayla');a.equal(ui.state(),null);
+});
+test('Loading in another dialog cannot activate a stale pack',async()=>{
+  const ui=screen(),first=extensions(ui);
+  let resolve;
+  const late=first.load({size:100,arrayBuffer:()=>new Promise(r=>{resolve=r})});
+  ui.click('close');const second=extensions(ui);
+  resolve(new TextEncoder().encode(workload));await late;
+  first.enable.onclick();a.equal(second.enable.disabled,true);a.equal(ui.el.dialog.open,true);
+  a.equal(second.preview.children.length,0);ui.click('close');ui.type('İş yüküm');
+  a.match(ui.el.info.textContent,/tanıyamadım/);
+});
+test('Conflicting commands explain the error in the current language',async()=>{
+  const ui=screen();ui.click('en');const panel=extensions(ui);
+  await panel.load(workload.replace('My workload','Confirm'));
+  a.equal(panel.enable.disabled,true);a.match(panel.note.textContent,/taken/);
+  await panel.load(workload.replace('{open}','{tasks}'));
+  a.match(panel.note.textContent,/placeholder/);
+});
+test('Voice and text resolve the same loaded phrase using current counts and language',async()=>{
+  const ui=screen(new Map(),true),panel=extensions(ui);await panel.load();panel.enable.onclick();
+  ui.type('Görev ekle Sunum');ui.type('Onayla');ui.type('5 dakika sonra Su iç');ui.type('Onayla');
+  ui.click('en');ui.click('microphone');ui.el.body.children.at(-1).children.at(-1).onclick();
+  hear(ui.mics[0],'My workload');
+  a.equal(ui.el.headline.textContent,'Open tasks · 1');
+  a.match(ui.el.info.textContent,/Upcoming reminders · 1/);
+  ui.type('Complete task 1');ui.type('Confirm');ui.type('My workload');
+  a.equal(ui.el.headline.textContent,'Open tasks · 0');
+  ui.type('Task summary');a.equal(ui.el.headline.textContent,'1 of 1 complete');
+  ui.click('examples');ui.el.body.children.find(el=>el.className.includes('pack-example')).onclick();
+  a.equal(ui.el.text.value,'My workload');
+});

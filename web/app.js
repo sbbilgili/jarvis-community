@@ -2,7 +2,11 @@
 'use strict';
 const C=globalThis.JarvisCommands;
 const $=id=>document.getElementById(id);
+let replies=globalThis.JarvisReply,disposePack=null;
 const words={
+  packs:['Eklentiler','Extensions'],packLabel:['Eklenti','Extension'],
+  packOn:['Eklenti etkin','Extension enabled'],packOff:['Eklenti kapatıldı','Extension disabled'],
+  tryCommand:['Şunu dene','Try this command'],
   backups:['Yedekle ve geri yükle','Backup and restore'],
   currentList:['Bu cihazda','On this device'],download:['JSON yedeğini indir','Download JSON backup'],
   plainFile:['Görevler ve hatırlatıcılar şifresiz bir dosyaya kaydedilir. Yedeği özel bir klasörde tut.','The file contains unencrypted tasks and reminders. Store it in a private folder.'],
@@ -225,6 +229,11 @@ window.addEventListener('storage',ev=>{
   catch {invalid=true;drawText();error('invalid')}
   backupWindow?.changed();
 });
+function replyCounts(){
+  const done=data.tasks.filter(task=>task.done).length;
+  const now=Date.now(),due=data.reminders.filter(r=>r.at<=now).length;
+  return {lang,done,open:data.tasks.length-done,due,scheduled:data.reminders.length-due};
+}
 function run(value){
   const command=C.parse(value);
   if(command.kind==='confirm')return confirm();
@@ -232,8 +241,13 @@ function run(value){
   if(block())return;
   switch(command.kind) {
     case 'error': {
-      const extra=window.JarvisReply?.(value,{lang,open:data.tasks.filter(x=>!x.done).length});
-      if(extra)return message(...extra);
+      if(command.code!=='unknown')return error(command.code);
+      const id=replies.matchId(value);
+      if(id){
+        const [heading,detail]=replies(value,replyCounts());
+        if(window.JarvisReply.matchId(value))return message(heading,detail);
+        return message(heading,detail+'\n'+t('packLabel')+' · '+id);
+      }
       return error(command.code);
     }
     case 'time':return message(stamp(),calendar());
@@ -251,6 +265,7 @@ function dialog(title) {
 function leaveDialog(){
   leaveCheck();
   backupWindow?.dispose();backupWindow=null;
+  disposePack?.();disposePack=null;
 }
 function close(){leaveDialog();$('dialog').close()}
 function backups(){
@@ -369,16 +384,41 @@ function backups(){
 }
 $('backups').onclick=backups;
 
+function openExtensions(){
+  if(active)endVoice();
+  if(block())return;
+  const body=dialog(t('packs'));
+  const visible=()=>disposePack===dispose && $('dialog').open;
+  const dispose=window.JarvisExtensionPanel({
+    body,lang,node,button,current:replies,getCounts:replyCounts,visible,
+    activate(next){
+      if(!visible()||draft||invalid)return;
+      replies=next;close();
+      const first=replies.entries(lang)[0]?.phrases[0];
+      $('extensions').setAttribute('data-enabled',String(!!first));
+      message(t(first?'packOn':'packOff'),first?t('tryCommand')+' · '+first:t('intro'),false);
+      $('answer').scrollIntoView({block:'nearest'});
+    }
+  });
+  disposePack=dispose;
+}
+$('extensions').onclick=openExtensions;
 function help() {
   const body=dialog(t('help'));
   const id=data.tasks[0]?.id||1;
   body.append(node('p','',t('helpIntro')));
   const examples=tr()?['Görev ekle sunum hazırla','Görevlerimi göster','Görev '+id+' adını Yeni sunum olarak değiştir',
-    id+'. görevi tamamla','10 saniye sonra mola ver','Kaç görevim kaldı?','Bugün günlerden ne?']:
-    ['Add task prepare slides','List my tasks','Rename task '+id+' to New slides','Complete task '+id,'Remind me in 10 seconds to stretch','How many tasks are left?','What day is it?'];
+    id+'. görevi tamamla','10 saniye sonra mola ver','Kaç görevim kaldı?','Görev özeti','Bugün günlerden ne?']:
+    ['Add task prepare slides','List my tasks','Rename task '+id+' to New slides','Complete task '+id,'Remind me in 10 seconds to stretch','How many tasks are left?','Task summary','What day is it?'];
   for(const s of examples){
     const b=button(s,()=>{close();$('text').value=s;$('text').focus()},'sample');b.append(icon('send'));body.append(b);
   }
+  for(const item of replies.entries(lang)){
+    const phrase=item.phrases[0];
+    const b=button(phrase,()=>{close();$('text').value=phrase;$('text').focus()},'sample pack-example');
+    b.append(icon('send'));body.append(b);
+  }
+  if(!draft)body.append(button(t('packs'),()=>{close();openExtensions()},'link'));
   body.append(node('p','hint',t('helpEnd')));
   if(data.tasks.length || data.reminders.length)body.append(button(t('clear'),()=>{close();begin({kind:'clear'})},'danger'));
 }

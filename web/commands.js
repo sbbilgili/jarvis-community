@@ -15,6 +15,7 @@
     .toLowerCase().replace(/ı/g,'i').replace(/[’‘]/g, "'").replace(/\s+/g,' ').trim();
   const clean = text => text.normalize('NFC').trim().replace(/\s+/g,' ')
     .replace(/[?!.]+$/u,'').trim().replace(/^[jc]arv[iİı]s[\s,:]+/iu,'');
+  const commandKey = text => typeof text==='string' && text.length<=300 ? norm(clean(text)) : '';
   const num = s => Object.hasOwn(numbers, s) ? numbers[s] : /^\d+$/.test(s) ? Number(s) : 0;
   const failure = code => ({kind:'error', code});
   const taskId = s => num(s.replace(/^#/,'').replace(/\.$/,'').replace(/^(\d+)'(?:n?in|n?un|yi|yu|i|u)$/, '$1'));
@@ -118,5 +119,5 @@
     }
     return valid(next)?{kind:'saved',state:next}:failure('invalid');
   }
-  return Object.freeze({parse,initial,valid,preview,apply,titleKey:norm});
+  return Object.freeze({parse,initial,valid,preview,apply,titleKey:norm,commandKey});
 });

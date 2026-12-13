@@ -6,7 +6,7 @@ Türkçe ve İngilizce görev komutlarını tarayıcıda veya Node.js içinde i�
 
 **Jarvis Community** includes a reusable Turkish and English command parser, a two-step task editor and a local web panel. No package installation or API key is required for text commands. Voice and AI are optional.
 
-[Komutları dene / Try the parser](#geliştirici-örneği) · [Katkı rehberi / Contributing](CONTRIBUTING.md) · [Ses testi / Voice test](VOICE-CHECK.md)
+[İlk deneme / First run](PILOT.md) · [Eklentiler / Extensions](EXTENSIONS.md) · [Komutları dene / Try the parser](#geliştirici-örneği) · [Katkı rehberi / Contributing](CONTRIBUTING.md) · [Ses testi / Voice test](VOICE-CHECK.md)
 
 ## Windows’ta başla
 
@@ -25,6 +25,7 @@ Yeni bir listede aşağıdaki örnekler çalışır. Listendeki görev numarası
 | Onaylıyorum | Confirm |
 | İptal et | Cancel |
 | Görevlerimi göster | List my tasks |
+| Görev özeti | Task summary |
 | Görev 1 adını Sunum provası olarak değiştir | Rename task 1 to Rehearsal |
 | 1. görevi tamamla | Complete task 1 |
 | 1. görevi yeniden aç | Reopen task 1 |
@@ -32,6 +33,16 @@ Yeni bir listede aşağıdaki örnekler çalışır. Listendeki görev numarası
 | Kaç görevim kaldı? | How many tasks are left? |
 | 10 saniye sonra mola ver | Remind me in 10 seconds to take a break |
 | Saat kaç? | What time is it? |
+
+## Kendi komutunu ekle
+
+**Görev özeti** yazdığında tamamlanan görevleri, açık görev sayısını ve ilerleme yüzdesini görürsün. **İş yüküm** örneğinde görevlerle birlikte gelecek ve zamanı gelmiş hatırlatıcıları da sayabilirsin.
+
+1. Panelin altındaki **Eklentiler** düğmesine bas. **JSON dosyası seç** ile [examples/workload.json](examples/workload.json) dosyasını aç.
+2. Önizlemeyi oku. **Bu sekmede etkinleştir** düğmesine bas ve **İş yüküm** yaz.
+3. Kendi ifadelerini oluşturmak için [geliştirici örneğini](EXTENSIONS.md) dene. Node.js ile örnek paketi kontrol etmek için `node checks/extension.cjs` çalıştır.
+
+Komut paketi yalnızca bu sekmede, sayfa yenilenene kadar çalışır. Panel sayısal alanları yerel olarak doldurur. JSON içeriği kod olarak çalıştırılmaz. Görevler ve yedekler eklentiden bağımsızdır.
 
 ## Yedekle ve geri yükle
 
@@ -47,7 +58,7 @@ Yedek sadece Community görevlerini ve hatırlatıcılarını içerir. Ses, dil 
 
 ## Üç adımda mikrofon testi
 
-**v0.3.0** sürümünde komut kutusunun üstündeki **Mikrofon testi** düğmesini aç. Mikrofon izni isteğe bağlıdır. Tarayıcı sesi kendi hizmetine gönderebilir. Her adım için düğmeye basıp ekranda vurgulanan cümleyi söyle. Test görevlerini değiştirmez. Başarı durumunda **3/3** görünür. Sorun yaşarsan [hata kodlarına bak](VOICE-CHECK.md).
+**v0.4.0** sürümünde komut kutusunun üstündeki **Mikrofon testi** düğmesini aç. Mikrofon izni isteğe bağlıdır. Tarayıcı sesi kendi hizmetine gönderebilir. Her adım için düğmeye basıp ekranda vurgulanan cümleyi söyle. Test görevlerini değiştirmez. Başarı durumunda **3/3** görünür. Sorun yaşarsan [hata kodlarına bak](VOICE-CHECK.md).
 
 Önceki Community sunucusu çalışıyorsa yalnızca o terminalde Ctrl+C kullan. Yeni klasörden başlat ve aynı adreste aynı tarayıcı profilini kullan. Dosyadan doğrudan açılan önceki listeler farklı bir konumda olabilir.
 
@@ -103,6 +114,10 @@ Jarvis Community is a local, bilingual task assistant with a reusable, dependenc
 6. Run `node --test` or **TEST.cmd**. These checks use simulated speech, simulated UI elements and a mock API provider. For a parser example run `node examples/demo.cjs`.
 
 Select **Microphone test** above the command input. Click once per phrase. A 3/3 score confirms recognition of the three sample commands. The test never executes them. See the [voice guide](VOICE-CHECK.md#english) for troubleshooting.
+
+### Add a command
+
+Type **Task summary** to see your progress. To add an optional command, open **Extensions → Choose JSON file** and select [examples/workload.json](examples/workload.json). Review the preview, click **Enable in this tab** and type **My workload**. This pack reads only aggregate counts. It disappears on reload. See the [developer guide](EXTENSIONS.md#english) for a standalone Node.js example, the format and the validator.
 
 ### Backup and restore
 

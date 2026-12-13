@@ -9,6 +9,7 @@ const routes = new Map([
   ['/commands.js',['commands.js','text/javascript']], ['/app.js',['app.js','text/javascript']],
   ['/backup.js',['backup.js','text/javascript']],
   ['/speech.js',['speech.js','text/javascript']],
+  ['/extension-panel.js',['extension-panel.js','text/javascript']],
   ['/extensions.js',['extensions.js','text/javascript']]
 ]);
 const csp="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'; frame-ancestors 'none'";

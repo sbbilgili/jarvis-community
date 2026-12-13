@@ -4,14 +4,14 @@
 
 - Kurulum gerektirmeyen komut örneğini `node examples/demo.cjs` ile çalıştır.
 - Yeni bir Türkçe ifade için `web/commands.js` içinde tanıma kuralını düzenle. Asıl başlığın harflerini ve aksanlarını koru. Yanlış anlaşılabilecek bir karşı örneği de test et.
-- Yalnızca bilgi gösteren eklentiler için `web/extensions.js` içinde kısa bir eşleşme ve TR/EN cevap ekle. Örnekte eklentiye sadece dil ve açık görev sayısı geçer. Eklenti normal uygulama kodudur, güvenilmeyen kodu çalıştırma.
+- Bilgi gösteren yanıtlar için [JSON komut paketi](EXTENSIONS.md) oluştur. Komutları Türkçe ve İngilizce dene. Mevcut komutlarla çakışmaları `node checks/extension.cjs dosya.json` ile kontrol et.
 - Yeni bir kayıt türü eklediğinde onay, iptal, tekrarlı istek, güncel olmayan taslak ve yazma hatası durumlarını sına. Model yanıtlarını komuta dönüştürme.
 - `node --test` çalıştır. Başarılı otomatik testlerin ardından Windows'ta yazılı ve sesli deneme yap.
 - Hata raporu için tarayıcı sürümü, dil, sentetik komut, beklenen ve gözlenen sonuç yeterlidir. Gerçek isim, anahtar, özel kayıt, ekran görüntüsünde kimlik veya özel proje bağlantısı paylaşma.
 
 ## English
 
-Use `node examples/demo.cjs` to try the parser. Add command patterns to `web/commands.js` with both a positive and a negative test. Preserve original capitalization and accents. Keep read-only replies in `web/extensions.js`. The example receives just language and a task count. Extension code runs with app privileges, so review it first. Mutations must support preview, cancellation, explicit confirmation, replay protection and stale state checks. Never run AI output as a command.
+Use `node examples/demo.cjs` to try the parser. Add command patterns to `web/commands.js` with both a positive and a negative test. Preserve original capitalization and accents. Write read-only replies as a [JSON pack](EXTENSIONS.md#english). Test both languages, conflicting phrases and disabled behavior. Check the pack with `node checks/extension.cjs file.json`. Mutations must support preview, cancellation, explicit confirmation, replay protection and stale state checks. Never run AI output as a command.
 
 Run `node --test` before testing real audio. Report issues with browser version, locale, a synthetic command and expected versus actual outcomes. Never include real credentials or private records.
 
@@ -22,13 +22,14 @@ Run `node --test` before testing real audio. Report issues with browser version,
 - [ ] The next microphone session starts after three consecutive voice commands.
 - [ ] Denying microphone permission leaves the text box usable.
 - [ ] The ten-second reminder appears in the open tab and can be dismissed.
-- [ ] No data, secrets or machine-specific files in the release archive.
+- [ ] The [workload sample](examples/workload.json) activates only after confirmation and disappears on reload.
+- [ ] No personal data, secrets or machine-specific files in the release archive.
 
 ## Otomatik kontroller / Automated checks
 
 Ana dala gönderilen değişiklikler ve katkı istekleri Windows ve Linux üzerinde sınanır. Yerelde **TEST.cmd** veya `node --test` kullan. Chrome denemesini ayrıca çalıştırmak için `node checks/browser.mjs` komutunu kullan. Chrome komut satırından bulunamıyorsa `CHROME_BIN` değişkenine çalıştırılabilir dosyanın yolunu ver. Sesli komutlar benzetimle denenir. Gerçek cihaz için [mikrofon testi](VOICE-CHECK.md) gerekir.
 
-Run `node --test` and `node examples/demo.cjs --confirm`. The example runs in memory. The Linux job also runs `node checks/browser.mjs` in a temporary Chrome profile. Set `CHROME_BIN` to your Chrome executable when needed. The browser check simulates speech and uses a temporary copy of the panel. It needs no credentials.
+Run `node --test`, `node checks/extension.cjs` and `node examples/demo.cjs --confirm`. The example runs in memory. The Linux job also runs `node checks/browser.mjs` in a temporary Chrome profile. Set `CHROME_BIN` to your Chrome executable when needed. The browser check simulates speech and uses a temporary copy of the panel. It needs no credentials.
 
 ### Yedekleme denemesi / Backup checks
 
