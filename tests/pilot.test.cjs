@@ -132,19 +132,19 @@ async function screen(){
   const vm=require('node:vm');
   const {buildPilot}=await import('../checks/build-pilot.mjs');
   const html=await buildPilot();
-  const nodes={};
+  const nodes={},events={};let focused;
   const element=()=>({children:[],dataset:{},hidden:false,textContent:'',value:'',
-    focus(){},select(){},setAttribute(k,v){this[k]=v},
+    focus(){focused=this.id},select(){},setAttribute(k,v){this[k]=v},
     showModal(){this.open=true},close(){this.open=false}});
   for(const [,id] of html.matchAll(/\bid="([\w-]+)"/g)){
-    a.ok(!nodes[id]);nodes[id]=element();
+    a.ok(!nodes[id]);nodes[id]=element();nodes[id].id=id;
   }
   const translation=[...html.matchAll(/data-t="([^"]+)"/g)].map(([,key])=>({...element(),dataset:{t:key}}));
   nodes.segments.children=Array.from({length:4},element);
-  const document={documentElement:{},getElementById:id=>nodes[id],querySelectorAll:()=>translation};
+  const document={documentElement:{},addEventListener:(name,fn)=>{events[name]=fn},getElementById:id=>nodes[id],querySelectorAll:()=>translation};
   const context=vm.createContext({document,TextEncoder,TextDecoder});
   for(const [,js] of html.matchAll(/<script>([\s\S]*?)<\/script>/g))vm.runInContext(js,context);
-  return {nodes,translation,submit:()=>nodes.entry.onsubmit({preventDefault(){}})};
+  return {nodes,translation,events,focused:()=>focused,submit:()=>nodes.entry.onsubmit({preventDefault(){}})};
 }
 test('Standalone UI runs in both languages without storage or device APIs',async()=>{
   const {nodes:n,translation,submit}=await screen();
@@ -187,4 +187,16 @@ test('Comparison shares real speech rules without touching the practice list or 
   n.second.value='';n.second.oninput();a.equal(n.comparison.dataset.result,'waiting');
   n.reset.onclick();a.doesNotMatch(n.first.value,/Gizli/);
   a.equal(n.task.dataset.state,'empty');
+});
+test('Offline practice starts on cancel and Escape returns to the unmodified phrase',async()=>{
+  const {nodes:n,submit,focused,events}=await screen();
+  n.command.value='Görev ekle Kahve';
+  submit();a.equal(focused(),'cancel');
+  n.feedback.onclick();events.keydown({key:'Escape'});
+  a.equal(n.review.hidden,false);
+  n.close.onclick();events.keydown({key:'Escape'});
+  a.equal(n.command.value,'Görev ekle Kahve');
+  a.equal(focused(),'command');a.equal(n.task.dataset.state,'empty');
+  submit();n.confirm.onclick();
+  a.equal(focused(),'command');a.equal(n.taskName.textContent,'Kahve');
 });

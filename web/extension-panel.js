@@ -30,6 +30,8 @@ globalThis.JarvisExtensionPanel=function({body,lang,node,button,current,getCount
   }
   function describe(pack){
     const list=node('ul','pack-list');
+    list.tabIndex=0;
+    list.setAttribute('aria-label',local('Paket komutları','Pack commands'));
     const counts=getCounts();
     for(const item of pack.entries(lang)){
       const row=node('li');

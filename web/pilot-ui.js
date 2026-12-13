@@ -3,6 +3,7 @@
   const $=id=>document.getElementById(id);
   const demo=globalThis.JarvisPilot.create();
   const words={
+    skip:['Komut kutusuna geç','Skip to command'],
     compare:['İki komutu karşılaştır','Compare two commands'],
     compareHint:['Tarayıcı aynı konuşma için farklı metinler önerebilir. Bir örnek seç veya cümleleri değiştir. Bu alanda mikrofon açılmaz ve hiçbir komut uygulanmaz.','The browser can suggest different transcripts for the same speech. Pick a pair or edit the text. This area never opens the microphone or runs commands.'],
     numbers:['Aynı görev','Same task'],opposites:['Onay ve iptal','Confirm and cancel'],
@@ -35,7 +36,7 @@
     doneHint:['1 numaralı görevi tamamla. Onaydan sonra listeyi kontrol et.','Mark task 1 complete. Check the list after confirming.'],
     summaryHint:['Özet komutunu çalıştır. Sonucu deneme listesiyle karşılaştır.','Run the summary command and compare it with the practice list.'],
     finishedHint:['Görevini ekledin, adını değiştirdin ve tamamladın. Kendi listen aynı kaldı.','You added, renamed and completed a task. Your own list is unchanged.'],
-    previewHint:['Değişikliği kontrol et. İptal edersen aynı adımda kalırsın.','Review the change. Cancelling keeps you on this step.'],
+    previewHint:['Değişikliği kontrol et. Tab ile Onayla’ya geç, Esc ile iptal et.','Review the change. Tab to Confirm or press Esc to cancel.'],
     review:['Önizle','Preview'],show:['Özeti göster','Show summary'],pending:['Onay bekliyor','Awaiting confirmation'],
     cancelled:['İptal edildi. Liste değişmedi.','Cancelled. List unchanged.'],saved:['Değişiklik deneme listesine uygulandı.','Change applied to the practice list.'],
     'wrong-command':['Bu adım için farklı bir komut gerekiyor. “Örneği getir” ile yeniden dene.','This step needs a different command. Choose “Use example” to try again.'],
@@ -116,13 +117,18 @@
     e.preventDefault();
     const s=demo.submit($('command').value);
     paint(s,false);
-    if(s.draft)$('confirm').focus();
+    if(s.draft)$('cancel').focus();
     else if(s.complete)$('stageTitle').focus();
     else $('command').focus();
   };
   $('restore').onclick=()=>{$('command').value=demo.view().phrase;$('command').focus();$('status').textContent=''};
   $('cancel').onclick=()=>{paint(demo.cancel(),false);$('command').focus()};
-  $('confirm').onclick=()=>{paint(demo.confirm());$('stageTitle').focus()};
+  $('confirm').onclick=()=>{paint(demo.confirm());$('command').focus()};
+  document.addEventListener('keydown',e=>{
+    if(e.defaultPrevented || e.isComposing || $('report').open || !demo.view().draft)return;
+    if(e.repeat && e.key==='Enter'){e.preventDefault();return}
+    if(e.key==='Escape' && !e.repeat && !e.target?.closest?.('#compare'))$('cancel').onclick();
+  });
   $('reset').onclick=()=>{paint(demo.reset());showPair('numbers');$('reportStatus').textContent='';$('content').value='';$('topic').value='unclear';$('command').focus()};
   for(const lang of ['tr','en'])$(lang).onclick=()=>{
     const useExample=$('command').value===demo.view().phrase;

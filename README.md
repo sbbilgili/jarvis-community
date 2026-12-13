@@ -12,6 +12,13 @@ Türkçe ve İngilizce görev komutlarını tarayıcıda veya Node.js içinde i�
 
 ZIP dosyasını ayıkladıktan sonra [web/pilot.html](web/pilot.html) dosyasını tarayıcıda aç. Panelde **Deneme modu** da aynı ekranı açar. Dört adımda örnek görev ekle, adını değiştir, tamamla ve özetini gör. Deneme, kişisel listeni açmaz. F5 ile sıfırlanır. [Deneme ve geri bildirim rehberi](PILOT.md)
 
+### Klavyeyle ilk görev
+
+1. Sayfayı yeni açtığında `Tab` ile **Komut kutusuna geç** bağlantısına gel. `Enter` ile kutuya geç. Ana panelde görevler ve hatırlatıcılar için de geçiş bağlantıları var.
+2. Denemede hazır örneği kullan. Ana panelde **Görev ekle Sunum** yaz. `Enter` ile önizle. İlk odak **İptal** düğmesindedir.
+3. Vazgeçmek için `Esc` tuşuna bas. Liste değişmez. Denemede cümle kutuda kalır. Ana panelde komutu tekrar yaz.
+4. Yeniden önizle. Başlığı kontrol et. `Tab` ile **Onayla** düğmesine geçip `Enter` tuşuna bas. Satırdan başlattığın işlem bittiğinde odak aynı düğmeye döner. Satırı kaldırdıysan ilgili ekleme düğmesine geçer.
+
 ### İki komutu karşılaştır
 
 [Deneme modu](web/pilot.html) sayfasının altındaki **İki komutu karşılaştır** bölümünü aç. **Aynı görev** örneğinde “Görev on ikiyi tamamla” ve “Görev 12’yi tamamla” aynı görevi gösterir. **Onay ve iptal** örneğinde işlem engellenir. Cümleleri değiştirerek kendi örneklerini de deneyebilirsin. Bu bölüm mikrofonu açmaz. Deneme listesini ve onay bekleyen taslağı değiştirmez.
@@ -72,7 +79,7 @@ Yedek sadece Community görevlerini ve hatırlatıcılarını içerir. Ses, dil 
 
 ## Üç adımda mikrofon testi
 
-**v0.7.0** sürümünde komut kutusunun üstündeki **Mikrofon testi** düğmesini aç. Mikrofon izni isteğe bağlıdır. Tarayıcı sesi kendi hizmetine gönderebilir. Her adım için düğmeye basıp ekranda vurgulanan cümleyi söyle. Test görevlerini değiştirmez. Başarı durumunda **3/3** görünür. Sorun yaşarsan [hata kodlarına bak](VOICE-CHECK.md).
+**v0.8.0** sürümünde komut kutusunun üstündeki **Mikrofon testi** düğmesini aç. Mikrofon izni isteğe bağlıdır. Tarayıcı sesi kendi hizmetine gönderebilir. Her adım için düğmeye basıp ekranda vurgulanan cümleyi söyle. Test görevlerini değiştirmez. Başarı durumunda **3/3** görünür. Sorun yaşarsan [hata kodlarına bak](VOICE-CHECK.md).
 
 Önceki Community sunucusu çalışıyorsa yalnızca o terminalde Ctrl+C kullan. Yeni klasörden başlat ve aynı adreste aynı tarayıcı profilini kullan. Dosyadan doğrudan açılan önceki listeler farklı bir konumda olabilir.
 
@@ -134,6 +141,10 @@ Jarvis Community is a local, bilingual task assistant with a reusable, dependenc
 For a local input check, open **Microphone test → Check input level locally** or [web/level.html](web/level.html) in the extracted folder. Start the five-second check and count aloud. Sound stays on the device. Stop, Escape and hiding the tab release the input. Background noise can also register.
 
 To test speech recognition, select **Microphone test** above the command input. Click once per phrase. A 3/3 score confirms recognition of the three sample commands. The test never executes them. See the [voice guide](VOICE-CHECK.md#english) for troubleshooting.
+
+### First task by keyboard
+
+On a freshly opened page, press **Tab** and then **Enter** to skip to the command box. Use the demo sample or type **Add task Slides** in the panel. Press **Enter** to preview. Focus starts on **Cancel**. Press **Esc** to discard, or **Tab** to **Confirm** and **Enter** to save. After a row action, focus returns to its button or to the matching add button when the row is gone.
 
 ### Compare spoken commands
 

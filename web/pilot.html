@@ -10,6 +10,7 @@
 <link rel="stylesheet" href="pilot.css">
 </head>
 <body>
+<a class="skip" href="#command" data-t="skip"></a>
 <div class="shell">
   <header>
     <div class="brand">
@@ -32,12 +33,12 @@
         <p id="instruction"></p>
         <form id="entry" autocomplete="off">
           <label for="command" data-t="label"></label>
-          <input id="command" maxlength="300" required spellcheck="false" autocapitalize="off" autocomplete="off">
+          <input id="command" aria-describedby="stageTitle instruction" maxlength="300" required spellcheck="false" autocapitalize="off" autocomplete="off">
           <div class="row"><button type="button" class="plain" id="restore" data-t="sample"></button><button class="primary" id="submit" type="submit"></button></div>
         </form>
-        <div id="review" hidden>
+        <div id="review" role="group" aria-labelledby="stageTitle" hidden>
           <div id="changes"></div>
-          <div class="row"><button id="cancel" class="plain" data-t="cancel"></button><button class="primary" id="confirm" data-t="confirm"></button></div>
+          <div class="row"><button id="cancel" aria-keyshortcuts="Escape" aria-describedby="changes instruction" class="plain" data-t="cancel"></button><button class="primary" id="confirm" aria-describedby="changes" data-t="confirm"></button></div>
         </div>
         <div id="finish" hidden><strong id="score"></strong><span id="detail"></span></div>
         <p role="status" id="status" aria-live="polite"></p>

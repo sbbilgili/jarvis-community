@@ -10,6 +10,9 @@
   <link rel="stylesheet" href="app.css">
 </head>
 <body>
+<a class="skip" href="#text" data-t="skipInput"></a>
+<a class="skip" href="#taskTitle" data-t="skipTasks"></a>
+<a class="skip" href="#reminderTitle" data-t="skipReminders"></a>
 <svg class="defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
 <defs>
  <symbol id="i-wave" viewBox="0 0 24 24"><path d="M2 10v4m5-8v12M12 2v20m5-15v10m5-8v6"/></symbol>
@@ -38,35 +41,39 @@
 </header>
 <main>
 <section class="console box">
-  <div class="topline"><span class="status"><i></i><span id="mode"></span></span><button class="small" id="ask"><svg><use href="#i-star"/></svg><span data-t="ask"></span></button></div>
+  <div class="topline"><span class="status"><i></i><span id="mode"></span></span><button class="small" aria-haspopup="dialog" id="ask"><svg><use href="#i-star"/></svg><span data-t="ask"></span></button></div>
   <div class="sphere">
     <canvas width="780" height="590" aria-hidden="true"></canvas>
     <button id="microphone"><svg><use href="#i-mic"/></svg></button>
   </div>
-  <div id="answer" role="status" aria-live="polite"><h1 id="headline"></h1><p id="info"></p></div>
-  <div id="draft" hidden><button id="cancel" data-t="cancel"></button><button id="confirm" class="primary" data-t="confirm"></button></div>
+  <div id="answer" role="status" aria-live="polite" aria-atomic="true"><h1 id="headline"></h1><p id="info"></p></div>
+  <div id="draft" role="group" aria-labelledby="headline" hidden>
+    <button id="cancel" aria-keyshortcuts="Escape" aria-describedby="info" data-t="cancel"></button>
+    <button id="confirm" aria-describedby="info" class="primary" data-t="confirm"></button>
+  </div>
   <div class="bottom">
     <div id="suggestions">
       <button class="small" id="clock"><svg><use href="#i-clock"/></svg><span data-t="time"></span></button>
       <button class="small" id="list"><svg><use href="#i-tasks"/></svg><span data-t="list"></span></button>
       <button class="small" id="voiceCheck" aria-haspopup="dialog"><svg><use href="#i-wave"/></svg><span data-t="check"></span></button>
-      <button class="small" id="examples" data-t="commands"></button>
+      <button class="small" aria-haspopup="dialog" id="examples" data-t="commands"></button>
     </div>
-    <form id="command"><input id="text" maxlength="300" autocomplete="off" required><button type="submit" id="send" class="primary icon"><svg><use href="#i-send"/></svg></button></form>
+    <form id="command"><input id="text" aria-describedby="keyHint" maxlength="300" autocomplete="off" required><button type="submit" id="send" class="primary icon"><svg><use href="#i-send"/></svg></button></form>
+    <p id="keyHint" class="key-hint" data-t="keyboard"></p>
   </div>
 </section>
 <aside>
   <div class="box board">
-    <div class="sectionhead"><svg><use href="#i-tasks"/></svg><h2 data-t="tasks"></h2><button class="icon new" id="addTask"><svg><use href="#i-plus"/></svg></button></div>
+    <div class="sectionhead"><svg><use href="#i-tasks"/></svg><h2 id="taskTitle" tabindex="-1" data-t="tasks"></h2><button class="icon new" aria-haspopup="dialog" id="addTask"><svg><use href="#i-plus"/></svg></button></div>
     <div class="counts"><span id="progressText"></span><span id="percentage"></span></div>
     <progress id="progress" max="100" value="0"></progress>
     <div class="items" id="tasks"></div>
-    <button class="link" id="taskQuick"><svg><use href="#i-plus"/></svg><span data-t="add"></span></button>
+    <button class="link" aria-haspopup="dialog" id="taskQuick"><svg><use href="#i-plus"/></svg><span data-t="add"></span></button>
   </div>
   <div class="box board reminder">
-    <div class="sectionhead"><svg><use href="#i-bell"/></svg><h2 data-t="reminders"></h2><button class="icon new" id="addReminder"><svg><use href="#i-plus"/></svg></button></div>
+    <div class="sectionhead"><svg><use href="#i-bell"/></svg><h2 id="reminderTitle" tabindex="-1" data-t="reminders"></h2><button class="icon new" aria-haspopup="dialog" id="addReminder"><svg><use href="#i-plus"/></svg></button></div>
     <div class="items" id="reminders"></div>
-    <button class="link" id="reminderQuick"><svg><use href="#i-plus"/></svg><span data-t="newReminder"></span></button>
+    <button class="link" aria-haspopup="dialog" id="reminderQuick"><svg><use href="#i-plus"/></svg><span data-t="newReminder"></span></button>
     <div class="note" data-t="remNote"></div>
   </div>
 </aside>
@@ -80,7 +87,7 @@
     <span data-t="backups"></span>
   </button>
   </div>
-  <span>BilgiliMedia <em>·</em> v0.7.0</span></footer>
+  <span>BilgiliMedia <em>·</em> v0.8.0</span></footer>
 </div>
 <dialog id="dialog" aria-labelledby="dlgTitle"><div class="sectionhead"><h2 id="dlgTitle"></h2><button class="icon" id="close"><svg><use href="#i-close"/></svg></button></div><div id="body"></div></dialog>
 <script src="commands.js"></script>

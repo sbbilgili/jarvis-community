@@ -1,5 +1,12 @@
 # Sürüm notları / Changelog
 
+## 0.8.0
+
+- Panel ve deneme ekranındaki önizlemelerde ilk odak İptal düğmesine gelir. Tab ile Onayla’ya geçilir. Esc işlemi iptal eder. Geri bildirim penceresinde Esc yalnızca pencereyi kapatır.
+- Komut kutusuna hızlı geçiş eklendi. Ana panelde görevlere ve hatırlatıcılara da klavyeyle geçilebilir. Satır düğmelerinin erişilebilir adları işlem, numara ve başlığı içerir.
+- Both previews start on Cancel. Keyboard users can skip to the command box and return to a row after acting on it. The panel restores focus when a second tab invalidates a preview.
+- Added keyboard journeys and automated accessibility checks to the Chrome test suite. Stored lists, backup formats and runtime dependencies are unchanged.
+
 ## 0.7.0
 
 - Ses tanıma birbiriyle çelişen metinler sunduğunda veya birden fazla komut parçası gönderdiğinde işlem uygulanmaz. Mevcut taslak korunur. Komut kutusuna yazmaya başlamak dinlemeyi durdurur.
