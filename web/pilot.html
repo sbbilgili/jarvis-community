@@ -51,6 +51,19 @@
         <button class="outline" id="feedback" aria-haspopup="dialog" data-t="feedback"></button></div>
       </aside>
     </div>
+    <details class="panel compare" id="compare">
+      <summary data-t="compare"></summary>
+      <p class="compare-hint" data-t="compareHint"></p>
+      <div class="presets">
+        <button type="button" class="plain" id="numbers" data-t="numbers"></button>
+        <button type="button" class="plain" id="opposites" data-t="opposites"></button>
+      </div>
+      <div class="phrases">
+        <div><label for="first" data-t="first"></label><input id="first" maxlength="300" spellcheck="false" autocomplete="off"></div>
+        <div><label for="second" data-t="second"></label><input id="second" maxlength="300" spellcheck="false" autocomplete="off"></div>
+      </div>
+      <p role="status" aria-live="polite" id="comparison"></p>
+    </details>
   </main>
   <footer><span data-t="privacy"></span><span id="version"></span></footer>
   <noscript>JavaScript'i etkinleştirip dosyayı tarayıcıda aç. This demo requires JavaScript.</noscript>

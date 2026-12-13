@@ -12,6 +12,7 @@
     'language-not-supported': ['Tarayıcın seçilen dilde ses tanımayı desteklemiyor. Dili veya tarayıcıyı değiştir.', 'Recognition is unavailable in this language. Switch language or browser.'],
     'timeout': ['18 saniye içinde yanıt gelmedi. Tekrar başlatabilirsin.', 'No response in 18 seconds. You can try again.'],
     'stopped': ['Dinleme durdu. Kaldığın adımdan devam edebilirsin.', 'Listening stopped. You can resume this step.'],
+    'ambiguous': ['Sesli komut belirsiz. İşlem yapılmadı. Tekrar söyle veya yaz.', 'Ambiguous voice command. Nothing changed. Say it again or type it.'],
     'mismatch': ['Beklenen komut tanınmadı. Vurgulanan cümleyi tekrar söyle.', 'Unexpected command. Try the highlighted phrase again.'],
     'unknown': ['Ses alınamadı. Tekrar dene veya yazılı komut kullan.', 'No voice input. Try again or type a command.']
   };
@@ -42,14 +43,22 @@
         mic.lang = lang;
         mic.interimResults = false;
         mic.continuous = false;
+        // Engines can still return a single candidate or lack this setting.
+        try { mic.maxAlternatives = 3; } catch { /* Keep the engine default. */ }
         mic.onstart = () => { if (!finished) onStart(); };
         mic.onresult = event => {
           if (finished) return;
-          const result = event?.results?.[event.resultIndex ?? 0];
-          if (result?.isFinal === false) return;
-          const text = result?.[0]?.transcript;
-          if (typeof text !== 'string' || !text.trim()) return fail('no-speech');
-          if (finish(false)) onResult(text.trim());
+          const results = Array.from(event?.results || []);
+          const index = event?.resultIndex ?? 0;
+          const result = results[index];
+          if (!result) return fail('no-speech');
+          if (result.isFinal === false) return;
+          // Never execute just the first fragment of a multi-part utterance.
+          if (results.some((part,i) => i !== index && (i > index || part?.isFinal !== false)))
+            return fail('ambiguous');
+          const texts = Array.from(result, item => typeof item?.transcript === 'string' ? item.transcript.trim() : '');
+          if (!texts[0]) return fail('no-speech');
+          if (finish(false)) onResult(texts);
         };
         mic.onerror = event => fail(event?.error);
         mic.onnomatch = () => fail('no-speech');

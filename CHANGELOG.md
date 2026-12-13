@@ -1,5 +1,13 @@
 # Sürüm notları / Changelog
 
+## 0.7.0
+
+- Ses tanıma birbiriyle çelişen metinler sunduğunda veya birden fazla komut parçası gönderdiğinde işlem uygulanmaz. Mevcut taslak korunur. Komut kutusuna yazmaya başlamak dinlemeyi durdurur.
+- Görev numaraları ve süreler için 1–99 arasındaki sayıların Türkçe ve İngilizce yazılışları desteklenir. Belirsiz görev numaraları reddedilir.
+- Deneme ekranına mikrofon gerektirmeyen komut karşılaştırması eklendi. Görev, yedek ve eklenti dosyası biçimleri aynı kaldı.
+- Speech disagreements and late approvals after typing no longer apply a pending change. The parser accepts Turkish and English number words up to 99. Compare two phrases in the demo without running commands.
+- Browser checks use simulated transcripts. Physical microphones and recognition services require separate verification.
+
 ## 0.6.0
 
 - Beş saniyelik ses seviyesi ölçümü eklendi. Ana paneldeki mikrofon testinden veya tek HTML dosyasından açılabilir. Ses tanıma başlatmadan girişi kontrol eder.

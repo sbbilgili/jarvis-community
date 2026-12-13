@@ -3,6 +3,14 @@
   const $=id=>document.getElementById(id);
   const demo=globalThis.JarvisPilot.create();
   const words={
+    compare:['İki komutu karşılaştır','Compare two commands'],
+    compareHint:['Tarayıcı aynı konuşma için farklı metinler önerebilir. Bir örnek seç veya cümleleri değiştir. Bu alanda mikrofon açılmaz ve hiçbir komut uygulanmaz.','The browser can suggest different transcripts for the same speech. Pick a pair or edit the text. This area never opens the microphone or runs commands.'],
+    numbers:['Aynı görev','Same task'],opposites:['Onay ve iptal','Confirm and cancel'],
+    first:['İlk ifade','First phrase'],second:['İkinci ifade','Second phrase'],
+    waiting:['Karşılaştırmak için iki ifadeyi de gir.','Enter both phrases to compare.'],
+    matched:['İki ifade aynı komut olarak tanındı.','Both phrases give the same command.'],
+    sameTask:['İki ifade de aynı görev ve işlemi belirtiyor.','Both phrases request the same action for the same task.'],
+    blocked:['Tek bir komut belirlenemedi. Liste değişmez, varsa taslak korunur.','No single command identified. Your list and any pending change stay intact.'],
     mode:['Deneme modu','Practice mode'],
     hero:['Bir görev, dört adım','One task in four steps'],
     intro:['Örnek komutları dene veya kendi cümleni yaz. Bu sayfa kayıtlı görevlerine erişmez.','Try the examples or use your own wording. This page has no access to your saved tasks.'],
@@ -39,6 +47,40 @@
     manual:['Metni seçip elle kopyalayabilirsin.','Select the text and copy it manually.']
   };
   const t=key=>words[key]?.[demo.view().lang==='tr'?0:1]||'';
+  let preset='numbers';
+  function compare() {
+    const choices=[$('first').value,$('second').value];
+    const result=$('comparison');
+    for(const id of ['numbers','opposites'])$(id).setAttribute('aria-pressed',String(preset===id));
+    if(choices.some(text=>!text.trim())){
+      result.dataset.result='waiting';
+      result.textContent=t('waiting');
+      return;
+    }
+    const C=globalThis.JarvisCommands;
+    const choice=C.resolveSpeech(choices,globalThis.JarvisReply.matchId);
+    if(choice.kind!=='accepted'){
+      result.dataset.result='blocked';
+      result.textContent=t('blocked');
+      return;
+    }
+    const {id}=C.parse(choice.text);
+    result.dataset.result='matched';
+    result.textContent=id?'#'+id+' · '+t('sameTask'):t('matched');
+  }
+  function showPair(next) {
+    preset=next;
+    if (preset) {
+      const tr=demo.view().lang==='tr';
+      const pair=preset==='numbers'
+        ? (tr?['Görev on ikiyi tamamla','Görev 12’yi tamamla']:['Complete task twelve','Complete task 12'])
+        : (tr?['Onayla','İptal et']:['Confirm','Cancel']);
+      [$('first').value,$('second').value]=pair;
+    }
+    compare();
+  }
+  for(const id of ['numbers','opposites'])$(id).onclick=()=>showPair(id);
+  for(const id of ['first','second'])$(id).oninput=()=>showPair(null);
   function paint(s,fill=true){
     const tr=s.lang==='tr';
     document.documentElement.lang=s.lang;
@@ -81,10 +123,11 @@
   $('restore').onclick=()=>{$('command').value=demo.view().phrase;$('command').focus();$('status').textContent=''};
   $('cancel').onclick=()=>{paint(demo.cancel(),false);$('command').focus()};
   $('confirm').onclick=()=>{paint(demo.confirm());$('stageTitle').focus()};
-  $('reset').onclick=()=>{paint(demo.reset());$('reportStatus').textContent='';$('content').value='';$('topic').value='unclear';$('command').focus()};
+  $('reset').onclick=()=>{paint(demo.reset());showPair('numbers');$('reportStatus').textContent='';$('content').value='';$('topic').value='unclear';$('command').focus()};
   for(const lang of ['tr','en'])$(lang).onclick=()=>{
     const useExample=$('command').value===demo.view().phrase;
     paint(demo.language(lang),useExample);
+    showPair(preset);
   };
   function refreshReport(){
     $('content').value=demo.report($('topic').value);
@@ -106,4 +149,5 @@
     }catch{$('reportStatus').textContent=t('manual')}
   };
   paint(demo.view());
+  showPair('numbers');
 })();

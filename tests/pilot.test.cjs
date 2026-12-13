@@ -169,3 +169,22 @@ test('Report preview omits raw content and still supports manual copy without do
   n.select.onclick();n.close.onclick();a.equal(n.report.open,false);
   n.confirm.onclick();a.equal(n.taskName.textContent,'Özel kayıt');
 });
+test('Comparison shares real speech rules without touching the practice list or feedback',async()=>{
+  const {nodes:n,submit}=await screen();
+  submit();
+  const existing=n.changes.textContent;
+  a.match(n.comparison.textContent,/#12/);
+  n.opposites.onclick();
+  a.equal(n.comparison.dataset.result,'blocked');
+  a.equal(n.review.hidden,false);a.equal(n.changes.textContent,existing);
+  n.first.value='Görev ekle Gizli';n.first.oninput();
+  n.second.value='Add task Gizli';n.second.oninput();
+  a.equal(n.comparison.dataset.result,'matched');
+  n.en.onclick();
+  a.equal(n.first.value,'Görev ekle Gizli');
+  a.match(n.comparison.textContent,/same command/);
+  n.feedback.onclick();a.doesNotMatch(n.content.value,/Gizli/);n.close.onclick();
+  n.second.value='';n.second.oninput();a.equal(n.comparison.dataset.result,'waiting');
+  n.reset.onclick();a.doesNotMatch(n.first.value,/Gizli/);
+  a.equal(n.task.dataset.state,'empty');
+});

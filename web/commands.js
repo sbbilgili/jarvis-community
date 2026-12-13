@@ -5,20 +5,49 @@
   else root.JarvisCommands = api;
 })(globalThis, () => {
   'use strict';
-  const numbers = {
-    bir:1, iki:2, uc:3, dort:4, bes:5, alti:6, yedi:7, sekiz:8, dokuz:9,
-    on:10, 'on bes':15, yirmi:20, otuz:30, kirk:40, altmis:60,
-    one:1, two:2, three:3, four:4, five:5, six:6, seven:7, eight:8, nine:9,
-    ten:10, fifteen:15, twenty:20, thirty:30, sixty:60
+  // Normalized cardinal forms. Task identifiers also accept Turkish case endings.
+  const trUnits = ['','bir','iki','uc','dort','bes','alti','yedi','sekiz','dokuz'];
+  const trTens = ['','on','yirmi','otuz','kirk','elli','altmis','yetmis','seksen','doksan'];
+  const enUnits = ['','one','two','three','four','five','six','seven','eight','nine',
+    'ten','eleven','twelve','thirteen','fourteen','fifteen','sixteen','seventeen','eighteen','nineteen'];
+  const enTens = ['','','twenty','thirty','forty','fifty','sixty','seventy','eighty','ninety'];
+  const trCase = {
+    bir:['biri','birin'], iki:['ikiyi','ikinin'], uc:['ucu','ucun'], dort:['dordu','dordun'],
+    bes:['besi','besin'], alti:['altiyi','altinin'], yedi:['yediyi','yedinin'],
+    sekiz:['sekizi','sekizin'], dokuz:['dokuzu','dokuzun'], on:['onu','onun'],
+    yirmi:['yirmiyi','yirminin'], otuz:['otuzu','otuzun'], kirk:['kirki','kirkin'],
+    elli:['elliyi','ellinin'], altmis:['altmisi','altmisin'], yetmis:['yetmisi','yetmisin'],
+    seksen:['sekseni','seksenin'], doksan:['doksani','doksanin']
   };
+  const numbers = new Map(), accusative = new Map(), genitive = new Map();
+  for (let i=1; i<100; i++) {
+    const tens = Math.floor(i / 10), ones = i % 10;
+    const tr = [trTens[tens],trUnits[ones]].filter(Boolean);
+    const en = i<20 ? enUnits[i] : [enTens[tens],enUnits[ones]].filter(Boolean).join(' ');
+    numbers.set(en,i);
+    numbers.set(en.replace(' ','-'),i);
+    numbers.set(tr.join(' '),i);
+    const [acc,gen] = trCase[tr.at(-1)];
+    const prefix = tr.length===2 ? tr[0]+' ' : '';
+    accusative.set(prefix+acc,i);
+    genitive.set(prefix+gen,i);
+  }
   const norm = s => String(s).normalize('NFD').replace(/\p{M}/gu,'')
     .toLowerCase().replace(/ı/g,'i').replace(/[’‘]/g, "'").replace(/\s+/g,' ').trim();
   const clean = text => text.normalize('NFC').trim().replace(/\s+/g,' ')
     .replace(/[?!.]+$/u,'').trim().replace(/^[jc]arv[iİı]s[\s,:]+/iu,'');
   const commandKey = text => typeof text==='string' && text.length<=300 ? norm(clean(text)) : '';
-  const num = s => Object.hasOwn(numbers, s) ? numbers[s] : /^\d+$/.test(s) ? Number(s) : 0;
+  function num(s) {
+    if (!/^\d+$/.test(s)) return numbers.get(s) || 0;
+    const n = Number(s);
+    return Number.isSafeInteger(n) && n>0 ? n : 0;
+  }
   const failure = code => ({kind:'error', code});
-  const taskId = s => num(s.replace(/^#/,'').replace(/\.$/,'').replace(/^(\d+)'(?:n?in|n?un|yi|yu|i|u)$/, '$1'));
+  function taskId(value, cases) {
+    const s = value.replace(/^#/,'').replace(/\.$/,'');
+    const suffix = cases===genitive ? /^(\d+)'?(?:n?in|n?un)$/ : /^(\d+)'?(?:yi|yu|i|u)$/;
+    return num(s.replace(suffix, '$1')) || cases?.get(s) || 0;
+  }
   // Match without diacritics, but preserve accents, punctuation and case in the title.
   function capture(raw, match, part) {
     const [start, end] = match.indices[part];
@@ -44,24 +73,54 @@
     if (/^(yardim|ne yapabilirsin|help|commands)$/.test(s)) return {kind:'help'};
     let m = s.match(/^(?:(?:yeni )?gorev (?:ekle|olustur)|(?:add|create)(?: a)? task)(?:\s*[:,\-]\s*|\s+)(.+)$/d);
     if (m && !/^[:,-]+$/.test(m[1])) return {kind:'add',title:capture(raw,m,1)};
-    m = s.match(/^(?:gorev (\S+) (?:ad(?:i|ini)|ismini)|(\S+) gorev(?:i|in|inin) adini|rename task (\S+) to)\s*[:,]?\s+(.+?)(?: (?:olarak )?degistir)?$/d);
+    // Prefer a one-word ID when the first word of a title repeats a command word.
+    m = s.match(/^(?:gorev (\S+(?: \S+)??) (?:ad(?:i|ini)|ismini)|(\S+(?: \S+)?) gorev(?:i|in|inin) adini|rename task (\S+(?: \S+)??) to)\s*[:,]?\s+(.+?)(?: (?:olarak )?degistir)?$/d);
     if (m) {
-      const id=taskId(m[1]||m[2]||m[3]);
+      const id=taskId(m[1]||m[2]||m[3],m[1] ? genitive : undefined);
       if (!id || /(?:^| )degistirme(?:yin)?$/.test(m[4])) return failure('unknown');
       if (/^(?:olarak )?degistir$/.test(m[4])) return failure('title');
       return {kind:'rename',id,title:capture(raw,m,4)};
     }
-    m = s.match(/^(?:gorev (\S+)(?:'?(?:yi|yu|i|u))?|(\S+) gorevi) (tamamla|bitir|yeniden ac|geri al|sil)$/);
-    if (m) return {kind:({tamamla:'done',bitir:'done','yeniden ac':'reopen','geri al':'reopen',sil:'remove'})[m[3]],id:taskId((m[1]||m[2]).replace(/^(\d+)'?(?:yi|yu|i|u)$/, '$1'))};
-    m = s.match(/^(complete|finish|reopen|delete) task (\S+)$/);
-    if (m) return {kind:({complete:'done',finish:'done',reopen:'reopen',delete:'remove'})[m[1]],id:taskId(m[2])};
-    m = s.match(/^(?:hatirlat\s*[:,]?\s*|bana |remind me in )?(\d+|on bes|[a-z]+) (sn|saniye|dk|dakika|saat|seconds?|minutes?|hours?) (?:sonra |to )?(.+?)(?: hatirlat)?$/d);
+    m = s.match(/^(?:gorev (\S+(?: \S+)?)|(\S+(?: \S+)?) gorevi) (tamamla|bitir|yeniden ac|geri al|sil)$/);
+    if (m) {
+      const id = taskId(m[1]||m[2],m[1] ? accusative : undefined);
+      const kind = {tamamla:'done',bitir:'done','yeniden ac':'reopen','geri al':'reopen',sil:'remove'}[m[3]];
+      return id ? {kind,id} : failure('unknown');
+    }
+    m = s.match(/^(complete|finish|reopen|delete) task (\S+(?: \S+)?)$/);
+    if (m) {
+      const id = taskId(m[2]);
+      const kind = {complete:'done',finish:'done',reopen:'reopen',delete:'remove'}[m[1]];
+      return id ? {kind,id} : failure('unknown');
+    }
+    m = s.match(/^(?:hatirlat\s*[:,]?\s*|bana |remind me in )?(\d+|[a-z]+(?:[ -][a-z]+)?) (sn|saniye|dk|dakika|saat|seconds?|minutes?|hours?) (?:sonra |to )?(.+?)(?: hatirlat)?$/d);
     if (m && (/^remind me in |^hatirlat| sonra(?: |$)| hatirlat$/.test(s))) {
       if (/^(?:hatirlat|sonra|to)$/.test(m[3])) return failure('title');
+      if (/(?:^| )hatirlatma(?:yin)?$/.test(m[3])) return failure('unknown');
+      const amount = num(m[1]);
+      if (!amount) return failure('duration');
       const factor = /^(sn|saniye|second)/.test(m[2])?1:/^(dk|dakika|minute)/.test(m[2])?60:3600;
-      return {kind:'remind',seconds:num(m[1])*factor,title:capture(raw,m,3)};
+      return {kind:'remind',seconds:amount*factor,title:capture(raw,m,3)};
     }
     return failure('unknown');
+  }
+
+  // Only accept a single meaning. Never substitute a lower-ranked interpretation.
+  function resolveSpeech(choices, matchReply = () => undefined) {
+    if (!Array.isArray(choices) || !choices.length ||
+        typeof choices[0] !== 'string' || !choices[0].trim()) return failure('no-speech');
+    const first = choices[0].trim();
+    if (choices.length === 1) return {kind:'accepted',text:first};
+    const meaning = text => {
+      if (typeof text !== 'string' || !text.trim()) return;
+      const command = parse(text);
+      if (command.kind !== 'error') return JSON.stringify(command);
+      const id = command.code === 'unknown' && matchReply(text);
+      return id ? 'reply/'+id : undefined;
+    };
+    const key = meaning(first);
+    if (!key || !choices.every(text => meaning(text) === key)) return failure('ambiguous');
+    return {kind:'accepted',text:first};
   }
 
   function initial() { return {revision:0, nextId:1, tasks:[], reminders:[]}; }
@@ -119,5 +178,5 @@
     }
     return valid(next)?{kind:'saved',state:next}:failure('invalid');
   }
-  return Object.freeze({parse,initial,valid,preview,apply,titleKey:norm,commandKey});
+  return Object.freeze({parse,resolveSpeech,initial,valid,preview,apply,titleKey:norm,commandKey});
 });

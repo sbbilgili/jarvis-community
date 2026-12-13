@@ -12,6 +12,10 @@ Türkçe ve İngilizce görev komutlarını tarayıcıda veya Node.js içinde i�
 
 ZIP dosyasını ayıkladıktan sonra [web/pilot.html](web/pilot.html) dosyasını tarayıcıda aç. Panelde **Deneme modu** da aynı ekranı açar. Dört adımda örnek görev ekle, adını değiştir, tamamla ve özetini gör. Deneme, kişisel listeni açmaz. F5 ile sıfırlanır. [Deneme ve geri bildirim rehberi](PILOT.md)
 
+### İki komutu karşılaştır
+
+[Deneme modu](web/pilot.html) sayfasının altındaki **İki komutu karşılaştır** bölümünü aç. **Aynı görev** örneğinde “Görev on ikiyi tamamla” ve “Görev 12’yi tamamla” aynı görevi gösterir. **Onay ve iptal** örneğinde işlem engellenir. Cümleleri değiştirerek kendi örneklerini de deneyebilirsin. Bu bölüm mikrofonu açmaz. Deneme listesini ve onay bekleyen taslağı değiştirmez.
+
 ## Windows’ta başla
 
 1. GitHub’da **Code → Download ZIP** ile indir. ZIP dosyasına sağ tıkla ve **Tümünü ayıkla** seçeneğini kullan. Yeni bir klasör seç.
@@ -37,6 +41,8 @@ Yeni bir listede aşağıdaki örnekler çalışır. Listendeki görev numarası
 | Kaç görevim kaldı? | How many tasks are left? |
 | 10 saniye sonra mola ver | Remind me in 10 seconds to take a break |
 | Saat kaç? | What time is it? |
+
+Görev numaraları ve hatırlatma süreleri için 1–99 arasındaki sayıları Türkçe veya İngilizce yazıyla belirtebilirsin. Örneğin **Görev on ikinin adını Prova olarak değiştir** komutu 12 numaralı göreve başvurur. **Yirmi beş dakika sonra mola ver** komutu 25 dakikalık hatırlatıcı önerir. Daha büyük sayılar için rakam kullan. İşlemden önce görev numarasını, adı ve süreyi önizlemede kontrol et.
 
 ## Kendi komutunu ekle
 
@@ -66,13 +72,15 @@ Yedek sadece Community görevlerini ve hatırlatıcılarını içerir. Ses, dil 
 
 ## Üç adımda mikrofon testi
 
-**v0.6.0** sürümünde komut kutusunun üstündeki **Mikrofon testi** düğmesini aç. Mikrofon izni isteğe bağlıdır. Tarayıcı sesi kendi hizmetine gönderebilir. Her adım için düğmeye basıp ekranda vurgulanan cümleyi söyle. Test görevlerini değiştirmez. Başarı durumunda **3/3** görünür. Sorun yaşarsan [hata kodlarına bak](VOICE-CHECK.md).
+**v0.7.0** sürümünde komut kutusunun üstündeki **Mikrofon testi** düğmesini aç. Mikrofon izni isteğe bağlıdır. Tarayıcı sesi kendi hizmetine gönderebilir. Her adım için düğmeye basıp ekranda vurgulanan cümleyi söyle. Test görevlerini değiştirmez. Başarı durumunda **3/3** görünür. Sorun yaşarsan [hata kodlarına bak](VOICE-CHECK.md).
 
 Önceki Community sunucusu çalışıyorsa yalnızca o terminalde Ctrl+C kullan. Yeni klasörden başlat ve aynı adreste aynı tarayıcı profilini kullan. Dosyadan doğrudan açılan önceki listeler farklı bir konumda olabilir.
 
 ## Ses ve kayıtlar
 
 - TR veya EN seçip mikrofona bas. Açıklamayı oku, istersen izin ver. Her basış bir komut içindir. Yeniden basmak dinlemeyi durdurur. Arka planda sürekli dinleme yoktur.
+- Tarayıcı birden çok olası metin sunarsa panel bunların aynı işlemi belirttiğini kontrol eder. Sonuç belirsizse işlemi uygulamaz. Taslağı korur. Tarayıcı tek metin de döndürebilir. Standart önizlemeyi her zaman kontrol et.
+- Komut kutusuna yazmaya başladığında dinleme durur. Sonradan gelen sesli onay işleme alınmaz.
 - Bazı tarayıcılar ses tanıma için sesi kendi hizmetlerine gönderebilir. [Tarayıcı davranışı](https://developer.mozilla.org/en-US/docs/Web/API/SpeechRecognition). Özel konuşmaları kullanma. Hoparlör düğmesi yalnızca cihazda bulunan uygun dildeki sesleri kullanır.
 - Görevler bu tarayıcı profilinin yerel depolamasındadır. Şifrelenmiş bir kasa değildir. Site verilerini silmek listeyi de siler. Özel veya ticari kayıt tutma. Oturumluk modda kapatınca kayıtlar gider.
 - Başlık sınırı 100 karakterdir. Hatırlatıcılar onaydan itibaren 1 saniye ile 7 gün arasında ayarlanabilir. Bunlar sayfa içi uyarılardır. Sekme açık kalmalı. Uyku veya arka plan kısıtlamalarında gecikebilir. Kapalıyken süresi dolan kayıt yeniden açınca görünür.
@@ -126,6 +134,12 @@ Jarvis Community is a local, bilingual task assistant with a reusable, dependenc
 For a local input check, open **Microphone test → Check input level locally** or [web/level.html](web/level.html) in the extracted folder. Start the five-second check and count aloud. Sound stays on the device. Stop, Escape and hiding the tab release the input. Background noise can also register.
 
 To test speech recognition, select **Microphone test** above the command input. Click once per phrase. A 3/3 score confirms recognition of the three sample commands. The test never executes them. See the [voice guide](VOICE-CHECK.md#english) for troubleshooting.
+
+### Compare spoken commands
+
+Use number words from 1 to 99 for task IDs or delays. Try **Complete task twenty-one** or **Remind me in twenty five minutes to stretch**. In the demo, expand **Compare two commands** to check two interpretations without opening the microphone or running either command.
+
+If the recognizer supplies conflicting alternatives, Jarvis keeps the draft for review. A recognizer may supply only one interpretation. Check the preview before approving. Typing in the command box stops a pending recognition session and ignores late results.
 
 ### Add a command
 
