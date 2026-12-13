@@ -9,6 +9,8 @@
 - `node --test` çalıştır. Başarılı otomatik testlerin ardından Windows'ta yazılı ve sesli deneme yap.
 - Hata raporu için tarayıcı sürümü, dil, sentetik komut, beklenen ve gözlenen sonuç yeterlidir. Gerçek isim, anahtar, özel kayıt, ekran görüntüsünde kimlik veya özel proje bağlantısı paylaşma.
 
+[Sohbet modülünü](web/chat.js) `node examples/chat.cjs` ile çevrimdışı dene. Her pencere için ayrı bir oturum oluştur. İstek alanlarını genişletmeden önce tek soru, geçmiş izni, temizleme ve geç yanıt testlerini çalıştır.
+
 Ses girişini değiştirirken ses, sessizlik, izin reddi, geç gelen izin ve iptal durumlarını kontrol et. Chrome testi yapay sinyal üretir. Gerçek cihaz sonucunu ayrıca belirt.
 
 ## English
@@ -16,6 +18,10 @@ Ses girişini değiştirirken ses, sessizlik, izin reddi, geç gelen izin ve ipt
 Use `node examples/demo.cjs` to try the parser. Add command patterns to `web/commands.js` with both a positive and a negative test. Preserve original capitalization and accents. Write read-only replies as a [JSON pack](EXTENSIONS.md#english). Test both languages, conflicting phrases and disabled behavior. Check the pack with `node checks/extension.cjs file.json`. Mutations must support preview, cancellation, explicit confirmation, replay protection and stale state checks. Never run AI output as a command.
 
 Run `node --test` before testing real audio. Report issues with browser version, locale, a synthetic command and expected versus actual outcomes. Never include real credentials or private records.
+
+### Reuse chat without the interface
+
+Run [the offline example](examples/chat.cjs) with `node examples/chat.cjs`. Create one session per window with `create(language, respond)`. The callback receives a payload and an abort signal and returns text or a promise for text. Use `send(question)` for an independent question. Only call `send(question, true)` when the user has selected context for that request. Call `clear()` on close. It discards local turns, aborts the current request and ignores late replies. The module handles no accounts or persistent storage. Test with `node --test tests/chat.test.cjs tests/server.test.cjs`.
 
 ## Yerel kontrol / Local check
 
@@ -25,6 +31,7 @@ Run `node --test` before testing real audio. Report issues with browser version,
 - [ ] Denying microphone permission leaves the text box usable.
 - [ ] The ten-second reminder appears in the open tab and can be dismissed.
 - [ ] The [workload sample](examples/workload.json) activates only after confirmation and disappears on reload.
+- [ ] Follow-up chat keeps the topic, clearing removes it, and task data stays unchanged.
 - [ ] No personal data, secrets or machine-specific files in the release archive.
 
 ## Otomatik kontroller / Automated checks

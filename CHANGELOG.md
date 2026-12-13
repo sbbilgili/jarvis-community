@@ -1,5 +1,12 @@
 # Sürüm notları / Changelog
 
+## 0.10.0
+
+- Takip sorularına son üç soru ve yanıtı ekleme seçeneği geldi. Varsayılan gönderim yalnızca yeni soruyu ve yanıt dilini içerir. Temizleme ve kapatma, bekleyen yanıtın ekrana geri dönmesini engeller.
+- Türkçe ve İngilizce sunum örneği API anahtarı olmadan denenebilir. Görev listesine erişmez.
+- A reusable in-memory chat module supports explicit follow-up context, single-question mode, cancellation and a three-exchange limit. The server validates message pairs and assigns roles.
+- The standalone presentation exercise uses local templates. Browser checks cover keyboard navigation, accessibility, clearing, consent and separation from tasks with a simulated provider.
+
 ## 0.9.0
 
 - Üç adımlık sesli komut testi ana panelden bağımsız olarak da açılabilir. Sadece örnek komutları tanır ve görevleri çalıştırmaz.

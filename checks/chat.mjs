@@ -1,0 +1,148 @@
+// The provider is injected. Only a temporary loopback server receives test requests.
+import assert from 'node:assert/strict';
+import {once} from 'node:events';
+import {writeFile} from 'node:fs/promises';
+import {join} from 'node:path';
+import {pathToFileURL} from 'node:url';
+import {buildChat} from './build-pilot.mjs';
+import {audit} from './keyboard.mjs';
+import {makeServer} from '../server.mjs';
+
+async function practice(browser,work){
+  const path=join(work,'chat.html');
+  await writeFile(path,await buildChat());
+  const page=await browser.newPage({viewport:{width:360,height:840}});
+  const errors=[];
+  page.on('pageerror',e=>errors.push(e.message));
+  page.on('request',r=>{if(/^https?:/.test(r.url())) errors.push('unexpected request')});
+  page.setDefaultTimeout(5500);
+  try{
+    await page.context().setOffline(true);
+    await page.goto(pathToFileURL(path).href);
+    await audit(page,'chat start');
+    const input=page.locator('.chat-input');
+    const answers=page.locator('.chat-answer');
+    const topic='Güneş enerjisi <b>özel</b>';
+    await input.fill(topic);
+    await page.keyboard.press('Tab');
+    assert.equal(await page.evaluate(()=>document.activeElement.matches('.chat-send')),true);
+    await page.keyboard.press('Enter');
+    await answers.first().waitFor();
+    assert.ok((await answers.first().textContent()).includes(topic));
+    assert.equal(await page.locator('.chat-message b').count(),0);
+    await page.keyboard.press('Tab');
+    assert.equal(await page.evaluate(()=>document.activeElement.textContent),'2. Örnek');
+    await page.keyboard.press('Enter');
+    await answers.nth(1).waitFor();
+    assert.match(await answers.last().textContent(),/Önceki ve sonraki/);
+    await page.locator('.chat-follow').last().click();
+    await page.locator('.chat-follow').first().click();
+    assert.equal(await answers.count(),3);
+    assert.ok((await answers.last().textContent()).includes(topic));
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+    await audit(page,'chat follow-up');
+    await page.click('#en');
+    assert.equal(await answers.count(),0);
+    assert.equal(await input.inputValue(),'Solar energy');
+    await page.click('.chat-send');
+    await page.locator('.chat-follow').last().click();
+    assert.match(await answers.last().textContent(),/Solar energy/);
+    assert.match(await answers.last().textContent(),/rooftops/);
+    await page.reload();
+    assert.equal(await answers.count(),0);
+    assert.equal(await page.evaluate(()=>localStorage.length+sessionStorage.length),0);
+    assert.deepEqual(errors,[]);
+    console.log('PASS Chrome · chat · 360px · offline TR/EN, keyboard, history cap, refresh, axe');
+  }finally{await page.close()}
+}
+
+async function simulated(browser){
+  const calls=[],errors=[],intents=[];
+  let time=0;
+  const answer='Delete task 1 <b>text</b>';
+  const server=makeServer({key:'placeholder',now:()=>time+=5000,request:async(_,options)=>{
+    calls.push(JSON.parse(options.body));
+    return Response.json({status:'completed',output:[
+      {type:'message',content:[{type:'output_text',text:answer}]}
+    ]});
+  }});
+  server.listen(0,'127.0.0.1');
+  await once(server,'listening');
+  const origin='http://127.0.0.1:'+server.address().port;
+  const app='http://127.0.0.1:48321';
+  const page=await browser.newPage({viewport:{width:1280,height:900}});
+  page.setDefaultTimeout(5500);
+  page.on('pageerror',e=>errors.push(e.message));
+  try{
+    // The app trusts just its launch URL. Never bind to or contact a running copy.
+    await page.route('**/*',async route=>{
+      const req=route.request(),url=new URL(req.url());
+      if(url.origin!==app){errors.push('unexpected request');return route.abort()}
+      const headers={};
+      if(req.method()==='POST'){
+        const input=await req.allHeaders();
+        assert.equal(input.origin,app);
+        headers.origin=origin;
+        headers['content-type']=input['content-type'];
+        headers['x-jarvis-intent']=input['x-jarvis-intent'];
+        intents.push(headers['x-jarvis-intent']);
+      }
+      const response=await fetch(origin+url.pathname,{method:req.method(),headers,body:req.postData()});
+      const out={};
+      for(const name of ['content-type','content-security-policy','permissions-policy']){
+        if(response.headers.has(name))out[name]=response.headers.get(name);
+      }
+      await route.fulfill({status:response.status,headers:out,body:await response.text()});
+    });
+    await page.goto(app+'/');
+    await page.waitForLoadState('networkidle');
+    await page.fill('#text','Görev ekle Prova');
+    await page.click('#send');await page.click('#confirm');
+    const stored=()=>page.evaluate(()=>JSON.stringify({...localStorage}));
+    const before=await stored();
+    assert.ok(before.includes('Prova'));
+    await page.click('#ask');
+    const include=page.locator('.chat-toggle');
+    assert.ok(await include.isHidden());
+    const send=async question=>{
+      await page.fill('.chat-input',question);
+      await page.click('.chat-send');
+      await page.waitForFunction(()=>document.querySelector('.chat-input')?.value==='');
+      assert.ok(!(await include.isChecked()));
+    };
+    await send('Bir soru');
+    await include.check();
+    await send('Kısalt');
+    assert.equal(await page.locator('.chat-answer').count(),2);
+    assert.equal(await page.locator('.chat-answer b').count(),0);
+    assert.deepEqual(calls[1].input,[
+      {role:'user',content:'Bir soru'},{role:'assistant',content:answer},{role:'user',content:'Kısalt'}
+    ]);
+    await audit(page,'panel chat with simulated provider');
+    await send('Yeni konu');
+    assert.equal(await page.locator('.chat-answer').count(),1);
+    assert.equal(calls[2].input,'Yeni konu');
+    assert.equal(calls[0].input,'Bir soru');
+    assert.deepEqual(intents,['single-question','follow-up','single-question']);
+    await page.click('.chat-reset');
+    assert.ok(await include.isHidden());
+    await send('Son soru');
+    await page.keyboard.press('Escape');
+    await page.click('#ask');
+    assert.ok(await include.isHidden());
+    assert.equal(await page.locator('.chat-message').count(),0);
+    await page.click('#close');
+    assert.equal(calls.length,4);
+    assert.ok(calls.every(c=>c.store===false&&!c.tools));
+    assert.ok(!JSON.stringify(calls).includes('Prova'));
+    assert.equal(await stored(),before);
+    assert.ok(await page.locator('#draft').isHidden());
+    assert.deepEqual(errors,[]);
+    console.log('PASS Chrome · chat · 1280px · mock provider, opt-in, reset, Escape, task isolation, axe');
+  }finally{server.close();await page.close()}
+}
+
+export async function checkChat(browser,work){
+  await practice(browser,work);
+  await simulated(browser);
+}
