@@ -11,6 +11,7 @@ const words={
   keyboard:['Enter komutu gönderir. Önizlemede Tab ile Onayla’ya geç, Esc ile iptal et.','Enter sends the command. In preview, Tab to Confirm or press Esc to cancel.'],
   pilot:['Deneme modu ↗','Try demo ↗'],
   packs:['Eklentiler','Extensions'],packLabel:['Eklenti','Extension'],
+  packUpdated:['Eklenti güncellendi','Extension updated'],
   packOn:['Eklenti etkin','Extension enabled'],packOff:['Eklenti kapatıldı','Extension disabled'],
   tryCommand:['Şunu dene','Try this command'],
   backups:['Yedekle ve geri yükle','Backup and restore'],
@@ -431,12 +432,14 @@ function openExtensions(){
   const visible=()=>disposePack===dispose && $('dialog').open;
   const dispose=window.JarvisExtensionPanel({
     body,lang,node,button,current:replies,getCounts:replyCounts,visible,
-    activate(next){
+    activate(next,{id,phrase,kind}){
       if(!visible()||draft||invalid)return;
       replies=next;close();
-      const first=replies.entries(lang)[0]?.phrases[0];
-      $('extensions').setAttribute('data-enabled',String(!!first));
-      message(t(first?'packOn':'packOff'),first?t('tryCommand')+' · '+first:t('intro'),false);
+      const activeCount=replies.packs().length;
+      $('extensions').setAttribute('data-enabled',String(activeCount>0));
+      const title=kind==='remove'?'packOff':kind==='replace'?'packUpdated':'packOn';
+      const summary=kind==='remove'?id:t('tryCommand')+' · '+phrase;
+      message(t(title),summary+'\n'+t('packs')+' · '+activeCount+' / '+replies.maxPacks,false);
       $('answer').scrollIntoView({block:'nearest'});
     }
   });

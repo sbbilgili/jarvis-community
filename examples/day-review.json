@@ -1,0 +1,19 @@
+{
+  "format": "jarvis-community-replies",
+  "version": 1,
+  "commands": [
+    {
+      "id": "day-review",
+      "tr": {
+        "phrases": ["Gün sonu"],
+        "title": "{done} / {total} tamamlandı",
+        "detail": "İlerleme %{percent} · {open} açık görev · Zamanı gelen hatırlatıcılar {due}"
+      },
+      "en": {
+        "phrases": ["Daily review"],
+        "title": "{done} / {total} complete",
+        "detail": "Progress {percent}% · Open tasks {open} · Reminders due {due}"
+      }
+    }
+  ]
+}

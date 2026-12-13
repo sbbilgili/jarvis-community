@@ -139,3 +139,11 @@ dialog::backdrop{background:#01050bd9;backdrop-filter:blur(5px)}
   #command:focus-within,:focus-visible{outline:3px solid Highlight}
   button,.tick{border:1px solid ButtonText}
 }
+
+/* Local pack management */
+.pack-build{color:#aeeddc;justify-self:start;text-underline-offset:4px;font-weight:600}
+#body .pack-approval{display:flex;align-items:center;gap:10px;color:#fff;overflow-wrap:anywhere}
+#body input.pack-agree{width:20px;height:20px;accent-color:var(--a);flex-shrink:0}
+.pack-panel .pack-disable{overflow-wrap:anywhere;white-space:normal;min-width:0}
+.pack-preview .pack-list{margin:0;border:1px solid #584a81;border-radius:14px}
+.pack-panel .pack-apply:disabled{opacity:.65}

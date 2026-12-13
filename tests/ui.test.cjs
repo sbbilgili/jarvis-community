@@ -757,3 +757,56 @@ test('Chat has its own microphone consent, ignores hidden-tab results and releas
   ui.click('microphone');a.equal(ui.mics.length,2);
   a.ok(ui.el.dialog.open);
 });
+const reviewPack=fs.readFileSync(path.join(__dirname,'../examples/day-review.json'),'utf8');
+function packControl(ui,cls){
+  return ui.el.body.children[0].children.find(e=>e.className.split(' ').includes(cls));
+}
+async function enablePack(ui,raw){
+  const panel=extensions(ui);await panel.load(raw);
+  a.ok(!panel.enable.disabled);panel.enable.onclick();
+}
+test('The panel keeps working commands across two activations and one removal',async()=>{
+  const ui=screen();ui.type('Görev ekle Sunum');ui.click('confirm');
+  const before=ui.storage.get(storageKey);
+  await enablePack(ui,workload);await enablePack(ui,reviewPack);
+  a.match(ui.el.info.textContent,/Gün sonu/);
+  ui.type('İş yüküm');a.equal(ui.el.headline.textContent,'1 açık görev');
+  ui.type('Gün sonu');a.equal(ui.el.headline.textContent,'0 / 1 tamamlandı');
+  ui.click('en');ui.type('Daily review');a.equal(ui.el.headline.textContent,'0 / 1 complete');
+  const panel=extensions(ui);panel.disable.onclick();
+  ui.type('Daily review');a.equal(ui.el.headline.textContent,'0 / 1 complete');
+  ui.type('My workload');a.doesNotMatch(ui.el.info.textContent,/workload/);
+  a.deepEqual([...ui.storage],[[storageKey,before],['jarvis.community.lang','en']]);
+});
+test('Replacing a package requires renewed consent and preserves every unrelated pack',async()=>{
+  const ui=screen();await enablePack(ui,workload);await enablePack(ui,reviewPack);
+  const panel=extensions(ui);
+  const replacement=workload.replace('"İş yüküm"','"Yeni ölçüm"');
+  await panel.load(replacement);a.ok(panel.enable.disabled);
+  const check=packControl(ui,'pack-approval').children[0];
+  panel.enable.onclick();a.ok(ui.el.dialog.open);
+  check.checked=true;check.onchange();a.ok(!panel.enable.disabled);
+  await panel.load(replacement);a.ok(!check.checked&&panel.enable.disabled);
+  check.checked=true;check.onchange();panel.enable.onclick();
+  ui.type('Yeni ölçüm');a.match(ui.el.info.textContent,/workload/);
+  ui.type('İş yüküm');a.match(ui.el.info.textContent,/tanıyamadım/);
+  ui.type('Gün sonu');a.match(ui.el.info.textContent,/day-review/);
+});
+test('A replacement conflicting with a different pack cannot be approved',async()=>{
+  const ui=screen();await enablePack(ui,workload);await enablePack(ui,reviewPack);
+  const panel=extensions(ui);await panel.load(workload.replace('My workload','Gün Sonu!'));
+  a.ok(panel.enable.disabled);a.match(panel.note.textContent,/kullanımda/);
+  a.ok(packControl(ui,'pack-approval').hidden);
+  ui.click('close');ui.type('İş yüküm');a.match(ui.el.info.textContent,/workload/);
+  ui.type('Gün sonu');a.match(ui.el.info.textContent,/day-review/);
+});
+test('A late file read cannot activate a file after a different selection in the same panel',async()=>{
+  const ui=screen(),panel=extensions(ui);
+  let ready;
+  const slow=panel.load({size:100,arrayBuffer:()=>new Promise(r=>{ready=r})});
+  await panel.load(reviewPack);
+  ready(new TextEncoder().encode(workload));await slow;
+  panel.enable.onclick();
+  ui.type('Gün sonu');a.match(ui.el.info.textContent,/day-review/);
+  ui.type('İş yüküm');a.match(ui.el.info.textContent,/tanıyamadım/);
+});
