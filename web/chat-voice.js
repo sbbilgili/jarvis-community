@@ -169,9 +169,10 @@
     return Object.freeze({
       get capturing(){return capturing()},
       busy(value){waiting=value;if(value)stop();else update()},
-      reply(text){
+      reply(text,{silent=false}={}){
         if(disposed)return;
         stopPlayback();answer=text;update();
+        if(silent)return;
         if(!canRead)status.textContent=noVoice;
         else if(auto.checked)read();
       },

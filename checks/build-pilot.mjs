@@ -8,6 +8,7 @@ const read=async name=>(await readFile(join(root,name),'utf8')).replace(/\r\n?/g
 const hash=text=>"'sha256-"+createHash('sha256').update(text).digest('base64')+"'";
 export const buildPilot=()=>bundle('pilot',['commands.js','extensions.js','pilot.js','pilot-ui.js']);
 export const buildTalk=()=>bundle('talk',['chat.js','speech.js','chat-voice.js','chat-panel.js','chat-demo.js'],['chat']);
+export const buildMemory=()=>bundle('memory',['chat.js','chat-memory.js','memory-panel.js','chat-panel.js','chat-demo.js'],['chat']);
 export const buildChat=()=>bundle('chat',['chat.js','chat-panel.js','chat-demo.js']);
 export const buildLevel=()=>bundle('level',['input-meter.js','level.js']);
 export const buildVoice=()=>bundle('voice',['commands.js','extensions.js','speech.js','voice-check.js','voice.js'],['level','voice-check']);
@@ -32,7 +33,7 @@ async function bundle(page,files,styles=[page]){
 if(process.argv[1] && resolve(process.argv[1])===fileURLToPath(import.meta.url)){
   const {version}=JSON.parse(await read('package.json'));
   await mkdir(join(root,'dist'),{recursive:true});
-  for(const [label,generate] of [['Deneme',buildPilot],['Mikrofon',buildLevel],['SesTesti',buildVoice],['Sohbet',buildChat],['SesliSohbet',buildTalk]]){
+  for(const [label,generate] of [['Deneme',buildPilot],['Mikrofon',buildLevel],['SesTesti',buildVoice],['Sohbet',buildChat],['SesliSohbet',buildTalk],['Hafiza',buildMemory]]){
     const output=join(root,'dist','Jarvis-Community-v'+version+'-'+label+'.html');
     await writeFile(output,await generate(),'utf8');
     console.log(output);

@@ -509,7 +509,8 @@ function ask(){
   window.speechSynthesis?.cancel();
   if(!ai)body.append(node('p','',t('aiIntro')));
   chatWindow=globalThis.JarvisChatPanel.mount(body,{
-    language:lang,respond:ai?askOpenAI:null,voice:globalThis.JarvisChatVoice,autoRead:voice
+    language:lang,respond:ai?askOpenAI:null,voice:globalThis.JarvisChatVoice,autoRead:voice,
+    memory:globalThis.JarvisMemoryPanel
   });
   chatWindow.input.focus();
 }

@@ -1,5 +1,12 @@
 # Sürüm notları / Changelog
 
+## 0.12.0
+
+- Seçtiğin son soru ve yanıtı veya ekrandaki en fazla üç konuşma turunu bir parolayla tarayıcıya kaydedebilirsin. Otomatik kayıt yok. Dil ve mod değişince ayrı kayıt kullanılır.
+- Tek dosyalık hafıza denemesi mikrofon ve API anahtarı istemez. Ekranı temizlemek ve şifreli kopyayı silmek ayrı işlemlerdir.
+- Optional encrypted snapshots include a preview, explicit replacement and deletion, and local restore into an empty conversation. Restoring does not read aloud or send history to a provider.
+- Added storage conflict, cancellation, corruption, offline reload and mock-provider checks. See [device memory](MEMORY.md) for limits and recovery behavior.
+
 ## 0.11.0
 
 - **Yapay zekâya sor** penceresi ve ayrı sesli sohbet denemesi, söylediğin cümleyi düzenlenebilir bir taslağa ekler. Gönderim için düğmeye basman gerekir. Türkçe ve İngilizce örnekler anahtar gerektirmez.

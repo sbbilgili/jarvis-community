@@ -15,6 +15,7 @@ Türkçe ve İngilizce görev komutlarını tarayıcıda veya Node.js içinde i�
 | Yazılı deneme / Practice | `web/pilot.html` | Örnek listeyle dört adım. Mikrofon kullanmaz. / Four steps with sample tasks, no microphone. |
 | Sohbet / Chat | [web/chat.html](web/chat.html) | Bir sunum planını adım adım incele. / Explore a presentation outline offline. |
 | Sesli sohbet / Voice chat | [web/talk.html](web/talk.html) | Söylediğin metni kontrol et, ardından yanıtı dinle. / Review dictation and play a reply. The browser may send audio to a speech provider. |
+| Hafıza / Memory | [web/memory.html](web/memory.html) | Bir örneği şifrele ve F5 ile dene. / Encrypt a sample and reload to restore it. |
 | Giriş seviyesi / Input level | `web/level.html` | Sesi cihazda ölçer. / Measures the input locally. |
 | Sesli komut / Speech | `web/voice.html` | Üç komutu sınar. Tarayıcı sesi bir hizmete gönderebilir. / Checks three phrases. The browser may send audio to a speech provider. |
 
@@ -89,7 +90,7 @@ Yedek sadece Community görevlerini ve hatırlatıcılarını içerir. Ses, dil 
 
 ## Üç adımda mikrofon testi
 
-**v0.11.0** sürümünde komut kutusunun üstündeki **Mikrofon testi** düğmesini aç. Mikrofon izni isteğe bağlıdır. Tarayıcı sesi kendi hizmetine gönderebilir. Her adım için düğmeye basıp ekranda vurgulanan cümleyi söyle. Test görevlerini değiştirmez. Başarı durumunda **3/3** görünür. Sorun yaşarsan [hata kodlarına bak](VOICE-CHECK.md).
+**v0.12.0** sürümünde komut kutusunun üstündeki **Mikrofon testi** düğmesini aç. Mikrofon izni isteğe bağlıdır. Tarayıcı sesi kendi hizmetine gönderebilir. Her adım için düğmeye basıp ekranda vurgulanan cümleyi söyle. Test görevlerini değiştirmez. Başarı durumunda **3/3** görünür. Sorun yaşarsan [hata kodlarına bak](VOICE-CHECK.md).
 
 Ayrı deneme için ayıkladığın klasörde [web/voice.html](web/voice.html) dosyasını aç. **Sonuç raporunu incele** bölümünde her adımın kaçıncı denemede geçtiğini ve son hata kodunu görebilirsin. **Raporu indir (.txt)** ile yalnızca bu özeti kaydedersin. Söylediklerin, görevlerin ve cihaz bilgilerin özete eklenmez. Dosyadan izin alamazsan yerel paneli kullan.
 
@@ -120,13 +121,25 @@ Ayrı deneme için ayıkladığın klasörde [web/voice.html](web/voice.html) do
 
 Her konuşma için yeniden bas. Sesli metin yazdıklarının sonuna eklenir. Dinlerken yazmak dinlemeyi bitirir. Tekrar **Konuş** seçmek önce okumayı durdurur. Sekmeden ayrılmak ses girişini ve okunmakta olan yanıtı durdurur. Yanıt sonrası mikrofon kendi kendine açılmaz.
 
+## İsteğe bağlı cihaz hafızası
+
+**İlk deneme için** [hafıza örneğini](web/memory.html) veya sunucu açıkken [yerel denemeyi](http://127.0.0.1:48321/memory.html) aç. “Güneş enerjisi” yaz ve **Planı oluştur → 2. Örnek → Hafıza** adımlarını izle. Önizlemeyi incele. Son soru ve yanıt seçilidir. İstersen görünen tüm konuşmayı seçebilirsin. En fazla üç soru ve yanıt saklanır.
+
+1. Yeni ve benzersiz bir parola belirle, iki kez gir ve **Şifrele ve kaydet** seç. Parola 12–128 karakter olmalı. Unutursan kaydı açamazsın.
+2. F5 ile yenile. Aynı tarayıcı profili, adres, mod ve dilde **Hafıza → Kaydı aç** ile parolanı kullan. Ardından **Özetle** seç. Özet aynı konuyu kullanmalı.
+3. **Sohbeti temizle** açık konuşmayı temizler. **Hafıza → Kaydı sil… → Kaydı kalıcı olarak sil** yalnızca o dil ve moddaki kayıtlı kopyayı siler. Her ikisini de kaldırmak istiyorsan iki adımı da uygula.
+
+Ana panelde **Yapay zekâya sor → Hafıza** ile aynı özelliği kullanabilirsin. Bağımsız hafıza örneği, paneldeki yerel örnek ve gerçek API sohbeti ayrı tutulur. Kayıt açmak istek göndermez. Gerçek API’ye geçmiş eklemek için her seferinde geçmiş kutusunu işaretle. Yalnızca kaydettiğin anın bir kopyası tutulur. Yeni yanıtlar otomatik kaydedilmez.
+
+Görev yedekleri sohbet içermez. Tarayıcı verilerini silmek şifreli kaydı da siler. Dosyadan açılan sayfalarda kalıcılık tarayıcıya bağlıdır. Düzenli kullanımda yerel sunucu adresini tercih et. [Hafızanın kapsamı ve sınırları](MEMORY.md)
+
 ## İsteğe bağlı yapay zekâ
 
 Anahtar tanımlandığında **Yapay zekâya sor** penceresinden gönderilen soru ve yanıt dili yerel sunucu üzerinden OpenAI Responses API’ye gider. Sunucu `gpt-5-mini` kullanır. Görevler ve yedekler isteğe eklenmez. Yanıtlar komut çalıştırmaz. **Konuş** ile oluşturduğun taslak da düzenlenebilir. OpenAI isteği için gönder düğmesini kullan. **Konuş** tek başına bir OpenAI isteği yapmaz. Ana paneldeki görev mikrofonu ayrı çalışır.
 
 1. Örneğin “Yağmur nasıl oluşur?” diye sor. İlk yanıtı bekle.
 2. “Bunu iki cümleye indir” yaz. Önceki konuşma gerekiyorsa gönderimden önce geçmiş kutusunu işaretle. Penceredeki en fazla üç soru ve yanıt eklenir. Her takip sorusu için yeniden seçim gerekir.
-3. Kutuyu boş bırakırsan yalnızca yeni soru ve dil gönderilir. Yanıt geldiğinde yeni konuşma başlar. **Sohbeti temizle**, pencereyi kapatma veya F5 yerel geçmişi temizler. Başarısız istekler otomatik tekrarlanmaz.
+3. Kutuyu boş bırakırsan yalnızca yeni soru ve dil gönderilir. Yanıt geldiğinde yeni konuşma başlar. **Sohbeti temizle**, pencereyi kapatma veya F5 açık konuşmayı temizler. Elle kaydedilen şifreli kopya korunur. Başarısız istekler otomatik tekrarlanmaz.
 
 Gerçek API istekleri ücret doğurabilir. Önceki mesajları eklemek girdi miktarını artırır. İsteklerde `store: false` kullanılır. Yerel geçmişi temizlemek veya isteği durdurmak önceden gönderilmiş verileri geri almaz ve ücreti iptal etmeyebilir. Özel bilgi yazma. Otomatik testler benzetilmiş yanıt kullanır.
 
@@ -175,7 +188,9 @@ Jarvis Community is a local, bilingual task assistant with a reusable, dependenc
 
 **Practice voice chat.** Open [web/talk.html](web/talk.html) and switch to **EN**. If file permissions prevent recognition, use [the local exercise](http://127.0.0.1:48321/talk.html) with the server running. Choose **Speak → Start listening**, say “Solar energy”, review the draft and select **Create outline**. Press **Speak** again for “Give an example” and “Summarize”, choosing **Show section** after each. Use **Play reply** or enable **Read replies aloud**. Only matching local voices are used. You can type if audio is unavailable. This page uses templates without an API key. Your browser may send audio to its speech service. Avoid private information.
 
-**With a key.** Submit a question in **Ask AI**. Dictation appends to a draft. Review it before sending. Capturing speech never submits a question or runs a command by itself. Check the history option before each follow-up that needs context. Previous messages add input tokens. Clear, close or refresh to discard the local conversation. Requests use `store: false` and never include your task list or backup automatically. Stopping a request cannot recall sent data or guarantee cancellation of any charge. Failed attempts are never retried automatically.
+**Optional device memory.** Open [the practice page](web/memory.html) or [the local exercise](http://127.0.0.1:48321/memory.html) and choose **EN**. Enter “Solar energy”, choose **Create outline → 2. Example → Memory** and review the selected text. Enter a new, unique passphrase twice and choose **Encrypt and save**. Refresh, choose **EN** again and use **Memory → Open save**. Continue with **Summarize**. Clear chat leaves the encrypted copy in place. Delete it in **Memory → Delete save…** and confirm. See [storage and privacy limits](MEMORY.md#english).
+
+**With a key.** Submit a question in **Ask AI**. Dictation appends to a draft. Review it before sending. Capturing speech never submits a question or runs a command by itself. Check the history option before each follow-up that needs context. Previous messages add input tokens. Clear, close or refresh to discard the open conversation. The optional encrypted copy is independent. Requests use `store: false` and never include your task list or backup automatically. Stopping a request cannot recall sent data or guarantee cancellation of any charge. Failed attempts are never retried automatically.
 
 For a local input check, open **Microphone test → Check input level locally** or [web/level.html](web/level.html) in the extracted folder. Start the five-second check and count aloud. Sound stays on the device. Stop, Escape and hiding the tab release the input. Background noise can also register.
 

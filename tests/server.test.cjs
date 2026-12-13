@@ -231,3 +231,18 @@ test('The voice conversation exercise has isolated assets and a distinct microph
   }
   a.doesNotMatch(await (await fetch(origin+'/chat.html')).text(),/chat-voice\.js|speech\.js/);
 });
+test('Memory exercise blocks microphone and script connections while the text exercise stays storage-free',async t=>{
+  const origin=await serve(t);
+  const page=await fetch(origin+'/memory.html');
+  a.equal(page.status,200);
+  a.match(page.headers.get('content-security-policy'),/connect-src 'none'/);
+  a.match(page.headers.get('permissions-policy'),/microphone=\(\)/);
+  const markup=await page.text();
+  for(const name of ['chat.css','chat.js','chat-panel.js','chat-memory.js','memory-panel.js','chat-demo.js']){
+    a.ok(markup.includes('"'+name+'"'));
+    a.equal((await fetch(origin+'/'+name)).status,200);
+  }
+  for(const standalone of ['chat.html','talk.html','pilot.html']){
+    a.doesNotMatch(await (await fetch(origin+'/'+standalone)).text(),/chat-memory\.js|memory-panel\.js/);
+  }
+});

@@ -54,7 +54,7 @@
     if(tag==='button')el.type='button';
     return el;
   }
-  function mount(root,{language,respond,voice,autoRead=false}){
+  function mount(root,{language,respond,voice,autoRead=false,memory}){
     const i=language==='en'?1:0;
     const t=(tr,en)=>i?en:tr;
     const live=typeof respond==='function';
@@ -92,7 +92,14 @@
     const actions=node('div','chat-actions');
     const status=node('p','chat-status');
     status.setAttribute('role','status');
-    heading.append(mode,reset);
+    const remember=node('button','chat-memory',t('Hafıza','Memory'));
+    const memoryBox=node('section','mem-panel');
+    memoryBox.hidden=true;
+    memoryBox.setAttribute('aria-label',t('Cihaz hafızası','Device memory'));
+    let memoryView=null,visible=[];
+    heading.append(mode);
+    if(memory)heading.append(remember);
+    heading.append(reset);
     form.append(row,field);
     const audio=voice?.attach(form,{input,language,autoRead,onCapture(locked){
       send.disabled=busy||locked;
@@ -101,7 +108,34 @@
     }});
     form.append(send);
     panel.append(heading,note,log,form,actions,status);
+    if(memory)panel.append(memoryBox);
     root.append(panel);
+    function leaveMemory(){
+      memoryView?.dispose();memoryView=null;
+      memoryBox.hidden=true;
+      for(const item of visible)item.hidden=false;
+      visible=[];
+    }
+    remember.onclick=()=>{
+      if(!memory||disposed||busy||memoryView)return;
+      audio?.stop();
+      include.checked=false;sendLabel();
+      visible=Array.from(panel.children).filter(item=>!item.hidden);
+      for(const item of visible)item.hidden=true;
+      memoryBox.hidden=false;
+      memoryView=memory.mount(memoryBox,{
+        language,mode:live?'live':audio?'practice':'sample',
+        turns:chat.recent(),hasDraft:!!input.value,
+        exit(message,pairs){
+          leaveMemory();
+          if(pairs&&chat.restore(pairs)){
+            render();audio?.reply(pairs.at(-1).answer,{silent:true});
+            log.focus();
+          }else remember.focus();
+          status.textContent=message||'';
+        }
+      });
+    };
     function sendLabel(){
       send.textContent=!live?(chat.recent().length?t('Bölümü göster','Show section'):t('Planı oluştur','Create outline')):
         include.checked?t('Geçmişle gönder · Ücretli olabilir','Send with history · Charges may apply'):
@@ -148,14 +182,14 @@
       if(!busy)reset.textContent=t('Sohbeti temizle','Clear chat');
     }
     function setBusy(value){
-      busy=value;
+      busy=value;remember.disabled=value;
       input.disabled=include.disabled=send.disabled=value;
       audio?.busy(value);
       reset.hidden=!value&&!chat.recent().length;
       reset.textContent=value?t('Durdur ve temizle','Stop and clear'):t('Sohbeti temizle','Clear chat');
     }
     async function submit(raw,useHistory){
-      if(disposed||busy||audio?.capturing)return;
+      if(disposed||busy||memoryView||audio?.capturing)return;
       if(!raw.trim()){input.focus();return}
       if(!live&&useHistory&&sectionFor(raw,i)<0){
         status.textContent=t('“Giriş”, “örnek ver”, “kapanış” veya “özetle” diyebilirsin.',
@@ -189,7 +223,7 @@
       if(!form.hidden)return submit(input.value,live?include.checked:chat.recent().length>0);
     };
     function clear(){
-      chat.clear();audio?.clear();
+      leaveMemory();chat.clear();audio?.clear();
       setBusy(false);input.value='';status.textContent='';
       render();
     }
@@ -199,10 +233,11 @@
       clear();input.focus();
       status.textContent=interrupted&&live?
         t('Yerel geçmiş temizlendi. Gönderilmiş istek ücret doğurabilir.','Local history cleared. An already sent request may incur charges.'):
+        memory?t('Ekrandaki sohbet temizlendi. Varsa şifreli kayıt korundu.','Chat cleared. Any encrypted save remains.'):
         t('Sohbet temizlendi.','Chat cleared.');
     };
     render();
-    return {input,clear,stopAudio:()=>audio?.stop(),dispose(){
+    return {input,clear,back:()=>{if(memoryView){leaveMemory();remember.focus()}},stopAudio:()=>audio?.stop(),dispose(){
       disposed=true;
       clear();
       audio?.dispose();panel.remove();

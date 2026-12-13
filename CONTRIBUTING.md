@@ -35,6 +35,7 @@ Run [the offline example](examples/chat.cjs) with `node examples/chat.cjs`. Crea
 - [ ] The [workload sample](examples/workload.json) activates only after confirmation and disappears on reload.
 - [ ] Follow-up chat keeps the topic, clearing removes it, and task data stays unchanged.
 - [ ] Voice chat waits for an explicit submission. Typing interrupts dictation. A late transcript after closing cannot reach the next session.
+- [ ] Memory remains opt-in. A saved conversation reopens without playback or submission. Open chat and encrypted save can be cleared independently.
 - [ ] No personal data, secrets or machine-specific files in the release archive.
 
 ## Otomatik kontroller / Automated checks

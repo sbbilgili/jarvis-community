@@ -2,6 +2,7 @@
   'use strict';
   const get=id=>document.getElementById(id);
   const voice=globalThis.JarvisChatVoice;
+  const memory=globalThis.JarvisMemoryPanel;
   let view;
   function show(language){
     if(view&&language===document.documentElement.lang)return;
@@ -28,13 +29,25 @@
       detail:['“Örnek ver” de ve bölümü göster.','Say “Give an example” and show the section.'],
       summary:['“Özetle” ile bitir ve yanıtı dinle.','Finish with “Summarize” and play the reply.']
     });
+    if(memory)Object.assign(copy,{
+      eyebrow:['Yerel hafıza denemesi','Local memory practice'],
+      title:['Kaldığın yerden devam et','Pick up where you left off'],
+      intro:['Örnek konuşmanı şifrele, sayfayı yenile ve parolanla yeniden aç.',
+        'Encrypt a practice chat, refresh the page and open it with your passphrase.'],
+      topic:['“Güneş enerjisi” yaz ve planı oluştur.','Enter “Solar energy” and create the outline.'],
+      detail:['Hafıza’dan bir parola belirleyip kaydet.','Open Memory, set a passphrase and save.'],
+      summary:['F5 ile yenile. Hafıza’dan kaydı aç.','Refresh. Open the save from Memory.'],
+      privacy:['Bu denemenin kaydı ana panelden ayrıdır. Tarayıcı verileri silinirse kayıt da silinir.',
+        'This practice save is separate from the main panel. Clearing site data removes it.']
+    });
     for(const [id,words] of Object.entries(copy))get(id).textContent=words[language==='tr'?0:1];
     document.title=get('title').textContent+' · Jarvis Community';
-    view=globalThis.JarvisChatPanel.mount(get('demo'),{language,voice});
-    if(!voice)view.input.value=view.input.placeholder;
+    view=globalThis.JarvisChatPanel.mount(get('demo'),{language,voice,memory});
+    if(!voice&&!memory)view.input.value=view.input.placeholder;
   }
   for(const id of ['tr','en'])get(id).onclick=()=>show(id);
   show('tr');
+  if(memory)document.addEventListener('keydown',e=>{if(e.key==='Escape')view.back()});
   if(voice){
     document.addEventListener('visibilitychange',()=>{if(document.hidden)view.stopAudio()});
     document.addEventListener('keydown',event=>{if(event.key==='Escape')view.stopAudio()});

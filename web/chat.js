@@ -1,4 +1,4 @@
-// Only successful pairs from the current window can become follow-up context.
+// Context is explicit, including after restoring an approved local snapshot.
 (function(root,build) {
   if(typeof module==='object' && module.exports)module.exports=build();
   else root.JarvisChat=build();
@@ -33,6 +33,11 @@
       turns=[];pending=null;
       active?.abort();
     }
+    function restore(pairs){
+      if(pending||turns.length||!Array.isArray(pairs)||!modelInput('check',pairs))return false;
+      turns=copy(pairs);
+      return true;
+    }
     async function send(raw,include=false){
       if(pending)return {status:'busy'};
       if(!valid(raw,limits.question))return {status:'invalid'};
@@ -56,7 +61,7 @@
         if(pending===controller)pending=null;
       }
     }
-    return Object.freeze({send,clear,recent:()=>copy(turns)});
+    return Object.freeze({send,clear,restore,recent:()=>copy(turns)});
   }
   return Object.freeze({limits,modelInput,create});
 });
