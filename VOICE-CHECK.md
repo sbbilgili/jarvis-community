@@ -1,27 +1,44 @@
-# Mikrofon denemesi / Voice check
+# Mikrofon testi / Microphone test
 
 ## Türkçe
 
-**Amaç** · Üç komut arka arkaya çalışırken sayfayı yenileme gerekip gerekmediğini kontrol et. Mikrofon izni isteğe bağlıdır. Tarayıcı sesi tanıma hizmetine gönderebilir. Bu deneme için özel bilgi veya API anahtarı gerekmez.
+1. Önceki Community sürümü açıksa yalnızca onun terminalinde **Ctrl+C** ile durdur. Yeni paketi ayrı bir klasöre ayıkla. **BASLAT.cmd** dosyasını aç ve terminali açık tut. Node.js 20 veya üstüyle [yerel panel](http://127.0.0.1:48321/) açılır. Sağ altta **v0.2.0** yazdığını kontrol et.
+2. **TR** seç. Onay bekleyen bir değişiklik varsa önce sonuçlandır. Komut kutusunun üstündeki **Mikrofon testi** düğmesine bas. Sadece bu pencereyi açmak mikrofonu çalıştırmaz.
+3. Tarayıcın sesi bir tanıma hizmetine gönderebilir. Özel bilgi söyleme. Bunu kabul ediyorsan **Mikrofonu başlat** düğmesine bas ve istenirse izin ver. Test için API anahtarı gerekmez.
+4. **Şimdi konuşabilirsin** yazısını bekle ve vurgulanan komutu söyle. Her yeni adımda düğmeye tekrar bas. Arada F5 yapma.
 
-1. Community klasöründe **BASLAT.cmd** ile başlat. Node.js 20 veya üzeriyle açılan [yerel paneli](http://127.0.0.1:48321/) ve **TR** seçeneğini kullan.
-2. Bekleyen bir taslak varsa önce sonuçlandır. Hoparlör kapalıyken mikrofona bas. Ses tanıma açıklamasından sonra izin vermek istiyorsan **Mikrofonu başlat** seçeneğine bas.
-3. Aşağıdaki komutları ayrı ayrı söyle. Her defasında önce **Komut bekliyor** durumuna dönmesini bekle ve mikrofona yeniden bas. Üç deneme arasında F5 yapma.
+| Adım | Komut | Testte beklenen |
+| --- | --- | --- |
+| 1 | Saat kaç? | 1/3 |
+| 2 | Görevlerimi göster | 2/3 |
+| 3 | Kaç görevim kaldı? | 3/3 |
 
-| Komut | Beklenen yanıt |
+**3/3**, üç komutun da tanındığını gösterir. Test görev listesini açmaz, komutları çalıştırmaz ve deneme geçmişi tutmaz. Ses çıkışını da denemek için pencereyi kapat. Ana panelde hoparlörü açıp ortadaki mikrofonla “Saat kaç?” de. Bu işlem ayrı bir mikrofon onayı isteyebilir. Cihazda uygun yerel ses yoksa yazılı yanıt devam eder.
+
+### Hata olursa
+
+| Kod | Yapılacak işlem |
 | --- | --- |
-| Saat kaç? | Yerel saat ve tarih |
-| Görevlerimi göster | Mevcut liste veya boş liste bilgisi |
-| Kaç görevim kaldı? | Tamamlanmamış görev sayısı |
+| unsupported, service-not-allowed | Yazılı komutları kullan veya ses tanımayı destekleyen başka bir tarayıcı dene. |
+| not-allowed | Site izinlerini ve Windows mikrofon erişimini kontrol et. |
+| audio-capture | Ses girişi olarak seçilen mikrofonu kontrol et. |
+| network | Bağlantıyı kontrol et ve aynı adımı tekrarla. |
+| no-speech, mismatch | Dinleme başlayınca tek cümle söyle. Panel dilini kontrol et. |
+| timeout, stopped | Düğmeye basıp aynı adımdan devam et. |
+| language-not-supported | Desteklenen dili veya başka bir tarayıcıyı dene. |
 
-4. İsteğe bağlı olarak **Görev ekle örnek prova** de. Taslak görünürken mikrofona tekrar bas ve **İptal et** de. Liste değişmemeli.
-5. Cihazda Türkçe ses varsa hoparlörü aç, **Saat kaç?** komutunu tekrar dene. Bu deneme ses çıkışını kontrol eder.
-6. Hata olursa komut sırasını, tarayıcı adını, dilini ve gösterilen hata metnini not et. Kişisel bilgi, görev listesi, ses kaydı ve erişim anahtarı paylaşma.
+Örneğin **tr-TR · 1/3 · network**, ilk komutun geçtiğini ve ikincisinde bağlantının kesildiğini gösterir. Sorun bildirirken sadece sonuç satırını, sürümü ve tarayıcını paylaş. Ses kaydı, gerçek görev, ekran görüntüsü veya anahtar gerekmez.
 
 ## English
 
-Run **BASLAT.cmd** with Node 20+ on Windows, or run `node server.mjs`. Open the [local panel](http://127.0.0.1:48321/) and select **EN**. Only allow microphone access if you accept your browser's speech processing. The browser may send speech to its provider.
+Extract to a new folder and stop any older Community server on the same port. Run **BASLAT.cmd** with Node 20+, keep the terminal open and check **v0.2.0** at [the local panel](http://127.0.0.1:48321/). Choose **EN** and finish any pending edit. Select **Microphone test** above the command box.
 
-Leave spoken replies off. Tap the microphone separately for each command. Wait for **Ready** between attempts and do not refresh. “What time is it?” should show the local time. “List my tasks” should display the list or the empty state. “How many tasks are left?” should count only open tasks.
+Your browser may send audio to its speech provider. Avoid sensitive details. To opt in, choose **Start microphone**. Wait for **Speak now.** and say the highlighted phrase. Press the button for each step without refreshing.
 
-Say “Add task sample rehearsal”, wait for the preview, then tap the microphone and say “Cancel”. No task should be created. If a local English voice is installed, enable the speaker and try the time again. Report only the browser version, language, attempt number and a redacted error description.
+1. What time is it?
+2. List my tasks
+3. How many tasks are left?
+
+**3/3** means all three intents were recognized. The test does not run commands or read your tasks. It does not check speaker output. For a separate speaker check, close the test, enable the speaker and ask for the time using the main microphone. It may ask for consent again.
+
+Follow the prompt on errors. Retry the same step without refreshing. If reporting a problem, give only the result line, version and browser. Never include private tasks, credentials or recordings.

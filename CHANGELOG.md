@@ -1,5 +1,13 @@
 # Sürüm notları / Changelog
 
+## 0.2.0
+
+- TR ve EN dillerinde üç adımlı mikrofon testi eklendi. Gerçek komutları çalıştırmadan tanımayı ve yeniden başlatmayı denetler.
+- İzin, ses girişi ve bağlantı hataları ayrı açıklanıyor. Geç gelen ses sonuçları durdurulan oturumu yeniden açamaz.
+- Windows ve Linux otomatik kontrolleri, Chrome arayüz denemesi ve örnek hata bildirim formu eklendi.
+- Added an isolated three-step voice check, per-error recovery, automated checks and a bilingual issue template. Automated speech events are simulated. Real hardware needs a separate check.
+- The storage key, data format and server port are unchanged.
+
 ## 0.1.1
 
 - Türkçe büyük harflerle yazılan “JARVİS”, “bana beş dakika sonra …” ve “Görev 2’nin adını …” kalıpları eklendi. Görev numaralarında # işareti kullanılabilir.

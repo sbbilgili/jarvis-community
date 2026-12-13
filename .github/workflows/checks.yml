@@ -31,3 +31,6 @@ jobs:
           package-manager-cache: false
       - run: node --test
       - run: node examples/demo.cjs --confirm
+      - name: Test the panel in Chrome with simulated speech
+        if: runner.os == 'Linux'
+        run: node checks/browser.mjs

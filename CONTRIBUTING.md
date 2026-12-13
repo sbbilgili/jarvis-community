@@ -23,3 +23,9 @@ Run `node --test` before testing real audio. Report issues with browser version,
 - [ ] Denying microphone permission leaves the text box usable.
 - [ ] The ten-second reminder appears in the open tab and can be dismissed.
 - [ ] No data, secrets or machine-specific files in the release archive.
+
+## Otomatik kontroller / Automated checks
+
+Ana dala gönderilen değişiklikler ve katkı istekleri Windows ve Linux üzerinde sınanır. Yerelde **TEST.cmd** veya `node --test` kullan. Chrome denemesini ayrıca çalıştırmak için `node checks/browser.mjs` komutunu kullan. Chrome komut satırından bulunamıyorsa `CHROME_BIN` değişkenine çalıştırılabilir dosyanın yolunu ver. Sesli komutlar benzetimle denenir. Gerçek cihaz için [mikrofon testi](VOICE-CHECK.md) gerekir.
+
+Run `node --test` and `node examples/demo.cjs --confirm`. The example runs in memory. The Linux job also runs `node checks/browser.mjs` in a temporary Chrome profile. Set `CHROME_BIN` to your Chrome executable when needed. The browser check simulates speech and uses a temporary copy of the panel. It needs no credentials.

@@ -70,3 +70,19 @@ dialog::backdrop{background:#01050bd9;backdrop-filter:blur(5px)}
 @media(max-width:760px){main{grid-template-columns:1fr}.shell{max-width:580px;width:calc(100% - 28px)}.brand{font-size:20px;gap:6px}.brand span{font-size:16px}.brand b{width:33px;height:33px;border-radius:11px}.brand b svg{width:20px}.lang button{font-size:12px;padding:5px 8px}nav{gap:7px}nav .icon{width:34px;height:34px}.sphere{height:228px}#microphone{width:62px;height:62px}.console{padding:18px 15px}.board{min-height:0}.status{font-size:10px}.box{border-radius:20px}#answer{min-height:85px}#text{font-size:16px}footer{align-items:start;flex-direction:column}#suggestions{gap:6px;margin:10px 0 16px}.small{padding:7px 10px}.small:not(#ask) svg{display:none}.row .icon{width:32px;height:34px}.tick{height:24px;width:24px}}
 @media(max-width:400px){.brand span{display:none}h1{font-size:23px}.small{font-size:11.5px}.sphere{height:202px}#suggestions{gap:5px}.small{padding:7px 9px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* Guided microphone test */
+#voiceCheck svg{color:var(--a)}
+.check-list{padding:0;margin:16px 0 20px;list-style:none;display:grid;gap:7px}
+.check-row{display:flex;gap:12px;align-items:center;font-size:15px;border:1px solid var(--line);border-radius:12px;color:var(--dim);padding:11px 14px}
+.check-row b{display:grid;place-items:center;flex-shrink:0;width:25px;height:25px;background:#233043;border-radius:50%;font-size:13px;font-weight:650}
+.check-row.current{border-color:#50c5b4;background:#143138;color:#ebfffa;font-weight:600}
+.check-row.current b{background:var(--a);color:#062c27}
+.check-row.passed b{color:var(--a);background:#17413e}
+.check-result{color:var(--a);font-size:13px;letter-spacing:.4px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+#body .check-note{margin-top:6px;color:#d1dcea;min-height:3em}
+.check-go{padding:12px 14px;width:100%;font-size:15px}
+.check-go.recording{background:#ffcd9c;color:#332008}
+.check-go:disabled{color:var(--a);opacity:1;background:#173237}
+#body .check-privacy{margin-bottom:0;line-height:1.5}
+@media(max-width:480px){dialog{padding:18px}#suggestions{display:grid;grid-template-columns:1fr 1fr}.check-row{padding:9px 11px}}

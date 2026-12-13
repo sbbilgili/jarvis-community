@@ -34,8 +34,11 @@ const words={
   missing:['Bu numarada bir kayıt bulunamadı.','No item with this number.'],input:['Daha kısa bir komut dene.','Try a shorter command.'],
   badTitle:['Başlık 1–100 karakter olmalı.','Use a title of 1–100 characters.'],duration:['1 saniye ile 7 gün arası bir süre seç.','Choose a delay from 1 second to 7 days.'],
   unknown:['Komutu tanıyamadım. Örnekler için Komutlar’a dokun.','Unrecognized command. Select Commands for examples.'],
-  noMic:['Bu tarayıcıda ses tanıma kullanılamıyor. Yazılı komutları kullanabilirsin.','Voice recognition unavailable here. You can still use text commands.'],
-  micFail:['Ses alınamadı. Mikrofon iznini, dili ve bağlantıyı kontrol et veya komut yaz.','No voice input. Check permissions, language and connection or type a command.'],
+  check:['Mikrofon testi','Microphone test'],count:['Kaç görevim kaldı?','How many tasks are left?'],
+  practice:['Üç komutu sırayla söyle. Test sırasında görevlerine erişilmez ve hiçbir komut uygulanmaz.','Say the three phrases in order. This test never reads your tasks or runs a command.'],
+  starting:['Mikrofon açılıyor…','Starting microphone…'],nextPhrase:['Her adımda düğmeye bas ve “Şimdi konuşabilirsin” yazısını bekle.','Press the button for each step and wait for “Speak now.”'],
+  passed:['Üç komut da tanındı. Pencereyi kapatıp panele dönebilirsin.','All three commands were recognized. Close this window to return to the panel.'],
+  finished:['Test tamamlandı','Test complete'],retry:['Tekrar dene','Try again'],nextStep:['Sıradaki komutu dinle','Listen for the next command'],
   consent:['Sesli komut isteğe bağlıdır. Tarayıcın sesi tanıma hizmetine gönderebilir. Özel bilgi söyleme. Jarvis ses dosyası kaydetmez.','Voice is optional. Your browser may send audio to its recognition provider. Avoid private details. Jarvis records no audio files.'],
   listen:['Mikrofonu başlat','Start microphone'],stop:['Dinlemeyi durdur','Stop listening'],talk:['Şimdi konuşabilirsin.','Speak now.'],
   mute:['Sesli yanıt kapalı','Spoken replies off'],speak:['Sesli yanıt açık','Spoken replies on'],
@@ -227,7 +230,7 @@ function dialog(title) {
   $('dlgTitle').textContent=title;$('body').replaceChildren();
   $('dialog').showModal();return $('body');
 }
-function close(){$('dialog').close()}
+function close(){leaveCheck();$('dialog').close()}
 function help() {
   const body=dialog(t('help'));
   const id=data.tasks[0]?.id||1;
@@ -287,48 +290,116 @@ function ask(){
   });
   body.append(form);input.focus();
 }
-let micTimeout;
-function resetMic(){clearTimeout(micTimeout);active=null;$('microphone').classList.remove('listening');label($('microphone'),t('mic'));status()}
-function endVoice(){
-  const recognizer=active;resetMic();recognizer?.abort();
-  if(draft)showDraft();else home();
+const speech=globalThis.JarvisSpeech;
+let check=null;
+function resetMic(){
+  active=null;
+  $('microphone').classList.remove('listening');
+  label($('microphone'),t('mic'));
+  status();
 }
-const Recognizer=window.SpeechRecognition||window.webkitSpeechRecognition;
+function endVoice(){
+  if(!active)return;
+  active.stop();resetMic();
+  if(check)check.render('stopped');
+  else if(draft)showDraft();else home();
+}
+function micProblem(code){
+  const reason=speech.explain(code,lang);
+  if(draft){showDraft();$('info').textContent+='\n'+reason}
+  else message(t('error'),reason,false);
+}
+function capture(onStart,onResult,onError){
+  window.speechSynthesis?.cancel();
+  active=speech.session(locale(),onStart,
+    value=>{resetMic();onResult(value)},
+    code=>{resetMic();onError(code)});
+  active.start();
+}
 function listen(){
   if(active)return endVoice();
-  if(!Recognizer) {if(draft){showDraft();$('info').textContent+='\n'+t('noMic')}else error('noMic');return}
+  if(!speech.supported)return micProblem('unsupported');
   if(!consent){
     const body=dialog(t('mic')),row=node('div','actions');
     row.append(button(t('cancel'),close,'secondary'),button(t('listen'),()=>{close();consent=true;listen()},'primary'));
     body.append(node('p','',t('consent')),row);return;
   }
-  window.speechSynthesis?.cancel();
-  function fail(){
-    resetMic();
-    if(draft){showDraft();$('info').textContent+='\n'+t('micFail')}else error('micFail');
-  }
-  try {
-    const mic=new Recognizer();active=mic;mic.lang=locale();mic.interimResults=false;mic.continuous=false;
-    mic.onresult=e=>{
-      if(active!==mic)return;
-      const words=e.results?.[0]?.[0]?.transcript;
-      if(!words){fail();return}
-      resetMic();
-      if($('dialog').open)return;
-      run(words);
-    };
-    mic.onerror=mic.onend=()=>{if(active===mic)fail()};
-    $('microphone').classList.add('listening');label($('microphone'),t('stop'));status();
-    if(!draft)message(t('listening'),t('talk'),false);
-    mic.start();
-    micTimeout=setTimeout(()=>{if(active===mic){fail();mic.abort()}},18000);
-  } catch {fail()}
+  $('microphone').classList.add('listening');label($('microphone'),t('stop'));
+  $('mode').textContent=t('starting');
+  if(!draft){$('headline').textContent=t('starting');$('info').textContent=''}
+  capture(()=>{
+    status();if(!draft)message(t('listening'),t('talk'),false);
+  },value=>{if(!$('dialog').open)run(value)},micProblem);
 }
+
+// The check uses the same recognizer as the panel, but never dispatches a command.
+function voiceCheck(){
+  if(active)endVoice();
+  if(block())return;
+  const body=dialog(t('check'));
+  const steps=[
+    [t('time'),'time'], [t('list'),'list'], [t('count'),'count']
+  ];
+  const list=node('ol','check-list');
+  const rows=steps.map(([title],index)=>{
+    const row=node('li','check-row');
+    row.append(node('b','',String(index+1)),node('span','',title));
+    list.append(row);return row;
+  });
+  const result=node('div','check-result');
+  const note=node('p','check-note');
+  note.setAttribute('role','status');
+  const go=button('',toggle,'primary check-go');
+  body.append(node('p','',t('practice')),list,result,note,go,node('p','hint check-privacy',t('consent')));
+  let index=0;
+  function render(code='',starting=false){
+    const complete=index===steps.length;
+    rows.forEach((row,i)=>{
+      row.className='check-row '+(i<index?'passed':i===index?'current':'');
+      row.children[0].textContent=i<index?'✓':String(i+1);
+      row.setAttribute('aria-current',i===index?'step':'false');
+    });
+    result.textContent=locale()+' · '+index+'/'+steps.length+(code?' · '+code:'');
+    note.textContent=code?speech.explain(code,lang):complete?t('passed'):
+      starting?t('starting'):active?t('talk'):t('nextPhrase');
+    go.disabled=complete||!speech.supported;
+    go.textContent=t(complete?'finished':active?'stop':code&&speech.supported?'retry':index?'nextStep':'listen');
+    go.classList[active?'add':'remove']('recording');
+  }
+  function toggle(){
+    if(active)return endVoice();
+    if(!speech.supported||index===steps.length||!$('dialog').open)return;
+    // Starting a rehearsal never opts the user into regular voice commands.
+    render('',true);
+    capture(()=>render(),value=>{
+      if(!$('dialog').open)return;
+      const intent=C.parse(value);
+      const kind=intent.kind==='error'?window.JarvisReply?.matchId(value):intent.kind;
+      if(kind!==steps[index][1])return render('mismatch');
+      index++;
+      render();
+      if(index===steps.length)$('close').focus();
+    },code=>render(code));
+    if(active) {go.textContent=t('stop');go.classList.add('recording')}
+  }
+  check={render};
+  render(speech.supported?'':'unsupported');
+  if(speech.supported)go.focus();
+}
+function leaveCheck(){
+  if(!check)return;
+  if(active)endVoice();
+  check=null;
+}
+$('voiceCheck').onclick=voiceCheck;
+$('dialog').oncancel=leaveCheck;
+$('dialog').onclose=()=>{if(!$('dialog').open)leaveCheck()};
 $('command').onsubmit=e=>{e.preventDefault();if(active)endVoice();const s=$('text').value.trim();if(s){$('text').value='';run(s)}};
 $('tr').onclick=()=>changeLanguage('tr');$('en').onclick=()=>changeLanguage('en');
 $('addTask').onclick=$('taskQuick').onclick=()=>edit('add');
 $('addReminder').onclick=$('reminderQuick').onclick=()=>edit('remind');
-$('clock').onclick=()=>run('time');$('list').onclick=()=>run('list tasks');
+$('clock').onclick=()=>{if(active)endVoice();run('time')};
+$('list').onclick=()=>{if(active)endVoice();run('list tasks')};
 $('examples').onclick=$('help').onclick=help;$('close').onclick=close;
 $('confirm').onclick=()=>{if(active)endVoice();confirm()};$('cancel').onclick=()=>{if(active)endVoice();cancel()};
 $('ask').onclick=ask;$('microphone').onclick=listen;

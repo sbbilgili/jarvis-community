@@ -49,6 +49,7 @@
     <div id="suggestions">
       <button class="small" id="clock"><svg><use href="#i-clock"/></svg><span data-t="time"></span></button>
       <button class="small" id="list"><svg><use href="#i-tasks"/></svg><span data-t="list"></span></button>
+      <button class="small" id="voiceCheck" aria-haspopup="dialog"><svg><use href="#i-wave"/></svg><span data-t="check"></span></button>
       <button class="small" id="examples" data-t="commands"></button>
     </div>
     <form id="command"><input id="text" maxlength="300" autocomplete="off" required><button type="submit" id="send" class="primary icon"><svg><use href="#i-send"/></svg></button></form>
@@ -70,10 +71,11 @@
   </div>
 </aside>
 </main>
-<footer><span><svg><use href="#i-lock"/></svg><span id="privacy"></span></span><span>BilgiliMedia <em>·</em> v0.1.1</span></footer>
+<footer><span><svg><use href="#i-lock"/></svg><span id="privacy"></span></span><span>BilgiliMedia <em>·</em> v0.2.0</span></footer>
 </div>
 <dialog id="dialog" aria-labelledby="dlgTitle"><div class="sectionhead"><h2 id="dlgTitle"></h2><button class="icon" id="close"><svg><use href="#i-close"/></svg></button></div><div id="body"></div></dialog>
 <script src="commands.js"></script>
 <script src="extensions.js"></script>
+<script src="speech.js"></script>
 <script src="app.js"></script>
 </body></html>

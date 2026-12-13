@@ -1,0 +1,93 @@
+// Runs an isolated copy of the file-mode app in real Chrome with synthetic speech.
+// No browser profile, microphone permission, package install or API key is needed.
+import {cp, mkdtemp, readFile, rm, writeFile} from 'node:fs/promises';
+import {execFile} from 'node:child_process';
+import {promisify} from 'node:util';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+import {pathToFileURL} from 'node:url';
+
+function simulateSpeech() {
+  window.sessions = [];
+  window.SpeechRecognition = class {
+    start() { window.sessions.push(this); this.onstart(); }
+    abort() { this.onerror({error:'aborted'}); this.onend(); }
+  };
+}
+
+function exercisePanel() {
+  const el = selector => document.querySelector(selector);
+  const tap = selector => el(selector).click();
+  const say = text => {
+    const mic = window.sessions.at(-1);
+    mic.onresult({results:[[{transcript:text}]]});
+    mic.onend();
+  };
+  const assert = (condition, step) => { if (!condition) throw new Error(step); };
+  try {
+    assert(document.documentElement.scrollWidth <= innerWidth + 1, 'panel-width');
+    el('#text').value = 'Görev ekle Prova';
+    tap('#send');
+    assert(!el('#draft').hidden && !el('#tasks .row'), 'draft');
+    tap('#confirm');
+    assert(el('#tasks .row .name').textContent.includes('Prova'), 'save');
+    const key = 'jarvis.community.v1.tasks';
+    const saved = localStorage.getItem(key);
+    assert(saved && JSON.parse(saved).tasks.length === 1, 'storage');
+    tap('#voiceCheck');
+    assert(el('dialog').open && !window.sessions.length, 'opt-in');
+    assert(el('dialog').scrollWidth <= el('dialog').clientWidth + 1, 'dialog-width');
+    tap('.check-go');
+    say('Görev 1 sil');
+    assert(el('.check-result').textContent.includes('mismatch'), 'unexpected-command');
+    tap('.check-go');
+    say('Saat kaç?');
+    tap('.check-go');
+    window.sessions.at(-1).onerror({error:'network'});
+    assert(el('.check-result').textContent.includes('1/3 · network'), 'retry');
+    for (const phrase of ['Görevlerimi göster','Kaç görevim kaldı?']) {
+      tap('.check-go'); say(phrase);
+    }
+    assert(el('.check-result').textContent.includes('3/3') && el('.check-go').disabled, 'complete');
+    tap('#close');
+    tap('#en'); tap('#voiceCheck'); tap('.check-go');
+    assert(window.sessions.at(-1).lang === 'en-US', 'language');
+    tap('#close'); say('Delete task 1');
+    assert(el('#draft').hidden && localStorage.getItem(key) === saved, 'late-result');
+    tap('#microphone');
+    assert(el('dialog').open, 'independent-consent');
+    tap('#body .primary');
+    say('How many tasks are left?');
+    assert(el('#headline').textContent === '1 open task', 'return-to-panel');
+    document.body.dataset.check = 'pass';
+  } catch (error) {
+    document.body.dataset.check = 'fail';
+    document.body.dataset.step = error.message;
+  }
+}
+
+const work = await mkdtemp(join(tmpdir(), 'jarvis-check-'));
+try {
+  const dir = join(work, 'web');
+  await cp(new URL('../web/',import.meta.url), dir, {recursive:true});
+  const file = join(dir,'index.html');
+  const html = (await readFile(file,'utf8'))
+    .replace('<head>', () => '<head><script>(' + simulateSpeech.toString() + ')()</script>')
+    .replace('</body>', () => '<script>(' + exercisePanel.toString() + ')()</script></body>');
+  await writeFile(file, html);
+  for (const width of [390,1280]) {
+    const {stdout} = await promisify(execFile)(process.env.CHROME_BIN || 'google-chrome', [
+      '--headless', '--disable-background-networking', '--no-first-run', '--disable-extensions',
+      '--no-default-browser-check', '--disable-sync', '--disable-gpu',
+      '--user-data-dir=' + join(work,'profile-'+width), '--window-size='+width+',850',
+      '--dump-dom',pathToFileURL(file).href
+    ],{timeout:30000,maxBuffer:2*1024*1024});
+    if (!stdout.includes('data-check="pass"')) {
+      const step=stdout.match(/data-step="([^"]{1,120})"/)?.[1] || 'page did not complete';
+      throw new Error('Browser check at '+width+'px failed at '+step);
+    }
+    console.log('PASS Chrome, requested width '+width+'px, simulated speech');
+  }
+} finally {
+  await rm(work,{recursive:true,force:true,maxRetries:4});
+}

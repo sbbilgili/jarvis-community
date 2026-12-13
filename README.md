@@ -33,6 +33,12 @@ Yeni bir listede aşağıdaki örnekler çalışır. Listendeki görev numarası
 | 10 saniye sonra mola ver | Remind me in 10 seconds to take a break |
 | Saat kaç? | What time is it? |
 
+## Üç adımda mikrofon testi
+
+**v0.2.0** sürümünde komut kutusunun üstündeki **Mikrofon testi** düğmesini aç. Mikrofon izni isteğe bağlıdır. Tarayıcı sesi kendi hizmetine gönderebilir. Her adım için düğmeye basıp ekranda vurgulanan cümleyi söyle. Test görevlerini değiştirmez. Başarı durumunda **3/3** görünür. Sorun yaşarsan [hata kodlarına bak](VOICE-CHECK.md).
+
+Önceki Community sunucusu çalışıyorsa yalnızca o terminalde Ctrl+C kullan. Yeni klasörden başlat ve aynı adreste aynı tarayıcı profilini kullan. Dosyadan doğrudan açılan önceki listeler farklı bir konumda olabilir.
+
 ## Ses ve kayıtlar
 
 - TR veya EN seçip mikrofona bas. Açıklamayı oku, istersen izin ver. Her basış bir komut içindir. Yeniden basmak dinlemeyi durdurur. Arka planda sürekli dinleme yoktur.
@@ -83,6 +89,8 @@ Jarvis Community is a local, bilingual task assistant with a reusable, dependenc
 4. Voice input is optional, activated one command at a time. Your browser may send audio to its provider. Spoken replies require an installed local voice in the selected language. Do not use confidential data. To clear the list, open Help, choose the delete option and confirm.
 5. Optional AI uses the server-only environment variable `JARVIS_COMMUNITY_OPENAI_KEY`. See the PowerShell example above. Use a dedicated key on a trusted personal device. Do not expose this local server to other people or networks. Only a question explicitly submitted in **Ask AI** is forwarded to OpenAI. Responses cannot execute commands. API charges may apply. Live AI and audio hardware still require device testing.
 6. Run `node --test` or **TEST.cmd**. These checks use simulated speech, simulated UI elements and a mock API provider. For a parser example run `node examples/demo.cjs`.
+
+Select **Microphone test** above the command input. Click once per phrase. A 3/3 score confirms recognition of the three sample commands. The test never executes them. See the [voice guide](VOICE-CHECK.md#english) for troubleshooting.
 
 ## Lisans / License
 
