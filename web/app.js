@@ -3,6 +3,19 @@
 const C=globalThis.JarvisCommands;
 const $=id=>document.getElementById(id);
 const words={
+  backups:['Yedekle ve geri yükle','Backup and restore'],
+  currentList:['Bu cihazda','On this device'],download:['JSON yedeğini indir','Download JSON backup'],
+  plainFile:['Görevler ve hatırlatıcılar şifresiz bir dosyaya kaydedilir. Yedeği özel bir klasörde tut.','The file contains unencrypted tasks and reminders. Store it in a private folder.'],
+  keepExisting:['Yalnızca eksik kayıtlar eklenir. Aynı adlı görevlerde mevcut durum korunur. Dosyayı seçtikten sonra önizlemeyi kontrol et.','Only missing items will be added. Existing tasks keep their current status. Review the preview after choosing a file.'],
+  chooseFile:['Yedek dosyası seç','Choose backup file'],merge:['Kayıtları ekle','Add items'],
+  reading:['Yedek kontrol ediliyor…','Checking file…'],toAdd:['Eklenecek','To add'],skipped:['Atlanan','Skipped'],
+  tooLarge:['Sınır 2 MiB ve toplam 5.000 kayıttır. Liste değişmedi.','Limit of 2 MiB and 5,000 total items. List unchanged.'],
+  badBackup:['Geçerli bir Jarvis Community yedeği okunamadı. Liste değişmedi.','Could not read a valid Jarvis Community backup. List unchanged.'],
+  noAdditions:['Eklenecek yeni kayıt yok. Liste değişmedi.','No new items. List unchanged.'],
+  merged:['Kayıtlar eklendi ve doğrulandı','Items added and verified'],
+  downloadStarted:['İndirme başlatıldı. Dosyayı tarayıcının indirmeler bölümünde kontrol et.','Download requested. Check your browser downloads.'],
+  downloadFailed:['Yedek hazırlanamadı. Tarayıcıyı ve kayıtları kontrol et.','Could not prepare a backup. Check your browser and storage.'],
+  overdue:['Süresi geçmiş','Overdue'],alarmItem:['Hatırlatıcı','Reminder'],openItem:['Açık görev','Open task'],completeItem:['Tamamlandı','Completed task'],
   ready:['Komut bekliyor','Ready'], listening:['Dinliyorum','Listening'], pending:['Onay bekliyor','Review change'],
   title:['Nasıl yardımcı olayım?','How can I help?'],
   intro:['Mikrofona dokun veya aşağıya bir komut yaz.','Tap the microphone or type a command below.'],
@@ -187,25 +200,30 @@ function cancel(){
   if(!draft) return error('nothing');
   draft=null;message(t('cancelled'),t('unchanged'));
 }
+function writeVerified(state){
+  const json=JSON.stringify(state);
+  if(persistent)localStorage.setItem(localKey,json);else tabOnly=state;
+  const check=read();
+  if(JSON.stringify(check)!==json)throw Error('storage');
+  return check;
+}
 function confirm(){
   if(!draft)return error('nothing');
   const d=draft;draft=null;
   try {
     const current=read(),out=C.apply(current,d);
     if(out.kind!=='saved') {data=current;render();return error(out.code)}
-    const json=JSON.stringify(out.state);
-    if(persistent)localStorage.setItem(localKey,json);else tabOnly=out.state;
-    const check=read();
-    if(JSON.stringify(check)!==json)throw Error('storage');
-    data=check;render();message(t(persistent?'saved':'tempSaved'),d.title||t('empty'));
+    data=writeVerified(out.state);render();message(t(persistent?'saved':'tempSaved'),d.title||t('empty'));
     if(d.action==='add')$('tasks').scrollTop=$('tasks').scrollHeight;
   } catch {error('storage')}
 }
+let backupWindow=null;
 window.addEventListener('storage',ev=>{
   if(!persistent || (ev.key!==localKey && ev.key!==null))return;
   const pending=!!draft;draft=null;
   try {data=read();invalid=false;drawText();render();if(pending)error('stale');else home()}
   catch {invalid=true;drawText();error('invalid')}
+  backupWindow?.changed();
 });
 function run(value){
   const command=C.parse(value);
@@ -230,7 +248,127 @@ function dialog(title) {
   $('dlgTitle').textContent=title;$('body').replaceChildren();
   $('dialog').showModal();return $('body');
 }
-function close(){leaveCheck();$('dialog').close()}
+function leaveDialog(){
+  leaveCheck();
+  backupWindow?.dispose();backupWindow=null;
+}
+function close(){leaveDialog();$('dialog').close()}
+function backups(){
+  if(active)endVoice();
+  if(block())return;
+  window.speechSynthesis?.cancel();
+  const B=globalThis.JarvisBackup;
+  const body=dialog(t('backups')),panel=node('section','backup-panel');
+  const stats=node('div','backup-stats');
+  const download=button(t('download'),saveCopy,'primary backup-download');
+  const file=node('input','backup-file');
+  file.type='file';file.accept='.json,application/json';file.hidden=true;
+  const choose=button(t('chooseFile'),()=>{reset();file.click()},'secondary backup-choose');
+  const notice=node('p','backup-notice');notice.setAttribute('role','status');
+  const preview=node('section','backup-preview');
+  const actions=node('div','actions backup-actions');
+  const approve=button(t('merge'),merge,'primary backup-merge');
+  const cancel=button(t('cancel'),close,'secondary');
+  actions.append(cancel,approve);
+  panel.append(stats,node('p','hint',t('plainFile')),download,node('hr'),
+    node('p','',t('keepExisting')),file,choose,notice,preview,actions);
+  body.append(panel);
+  let plan=null,sequence=0;
+  function reset(note=''){
+    sequence++;plan=null;preview.replaceChildren();
+    approve.disabled=true;actions.hidden=true;notice.textContent=note;
+  }
+  function counts(tasks,reminders){
+    return tr()?tasks+' görev · '+reminders+' hatırlatıcı':
+      tasks+' task'+(tasks===1?'':'s')+' · '+reminders+' reminder'+(reminders===1?'':'s');
+  }
+  function refreshStats(){
+    stats.textContent=t('currentList')+' · '+counts(data.tasks.length,data.reminders.length);
+  }
+  function visible(){return $('dialog').open && body.contains(panel)}
+  // Closing, changing the chosen file, or editing in another tab cancels a pending read.
+  backupWindow={
+    changed(){refreshStats();reset(t('stale'))},
+    dispose(){reset();body.replaceChildren()}
+  };
+  refreshStats();reset();
+  function saveCopy(){
+    if(!visible())return;
+    reset();
+    try {
+      const now=Date.now(),raw=B.encode(read(),now);
+      const url=URL.createObjectURL(new Blob([raw],{type:'application/json'}));
+      const link=node('a');
+      link.href=url;link.download='Jarvis-Community-Yedek-'+new Date(now).toISOString().replace(/[:.]/g,'-')+'.json';
+      link.hidden=true;panel.append(link);
+      try{link.click()}finally{link.remove();setTimeout(()=>URL.revokeObjectURL(url),30000)}
+      notice.textContent=t('downloadStarted');
+    } catch(e){reset(t(e.message==='large'?'tooLarge':'downloadFailed'))}
+  }
+  file.onchange=async()=>{
+    if(!visible())return;
+    const source=file.files?.[0];file.value='';
+    reset();if(!source)return;
+    const seq=sequence;
+    notice.textContent=t('reading');
+    try {
+      const before=read();
+      const raw=await B.readFile(source);
+      if(!visible()||sequence!==seq)return;
+      if(JSON.stringify(before)!==JSON.stringify(read()))return reset(t('stale'));
+      plan=B.preview(before,raw);
+      const {tasks,reminders,skipped}=plan.counts;
+      const date=new Date(plan.createdAt).toLocaleString(locale());
+      if(!tasks && !reminders) {
+        reset(t('noAdditions')+' '+t('skipped')+' '+skipped);
+        return;
+      }
+      notice.textContent=t('toAdd')+' · '+counts(tasks,reminders);
+      preview.append(node('p','backup-meta',date+' · '+t('skipped')+' '+skipped));
+      const rows=node('ul','backup-rows');
+      rows.tabIndex=0;label(rows,t('toAdd'));
+      for(const item of plan.tasks){
+        const row=node('li','',item.title);
+        row.prepend(node('small','',t(item.done?'completeItem':'openItem')));
+        rows.append(row);
+      }
+      const now=Date.now();
+      for(const item of plan.reminders){
+        const row=node('li','',item.title);
+        const when=new Date(item.at).toLocaleString(locale());
+        row.prepend(node('small','',t(item.at<=now?'overdue':'alarmItem')+' · '+when));
+        rows.append(row);
+      }
+      preview.append(rows);
+      if(!persistent)preview.append(node('p','hint',t('volatile')));
+      actions.hidden=false;approve.disabled=false;
+      cancel.focus();
+    } catch(e){
+      if(visible() && sequence===seq)reset(t(e.message==='large'?'tooLarge':'badBackup'));
+    }
+  };
+  function merge(){
+    if(!plan || approve.disabled || !visible())return;
+    approve.disabled=true;
+    const pending=plan;plan=null;
+    let saved;
+    try {
+      const latest=read(),next=pending.apply(latest);
+      if(latest===next)return reset(t('noAdditions'));
+      saved=writeVerified(next);
+    } catch(e){reset(t(e.message==='stale'?'stale':'storage'));return}
+    // Mark already overdue imports as visible without speaking their contents.
+    const now=Date.now();
+    for(const r of saved.reminders.slice(saved.reminders.length-pending.counts.reminders)){
+      if(r.at<=now)notified.add(r.id);
+    }
+    data=saved;render();close();
+    message(t(persistent?'merged':'tempSaved'),counts(pending.counts.tasks,pending.counts.reminders),false);
+    $('answer').scrollIntoView({block:'nearest'});
+  }
+}
+$('backups').onclick=backups;
+
 function help() {
   const body=dialog(t('help'));
   const id=data.tasks[0]?.id||1;
@@ -392,8 +530,8 @@ function leaveCheck(){
   check=null;
 }
 $('voiceCheck').onclick=voiceCheck;
-$('dialog').oncancel=leaveCheck;
-$('dialog').onclose=()=>{if(!$('dialog').open)leaveCheck()};
+$('dialog').oncancel=leaveDialog;
+$('dialog').onclose=()=>{if(!$('dialog').open)leaveDialog()};
 $('command').onsubmit=e=>{e.preventDefault();if(active)endVoice();const s=$('text').value.trim();if(s){$('text').value='';run(s)}};
 $('tr').onclick=()=>changeLanguage('tr');$('en').onclick=()=>changeLanguage('en');
 $('addTask').onclick=$('taskQuick').onclick=()=>edit('add');

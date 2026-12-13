@@ -8,6 +8,9 @@ const html=read('index.html');
 class Element {
   constructor() {this.children=[];this.hidden=false;this.open=false;this.classList={add(){},remove(){}};this.value='';this.textContent='';this.dataset={};}
   append(...nodes){this.children.push(...nodes)}
+  contains(el){return this.children.includes(el)}
+  remove(){}
+  click(){this.onclick?.()}
   add(item){this.append(item)}
   replaceChildren(...nodes){this.children=nodes}
   prepend(...nodes){this.children.unshift(...nodes)}
@@ -22,7 +25,9 @@ class Element {
 function screen(storage=new Map(),voice=false){
   const elements=Object.fromEntries([...html.matchAll(/\bid="([^"]+)"/g)].map(m=>[m[1],new Element()]));
   const events={},timers=[],mics=[];
+  const downloads=[];
   const context={
+    TextDecoder,TextEncoder,Blob,URL:{createObjectURL:blob=>{downloads.push(blob);return 'blob:local'},revokeObjectURL(){}},
     location:{origin:'null'},innerHeight:900,
     localStorage:{getItem:key=>storage.get(key)??null,setItem:(key,val)=>storage.set(key,val)},
     document:{hidden:true,documentElement:{},getElementById:id=>elements[id],
@@ -39,7 +44,7 @@ function screen(storage=new Map(),voice=false){
   const type=str=>{elements.text.value=str;elements.command.onsubmit({preventDefault(){}})};
   const click=id=>elements[id].onclick();
   const state=()=>JSON.parse(storage.get(storageKey)||'null');
-  return {el:elements,click,type,state,storage,events,timers,mics};
+  return {el:elements,click,type,state,storage,events,timers,mics,downloads};
 }
 test('Written add, draft protection, cancellation, confirmation and reload',()=>{
   const ui=screen();ui.type('Görev ekle test');
@@ -251,4 +256,104 @@ test('A voice draft survives permission refusal and can still be confirmed in wr
   a.match(ui.el.info.textContent,/Taslak/);a.match(ui.el.info.textContent,/izni/);
   a.equal(ui.state(),null);ui.type('Onayla');
   a.equal(ui.state().tasks[0].title,'Taslak');
+});
+
+function backupPanel(ui) {
+  ui.click('backups');
+  const root=ui.el.body.children[0];
+  const pick=cls=>root.children.find(x=>x.className.split(' ').includes(cls));
+  const file=pick('backup-file'),actions=pick('backup-actions');
+  const select=source=>{
+    file.files=[source];
+    return file.onchange();
+  };
+  return {select,download:pick('backup-download'),cancel:actions.children[0],go:actions.children[1],
+    notice:pick('backup-notice'),preview:pick('backup-preview'),actions};
+}
+function makeBackup(){
+  const other=screen();
+  other.type('Görev ekle Prova');other.click('confirm');
+  other.type('Görev 1 tamamla');other.click('confirm');
+  other.type('5 dakika sonra Su iç');other.click('confirm');
+  backupPanel(other).download.onclick();
+  return other.downloads[0];
+}
+test('Export, preview, cancel, apply and reload preserve completion and reminder time',async()=>{
+  const blob=makeBackup(),source=JSON.parse(await blob.text());
+  a.equal(source.tasks[0].done,true);a.equal(source.reminders.length,1);
+  const ui=screen(),first=backupPanel(ui);
+  await first.select(blob);
+  a.equal(ui.state(),null);a.equal(first.go.disabled,false);
+  a.match(first.notice.textContent,/1 görev · 1 hatırlatıcı/);
+  first.cancel.onclick();first.go.onclick();
+  a.equal(ui.state(),null);a.equal(ui.el.dialog.open,false);
+  const second=backupPanel(ui);await second.select(blob);
+  second.go.onclick();second.go.onclick();
+  const after=screen(ui.storage);
+  a.equal(after.state().tasks[0].done,true);a.equal(after.state().revision,1);
+  a.equal(after.state().reminders[0].at,source.reminders[0].at);
+  const third=backupPanel(after);await third.select(blob);
+  a.equal(third.go.disabled,true);a.match(third.notice.textContent,/Atlanan 2/);
+  a.equal(after.state().revision,1);
+});
+test('Opening backups is blocked while a draft awaits explicit approval',()=>{
+  const ui=screen();ui.type('Görev ekle Toplantı');ui.click('backups');
+  a.equal(ui.el.dialog.open,false);a.equal(ui.state(),null);
+  ui.click('confirm');a.equal(ui.state().tasks[0].title,'Toplantı');
+});
+test('Files with unsupported formats invalidate previous previews',async()=>{
+  const ui=screen(),panel=backupPanel(ui);
+  await panel.select(makeBackup());a.equal(panel.go.disabled,false);
+  await panel.select(new Blob(['{}']));panel.go.onclick();
+  a.equal(panel.go.disabled,true);a.equal(panel.preview.children.length,0);
+  a.match(panel.notice.textContent,/Geçerli/);a.equal(ui.state(),null);
+});
+test('A later file selection wins if the first file finishes reading last',async()=>{
+  const ui=screen(),panel=backupPanel(ui);
+  let resolve;
+  const slow=panel.select({size:9,arrayBuffer:()=>new Promise(r=>{resolve=r})});
+  await panel.select(new Blob(['bad json']));
+  resolve(await makeBackup().arrayBuffer());await slow;
+  a.equal(panel.go.disabled,true);a.equal(panel.preview.children.length,0);
+  a.match(panel.notice.textContent,/Geçerli/);a.equal(ui.state(),null);
+});
+test('A closed dialog ignores a pending read even if another dialog is opened',async()=>{
+  const ui=screen(),panel=backupPanel(ui);
+  const wait=panel.select(makeBackup());
+  ui.click('close');ui.click('help');await wait;
+  a.equal(panel.go.disabled,true);a.equal(ui.state(),null);
+  a.equal(ui.el.dlgTitle.textContent,'Komutlar ve gizlilik');
+});
+test('Concurrent tab changes reject pending imports with and without storage events',async()=>{
+  for(const fire of [true,false]){
+    const ui=screen(),panel=backupPanel(ui);await panel.select(makeBackup());
+    const other=screen(ui.storage);
+    other.type('Görev ekle Diğer');other.click('confirm');
+    if(fire)ui.events.storage({key:storageKey});
+    panel.go.onclick();a.equal(panel.go.disabled,true);
+    a.match(panel.notice.textContent,/Liste değişti/);
+    a.equal(ui.state().tasks.length,1);a.equal(ui.state().tasks[0].title,'Diğer');
+  }
+});
+test('A quota error leaves the original list in place without reporting success',async()=>{
+  const ui=screen();ui.type('Görev ekle İlk');ui.click('confirm');
+  const old=ui.storage.get(storageKey),panel=backupPanel(ui);
+  await panel.select(makeBackup());
+  ui.storage.set=()=>{throw Error('quota')};
+  panel.go.onclick();a.equal(ui.storage.get(storageKey),old);
+  a.match(panel.notice.textContent,/doğrulanamadı/);a.equal(panel.go.disabled,true);
+});
+test('English restore keeps the existing task status and adds only a missing reminder',async()=>{
+  const ui=screen();ui.click('en');ui.type('Add task Prova');ui.click('confirm');
+  const panel=backupPanel(ui);await panel.select(makeBackup());
+  a.match(panel.notice.textContent,/0 tasks · 1 reminder/);
+  panel.go.onclick();a.equal(ui.state().tasks[0].done,false);a.equal(ui.state().reminders.length,1);
+  a.equal(ui.el.headline.textContent,'Items added and verified');
+});
+test('Overdue imports appear without speaking their contents on the next timer tick',async()=>{
+  const raw=JSON.parse(await makeBackup().text());raw.reminders[0].at=1;
+  const ui=screen(),panel=backupPanel(ui);
+  await panel.select(new Blob([JSON.stringify(raw)]));panel.go.onclick();ui.timers[0]();
+  a.equal(ui.state().reminders[0].at,1);a.match(ui.el.reminders.children[0].className,/due/);
+  a.equal(ui.el.headline.textContent,'Kayıtlar eklendi ve doğrulandı');
 });

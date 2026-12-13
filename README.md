@@ -33,9 +33,21 @@ Yeni bir listede aşağıdaki örnekler çalışır. Listendeki görev numarası
 | 10 saniye sonra mola ver | Remind me in 10 seconds to take a break |
 | Saat kaç? | What time is it? |
 
+## Yedekle ve geri yükle
+
+1. Panelin altındaki **Yedekle ve geri yükle** düğmesini aç. **JSON yedeğini indir** seçeneğiyle dosyayı özel bir klasöre kaydet. Dosya şifresizdir. GitHub'a yükleme ve hata bildirimine ekleme.
+2. Hedef tarayıcıda **Yedek dosyası seç** düğmesine bas. Dosya yalnızca tarayıcıda okunur. Görev adlarını, durumlarını, hatırlatma zamanlarını ve atlanan kayıt sayısını kontrol et.
+3. **Kayıtları ekle** ile onayla veya **İptal** ile vazgeç. Onaydan sonra normal kayıt modunda F5 ile kontrol et. Oturumluk modda tarayıcı kapanınca veriler kaybolur.
+
+Geri yükleme yalnızca eksik kayıtları ekler. Aynı adlı görevlerde hedefteki durum korunur. Adlar karşılaştırılırken büyük harf, aksan ve boşluk farklılıkları göz ardı edilir. Başlığı ve zamanı aynı olan hatırlatıcılar yeniden eklenmez. Saatler korunur, geçmiş hatırlatıcılar listede işaretlenir. Yeni kayıtlara hedef listede yeni numaralar verilir.
+
+Yedek sadece Community görevlerini ve hatırlatıcılarını içerir. Ses, dil ayarları, API anahtarı ve onaylanmamış taslaklar dosyaya eklenmez. Yalnızca kendi oluşturduğun Community yedeklerini seç. Dosya sınırı 2 MiB, birleştirilmiş liste sınırı 5.000 kayıttır.
+
+**Silmeden dene.** Bir örnek görev ekle, yedek indir ve aynı dosyayı hemen seç. Yeni kayıt olmadığını görmelisin. Geri yüklemeyi baştan sona denemek için aynı paneli boş bir tarayıcı profilinde aç.
+
 ## Üç adımda mikrofon testi
 
-**v0.2.0** sürümünde komut kutusunun üstündeki **Mikrofon testi** düğmesini aç. Mikrofon izni isteğe bağlıdır. Tarayıcı sesi kendi hizmetine gönderebilir. Her adım için düğmeye basıp ekranda vurgulanan cümleyi söyle. Test görevlerini değiştirmez. Başarı durumunda **3/3** görünür. Sorun yaşarsan [hata kodlarına bak](VOICE-CHECK.md).
+**v0.3.0** sürümünde komut kutusunun üstündeki **Mikrofon testi** düğmesini aç. Mikrofon izni isteğe bağlıdır. Tarayıcı sesi kendi hizmetine gönderebilir. Her adım için düğmeye basıp ekranda vurgulanan cümleyi söyle. Test görevlerini değiştirmez. Başarı durumunda **3/3** görünür. Sorun yaşarsan [hata kodlarına bak](VOICE-CHECK.md).
 
 Önceki Community sunucusu çalışıyorsa yalnızca o terminalde Ctrl+C kullan. Yeni klasörden başlat ve aynı adreste aynı tarayıcı profilini kullan. Dosyadan doğrudan açılan önceki listeler farklı bir konumda olabilir.
 
@@ -91,6 +103,12 @@ Jarvis Community is a local, bilingual task assistant with a reusable, dependenc
 6. Run `node --test` or **TEST.cmd**. These checks use simulated speech, simulated UI elements and a mock API provider. For a parser example run `node examples/demo.cjs`.
 
 Select **Microphone test** above the command input. Click once per phrase. A 3/3 score confirms recognition of the three sample commands. The test never executes them. See the [voice guide](VOICE-CHECK.md#english) for troubleshooting.
+
+### Backup and restore
+
+At the bottom of the panel, select **Backup and restore → Download JSON backup**. The unencrypted file contains task titles, completion flags and reminders with their original timestamps. Keep it private. Never attach a real backup to an issue.
+
+Use **Choose backup file**, review the additions and skipped count and press **Add items** to confirm. The browser reads the file locally. Existing tasks keep their status when their normalized titles match. Matching reminders keep their original time. Imported items get new local IDs. Importing the same file again adds nothing. Limits are 2 MiB and 5,000 combined entries. In session-only mode, closing the tab loses the imported items.
 
 ## Lisans / License
 

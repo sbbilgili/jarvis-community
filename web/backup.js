@@ -1,0 +1,98 @@
+/* A local, versioned data format. Nothing here can issue or execute a command. */
+(function (root, build) {
+  if (typeof module === 'object' && module.exports) module.exports = build(require('./commands.js'));
+  else root.JarvisBackup = build(root.JarvisCommands);
+})(globalThis, C => {
+  'use strict';
+  const format='jarvis-community-backup', version=1;
+  const maxBytes=2*1024*1024, maxItems=5000;
+  function assert(ok,reason='invalid') { if(!ok)throw Error(reason); }
+  function shape(obj,keys) {
+    return obj!==null && typeof obj==='object' && !Array.isArray(obj) &&
+      Object.keys(obj).length===keys.length && keys.every(k=>Object.hasOwn(obj,k));
+  }
+  function size(text) {
+    assert(typeof text==='string');
+    assert(text.length<=maxBytes && new TextEncoder().encode(text).length<=maxBytes,'large');
+  }
+  function encode(state,now=Date.now()) {
+    assert(C.valid(state));
+    assert(state.tasks.length+state.reminders.length<=maxItems,'large');
+    const text=JSON.stringify({
+      format,version,createdAt:new Date(now).toISOString(),
+      tasks:state.tasks.map(({title,done})=>({title,done})),
+      reminders:state.reminders.map(({title,at})=>({title,at}))
+    },null,2);
+    size(text);
+    return text;
+  }
+  async function readFile(file) {
+    assert(file && file.size>0);
+    assert(file.size<=maxBytes,'large');
+    try {
+      const buffer=await file.arrayBuffer();
+      return new TextDecoder('utf-8',{fatal:true}).decode(buffer);
+    } catch { throw Error('invalid'); }
+  }
+  function decode(text) {
+    size(text);
+    let obj;
+    try {obj=JSON.parse(text)} catch {throw Error('invalid')}
+    assert(shape(obj,['format','version','createdAt','tasks','reminders']));
+    assert(obj.format===format && obj.version===version);
+    assert(typeof obj.createdAt==='string' && Number.isFinite(Date.parse(obj.createdAt)) &&
+      new Date(obj.createdAt).toISOString()===obj.createdAt);
+    assert(Array.isArray(obj.tasks) && Array.isArray(obj.reminders));
+    assert(obj.tasks.length+obj.reminders.length<=maxItems,'large');
+    assert(obj.tasks.every(x=>shape(x,['title','done'])) &&
+      obj.reminders.every(x=>shape(x,['title','at'])));
+    // Share all title, type and timestamp constraints with the main application.
+    const temp=C.initial();
+    temp.tasks=obj.tasks.map(t=>({...t,id:temp.nextId++}));
+    temp.reminders=obj.reminders.map(r=>({...r,id:temp.nextId++}));
+    assert(C.valid(temp));
+    return obj;
+  }
+  function preview(current,text) {
+    assert(C.valid(current));
+    const base=JSON.stringify(current), src=decode(text);
+    const titles=new Set(current.tasks.map(t=>C.titleKey(t.title)));
+    const tasks=src.tasks.filter(t=>{
+      const key=C.titleKey(t.title);
+      if(titles.has(key))return false;
+      titles.add(key);
+      return true;
+    });
+    // Match occurrences one-to-one. Two alarms scheduled for exactly the same time
+    // in the original list survive a round trip, even after repeated imports.
+    const alarmKey=r=>JSON.stringify([r.at,r.title]);
+    const existing=new Map();
+    for(const r of current.reminders){
+      const k=alarmKey(r);
+      existing.set(k,(existing.get(k)||0)+1);
+    }
+    const reminders=src.reminders.filter(r=>{
+      const k=alarmKey(r),left=existing.get(k)||0;
+      if(!left)return true;
+      existing.set(k,left-1);
+      return false;
+    });
+    const total=tasks.length+reminders.length;
+    assert(current.tasks.length+current.reminders.length+total<=maxItems,'large');
+    const next={...current,revision:current.revision+(total?1:0)};
+    next.tasks=current.tasks.concat(tasks.map(t=>({...t,id:next.nextId++})));
+    next.reminders=current.reminders.concat(reminders.map(r=>({...r,id:next.nextId++})));
+    assert(C.valid(next));
+    const counts={tasks:tasks.length,reminders:reminders.length,
+      skipped:src.tasks.length+src.reminders.length-total};
+    return {
+      counts,createdAt:src.createdAt,
+      tasks:tasks.map(t=>({...t})),reminders:reminders.map(r=>({...r})),
+      apply(latest) {
+        assert(C.valid(latest) && JSON.stringify(latest)===base,'stale');
+        return total?next:latest;
+      }
+    };
+  }
+  return Object.freeze({encode,readFile,preview,maxBytes});
+});

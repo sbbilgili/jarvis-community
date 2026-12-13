@@ -86,3 +86,21 @@ dialog::backdrop{background:#01050bd9;backdrop-filter:blur(5px)}
 .check-go:disabled{color:var(--a);opacity:1;background:#173237}
 #body .check-privacy{margin-bottom:0;line-height:1.5}
 @media(max-width:480px){dialog{padding:18px}#suggestions{display:grid;grid-template-columns:1fr 1fr}.check-row{padding:9px 11px}}
+
+/* Local backup and import */
+#backups{flex-shrink:0;color:var(--a);border-color:#326459}
+#backups svg{color:inherit}
+.backup-panel{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+#body .backup-panel p{margin:0}
+.backup-panel hr{width:100%;height:1px;border:0;background:var(--line);margin:6px 0}
+.backup-panel>button{padding:11px 15px;font-size:14px}
+.backup-stats{font-size:15px;font-weight:600}
+#body .backup-notice{color:var(--a);font-size:14px}
+.backup-notice:empty,.backup-preview:empty{display:none}
+.backup-meta{font-size:13px}
+.backup-rows{list-style:none;margin:12px 0 0;padding:0 14px;max-height:min(27vh,220px);overflow:auto;border:1px solid var(--line);background:#0a131e;border-radius:13px}
+.backup-rows li{font-size:14px;overflow-wrap:anywhere;padding:10px 0;border-bottom:1px solid var(--line)}
+.backup-rows li:last-child{border:0}
+.backup-rows small{display:block;color:var(--dim);font-size:12px;margin-bottom:2px}
+.backup-actions{margin-top:0;flex-wrap:wrap}
+@media(max-width:760px){#backups{order:-1;width:100%;padding:11px;font-size:14px}#backups svg{display:block}}

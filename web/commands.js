@@ -118,5 +118,5 @@
     }
     return valid(next)?{kind:'saved',state:next}:failure('invalid');
   }
-  return Object.freeze({parse,initial,valid,preview,apply});
+  return Object.freeze({parse,initial,valid,preview,apply,titleKey:norm});
 });

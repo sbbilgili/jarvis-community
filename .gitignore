@@ -17,6 +17,7 @@
 node_modules/
 data/
 backups/
+Jarvis-Community-Yedek-*.json
 coverage/
 .DS_Store
 Thumbs.db

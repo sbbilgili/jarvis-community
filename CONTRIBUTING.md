@@ -29,3 +29,9 @@ Run `node --test` before testing real audio. Report issues with browser version,
 Ana dala gönderilen değişiklikler ve katkı istekleri Windows ve Linux üzerinde sınanır. Yerelde **TEST.cmd** veya `node --test` kullan. Chrome denemesini ayrıca çalıştırmak için `node checks/browser.mjs` komutunu kullan. Chrome komut satırından bulunamıyorsa `CHROME_BIN` değişkenine çalıştırılabilir dosyanın yolunu ver. Sesli komutlar benzetimle denenir. Gerçek cihaz için [mikrofon testi](VOICE-CHECK.md) gerekir.
 
 Run `node --test` and `node examples/demo.cjs --confirm`. The example runs in memory. The Linux job also runs `node checks/browser.mjs` in a temporary Chrome profile. Set `CHROME_BIN` to your Chrome executable when needed. The browser check simulates speech and uses a temporary copy of the panel. It needs no credentials.
+
+### Yedekleme denemesi / Backup checks
+
+- İki boş tarayıcı profiliyle dene. Bir görev ve bir hatırlatıcı ekle. Aynı dosyayı ikinci kez seçince yeni kayıt oluşmadığını kontrol et.
+- Gerçek yedek dosyalarını depoya veya hata bildirimlerine ekleme. Testlerde yalnızca yapay kayıt kullan.
+- Test export and restore using two temporary browser profiles. Check cancellation, conflicts and a repeated import. Keep personal files out of commits and issue reports.

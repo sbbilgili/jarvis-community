@@ -71,10 +71,16 @@
   </div>
 </aside>
 </main>
-<footer><span><svg><use href="#i-lock"/></svg><span id="privacy"></span></span><span>BilgiliMedia <em>·</em> v0.2.0</span></footer>
+<footer><span><svg><use href="#i-lock"/></svg><span id="privacy"></span></span>
+  <button id="backups" class="small" aria-haspopup="dialog">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 15v4a1 1 0 001 1h14a1 1 0 001-1v-4M12 3v12m-5-5 5 5 5-5"/></svg>
+    <span data-t="backups"></span>
+  </button>
+  <span>BilgiliMedia <em>·</em> v0.3.0</span></footer>
 </div>
 <dialog id="dialog" aria-labelledby="dlgTitle"><div class="sectionhead"><h2 id="dlgTitle"></h2><button class="icon" id="close"><svg><use href="#i-close"/></svg></button></div><div id="body"></div></dialog>
 <script src="commands.js"></script>
+<script src="backup.js"></script>
 <script src="extensions.js"></script>
 <script src="speech.js"></script>
 <script src="app.js"></script>

@@ -1,5 +1,11 @@
 # Sürüm notları / Changelog
 
+## 0.3.0
+
+- Görevleri ve hatırlatıcıları JSON dosyasına yedekleme eklendi. Önizleme, mevcut listedeki kayıtları korur ve eksik kayıtları gösterir.
+- Onaydan önce liste değişirse dosyayı yeniden seçmek gerekir. Bozuk veya desteklenmeyen dosyalar uygulanmaz.
+- Added a local backup format, explicit merge preview, duplicate protection and checks for interrupted or stale imports. Existing browser storage and the server port are unchanged.
+
 ## 0.2.0
 
 - TR ve EN dillerinde üç adımlı mikrofon testi eklendi. Gerçek komutları çalıştırmadan tanımayı ve yeniden başlatmayı denetler.
