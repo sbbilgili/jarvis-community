@@ -27,9 +27,14 @@ Run `node --test` before testing real audio. Report issues with browser version,
 
 ## Otomatik kontroller / Automated checks
 
-Ana dala gönderilen değişiklikler ve katkı istekleri Windows ve Linux üzerinde sınanır. Yerelde **TEST.cmd** veya `node --test` kullan. Chrome denemesini ayrıca çalıştırmak için `node checks/browser.mjs` komutunu kullan. Chrome komut satırından bulunamıyorsa `CHROME_BIN` değişkenine çalıştırılabilir dosyanın yolunu ver. Sesli komutlar benzetimle denenir. Gerçek cihaz için [mikrofon testi](VOICE-CHECK.md) gerekir.
+Ana dala gönderilen değişiklikler ve katkı istekleri Windows ve Linux üzerinde sınanır. Yerelde **TEST.cmd** veya `node --test` kullan. Tarayıcı testi için Chrome ve aşağıdaki test paketi gerekir. Chrome standart konumunda bulunamıyorsa `CHROME_BIN` değişkenine çalıştırılabilir dosyanın yolunu ver. Sesli komutlar benzetimle denenir. Gerçek cihaz için [mikrofon testi](VOICE-CHECK.md) gerekir.
 
-Run `node --test`, `node checks/extension.cjs` and `node examples/demo.cjs --confirm`. The example runs in memory. The Linux job also runs `node checks/browser.mjs` in a temporary Chrome profile. Set `CHROME_BIN` to your Chrome executable when needed. The browser check simulates speech and uses a temporary copy of the panel. It needs no credentials.
+Run `node --test`, `node checks/extension.cjs` and `node examples/demo.cjs --confirm`. The example runs in memory. The Linux job also runs `node checks/browser.mjs` in a temporary Chrome profile. Set `CHROME_BIN` to your Chrome executable when needed. The browser check simulates speech and uses a temporary copy of the panel. It needs no credentials. Run the following in the repository root for this optional test only.
+
+```sh
+npm install --no-save --package-lock=false --ignore-scripts --no-audit --no-fund playwright-core@1.56.1
+node checks/browser.mjs
+```
 
 ### Yedekleme denemesi / Backup checks
 

@@ -33,6 +33,9 @@ jobs:
       - run: node examples/demo.cjs --confirm
       - run: node checks/extension.cjs
       - run: node checks/build-pilot.mjs
+      - name: Install test driver for system Chrome
+        if: runner.os == 'Linux'
+        run: npm install --no-save --package-lock=false --ignore-scripts --no-audit --no-fund playwright-core@1.56.1
       - name: Check panel and isolated demos in Chrome with simulated speech
         if: runner.os == 'Linux'
         run: node checks/browser.mjs
