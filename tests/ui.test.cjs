@@ -960,6 +960,9 @@ test('Viewer can list tasks and query saved packs, never write through forms or 
   await savePack(edit,workload);
   const before=[...db];
   const ui=screen(db,false,profileTab('work:viewer'));
+  for(const [id,title] of [['tasks','taskTitle'],['reminders','reminderTitle']]){
+    a.equal(ui.el[id].tabIndex,0);a.equal(ui.el[id]['aria-labelledby'],title);
+  }
   ui.type('İş yüküm');a.equal(ui.el.headline.textContent,'1 açık görev');
   ui.type('Görevlerimi göster');a.match(ui.el.info.textContent,/Sunum/);
   for(const text of ['Görev ekle Sahte','Görev 1 sil','Görev 1 tamamla','Görev 1 adını Plan olarak değiştir','5 dakika sonra Kahve','Onayla']){

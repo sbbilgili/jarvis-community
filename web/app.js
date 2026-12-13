@@ -163,7 +163,15 @@ function drawProfile(){
   label($('profiles'),[t('profiles'),$('profileName').textContent,$('profileMode').textContent].join(' · '));
   $('profileNote').textContent=t(session.problem?'profileProblem':view?'viewerNotice':'localProfile');
   for(const id of ['addTask','taskQuick','addReminder','reminderQuick','confirm','backups','extensions'])$(id).disabled=view;
-  if(view)$('ask').disabled=true;
+  if(view){
+    $('ask').disabled=true;
+    // In read-only mode every row control is disabled. Keep the lists keyboard-scrollable.
+    for(const [id,title] of [['tasks','taskTitle'],['reminders','reminderTitle']]){
+      $(id).tabIndex=0;
+      $(id).setAttribute('role','region');
+      $(id).setAttribute('aria-labelledby',title);
+    }
+  }
 }
 function drawText(){
   document.documentElement.lang=lang;

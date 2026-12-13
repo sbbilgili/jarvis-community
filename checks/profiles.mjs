@@ -77,6 +77,11 @@ export async function checkProfiles(browser,origin,pack){
       assert.match(await page.textContent('#info'),/Salt okunur|Read-only/);
       await send(text('Görev özeti','Task summary'));
       assert.equal(await page.textContent('#headline'),text('0 / 1 tamamlandı','0 of 1 complete'));
+      await page.focus('#send');
+      for(const expected of ['tasks','reminders']){
+        await page.keyboard.press('Tab');
+        assert.equal(await page.evaluate(()=>document.activeElement.id),expected);
+      }
       await audit(page,'viewer '+width);assert.equal(await saved(),both);
       await change('personal','viewer');
       assert.match(await page.textContent('#tasks'),/Sunum/);
