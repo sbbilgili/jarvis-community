@@ -69,7 +69,7 @@
   }
   function remove(state,id){
     const draft=C.preview(state,{kind:'remove',id});
-    if(draft.kind!=='draft')throw Error('stale');
+    if(draft.kind!=='draft')throw Error(draft.code==='linked'?'linked':'stale');
     const base=JSON.stringify(state);
     return Object.freeze({apply(latest){
       if(JSON.stringify(latest)!==base)throw Error('stale');

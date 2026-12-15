@@ -138,6 +138,34 @@
       (w.project===''||(validTitle(w.project)&&w.project.length<=60&&w.project.trim()===w.project&&!!norm(w.project))) &&
       (w.due===''||validDate(w.due)) && typeof w.started==='boolean';
   }
+  // Each Work task can point at one other task in this list. Verify long chains
+  // without recursion and visit each edge only once, even with a shared suffix.
+  const noteLimit=500;
+  function validNotes(tasks,notes){
+    if(!Array.isArray(notes)||!notes.length||notes.length>tasks.length)return false;
+    const ids=new Set(tasks.map(t=>t.id)),edges=new Map();
+    for(const row of notes){
+      if(!row||typeof row!=='object'||Array.isArray(row)||Object.keys(row).length!==4||
+        !['id','text','priority','requires'].every(k=>Object.hasOwn(row,k)))return false;
+      const {id,text,priority,requires}=row;
+      if(!ids.has(id)||edges.has(id)||(requires!==null&&!ids.has(requires))||
+        !['normal','low','high'].includes(priority)||typeof text!=='string'||
+        text.length>noteLimit||text!==text.trim()||/[\u0000-\u0009\u000b-\u001f\u007f-\u009f\u202a-\u202e\u2066-\u2069\ud800-\udfff]/u.test(text)||
+        (!text&&priority==='normal'&&requires===null))return false;
+      edges.set(id,requires);
+    }
+    const seen=new Set();
+    for(const id of edges.keys()){
+      const path=new Set();
+      for(let node=id;edges.has(node)&&!seen.has(node);node=edges.get(node)){
+        if(path.has(node))return false;
+        path.add(node);
+      }
+      for(const node of path)seen.add(node);
+    }
+    return true;
+  }
+  const linked=(state,id)=>!!state.workNotes?.some(n=>n.id===id||n.requires===id);
   function valid(state) {
     if(!state || !idOk(state.nextId) || !Number.isSafeInteger(state.revision) || state.revision<0 ||
       !Array.isArray(state.tasks) || !Array.isArray(state.reminders)) return false;
@@ -145,7 +173,8 @@
     return items.every(t=>t && idOk(t.id) && t.id<state.nextId && validTitle(t.title)) &&
       new Set(items.map(t=>t.id)).size===items.length &&
       state.tasks.every(t=>typeof t.done==='boolean' && (!Object.hasOwn(t,'work')||validWork(t.work))) &&
-      state.reminders.every(r=>idOk(r.at) && r.at<8640000000000000);
+      state.reminders.every(r=>idOk(r.at) && r.at<8640000000000000) &&
+      (!Object.hasOwn(state,'workNotes')||validNotes(state.tasks,state.workNotes));
   }
   // Two-phase changes. A preview never writes to the caller's state.
   function preview(state,cmd) {
@@ -169,6 +198,7 @@
     if (!['rename','done','reopen','remove'].includes(kind)) return failure('unknown');
     const task=state.tasks.find(t=>t.id===id);
     if (!task) return failure('missing');
+    if (kind==='remove' && linked(state,id)) return failure('linked');
     if (kind==='rename' && title===task.title) return failure('same');
     if ((kind==='done' && task.done) || (kind==='reopen' && !task.done)) return failure('same');
     return {...draft,id,title:kind==='rename'?title:task.title,before:task.title};
@@ -186,9 +216,9 @@
       case 'remove': next.tasks=state.tasks.filter(t=>t.id!==id);break;
       case 'rename': next.tasks=state.tasks.map(t=>t.id===id?{...t,title}:t);break;
       case 'done': case 'reopen': next.tasks=state.tasks.map(t=>t.id===id?{...t,done:action==='done'}:t);break;
-      case 'clear': next.tasks=[]; next.reminders=[];break;
+      case 'clear': next.tasks=[]; next.reminders=[]; delete next.workNotes;break;
     }
     return valid(next)?{kind:'saved',state:next}:failure('invalid');
   }
-  return Object.freeze({parse,resolveSpeech,initial,valid,validDate,validWork,preview,apply,titleKey:norm,commandKey});
+  return Object.freeze({parse,resolveSpeech,initial,valid,validDate,validWork,validNotes,linked,noteLimit,preview,apply,titleKey:norm,commandKey});
 });

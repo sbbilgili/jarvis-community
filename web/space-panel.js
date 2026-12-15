@@ -51,8 +51,8 @@ globalThis.JarvisSpacePanel=function({host,session,lang,close,visible,saved,tria
         'Name in use. Choose another name. A backup cannot be imported into a different workspace with the same name.'),
       exists:t('Bu alanın yerel kayıtları zaten var. İlgili alanı açıp Yedekle ve geri yükle bölümünü kullan.',
         'Local records already exist. Open the matching workspace and use Backup and restore.'),
-      file:t('Geçerli bir v4 alan yedeği seç. Dosya sınırı 2 MiB.',
-        'Choose a valid v4 workspace backup up to 2 MiB.'),
+      file:t('Geçerli bir v4 veya v5 alan yedeği seç. Dosya sınırı 2 MiB.',
+        'Choose a valid v4 or v5 workspace backup up to 2 MiB.'),
       stale:t('Seçim değişti. Sayfayı yenile ve tekrar dene.','Selection changed. Reload and try again.')
     };
     note.textContent=Object.hasOwn(messages,e.message)?messages[e.message]:
@@ -72,6 +72,7 @@ globalThis.JarvisSpacePanel=function({host,session,lang,close,visible,saved,tria
     const expected=plan;
     review.replaceChildren(element('strong',createdAt?t('Alanı geri yükle','Recover workspace'):t('Yeni alan','New workspace')),
       element('h3',info.name),element('span',info.id.slice(0,8)+' · '+plan.tasks+t(' görev · ',' tasks · ')+plan.reminders+t(' hatırlatıcı',' reminders')));
+    if(state?.workNotes)review.append(element('p',state.workNotes.length+t(' görev notu · Şifresiz',' task notes · Unencrypted')));
     if(createdAt)review.append(element('p',new Date(createdAt).toLocaleString(t('tr-TR','en-US'))));
     review.append(element('p',t('Diğer alanlar korunur. İsteğe bağlı modüller kapalı başlar.',
       'Other workspaces stay unchanged. Optional modules start off.')));

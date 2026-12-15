@@ -1,5 +1,12 @@
 # Sürüm notları / Changelog
 
+## 0.25.0
+
+- İş paneline [Görev notları](web/work-demo.html#notes) eklendi. Not ara, önceliğe göre filtrele ve bir önceki görevi seç. Önizleme ve onay gerekir. Döngüler ve bağlı görevleri kaldıracak işlemler engellenir.
+- Notlar şifresizdir. Görev geçmişinde ve CSV’de tutulmaz. Notlu İş alanları v5 olarak yedeklenir. Geri yüklerken v0.25.0 veya üzerini kullan. Eski sürümü ayrı tarayıcı profilinde dene.
+- Added [Work task notes](web/work-demo.html#en-notes), priority filters and advisory predecessor links. Read-only users can inspect them. Protected endpoints are excluded from deletion and creation undo.
+- Work backup v5 remaps task references, checks workspace identity and stops on conflicts. Existing v1–v4 formats remain available for unannotated lists. Added core and browser checks for cancellation, stale tabs, quota, links and offline use.
+
 ## 0.24.0
 
 - İş paneline [Planları yönet](web/work-demo.html#batch) eklendi. Birlikte oluşturduğun görevlerden tarih seç, korunacak kayıtları incele ve geri almayı onayla. Hatırlatıcıları kaldırmak ayrı bir seçim gerektirir.

@@ -72,7 +72,7 @@
     return groupsFor(state,receipt).map(({first,entries})=>{
       const rows=entries.map(({after,revision,at,undone})=>{
         const {id,title,work}=after,task=tasks.get(id);
-        let eligible=!undone&&same(task,after);
+        let eligible=!undone&&same(task,after)&&!C.linked(state,id);
         if(eligible&&revision!==undefined){
           try{H.check(state,revision)}catch{eligible=false}
         }

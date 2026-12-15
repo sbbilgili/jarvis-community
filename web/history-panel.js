@@ -93,7 +93,7 @@ globalThis.JarvisHistoryPanel=function(options){
         undo.setAttribute('aria-label',label+' · #'+id);
         box.append(undo);
       }catch(e){
-        box.append(element('p',e.message==='duplicate'?t('Aynı adlı başka bir görev var. Önce bu çakışmayı çöz.',
+        box.append(element('p',e.message==='linked'?labels.linked:e.message==='duplicate'?t('Aynı adlı başka bir görev var. Önce bu çakışmayı çöz.',
           'Another task has that name. Resolve the conflict first.'):t('Güncel görev bu kayıtla eşleşmiyor.','The current task no longer matches this entry.'),'warning'));
       }
     }

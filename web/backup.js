@@ -19,10 +19,18 @@
     assert(profile==='personal'||profile==='work','profile');
     assert(C.valid(state));
     const detailed=state.tasks.some(t=>Object.hasOwn(t,'work'));
-    assert(!detailed||profile==='work','profile');
+    assert((!detailed&&!state.workNotes)||profile==='work','profile');
     assert(space===null||profile==='work'&&Spaces.valid(space),'workspace');
     const header=space?{version:4,profile,space}:profile==='work'?{version:detailed?3:2,profile}:{version:1};
     assert(state.tasks.length+state.reminders.length<=maxItems,'large');
+    if(state.workNotes){
+      const ids=new Map(state.tasks.map((task,i)=>[task.id,i+1]));
+      assert(new Set(state.tasks.map(t=>C.titleKey(t.title))).size===state.tasks.length);
+      // One-based positions in the exported task list, never live storage IDs.
+      header.version=5;
+      header.space=space;
+      header.notes=remap(state.workNotes,ids);
+    }
     const text=JSON.stringify({
       format,...header,createdAt:new Date(now).toISOString(),
       tasks:state.tasks.map(({title,done,work})=>({title,done,work})),
@@ -30,6 +38,11 @@
     },null,2);
     size(text);
     return text;
+  }
+  function remap(rows,ids){
+    return rows.map(({id,text,priority,requires})=>({
+      id:ids.get(id),text,priority,requires:requires===null?null:ids.get(requires)
+    }));
   }
   async function readFile(file) {
     assert(file && file.size>0);
@@ -44,9 +57,11 @@
     let obj;
     try {obj=JSON.parse(text)} catch {throw Error('invalid')}
     const fields=['format','version','createdAt','tasks','reminders'];
-    const scoped=obj?.version===4;
-    const work=obj?.version===2||obj?.version===3||scoped;
-    if(scoped)fields.push('space');
+    const annotated=obj?.version===5;
+    const scoped=obj?.version===4||(annotated&&obj.space!==null);
+    const work=obj?.version===2||obj?.version===3||scoped||annotated;
+    if(scoped||annotated)fields.push('space');
+    if(annotated)fields.push('notes');
     if(work)fields.push('profile');
     assert(shape(obj,fields)&&obj.format===format);
     assert(work?obj.profile==='work':obj.version===1);
@@ -60,19 +75,56 @@
     assert(Array.isArray(obj.tasks) && Array.isArray(obj.reminders));
     assert(obj.tasks.length+obj.reminders.length<=maxItems,'large');
     assert(obj.tasks.every(x=>shape(x,['title','done'])||
-      ((obj.version===3||scoped) && shape(x,['title','done','work']))) &&
+      ((obj.version===3||scoped||annotated) && shape(x,['title','done','work']))) &&
       obj.reminders.every(x=>shape(x,['title','at'])));
     // Share all title, type and timestamp constraints with the main application.
     const temp=C.initial();
     temp.tasks=obj.tasks.map(t=>({...t,id:temp.nextId++}));
     temp.reminders=obj.reminders.map(r=>({...r,id:temp.nextId++}));
+    if(annotated)temp.workNotes=obj.notes;
     assert(C.valid(temp));
-    if(scoped)assert(new Set(temp.tasks.map(t=>C.titleKey(t.title))).size===temp.tasks.length);
+    if(scoped||annotated)assert(new Set(temp.tasks.map(t=>C.titleKey(t.title))).size===temp.tasks.length);
     return {obj,state:temp};
   }
   function recover(text) {
     const {obj,state}=decode(text,'work',null,true);
     return {space:obj.space,state,createdAt:obj.createdAt};
+  }
+  // Never attach imported notes or links to existing tasks by title. An exact
+  // replay is harmless. A partially matching relationship cancels the import.
+  function mergeNotes(current,src,next){
+    const byTitle=new Map(next.tasks.map(t=>[C.titleKey(t.title),t]));
+    const ids=new Map(),added=new Set(),used=new Set();
+    assert(byTitle.size===next.tasks.length,'collision');
+    src.tasks.forEach((task,i)=>{
+      const target=byTitle.get(C.titleKey(task.title));
+      ids.set(i+1,target.id);
+      if(target.id>=current.nextId)added.add(target.id);
+    });
+    const existing=new Map(current.workNotes?.map(n=>[n.id,n]));
+    const fresh=[];
+    for(const row of remap(src.notes,ids)){
+      const {id,text,priority,requires}=row;
+      used.add(id);
+      if(requires!==null){
+        used.add(requires);
+        assert(added.has(id)===added.has(requires),'collision');
+      }
+      if(added.has(id))fresh.push(row);
+      else{
+        const local=existing.get(id);
+        assert(local&&local.text===text&&local.priority===priority&&local.requires===requires,'collision');
+      }
+    }
+    src.tasks.forEach((task,i)=>{
+      const target=byTitle.get(C.titleKey(task.title));
+      if(!used.has(target.id)||added.has(target.id))return;
+      assert(task.title===target.title&&task.done===target.done&&
+        task.work?.due===target.work?.due&&task.work?.started===target.work?.started&&
+        task.work?.project===target.work?.project,'collision');
+    });
+    if(fresh.length)next.workNotes=(current.workNotes||[]).concat(fresh);
+    return fresh.length;
   }
   function preview(current,text,profile='personal',space=null) {
     assert(C.valid(current));
@@ -103,9 +155,12 @@
     const next={...current,revision:current.revision+(total?1:0)};
     next.tasks=current.tasks.concat(tasks.map(t=>({...t,id:next.nextId++})));
     next.reminders=current.reminders.concat(reminders.map(r=>({...r,id:next.nextId++})));
+    const imported=src.version===5?mergeNotes(current,src,next):0;
     assert(C.valid(next));
+    if(next.workNotes)encode(next,Date.now(),profile,space);
     const counts={tasks:tasks.length,reminders:reminders.length,
       skipped:src.tasks.length+src.reminders.length-total};
+    if(src.version===5)counts.notes=imported;
     return {
       counts,createdAt:src.createdAt,
       tasks:tasks.map(t=>t.work?{...t,work:{...t.work}}:{...t}),reminders:reminders.map(r=>({...r})),
