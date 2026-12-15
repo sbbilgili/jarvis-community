@@ -1,5 +1,12 @@
 # Sürüm notları / Changelog
 
+## 0.22.0
+
+- İş panelinde günlük, seçili hafta günlerinde veya aylık tekrarlayan görevleri [örnek verilerle dene](web/work-demo.html#repeat). İsteğe bağlı saat seç, tarihleri ve atlanan kayıtları incele, ardından onayla.
+- Eski görevler, v3 ve v4 İş yedekleri ve çalışma alanı anahtarları korundu. Geçmiş açıksa her yeni görev ayrı geri alınabilir. Hatırlatıcılar bağımsızdır.
+- Added a [bounded recurrence planner](web/work-demo.html#en-repeat) for Work editors. One reviewed write adds independent dated tasks and optional local reminders to the selected workspace. No background service or new data format.
+- Added regression checks for calendar boundaries, clock changes, stale approval, repeated plans, history retention, backup limits, storage failure, workspace isolation and offline practice.
+
 ## 0.21.0
 
 - İş profilinde adlandırılmış yerel alanlar oluştur, alanı seç ve görevlerini ayrı tut. Eski İş kayıtları Ana alanda kaldı. [Geçici örneklerle dene](web/spaces-demo.html).

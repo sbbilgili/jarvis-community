@@ -14,6 +14,8 @@ const routes = new Map([
   ['/modules-demo.css',['modules-demo.css','text/css']],
   ['/modules-demo.html',['modules-demo.html','text/html']], ['/modules-demo.js',['modules-demo.js','text/javascript']],
   ['/calendar.js',['calendar.js','text/javascript']], ['/calendar.css',['calendar.css','text/css']],
+  ['/recurrence.js',['recurrence.js','text/javascript']], ['/repeat.css',['repeat.css','text/css']],
+  ['/repeat-panel.js',['repeat-panel.js','text/javascript']],
   ['/calendar-panel.js',['calendar-panel.js','text/javascript']],
   ['/deadline-alerts.js',['deadline-alerts.js','text/javascript']],
   ['/project-report.js',['project-report.js','text/javascript']],
