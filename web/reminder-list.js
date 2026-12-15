@@ -11,7 +11,7 @@ globalThis.JarvisReminderList=function(get){
 
   function clearGuide(){
     if(timer===null)return false;
-    clearTimeout(timer);
+    clearTimeout(timer.id);
     timer=null;
     if(shown)delete filters[shown.index].dataset.guide;
     for(const button of bar.querySelectorAll('[data-guide]'))delete button.dataset.guide;
@@ -20,27 +20,44 @@ globalThis.JarvisReminderList=function(get){
   }
   function notice(text,ms){
     hint.textContent=text;
-    const id=setTimeout(()=>{if(timer===id)clearGuide()},ms);
-    timer=id;
+    // A cancelled timer's numeric ID can be reused for a later guide.
+    const ticket={};
+    timer=ticket;
+    ticket.id=setTimeout(()=>{if(timer===ticket)clearGuide()},ms);
   }
   // A normalized, typed request can only point at one of our own controls.
-  function guide(key){
+  function guide(key,isCurrent){
+    const prefix=/^(?:vazgec(?:, *| )(?:sadece|yalnizca)|(?:cancel|never mind)(?:, *| )(?:just|only))\b */.exec(key);
+    const only=!!prefix;
+    if(only)key=key.slice(prefix[0].length);
     const tr=/^(tumu|zamani gelen|yaklasan)(?: hatirlaticilarin)? dugmesini goster$/.exec(key);
     const en=/^show (?:the )?(all|due|upcoming)(?: reminders)? button$/.exec(key);
-    if(!tr&&!en)return false;
+    if(!only&&!tr&&!en)return false;
+    const index=tr?['tumu','zamani gelen','yaklasan'].indexOf(tr[1]):['all','due','upcoming'].indexOf(en?.[1]);
+    if(only){
+      const live=shown&&isCurrent?.()&&currentTarget(shown)&&matchesView(selected);
+      if(!live||index<0||!available(index)){
+        clearGuide();
+        notice(english?'No selection. Show one available filter again.':
+          'Seçim yapılmadı. Görünen tek bir düğmeyi yeniden göster.',5000);
+        return true;
+      }
+      if(shown.only&&shown.index===index)return true;
+    }
     clearGuide();
-    const index=tr?['tumu','zamani gelen','yaklasan'].indexOf(tr[1]):['all','due','upcoming'].indexOf(en[1]);
     const button=filters[index];
     let text=english?'Reminder filter unavailable.':'Hatırlatıcı filtresi görünmüyor.';
     if(!bar.hidden&&!button.hidden&&!button.disabled&&!button.closest?.('[hidden]')&&button.isConnected!==false){
-      shown={index,label:button.textContent,start:Date.now()};
+      shown={index,label:button.textContent,start:Date.now(),only};
       button.dataset.guide='true';
       text=english?['All shows every reminder.','Due shows reminders whose time has arrived.',
         'Upcoming shows reminders scheduled for later.'][index]:
         ['Tümü bütün hatırlatıcıları gösterir.','Zamanı gelen, süresi dolan hatırlatıcıları gösterir.',
           'Yaklaşan, zamanı henüz gelmemiş hatırlatıcıları gösterir.'][index];
     }
-    if(shown)text+=english?' Type “Apply now” within 12 seconds.':' 12 saniye içinde “Şimdi uygula” yaz.';
+    if(shown?.only)text+=english?' Guide only. To select, start a new guide.':
+      ' Yalnızca gösteriliyor. Seçmek için düğmeye bas veya yeniden göster.';
+    else if(shown)text+=english?' Type “Apply now” within 12 seconds.':' 12 saniye içinde “Şimdi uygula” yaz.';
     notice(text+(english?' Esc to dismiss.':' Esc ile kapat.'),lifetime);
     return true;
   }
@@ -78,23 +95,30 @@ globalThis.JarvisReminderList=function(get){
     return filters.every((button,n)=>button.getAttribute('aria-pressed')===String(i===n))&&
       rows.every(({row},n)=>list.children[n]===row&&row.hidden===!visible(n<due));
   }
-  function currentTarget({index,label,start}){
-    const button=filters[index],id=ids[index],age=Date.now()-start;
-    if(age<0||age>=lifetime||document.hidden||bar.hidden)return false;
+  function available(index){
+    const button=filters[index],id=ids[index];
+    if(document.hidden||bar.hidden)return false;
     if(get('alarmFilters')!==bar||get('reminders')!==list||bar.children[index]!==button)return false;
     if(button.id!==id||get(id)!==button||document.querySelectorAll('#'+id).length!==1)return false;
-    if(button.dataset.guide!=='true'||bar.querySelectorAll('[data-guide]').length!==1)return false;
     const blocked='[hidden],[inert],[aria-hidden="true"]';
     if(!list.isConnected||!button.isConnected||list.closest(blocked)||button.closest(blocked))return false;
     if(button.disabled||button.getAttribute('aria-disabled')==='true')return false;
     if(!button.checkVisibility?.({visibilityProperty:true,opacityProperty:true}))return false;
-    return button.getAttribute('aria-controls')==='reminders'&&button.textContent===label&&label===caption(index);
+    return button.getAttribute('aria-controls')==='reminders'&&button.textContent===caption(index);
+  }
+  function currentTarget({index,label,start}){
+    const age=Date.now()-start;
+    return age>=0&&age<lifetime&&available(index)&&filters[index].textContent===label&&
+      filters[index].dataset.guide==='true'&&bar.querySelectorAll('[data-guide]').length===1;
   }
   // Only an explicit form submission may consume the reference, even on failure.
   // Reuse the local view change, never dispatch a click or a task confirmation.
   function applyGuide(key,allowed){
     if(!['simdi uygula','uygula','apply now','apply'].includes(key))return false;
     const target=shown;
+    // A correction is not an application request. Ignore even a late Apply
+    // without touching an unrelated pending draft or the new explanation.
+    if(target?.only)return true;
     const valid=target&&allowed()&&currentTarget(target)&&matchesView(selected);
     clearGuide();
     if(valid){

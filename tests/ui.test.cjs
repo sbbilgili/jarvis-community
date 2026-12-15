@@ -1787,3 +1787,103 @@ test('An inconsistent result restores the previous filter and scroll without rep
   a.equal(ui.el.reminders.scrollTop,49);a.equal(visibleAlarms(ui).length,2);
   a.match(ui.el.alarmGuide.textContent,/değişmedi/);a.deepEqual([...db],before);
 });
+
+const correction='Vazgeç, sadece Zamanı gelen düğmesini göster';
+const correctionEn='Cancel, just show the due reminders button';
+test('Correcting a live guide only marks Due and preserves All, focus, storage and alert delivery',()=>{
+  for(const viewer of [true,false])for(const en of [true,false]){
+    const {ui,at,db,tick}=returningPanel([firstAlarm,secondAlarm],viewer);
+    if(en)ui.click('en');
+    at(2000);tick();ui.el.text.focus();ui.el.reminders.scrollTop=12;
+    const before=[...db],rows=[...ui.el.reminders.children];
+    for(const id of ['alarmAll','alarmDue','alarmUpcoming'])ui.el[id].onclick=()=>a.fail('No clicks');
+    ui.type(en?'Show the upcoming button':guideRequest);const old=ui.timers.at(-1);
+    ui.type(en?correctionEn:correction);
+    const check=()=>{
+      a.deepEqual(marked(ui),['alarmDue']);a.deepEqual(selectedFilter(ui),['alarmAll']);
+      a.match(ui.el.alarmGuide.textContent,en?/Due.*Guide only/:/Zamanı gelen.*Yalnızca gösteriliyor/);
+      a.doesNotMatch(ui.el.alarmGuide.textContent,/Apply now|Şimdi uygula/);
+      a.equal(ui.el.info.textContent,'Alpha');a.equal(ui.focused(),'text');
+      a.deepEqual(visibleAlarms(ui),['reminder-1-dismiss','reminder-2-dismiss']);
+      rows.forEach((row,i)=>a.equal(row,ui.el.reminders.children[i]));
+      a.equal(ui.el.reminders.scrollTop,12);a.deepEqual([...db],before);a.equal(ui.mics.length,0);
+    };
+    check();old();ui.type(en?'Apply now':applyRequest);old();check();
+    dismissGuide(ui);at(2300);tick();a.equal(ui.el.info.textContent,'Beta');
+    a.deepEqual(selectedFilter(ui),['alarmAll']);a.deepEqual([...db],before);
+  }
+});
+test('Repeated corrections do not extend the same hint or give it permission to select',()=>{
+  const {ui}=returningPanel([firstAlarm,secondAlarm]);
+  ui.type(guideRequest);ui.type(correction);const due=ui.timers.at(-1);
+  ui.type('JARVIS, VAZGEÇ SADECE ZAMANI GELEN DÜĞMESİNİ GÖSTER!');
+  a.equal(ui.timers.at(-1),due);
+  ui.type('Never mind, only show the all button');due();a.deepEqual(marked(ui),['alarmAll']);
+  ui.type('Vazgeç, yalnızca Yaklaşan düğmesini göster');a.deepEqual(marked(ui),['alarmUpcoming']);
+  ui.type('Apply');a.deepEqual(selectedFilter(ui),['alarmAll']);
+  ui.type('Show the upcoming button');ui.type('Apply now');
+  a.deepEqual(selectedFilter(ui),['alarmUpcoming']);a.deepEqual(marked(ui),[]);
+});
+test('A reused timer ID cannot let old callbacks remove a correction or a fresh guide',()=>{
+  const {ui}=returningPanel([firstAlarm]);
+  ui.timers.push=fn=>{Array.prototype.push.call(ui.timers,fn);return 7};
+  ui.type(guideRequest);const first=ui.timers.at(-1);
+  ui.type(correction);const second=ui.timers.at(-1);
+  first();a.deepEqual(marked(ui),['alarmDue']);
+  ui.type(guideRequest);const last=ui.timers.at(-1);
+  second();first();a.deepEqual(marked(ui),['alarmUpcoming']);
+  last();a.deepEqual(marked(ui),[]);a.deepEqual(selectedFilter(ui),['alarmAll']);
+});
+test('An invalid or ambiguous correction disarms the previous filter without guessing',()=>{
+  for(const bad of ['Vazgeç, sadece','Vazgeç, sadece Tümü ve Yaklaşan düğmesini göster',
+    'Vazgeç, sadece Zamanı gelen düğmesini göster ve onayla','Cancel, just apply now',
+    'Cancel, only show the #alarmDue button','Cancel, just show the due button and apply']){
+    const {ui,db,at,tick}=returningPanel([firstAlarm,secondAlarm]);
+    const before=[...db];at(2000);tick();ui.type(guideRequest);
+    const old=ui.timers.at(-1);ui.type(bad);old();a.deepEqual(marked(ui),[]);
+    a.match(ui.el.alarmGuide.textContent,/Seçim yapılmadı/);ui.type(applyRequest);
+    a.deepEqual(selectedFilter(ui),['alarmAll']);a.equal(ui.el.info.textContent,'Alpha');
+    a.deepEqual([...db],before);a.equal(ui.el.draft.hidden,true);
+  }
+});
+test('No correction after expiry, lost scope, missing controls, tab hide or a missed write',()=>{
+  for(const mode of ['none','dismissed','timer','clock','hidden','replaced','duplicate','disabled','old',
+    'tab','stale','profile','wrong-label','detached','obscured']){
+    const {ui,db,save,tab,at}=returningPanel([{...firstAlarm,at:30000}]);
+    if(mode!=='none')ui.type(guideRequest);
+    if(mode==='dismissed')dismissGuide(ui);
+    if(mode==='timer')ui.timers.at(-1)();
+    if(mode==='clock')at(13000);
+    if(mode==='hidden')ui.el.alarmDue.hidden=true;
+    if(mode==='replaced')ui.el.alarmDue=new Element();
+    if(mode==='duplicate')ui.document.querySelectorAll=()=>[{},{}];
+    if(mode==='disabled')ui.el.alarmDue.disabled=true;
+    if(mode==='old')ui.el.alarmUpcoming.isConnected=false;
+    if(mode==='tab'){ui.document.hidden=true;ui.events.visibilitychange();ui.document.hidden=false}
+    if(mode==='stale')save([]);
+    if(mode==='profile')tab.set(profileKey,'work:viewer');
+    if(mode==='wrong-label')ui.el.alarmDue.textContent='Other';
+    if(mode==='detached')ui.el.alarmDue.isConnected=false;
+    if(mode==='obscured')ui.el.alarmDue.checkVisibility=()=>false;
+    const before=[...db];ui.type(correction);a.deepEqual(marked(ui),[],mode);
+    if(mode==='profile')tab.delete(profileKey);
+    ui.type(applyRequest);a.deepEqual(selectedFilter(ui),['alarmAll'],mode);a.deepEqual([...db],before);
+  }
+});
+test('A guide correction never cancels or confirms a separate pending task',()=>{
+  const {ui,db}=returningPanel([firstAlarm]);const before=[...db];
+  ui.type('Görev ekle Örnek');const info=ui.el.info.textContent;
+  ui.el.text.focus();ui.type(guideRequest);ui.type(correction);
+  a.deepEqual(marked(ui),['alarmDue']);a.equal(ui.el.draft.hidden,false);
+  ui.type(applyRequest);a.deepEqual(marked(ui),['alarmDue']);
+  dismissGuide(ui);a.equal(ui.el.info.textContent,info);a.deepEqual([...db],before);
+  ui.type('Vazgeç');a.equal(ui.el.draft.hidden,true);a.deepEqual([...db],before);
+});
+test('A manual click still works after a correction, late messages cannot change the chosen filter',()=>{
+  const {ui,db}=returningPanel([firstAlarm]);const before=[...db];
+  ui.type(guideRequest);const old=ui.timers.at(-1);
+  ui.type(correction);const current=ui.timers.at(-1);
+  ui.click('alarmUpcoming');old();current();ui.type(applyRequest);
+  a.deepEqual(marked(ui),[]);a.deepEqual(selectedFilter(ui),['alarmUpcoming']);
+  a.deepEqual([...db],before);
+});

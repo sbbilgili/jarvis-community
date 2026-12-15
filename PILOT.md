@@ -1,5 +1,15 @@
 # Jarvis Community · Deneme ve geri bildirim / Practice and feedback
 
+## Talimatı düzelt / Correct a guide
+
+1. Boş bir tarayıcı deneme profilinde ana paneli aç. **5 dakika sonra mola ver** yaz ve örneği onayla. **Tümü (1)** seçili kalsın. Ses ve mikrofon gerekmez.
+2. **Vazgeç, sadece Zamanı gelen düğmesini göster** ifadesini kopyala. **Yaklaşan düğmesini göster** yazıp Enter’a bas. 12 saniye içinde kopyaladığın düzeltmeyi yapıştır ve Enter’a bas.
+3. Yalnız **Zamanı gelen (0)** işaretlenmeli. **Tümü (1)**, liste, odak ve son yanıt korunmalı. **Şimdi uygula** gönder. Filtre değişmemeli. Esc ile kapat.
+4. Yeniden göster ve bu kez iki düğme içeren **Vazgeç, sadece Tümü ve Yaklaşan düğmesini göster** ifadesini gönder. İşaret kalkmalı. **Şimdi uygula** eski filtreyi seçmemeli.
+5. Tek bir hedef için yeni **Zamanı gelen düğmesini göster** ve ardından **Şimdi uygula** gönder. Filtre seçilmeli. **Tümü** ile listeye dön. Yalnız deneme kaydını kaldırıp onayla.
+
+In a clean profile, confirm **Remind me in 5 minutes to take a break**. Leave **All** selected. Copy **Cancel, just show the due reminders button**. Type **Show the upcoming button** and paste the correction as a separate command within 12 seconds. Check that only **Due** is marked. **Apply now** must have no effect. Try Escape, a correction with two targets and a fresh **Show the due button** followed by **Apply now**. Remove only your test reminder. Share only browser version, language and counts of wrong, repeated or post-dismissal actions.
+
 ## Gösterilen filtreyi seç / Apply the shown filter
 
 1. Boş bir tarayıcı deneme profilinde ana paneli aç. **5 dakika sonra mola ver** yaz ve bu örneği onayla. **Tümü (1)** seçili kalsın.

@@ -1,5 +1,12 @@
 # Sürüm notları / Changelog
 
+## 0.49.0
+
+- Yazılı komutla işareti değiştir. **Yaklaşan düğmesini göster** sonrasında **Vazgeç, sadece Zamanı gelen düğmesini göster** gönder. Önceki istek geçersiz olur. Filtre, kayıt, uyarı ve görev taslağı korunur.
+- Düzeltmenin amacı yalnızca yol göstermektir. Seçim için düğmeyi elle kullan veya yeni bir normal gösterim başlat. [Deneme adımları](PILOT.md).
+- Added **Cancel, just show the due reminders button** and equivalent corrections for the other two filters. Ambiguous or stale corrections leave no applicable target. Repeated corrections do not restart the same timer.
+- Isolated late expiry callbacks even when a timer ID is reused. Added Turkish and English regression checks for delayed input, pending drafts, visibility, profile changes and manual selection. No new device permissions, dependencies or data formats.
+
 ## 0.48.0
 
 - [Ana panelde](web/index.html) gösterilen hatırlatıcı filtresini ayrı bir yazılı **Şimdi uygula** komutuyla bir kez seç. Kısa biçimi **Uygula**. Süre 12 saniye. Esc veya elle seçim gösterimi sonlandırır.

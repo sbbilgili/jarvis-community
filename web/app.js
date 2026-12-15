@@ -264,11 +264,12 @@ function duration(n){return n%3600===0?n/3600+' '+t('hour'):n%60===0?n/60+' '+t(
 // Rescheduling preserves IDs. Suppress repeats only for the delivered instant.
 const alarms=globalThis.JarvisReminderAlerts();
 const alarmList=globalThis.JarvisReminderList($);
-function canApplyFilter(){
-  if(invalid||draft||active||$('dialog').open||!session.can('read')||alarmList.changed(Date.now()))return false;
+function currentFilterView(){
+  if(invalid||active||$('dialog').open||!session.can('read')||alarmList.changed(Date.now()))return false;
   // Storage events can arrive after the typed request. Never refresh or write here.
   try{return JSON.stringify(read())===JSON.stringify(data)}catch{return false}
 }
+function canApplyFilter(){return !draft&&currentFilterView()}
 let pendingAlarm=false;
 function renderAlarms(now){
   const editable=session.can('edit');
@@ -829,7 +830,7 @@ $('command').onsubmit=e=>{
   $('text').value='';
   const key=C.commandKey(s);
   if(alarmList.applyGuide(key,canApplyFilter))return;
-  if(session.can('read')&&alarmList.guide(key))return;
+  if(session.can('read')&&alarmList.guide(key,currentFilterView))return;
   run(s);
 };
 $('tr').onclick=()=>changeLanguage('tr');$('en').onclick=()=>changeLanguage('en');
