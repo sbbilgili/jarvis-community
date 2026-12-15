@@ -1,5 +1,15 @@
 # Jarvis Community · Deneme ve geri bildirim / Practice and feedback
 
+## Gecikmiş uyarılar / Catch up
+
+1. Boş bir test profiliyle **BASLAT.cmd** üzerinden ana paneli aç. Önce **Görev ekle Prova** yaz, **Onayla** ve F5 ile kontrol et. Gerçek çalışma alanına örnek ekleme.
+2. **60 saniye sonra su iç** ve **90 saniye sonra mola ver** komutlarını ayrı ayrı gönder ve onayla. İlk süre dolmadan başka bir sekmeye geç. Paneli açık bırak.
+3. İkinci onaydan iki dakika sonra dön. **2 hatırlatıcının zamanı geldi** özeti ve **Hatırlatıcılar** altında iki işaretli satır beklenir. Dönüş sessizdir. Saati sor, tekrar sekme değiştir. Aynı özet tekrar çıkmamalı. F5 ile sayfayı baştan açarsan kayıtlar yeniden görünür.
+4. İki sekmede aynı adresi aç. Yeni bir örneği süre dolmadan ikinci sekmeden kaldırıp onayla. İlkine dönünce kaldırılan kayıt uyarı vermemeli. Yeni bir görev taslağı açıkken süresi dolan başka bir uyarı, **İptal** sonrasındaki ilk zamanlayıcı turuna kadar beklemeli.
+5. Bilgisayarın uykuya geçmesi uygunsa ilk iki hatırlatıcıyı farklı örneklerle tekrarla. Dönüşte kaydın görünüp görünmediğini, tarayıcı sürümünü ve süreyi yaz. Bu fiziksel deneme, sekme değişiminden ayrı değerlendirilir.
+
+In a clean test profile, confirm **Remind me in 60 seconds to drink water** and **Remind me in 90 seconds to take a break**. Switch away before either is due. After two minutes, return and check for a silent summary and two marked rows. Ask for the time and switch back again. A new alert should wait for a pending review to close. Check cancellation from another tab and actual Windows sleep separately. Share timings and counts only.
+
 ## Sesli prova / Voice practice
 
 [Sesli sohbet](web/talk.html) içinde **3 turlu prova → Bu prova için süreleri göster → Mikrofonsuz dene** seç. Üç yanıtı bekle. **Teknik raporu incele** ile simülasyon sonucuna bak. **Raporu temizle** seç. Tekrar süreleri açıp prova ortasında Esc ile durdur. Son aşama ve tamamlanan tur sayısı görünmeli.

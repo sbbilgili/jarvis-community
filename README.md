@@ -39,6 +39,14 @@ Türkçe ve İngilizce görev komutlarını tarayıcıda veya Node.js içinde i�
 | Giriş seviyesi / Input level | `web/level.html` | Sesi cihazda ölçer. / Measures the input locally. |
 | Sesli komut / Speech | `web/voice.html` | Üç komutu sınar. Tarayıcı sesi bir hizmete gönderebilir. / Checks three phrases. The browser may send audio to a speech provider. |
 
+## v0.43.0 · Geciken hatırlatıcılar
+
+[Ana panelde](web/index.html) aynı anda bekleyen uyarıların sayısını, ilk üç başlığı ve varsa kalan sayıyı gör. **Hatırlatıcılar** listesinde tüm kayıtlar durur. Özet kapansa bile bir kaydı kaldırmak için kendi düğmesini seçip onaylaman gerekir.
+
+- Sekmeye döndüğünde açık alan yeniden okunur. Onay, dinleme veya pencere açıksa özet bekler. Bir zamanlayıcı beş saniyeden fazla gecikmişse yeni eklemeler de denetlenir.
+- Açılış ve geri dönüş sessizdir. Sesi açtıysan yalnızca odaktaki görünür panel normal zamanlayıcı turunda yeni gelen uyarıları yerel sesle okuyabilir. Arka planda konuşma bekleme.
+- Uyarı durumu bu sayfanın belleğindedir. F5 sonrasında veya başka bir sekmede süresi dolan kayıtlar tekrar görünebilir. Bu bir Windows sistem bildirimi veya cihazlar arası teslim garantisi sağlamaz. [Deneme adımları](PILOT.md).
+
 ## Kurmadan dene
 
 ZIP dosyasını ayıkladıktan sonra [web/pilot.html](web/pilot.html) dosyasını tarayıcıda aç. Panelde **Deneme modu** da aynı ekranı açar. Dört adımda örnek görev ekle, adını değiştir, tamamla ve özetini gör. Deneme, kişisel listeni açmaz. F5 ile sıfırlanır. [Deneme ve geri bildirim rehberi](PILOT.md)
@@ -433,7 +441,7 @@ Yedek Community görevlerini, varsa görev notlarını ve hatırlatıcıları i�
 
 ## Üç adımda mikrofon testi
 
-**v0.42.0** sürümünde komut kutusunun üstündeki **Mikrofon testi** düğmesini aç. Mikrofon izni isteğe bağlıdır. Tarayıcı sesi kendi hizmetine gönderebilir. Her adım için düğmeye basıp ekranda vurgulanan cümleyi söyle. Test görevlerini değiştirmez. Başarı durumunda **3/3** görünür. Sorun yaşarsan [hata kodlarına bak](VOICE-CHECK.md).
+**v0.43.0** sürümünde komut kutusunun üstündeki **Mikrofon testi** düğmesini aç. Mikrofon izni isteğe bağlıdır. Tarayıcı sesi kendi hizmetine gönderebilir. Her adım için düğmeye basıp ekranda vurgulanan cümleyi söyle. Test görevlerini değiştirmez. Başarı durumunda **3/3** görünür. Sorun yaşarsan [hata kodlarına bak](VOICE-CHECK.md).
 
 Ayrı deneme için ayıkladığın klasörde [web/voice.html](web/voice.html) dosyasını aç. **Sonuç raporunu incele** bölümünde her adımın kaçıncı denemede geçtiğini ve son hata kodunu görebilirsin. **Raporu indir (.txt)** ile yalnızca bu özeti kaydedersin. Söylediklerin, görevlerin ve cihaz bilgilerin özete eklenmez. Dosyadan izin alamazsan yerel paneli kullan.
 
@@ -529,6 +537,10 @@ console.log(draft); // Liste henüz boş
 `node examples/demo.cjs` ile çalıştır. `web/extensions.js` salt okunur bir yanıt örneği sağlar. [Geliştirme ve gizlilik notları](CONTRIBUTING.md).
 
 ## English
+
+### v0.43.0 · Catch up on reminders
+
+Return to the main panel to see a count and up to three newly due titles in time order. All items remain in **Reminders** until explicitly dismissed. The panel checks the active workspace again after a timer gap or when focus returns. Pending reviews, dialogs and voice input take precedence. Opening and catching up are silent. With optional local speech enabled, only a visible, focused panel may read fresh alerts on a normal tick. Reloading or opening another tab can show the same overdue reminders again. Delivery is per page, with no OS or cross-device guarantee. [Try it](PILOT.md).
 
 **Try it without installing anything.** Extract the ZIP and open [web/pilot.html](web/pilot.html) locally, or choose **Try demo** in the panel. Switch to **EN**. Complete four guided steps with the same parser and task editor used by the main app. The demo never reads the saved list. Refresh to reset. See the [practice and feedback guide](PILOT.md#english).
 

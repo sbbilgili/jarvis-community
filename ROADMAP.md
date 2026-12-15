@@ -10,6 +10,7 @@ Bu sıra bir geliştirme planıdır. Yayınlanmış davranış için [sürüm no
 | A · v0.40.0 | Önce ücretsiz ses denemesinde sınırlı takip oturumu ve görünür durdurma. | Varsayılan tek tur korunur. Onay beklerken dinleme olmaz. İzin kaybı, sekme değişimi, süre aşımı ve durdurma sonrasında gecikmiş ses olayları yok sayılır. Gerçek Windows mikrofon ve hoparlör sonuçları ayrı kaydedilir. |
 | A · v0.41.0 | Saati değişmiş hatırlatıcıları eski yedekle karşılaştır. | Mevcut saat korunur. İkinci saat açık seçim gerektirir. v1–v6, iptal, yanlış alan, kısmi kurtarma ve yeniden yedekleme sınanır. |
 | A · v0.42.0 | Provanın hangi turda ve hangi aşamada durduğunu göster. | İsteğe bağlı, cihazda kalan süre raporu. Geç gelen tanıma kapanışı, izin kaybı, ağ kesintisi ve okuma sınırı yapay olaylarla sınanır. |
+| A · v0.43.0 | Ana panelde gecikmiş hatırlatıcıları güncel alandan denetle. | Aynı anda gelenleri grupla. Başka sekmede kaldırılan veya ertelenen kaydı eski saatte duyurma. Onay ekranını ve dinlemeyi kesme. |
 | A · Sırada | Windows üzerinde üç tur, izin kaybı ve okuma bitişini [süre raporuyla](VOICE-CHECK.md) doğrula. | Mikrofon, hoparlör ve kulaklık ayrı denenir. Yalnızca test sonucuna göre serbest konuşma kapsamını genişlet. |
 | B | Konuşma tanıma, model ve seslendirmeyi ayrı seç. Yerel uyandırmayı daha sonra dene. | Sahte sağlayıcı ve çevrimdışı başlangıç testleri geçer. Kullanıcı kabulü olmadan buluta geçiş yapılmaz. Model lisansı, yanlış uyanma, yankı ve kaynak kullanımı gerçek cihazda ölçülür. |
 | C | İlk araç yalnızca kullanıcı tarafından seçilmiş bir belgeyi okur. Ardından yerel tercihler, araştırma ve salt okunur sistem özeti. | Boyut ve süre sınırı, iptal, şema doğrulaması, içerik ile komut ayrımı ve izin kapsamı test edilir. MCP bir bağlantı seçeneği olarak değerlendirilir. |
@@ -33,6 +34,18 @@ Bu sıra bir geliştirme planıdır. Yayınlanmış davranış için [sürüm no
 ### v0.42.0 · Ölçüm kararı
 
 Dört referansın incelenen kaynak sürümleri v0.41.0 değerlendirmesinden bu yana değişmedi. Özellikle kaydın durmasından sonra gelen veriyi ele alan [XiaoZhi #2469](https://github.com/78/xiaozhi-esp32/issues/2469) için Community testimizde kesin sonuçtan sonra kapanış olayını geciktiriyoruz. Geç gelen olay yeni oturuma giremez. Bu test tarayıcı olaylarına yöneliktir. Aygıtın ses tamponunu ölçmez. Üçüncü tur açılmıyorsa önce giriş başlangıcı, sonuç, kapanış ve okuma sürelerini ayır. Kullanıcı hareketi gereksinimini otomatik tekrar ile aşmaya çalışma.
+
+### v0.43.0 · Hatırlatıcılar ve geri dönüş
+
+15 Aralık kontrolünde [dört kaynak](DEVICES.md) v0.42.0 incelemesindeki sürümlerdeydi. [XiaoZhi bildirim sözleşmesinde](https://github.com/78/xiaozhi-esp32/blob/8b51b123bcbc4bd7877f5fcab326fb774bff4f78/docs/notify.md#L31) gönderim ile alıcının teslim teyidi ayrı konular. Community'de ekranda gösterilmeyi kullanıcı onayı saymıyoruz. Bir uyarı görev tamamlamaz ve kaydı silmez.
+
+| Konu | Community v0.42.0 | Referans ve tercih | Doğrulama |
+| --- | --- | --- | --- |
+| Geç gelen olay | Son başlık öncekini örtüyordu. | Zhilly-PC durum geçişlerinden hareketle meşgulken bekle, dönüşte kayıtları tekrar oku. | Sahte saat, görünürlük ve iki dilde tarayıcı testi. |
+| Çakışan uyarılar | Her sekme kendi uyarısını seslendirebiliyordu. | Sekme odağını kullan. Zhilly ve XiaoZhi için düşünülen cihaz eşlemesini tarayıcıya ekleme. | Arka planda ses yok. Fiziksel Windows uykusu ayrı sınanacak. |
+| İşlem yetkisi | Yerel taslak ve onay var. | halilozat/jarvis gibi geniş araç kümelerinden önce salt okunur sınırı koru. | Canlı veriyi değiştirmeden dene. |
+
+Sıradaki karar için Windows üzerinde iki sekmeyi ve uyku dönüşünü dene. Üç turlu ses doğrulamasını da açık tut. Yinelenen uyarı sürerse yalnızca açık sekmeler arasında, başlık aktarmadan ve kalıcı iz bırakmadan teslim eşgüdümünü değerlendir. F aşamasına kadar uzaktan bildirim veya cihaz protokolü ekleme.
 
 ### Contributor priorities
 
