@@ -12,6 +12,9 @@ const db=session.storage;
 const packs=globalThis.JarvisPackStore.open(db);
 let disposePack=null;
 const words={
+  modules:['Modül izinleri','Module permissions'],
+  limited:['Sınırlı modüller','Limited modules'],
+  offModule:['Bu işlem kapalı. Modül izinlerini kontrol et.','This action is off. Check Module permissions.'],
   historyDamage:['Görev geçmişi okunamadı. İş panelinden geçmişi kontrol et.','Cannot read task history. Check the Work board.'],
   historyClear:['Görev geçmişi de silinir ve kapanır.','This also erases and turns off task history.'],
   historyKeep:['Silinen görev yerel geçmişte tutulur.','The deleted task stays in local history.'],
@@ -158,7 +161,7 @@ function packStatus(){
 }
 function deny(operation){
   if(session.can(operation))return false;
-  message(t('profiles'),t(session.can('read')?'readonly':'profileProblem'),false);
+  message(t('profiles'),t(!session.can('read')?'profileProblem':session.can('edit')?'offModule':'readonly'),false);
   return true;
 }
 function drawProfile(){
@@ -169,10 +172,14 @@ function drawProfile(){
   $('profileMode').textContent=session.mode?t(session.mode):'!';
   $('profiles').setAttribute('data-view',String(view));
   label($('profiles'),[t('profiles'),$('profileName').textContent,$('profileMode').textContent].join(' · '));
-  $('profileNote').textContent=t(session.problem?'profileProblem':view?'viewerNotice':'localProfile');
-  for(const id of ['addTask','taskQuick','addReminder','reminderQuick','confirm','backups','extensions'])$(id).disabled=view;
+  const limited=session.modules.ids.some(id=>!session.can(id));
+  $('modules').disabled=!session.can('read');
+  $('modules').setAttribute('data-limited',String(!view&&limited));
+  $('profileNote').textContent=t(session.problem?'profileProblem':view?'viewerNotice':limited?'limited':'localProfile');
+  for(const id of ['addTask','taskQuick','addReminder','reminderQuick','confirm','backups'])$(id).disabled=view;
+  $('extensions').disabled=!session.can('extensions');
+  if(!session.can('chat'))$('ask').disabled=true;
   if(view){
-    $('ask').disabled=true;
     // In read-only mode every row control is disabled. Keep the lists keyboard-scrollable.
     for(const [id,title] of [['tasks','taskTitle'],['reminders','reminderTitle']]){
       $(id).tabIndex=0;
@@ -346,7 +353,7 @@ function checkPacks(){
   if(!draft&&!invalid&&!$('dialog').open)message(t('packs'),t('packChanged'),false);
 }
 window.addEventListener('pageshow',event=>{
-  if(event?.persisted && session.id==='work'){location.reload();return}
+  if(event?.persisted && (session.id==='work'||!session.modules.current())){location.reload();return}
   if(!session.problem&&!session.current()){location.reload();return}
   checkPacks();
 });
@@ -596,6 +603,7 @@ function edit(kind,task){
   body.append(form);input.focus();
 }
 async function askOpenAI(payload,signal){
+  if(!session.can('chat'))throw Error('disabled');
   const intent=payload.history?'follow-up':'single-question';
   const timer=new AbortController();
   const stop=()=>timer.abort();
@@ -694,19 +702,25 @@ function stopListening(){
   check?.stop();
   chatWindow?.stopAudio();
 }
-function openProfiles(){
+function openProfiles(modules=false){
   if($('dialog').open)return;
   if(active)endVoice();
   if(draft){block();return}
-  if($('text').value.trim()){message(t('profiles'),t('finishText'),false);$('text').focus();return}
+  if($('text').value.trim()){message(t(modules?'modules':'profiles'),t('finishText'),false);$('text').focus();return}
   window.speechSynthesis?.cancel();
-  const body=dialog(t('profiles'));
-  globalThis.JarvisProfilePanel({body,session,lang,node,button,close,
-    temporary:!persistent&&(data.tasks.length>0||data.reminders.length>0),
-    trialCount:packs.items.filter(x=>!x.saved).length,
-    visible:panel=>$('dialog').open&&body.contains(panel)});
+  const body=dialog(t(modules?'modules':'profiles'));
+  const temporary=!persistent&&(data.tasks.length>0||data.reminders.length>0);
+  const trialCount=packs.items.filter(x=>!x.saved).length;
+  const visible=panel=>$('dialog').open&&body.contains(panel);
+  if(modules){
+    globalThis.JarvisModulePanel({host:body,session,lang,visible,close,temporary,trials:trialCount,
+      saved:()=>{close();location.reload()}});
+    return;
+  }
+  globalThis.JarvisProfilePanel({body,session,lang,node,button,close,temporary,trialCount,visible});
 }
-$('profiles').onclick=openProfiles;
+$('profiles').onclick=()=>openProfiles();
+$('modules').onclick=()=>{if(session.can('read'))openProfiles(true)};
 $('workBoard').onclick=()=>{
   if(session.id!=='work'||!session.can('read')||!persistent||$('dialog').open)return;
   if(active)endVoice();
@@ -748,7 +762,7 @@ if(isServer&&session.can('chat')){
   $('ask').disabled=true;
   fetch('/api/status',{signal:AbortSignal.timeout(5000)})
     .then(r=>r.json()).then(s=>{ai=s.ai===true}).catch(()=>{})
-    .finally(()=>{$('ask').disabled=false});
+    .finally(()=>{$('ask').disabled=!session.can('chat')});
 }
 window.speechSynthesis?.getVoices();
 drawText();home();render();

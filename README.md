@@ -12,6 +12,7 @@ Türkçe ve İngilizce görev komutlarını tarayıcıda veya Node.js içinde i�
 
 | Başlangıç / Start | Dosya / File | Ne yapar? / Purpose |
 | --- | --- | --- |
+| Modül izinleri / Module permissions | [web/modules-demo.html](web/modules-demo.html) | Örnek profilde işlemleri aç ve kapat. / Try optional controls in a sample profile. |
 | Takvim / Calendar | [web/work-demo.html#calendar](web/work-demo.html#calendar) | Teslimleri gör, bir güne görev ekle. / Review deadlines and add a task to a day. |
 | Proje raporu / Project report | [web/work-demo.html#report](web/work-demo.html#report) | İlerleme, teslim ve CSV örneği. / Try progress, deadlines and a CSV export. |
 | İş paneli / Work board | [web/work-demo.html](web/work-demo.html) | Proje, durum ve teslim tarihini örneklerle dene. / Try sample projects, status and deadlines. |
@@ -80,11 +81,29 @@ Görev numaraları ve hatırlatma süreleri için 1–99 arasındaki sayıları 
 | Görevleri, hatırlatıcıları ve özetleri görme | Açık | Açık |
 | Kayıtlı etkin eklentilerden bilgi alma | Açık | Açık |
 | Görev veya hatırlatıcı değiştirme | Onayla | Kapalı |
-| Yedek alma, geri yükleme, paket yönetimi ve sohbet | Açık | Kapalı |
+| Yedek alma ve geri yükleme | Açık | Kapalı |
+| Sohbet, eklenti yönetimi, İş profilinde CSV indirme ve uyarı seçeneği | Ayrı ayrı ayarlanır | Kapalı |
 
 **Kapsam.** Bu iki profil aynı bilgisayardaki listeleri düzenlemek içindir. Ekrana erişen biri profili ve modu değiştirebilir. Kullanıcı girişi, işletmeler arası erişim kontrolü ve sunucu tarafında rol denetimi yoktur. Gerçek müşteri verisi ekleme. Görevler ve paketler şifresizdir. Dil tercihi iki profil için ortaktır. Salt okunur moddaki dil değişikliği kalıcı kaydedilmez.
 
 **Geçişten önce** bekleyen komutu tamamla veya iptal et. Geçici eklentiler kapanır. Kaydedilen eklentiler ve önceki sürümleri ilgili profilde kalır. Her profilin hatırlatıcıları yalnızca o profilin açık olduğu panelde görünür. İki listenin de hatırlatıcılarını görmek için profilleri iki ayrı sekmede açık tut. Tarayıcı sekme verilerine izin vermediğinde ayarları kontrol et ve sayfayı yenile.
+
+### Modül izinleri
+
+[Deneme ekranında](web/modules-demo.html) gerçek kayıtlara dokunmadan İş profilinde **CSV indirme** seçimini kaldır. **Önizle → Onayla** ile değişikliği uygula. Raporu görüntüleme açık kalır. Profili veya modu değiştir ve geri dön. F5 ile örnek sıfırlanır.
+
+Ana ekranda önce profili seç. Sayfanın altındaki **Modül izinleri** düğmesini aç. Düzenleme modunda işlemleri seç, önizle ve onayla. Ana ekran yenilenir. Seçimler yalnızca o sekmedeki o profil için geçerlidir ve F5 sonrasında korunur. Daha önce ayar yapılmamışsa eski davranış korunur. Bir sekmeyi çoğaltırsan tarayıcı başlangıç ayarlarını kopyalayabilir.
+
+| Seçim | Kapattığında ne olur? |
+| --- | --- |
+| Sohbet | Ana ekrandan sohbet ve hafıza penceresi açılmaz. Bu panel AI durumunu sorgulamaz ve soru göndermez. |
+| Eklenti yönetimi | Paket ekleme ve değiştirme kapanır. Etkin komutlarla sorgu yapabilirsin. |
+| CSV indirme · İş | Rapor ekranda kalır. CSV indirme düğmesi kapanır. |
+| Takvim uyarıları · İş | Takvim ve görevler çalışır. Bildirim açma düğmesi kapanır. Tekrar izin versen bile uyarıları takvimden ayrıca başlatman gerekir. |
+
+Görevler ve JSON yedekleri bu ayarlardan etkilenmez. Geçici paketler yenilemeyle kapanır. Kaydedilmemiş görevlerin veya hatırlatıcıların varsa önce JSON yedeği al. Kaydın çalıştığı ortamda yedeğini kontrol edip geri yükle. Okunamayan modül tercihleri isteğe bağlı işlemleri kapatır. Yeniden kaydetmeden önce seçimleri gözden geçir.
+
+Bu tercihler tarayıcıdaki yanlış işlemleri azaltır. Aynı cihazı kullananlar tercihleri değiştirebilir. Sunucu uçları, bağımsız deneme ekranları, diğer sekmeler ve tarayıcının site izinleri ayrı kalır. İşletme verileri için sunucu tarafında kullanıcı doğrulaması ve erişim denetimi gerekir.
 
 ## İş paneli
 
@@ -175,7 +194,7 @@ Yedek sadece Community görevlerini ve hatırlatıcılarını içerir. Ses, dil 
 
 ## Üç adımda mikrofon testi
 
-**v0.19.0** sürümünde komut kutusunun üstündeki **Mikrofon testi** düğmesini aç. Mikrofon izni isteğe bağlıdır. Tarayıcı sesi kendi hizmetine gönderebilir. Her adım için düğmeye basıp ekranda vurgulanan cümleyi söyle. Test görevlerini değiştirmez. Başarı durumunda **3/3** görünür. Sorun yaşarsan [hata kodlarına bak](VOICE-CHECK.md).
+**v0.20.0** sürümünde komut kutusunun üstündeki **Mikrofon testi** düğmesini aç. Mikrofon izni isteğe bağlıdır. Tarayıcı sesi kendi hizmetine gönderebilir. Her adım için düğmeye basıp ekranda vurgulanan cümleyi söyle. Test görevlerini değiştirmez. Başarı durumunda **3/3** görünür. Sorun yaşarsan [hata kodlarına bak](VOICE-CHECK.md).
 
 Ayrı deneme için ayıkladığın klasörde [web/voice.html](web/voice.html) dosyasını aç. **Sonuç raporunu incele** bölümünde her adımın kaçıncı denemede geçtiğini ve son hata kodunu görebilirsin. **Raporu indir (.txt)** ile yalnızca bu özeti kaydedersin. Söylediklerin, görevlerin ve cihaz bilgilerin özete eklenmez. Dosyadan izin alamazsan yerel paneli kullan.
 
@@ -290,6 +309,21 @@ Use the profile control in the top bar. Select **Work → Edit → Apply selecti
 The panel keeps this setting per tab across reloads. A fresh independent tab defaults to Personal with editing enabled. Duplicating a tab can copy its selection. Switching reloads the page and drops temporary packs. Finish pending commands first. Each profile has separate tasks, reminders, saved packs and encrypted chat slots. Keep a tab for each profile open to receive both sets of reminders. The saved interface language is shared.
 
 Read-only mode allows queries and active pack replies. It disables edits, backup and restore, extension management and chat in the panel. Anyone using the browser can change modes. These profiles provide local organization only. There is no sign-in or server-enforced access control. Keep real customer information out of the demo. Tasks and packs remain unencrypted.
+
+### Module permissions
+
+Try the [offline example](web/modules-demo.html#en). Disable CSV download, preview and confirm. The report stays readable. Change profiles or modes to compare the available actions. Reload to reset the sample.
+
+On Home, open **Module permissions** at the bottom of the selected profile. In Edit mode, choose actions and preview the changes before confirming. Confirmation reloads the page. Preferences survive reload in this tab and profile. A duplicated tab may inherit a copy. Existing profiles retain their previous behavior until configured. Read-only mode overrides all four choices.
+
+- **Chat** controls the Home dialog, chat memory UI, AI status check and question requests from that panel.
+- **Pack management** controls adding and changing packs. Active replies remain available.
+- **CSV download** controls Work report export independently of viewing and editing.
+- **Calendar alerts** controls the option to start Work alerts. Turning it on never requests browser permission by itself.
+
+Tasks and JSON backups stay available in Edit mode. Back up session-only records and restore them in a persistent profile before applying changes. Reloading drops temporary packs. Unreadable module settings disable optional actions until reviewed and saved again.
+
+These preferences guard local interactions. Anyone with browser access can change them. Server routes, browser site permissions, other tabs and standalone examples remain separate. Do not depend on these options for tenant or user authorization.
 
 ### Work board
 

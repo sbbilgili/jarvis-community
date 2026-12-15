@@ -92,7 +92,7 @@ globalThis.JarvisWorkPanel=function(options){
   popup.setAttribute('aria-labelledby','dialogTitle');
   popup.onclose=()=>{if(!popup.open)popup.replaceChildren()};
   const foot=element('footer');
-  foot.append(element('span','Jarvis Community  /  v0.19.0'),element('span',demo?
+  foot.append(element('span','Jarvis Community  /  v0.20.0'),element('span',demo?
     t('Geçici örnek veriler','Temporary sample data'):t('Yerel kayıt · Şifresiz','Local storage · Unencrypted')));
   const area=element('div'),reportHost=element('div');
   area.id='workTasks';reportHost.id='projectReport';reportHost.hidden=true;
@@ -102,7 +102,7 @@ globalThis.JarvisWorkPanel=function(options){
   root.replaceChildren(bar,area,reportHost,calendarHost,foot,popup);
   const calendar=globalThis.JarvisCalendarPanel({host:calendarHost,lang,demo,editable,alerts,edit,element,button,field,t,dateText,labels,
     go:()=>{location.hash=route('board')}});
-  const report=globalThis.JarvisReportPanel({host:reportHost,lang,demo,read,canExport:editable,element,button,t,dateText,labels,
+  const report=globalThis.JarvisReportPanel({host:reportHost,lang,demo,read,editable,canExport:demo?()=>editable:options.canExport,element,button,t,dateText,labels,
     go:(key,filter)=>{
       if(key!==undefined){selected=key;when=filter}
       location.hash=route('board');

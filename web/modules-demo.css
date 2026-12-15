@@ -1,0 +1,23 @@
+main.module-demo{display:block;width:min(960px,92vw);margin:auto;padding:28px 0 46px}
+.demo-top,.demo-guide li{display:flex;align-items:center;justify-content:space-between}
+.demo-top{font-size:20px;border-bottom:1px solid #30455b;padding:0 0 18px}
+.demo-top span,#demoMark,#resultNote{color:var(--a)}
+.demo-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:6%;align-items:start;padding-top:35px}
+.demo-guide{padding:10px 0}
+#demoMark{font-size:12px;letter-spacing:2px;font-weight:650}
+.demo-guide h1{font-size:clamp(28px,4vw,40px);line-height:1.15;margin:12px 0;text-align:left}
+.demo-guide h2{margin-top:26px;font-size:18px}
+.demo-guide p{color:#c2d0e0;line-height:1.6;font-size:15px}
+.demo-choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.demo-choices label{display:grid;gap:7px;font-size:14px}
+.demo-choices select{width:100%;padding:10px;border:1px solid #41556c;background:#0f1d2e;border-radius:10px;color:#e0f1ff}
+.demo-guide ul{padding:0;margin:10px 0}
+.demo-guide li{font-size:14px;border-bottom:1px solid #2a3a4b;padding:7px 0}
+#scope{font-size:13px;color:#aabdd1}
+.module-demo #body{padding:24px;margin:0}
+@media(max-width:760px){
+  .demo-grid{display:flex;flex-direction:column;gap:12px;padding-top:10px}
+  .demo-guide,.module-demo #body{width:100%}
+  .module-demo #body{padding:17px}
+  .demo-guide p{font-size:14px}
+}

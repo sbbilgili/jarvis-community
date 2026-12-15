@@ -86,3 +86,10 @@ node checks/browser.mjs
 ### Input meter
 
 The browser suite uses a Web Audio oscillator and a silent stream in isolated pages. It does not open a real microphone. Check that all tracks end on cancel, page exit and normal completion. Keep the local meter independent from speech recognition. The indicator displays the RMS level over short windows on a scale from −60 to 0 dBFS. Three samples at or above −50 dBFS count as a signal. This is a troubleshooting aid. Ambient noise can pass the threshold.
+
+### Modül izinleri / Module permissions
+
+- `node --test tests/modules.test.cjs tests/profiles.test.cjs tests/ui.test.cjs` ile izinleri, eski profilleri ve bekleyen işlemleri kontrol et. Tarayıcı denemesinde İş profilinde CSV indirmeyi kapat. Raporu görüntüle, görevi düzenle, yedek alma seçeneğini kontrol et ve eski tercihi geri yükle.
+- Keep the operation list in `web/modules.js` fixed in source. Give new actions the narrowest profile scope. An unrecognized action must stay disabled. Review first-visit behavior and migration of saved preferences before adding a default.
+- Check the current session at the action boundary as well as in the UI. Include cancellation, stale approval, read-only and denied-storage cases. Never store credentials, task content or customer identifiers with preferences. The local controls do not enforce server access.
+- Run the Chrome suite for both languages. `checks/modules.mjs` covers retained editing, a cancelled CSV export, the offline example, keyboard input and accessibility. Use disposable records and a fresh tab.

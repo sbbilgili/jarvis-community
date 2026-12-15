@@ -1,7 +1,7 @@
 /* A read-only view of the live Work list. The board owns filtering and edits. */
 globalThis.JarvisReportPanel=function(options){
   'use strict';
-  const {host,lang,demo,read,canExport,go,element,button,t,dateText,labels}=options;
+  const {host,lang,demo,read,editable,canExport,go,element,button,t,dateText,labels}=options;
   const R=globalThis.JarvisProjectReport,W=globalThis.JarvisWork;
   const title=t('Proje raporu','Project report');
   const notice=element('p','','notice');
@@ -18,10 +18,12 @@ globalThis.JarvisReportPanel=function(options){
   download.id='reportCsv';
   download.setAttribute('aria-haspopup','dialog');
   actions.append(back);
-  if(canExport)actions.append(download);
+  if(canExport())actions.append(download);
   banner.append(intro,actions);
   const hint=element('p',t('Tüm İş görevleri · İlerleme, tamamlanan görev sayısının toplam görev sayısına oranıdır.',
     'All Work tasks · Progress is the share of tasks completed. Each task counts equally.'),'hint');
+  if(editable&&!canExport())hint.textContent+=' '+t('CSV indirme kapalı. Ana ekrandaki Modül izinlerini kontrol et.',
+    'CSV download is off. Check Module permissions on the home page.');
   const content=element('div');
   const modal=element('dialog');
   modal.id='reportExport';
@@ -117,7 +119,7 @@ globalThis.JarvisReportPanel=function(options){
     download.disabled=true;
     if(!state)return;
     current=R.build(state,day);
-    const tag=demo?t('DENEME','DEMO'):canExport?t('İŞ','WORK'):t('İŞ · SALT OKUNUR','WORK · READ ONLY');
+    const tag=demo?t('DENEME','DEMO'):editable?t('İŞ','WORK'):t('İŞ · SALT OKUNUR','WORK · READ ONLY');
     stamp.textContent=tag+'  /  '+dateText(day);
     if(current.summary.total){
       const rowTitle=element('h2',t('Projelere göre','By project'),'report-projects');
@@ -133,7 +135,7 @@ globalThis.JarvisReportPanel=function(options){
     if(focus)heading.focus();
   }
   function review(){
-    if(!canExport||!current||!current.rows.length||modal.open)return;
+    if(!canExport()||!current||!current.rows.length||modal.open)return;
     const snapshot=current;
     const h=element('h2',t('Raporu indir','Download report'));
     h.id='reportExportTitle';
@@ -145,6 +147,7 @@ globalThis.JarvisReportPanel=function(options){
     const confirm=button(t('İndirmeyi onayla','Confirm download'),()=>{
       if(!modal.open||current!==snapshot||!modal.contains(confirm))return;
       try{
+        if(!canExport())throw Error('disabled');
         const state=read(),day=W.day();
         if(JSON.stringify(R.build(state,day))!==JSON.stringify(snapshot)){
           modal.close();render(state,day,true);

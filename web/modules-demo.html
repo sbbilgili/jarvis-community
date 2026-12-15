@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Modül izinleri · Jarvis Community</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="modules.css">
+<link rel="stylesheet" href="modules-demo.css">
+</head>
+<body>
+<main class="module-demo">
+  <div class="demo-top">
+    <b>Jarvis <span>Community</span></b>
+    <button id="language" class="small" type="button">English</button>
+  </div>
+  <div class="demo-grid">
+    <section class="demo-guide">
+      <span id="demoMark"></span>
+      <h1 id="title"></h1>
+      <p id="lead"></p>
+      <div class="demo-choices">
+        <label><span id="profileLabel"></span><select id="profile"><option value="work"></option><option value="personal"></option></select></label>
+        <label><span id="modeLabel"></span><select id="mode"><option value="editor"></option><option value="viewer"></option></select></label>
+      </div>
+      <h2 id="resultTitle"></h2>
+      <ul id="results"></ul>
+      <p id="resultNote" role="status"></p>
+      <p id="scope"></p>
+    </section>
+    <div id="body" class="box"></div>
+  </div>
+</main>
+<script src="modules.js"></script>
+<script src="module-panel.js"></script>
+<script src="modules-demo.js"></script>
+</body>
+</html>
