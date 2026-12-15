@@ -31,7 +31,7 @@ Tek dosyalık **SesTesti** sayfasını tarayıcıda aç. ZIP kullandıysan tamam
 
 ### Ardından komutları kontrol et
 
-1. Önceki Community sürümü açıksa yalnızca onun terminalinde **Ctrl+C** ile durdur. Yeni paketi ayrı bir klasöre ayıkla. **BASLAT.cmd** dosyasını aç ve terminali açık tut. Node.js 20 veya üstüyle [yerel panel](http://127.0.0.1:48321/) açılır. Sağ altta **v0.44.0** yazdığını kontrol et.
+1. Önceki Community sürümü açıksa yalnızca onun terminalinde **Ctrl+C** ile durdur. Yeni paketi ayrı bir klasöre ayıkla. **BASLAT.cmd** dosyasını aç ve terminali açık tut. Node.js 20 veya üstüyle [yerel panel](http://127.0.0.1:48321/) açılır. Sağ altta **v0.45.0** yazdığını kontrol et.
 2. **TR** seç. Onay bekleyen bir değişiklik varsa önce sonuçlandır. Komut kutusunun üstündeki **Mikrofon testi** düğmesine bas. Sadece bu pencereyi açmak mikrofonu çalıştırmaz.
 3. Tarayıcın sesi bir tanıma hizmetine gönderebilir. Özel bilgi söyleme. Bunu kabul ediyorsan **Mikrofonu başlat** düğmesine bas ve istenirse izin ver. Test için API anahtarı gerekmez.
 4. **Şimdi konuşabilirsin** yazısını bekle ve vurgulanan komutu söyle. Her yeni adımda düğmeye tekrar bas. Arada F5 yapma.
@@ -52,6 +52,13 @@ Tek dosyalık **SesTesti** sayfasını tarayıcıda aç. ZIP kullandıysan tamam
 4. Yerel okumayı açıp kulaklıkla ve hoparlörle ayrı dene. Okuma sırasında **Durdur** veya Esc kullan. Yeni tur başlamamalı. Başka bir denemede sekmeyi gizle ve geri gel. Tekrar izin vermeden uygulama dinlememeli.
 5. İstersen yalnızca deneme sitesinin mikrofon iznini reddet. Oturum durmalı. İzin geri gelince otomatik açılmamalı. Tarayıcı izin penceresi bekliyorsa elle kapat. Yeniden başlatmayı engelleyen tarayıcılarda tek komut moduna dön.
 6. EN ile “Solar energy” → “Give an example” → “Summarize” dene. Sonuçları Windows sürümü, tarayıcı sürümü, dil, tamamlanan tur, çıkış aygıtı ve durma nedeni ile kaydet. Ses dosyası veya kişisel veri gönderme.
+
+### Kesintiden sonra devam
+
+1. **3 turlu prova → Bu prova için süreleri göster → 3. turda kesintiyi dene · Mikrofonsuz** seç. Yaklaşık 10 saniye sonra iki yanıt, 2/3 ve `result=no-speech` beklenir. Bu kasıtlı bir duraklamadır. Mikrofon göstergesi açılmamalı.
+2. İlk raporu saklamak istersen şimdi indir. Süreleri tekrar seç ve **Simülasyonu 3. turdan sürdür** düğmesine bas. Yaklaşık dört saniye sonra önceki yanıtlar ve tek bir üçüncü yanıt görünür. `completed=3/3` tüm provayı, `retry_from=3` devam edilen turu, `completed_before=2` önceki ilerlemeyi gösterir. `timing=segment` olduğunda zamanlar yalnızca devam bölümünü kapsar.
+3. Ayrı bir mikrofon denemesinde izin veriyorsan “Güneş enerjisi” de. İkinci turda “Merhaba” de. **2. turu yeniden dene** seç. Mikrofon kendiliğinden açılmamalı. Önce **Vazgeç** ile çık. İkinci denemede aynı adımları izleyip **Onayla ve sürdür** seç. Dinleme başlayınca “Örnek ver”, ardından “Özetle” de. Aynı provada bir daha kesilirse yeniden deneme sunulmamalı.
+4. Ayrı ayrı Esc, sekmeyi gizleme, izin iptali ve ilk başlatmadan itibaren 60 saniye beklemeyi dene. Devam seçeneği kapanmalı. Başlatılmış yeni bir prova ilk turdan başlar. Eski tanımanın geç kapanışı yanıt üretmemeli. Tarayıcı izin veya ağ hatası bildirirse o provada devam sunulmaz. Mikrofonsuz örnek çevrimdışı çalışabilir.
 
 ### Prova raporunu okuma
 
@@ -123,6 +130,8 @@ Open the standalone **SesTesti** HTML or extract the full ZIP and open [web/voic
 
 ### Check voice chat on a device
 
+**Interrupted practice.** Choose **3-turn practice → Show timings for this run → Simulate a turn 3 interruption · No mic**. Check for two replies and `no-speech`. Opt in to timings again and **Resume simulation at turn 3**. Expect three replies and `retry_from=3`. Durations with `timing=segment` cover only the retry. With mic consent, try “Solar energy” and then “Hello”. **Retry turn 2** must wait for **Agree and resume**. Try **Cancel** first. On a fresh run, resume and say “Give an example” then “Summarize”. Test expiry while waiting for consent. Never send a recording or private text.
+
 **Timing report.** Select **3-turn practice → Show timings for this run → Simulate without mic**. Expect three completed turns and `mode=simulation`. Inspect or manually download the plain-text report. Clear it and opt in again for a mic run. A mic run is a choice of input path, not proof of a working device. Recognition may use an external service. Report data stays on the page until cleared, a new attempt, a mode or language switch or reload. Downloaded copies remain on disk.
 
 - `completed` counts finished replies and `turn` is the last active turn. Each `ms` is relative to the start, capped at 60,000. Subtract consecutive offsets for stage durations. The last stage ends at `elapsed_ms`.
@@ -136,7 +145,7 @@ Open [the voice chat exercise](web/talk.html) and switch to **EN**. Your browser
 
 ### Check speech recognition separately
 
-Extract to a new folder and stop any older Community server on the same port. Run **BASLAT.cmd** with Node 20+, keep the terminal open and check **v0.44.0** at [the local panel](http://127.0.0.1:48321/). Choose **EN** and finish any pending edit. Select **Microphone test** above the command box.
+Extract to a new folder and stop any older Community server on the same port. Run **BASLAT.cmd** with Node 20+, keep the terminal open and check **v0.45.0** at [the local panel](http://127.0.0.1:48321/). Choose **EN** and finish any pending edit. Select **Microphone test** above the command box.
 
 Your browser may send audio to its speech provider. Avoid sensitive details. To opt in, choose **Start microphone**. Wait for **Speak now.** and say the highlighted phrase. Press the button for each step without refreshing.
 

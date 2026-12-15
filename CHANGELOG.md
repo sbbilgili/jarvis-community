@@ -1,5 +1,12 @@
 # Sürüm notları / Changelog
 
+## 0.45.0
+
+- [Üç turlu prova](web/talk.html) ikinci veya üçüncü turda tanıma yarıda kalırsa ilk 60 saniye içinde bir kez devam edebilir. Örnek yanıtlar korunur. Mikrofon için yeniden onay istenir.
+- Mikrofonsuz kesinti örneği ve [Windows kontrol adımları](VOICE-CHECK.md) eklendi. İsteğe bağlı raporda biten tur sayısı toplamı, süreler son denemeyi gösterir.
+- Retry a missed, uncertain, mismatched or timed-out input once. Discard late events. Keep single-turn mode as the default. Stop, permission loss, disconnect, hiding the tab or expiry dismisses a pending mic retry.
+- Added deterministic session and browser checks with simulated speech. No new dependencies, storage or permissions. Physical microphone and speaker checks remain separate.
+
 ## 0.44.0
 
 - [Ana panelde](web/index.html) **Tümü**, **Zamanı gelen** ve **Yaklaşan** düğmeleri ile kayıt sayılarını ve seçtiğin grubu gör. Seçim geçicidir. Uyarılar ve onay kuralları aynı kalır.

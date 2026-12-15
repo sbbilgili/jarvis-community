@@ -147,6 +147,61 @@ export async function checkVoicePractice(browser,folder){
       assert.equal(await p.evaluate(()=>localStorage.length+sessionStorage.length),0);
       assert.deepEqual(errors,[]);
       console.log('PASS Chrome · '+name+' · third turn, missing end, late event, readout limit, offline, permission, privacy');
+
+      if(!tr)await click('en');
+      await click('guided');
+      const rows=()=>p.locator('#practiceLog strong').allTextContents();
+      const expired=async()=>{
+        await stopped();assert.ok(await p.isHidden('#retryTurn'));assert.ok(await p.isHidden('#startPractice'));
+      };
+      await optIn();await click('simulateBreak');await p.clock.runFor(9600);
+      await stopped();assert.match(await text(),/result=no-speech/);
+      const first=await rows();assert.equal(first.length,2);
+      assert.equal(await p.getAttribute(':focus','id'),'retryTurn');
+      await audit(p,name+' retry');
+      assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+      await optIn();await p.focus('#retryTurn');await p.keyboard.press('Enter');
+      await p.clock.runFor(3800);await expired();
+      assert.deepEqual((await rows()).slice(1),first);
+      assert.match(await text(),/retry_from=3 \| completed_before=2 \| timing=segment/);
+      assert.match(await text(),/completed=3\/3[\s\S]*result=complete/);
+      assert.equal(await count(),0);assert.equal(await p.evaluate(()=>window.queries||0),0);
+      assert.equal(await p.evaluate(()=>window.outputs.length),0);
+      assert.deepEqual(errors,[]);
+      console.log('PASS Chrome · '+name+' · silent interruption, retry by keyboard, preserved replies, segment report, axe');
+
+      await optIn();await start();
+      for(const line of lines.slice(0,2)){await speak(line);await p.clock.runFor(2500)}
+      await p.evaluate(()=>window.inputs.at(-1).onresult({results:[[{transcript:'PRIVATE FINAL'}]]}));
+      await p.clock.runFor(18100);await stopped();
+      assert.ok(await p.isVisible('#retryTurn'));assert.equal(await count(),3);
+      assert.equal(await p.isChecked('#practiceTiming'),false);
+      await click('retryTurn');await empty();
+      assert.equal(await p.getAttribute(':focus','id'),'cancelPractice');
+      assert.equal(await p.isChecked('#practiceRead'),false);
+      await p.clock.runFor(1000);assert.equal(await count(),3);
+      await click('startPractice');assert.equal(await count(),4);
+      await p.evaluate(value=>window.sayToChat(value,2),lines[2]);
+      assert.deepEqual(await rows(),first);
+      await speak(lines[2]);await p.clock.runFor(2000);
+      await expired();await empty();assert.equal((await rows()).length,3);
+      assert.equal(await count(),4);
+      const missSecond=async()=>{
+        await start();await speak(lines[0]);await p.clock.runFor(2500);await speak('PRIVATE MISMATCH');
+        await stopped();assert.ok(await p.isVisible('#retryTurn'));
+      };
+      await missSecond();await click('retryTurn');await click('cancelPractice');await expired();
+      await missSecond();await click('retryTurn');await click('startPractice');
+      await speak('PRIVATE AGAIN');await expired();assert.equal((await rows()).length,1);
+      await missSecond();await click('retryTurn');await p.clock.runFor(58000);await expired();
+      await missSecond();await p.keyboard.press('Escape');await expired();
+      await missSecond();await p.evaluate(()=>window.dispatchEvent(new Event('offline')));await expired();
+      await missSecond();await click('retryTurn');
+      await p.evaluate(()=>{permission.state='denied';permission.dispatchEvent(new Event('change'))});
+      await expired();assert.equal(await count(),17);
+      assert.equal(await p.evaluate(()=>localStorage.length+sessionStorage.length),0);
+      assert.deepEqual(errors,[]);
+      console.log('PASS Chrome · '+name+' · renewed consent, stale result, no chain, expiry, escape, offline, revocation');
     }finally{await p.close()}
   }
 }

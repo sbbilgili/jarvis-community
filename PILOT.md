@@ -23,6 +23,10 @@ In a clean test profile, confirm **Remind me in 60 seconds to drink water** and 
 
 [Sesli sohbet](web/talk.html) içinde **3 turlu prova → Bu prova için süreleri göster → Mikrofonsuz dene** seç. Üç yanıtı bekle. **Teknik raporu incele** ile simülasyon sonucuna bak. **Raporu temizle** seç. Tekrar süreleri açıp prova ortasında Esc ile durdur. Son aşama ve tamamlanan tur sayısı görünmeli.
 
+**3. turda kesintiyi dene · Mikrofonsuz** seç. İki yanıttan sonra Tab ile devam düğmesine gel veya odak zaten üzerindeyse Enter kullan. **Simülasyonu 3. turdan sürdür** ile yalnızca son yanıt eklenmeli. Yeni denemede beklerken Esc kullan. Devam düğmesi kapanmalı.
+
+Choose **Simulate a turn 3 interruption · No mic**. Press Enter on **Resume simulation at turn 3**. Check that only the last reply is added. Repeat and press Esc while waiting. The retry should disappear.
+
 Choose **3-turn practice → Show timings for this run → Simulate without mic**. Check all three replies and **Review technical report**. Clear it, opt in again and press Esc mid-run. Check the last stage and number of finished turns. Follow [separate device instructions](VOICE-CHECK.md) for a real microphone.
 
 ## Hatırlatıcı örneği / Reminder exercise
