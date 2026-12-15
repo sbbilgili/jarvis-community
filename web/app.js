@@ -314,8 +314,10 @@ function checkAlarms(returning=false){
 }
 function announceAlarms(now,speakAfter=now){
   pendingAlarm=false;
-  const batch=alarms.take(data.reminders,now,lang);
-  if(batch)message(batch.heading,batch.info,batch.firstAt>speakAfter);
+  const batch=alarms.take(data.reminders,now,lang,voice?speakAfter:now);
+  if(!batch)return;
+  message(batch.heading,batch.info,false);
+  if(batch.readout)say(batch.readout);
 }
 setInterval(()=>checkAlarms(),1000);
 function showDraft(notice=''){
