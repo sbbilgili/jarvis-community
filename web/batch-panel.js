@@ -127,6 +127,7 @@ globalThis.JarvisBatchPanel=function(options){
   };
   return {
     remember(receipt){recent=receipt},
+    hasRecent:()=>!!recent,
     update(state){
       if(!state||state.revision!==recent?.revision||state.nextId!==recent?.nextId||H.inspect(state)!=='off')recent=null;
       if(!state)root.querySelector('#batchDialog[open]')?.close();

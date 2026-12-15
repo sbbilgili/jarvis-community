@@ -1,10 +1,11 @@
 /* Expand a finite calendar rule into ordinary Work records. No stored scheduler. */
 (function(root,build){
   if(typeof module==='object'&&module.exports)module.exports=build(require('./commands.js'),
-    require('./work.js'),require('./task-history.js'),require('./backup.js'),require('./batches.js'),require('./work-calendar.js'));
-  else root.JarvisRecurrence=build(root.JarvisCommands,root.JarvisWork,root.JarvisTaskHistory,root.JarvisBackup,root.JarvisBatches,root.JarvisWorkCalendar);
-})(globalThis,(C,W,H,B,Groups,Calendar)=>{
+    require('./work.js'),require('./task-history.js'),require('./backup.js'),require('./batches.js'),require('./work-calendar.js'),require('./reminder-times.js'));
+  else root.JarvisRecurrence=build(root.JarvisCommands,root.JarvisWork,root.JarvisTaskHistory,root.JarvisBackup,root.JarvisBatches,root.JarvisWorkCalendar,root.JarvisReminderTimes);
+})(globalThis,(C,W,H,B,Groups,Calendar,Times)=>{
   'use strict';
+  const {alarm,alternatives}=Times;
   const limit=50;
   const frequencies=['daily','weekly','monthly'];
   const dayMs=86400000;
@@ -26,37 +27,6 @@
     }
     return result;
   }
-  function alarm(day,time){
-    const d=new Date(day+'T'+time+':00');
-    // Reject a local time in a DST gap instead of silently rolling it forward.
-    if(W.day(d)!==day||d.getHours()!==Number(time.slice(0,2))||
-      d.getMinutes()!==Number(time.slice(3)))throw Error('gap');
-    return d.getTime();
-  }
-  // Search local wall time, then check actual minutes. Never roll into another date.
-  function alternatives(rows,time,reminders,now){
-    const choices=new Map();
-    if(!time||!reminders.length)return choices;
-    const occupied=new Set(reminders.map(r=>Math.floor(r.at/60000)));
-    const [hour,minute]=time.split(':').map(Number),start=hour*60+minute;
-    const pad=n=>String(n).padStart(2,'0');
-    for(const {due,at} of rows){
-      if(at===null||!occupied.has(Math.floor(at/60000)))continue;
-      const options=new Map();
-      for(let step=1;step<=16&&options.size<3;step++){
-        // For equal distances prefer the later time.
-        const offset=Math.ceil(step/2)*15*(step%2?1:-1);
-        const value=start+offset;
-        if(value<0||value>=1440)continue;
-        const label=pad(Math.floor(value/60))+':'+pad(value%60);
-        let target;
-        try{target=alarm(due,label)}catch(err){if(err.message==='gap')continue;throw err}
-        if(target>now&&!occupied.has(Math.floor(target/60000)))options.set(label,target);
-      }
-      choices.set(due,options);
-    }
-    return choices;
-  }
   function plan(state,input,{space=null,now=Date.now()}={}){
     if(!C.valid(state)||H.inspect(state)==='damaged'||!Number.isSafeInteger(now))throw Error('invalid');
     const title=typeof input?.title==='string'?input.title.trim():'';
@@ -68,7 +38,7 @@
     if(typeof skipClosed!=='boolean')throw Error('policy');
     const calendar=Calendar.read(state);
     if(skipClosed&&!calendar)throw Error('calendar');
-    if(typeof time!=='string'||(time&&!/^([01]\d|2[0-3]):[0-5]\d$/.test(time)))throw Error('time');
+    if(time!==''&&!Times.valid(time))throw Error('time');
     const today=W.day(new Date(now));
     if(!C.validDate(today))throw Error('invalid');
     const names=new Set(state.tasks.map(t=>C.titleKey(t.title)));

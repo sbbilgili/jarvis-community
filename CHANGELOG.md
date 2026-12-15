@@ -1,5 +1,12 @@
 # Sürüm notları / Changelog
 
+## 0.38.0
+
+- [Açık bir görevden hatırlatıcı ekle](web/work-demo.html#times). Görev kartındaki **Hatırlat** düğmesiyle tarih ve saati önizle. Önceden atladığın bir hatırlatıcı için planı tekrarlaman gerekmez.
+- Aynı başlık ve dakikada ikinci kayıt engellenir. Diğer çakışmalarda boş saatleri incele. Hatırlatıcı bağımsızdır ve ana ekrandan kaldırılır. Mevcut görevler, teslim tarihleri, plan geçmişi ve yedek biçimleri korunur.
+- [Set a reminder from an open Work task](web/work-demo.html#en-times). Preview the local time, check conflicts and confirm a single independent reminder. Dismiss it separately on Home.
+- Shared time suggestions with recurring plans. Added tests for duplicate minutes, expired drafts, cancellation while waiting for a lock, scoped backups, keyboard navigation and offline use. No new service, dependency or permission.
+
 ## 0.37.0
 
 - [Plan önizlemesinde](web/work-demo.html#times) bir tarihe ait yeni hatırlatıcıyı atlayıp görevi koruyabilirsin. Geri ekleme, seçilen saat hâlâ geçerliyse onu geri getirir. Önizleme ve kayıt sonucu güncel sayıyı gösterir.
