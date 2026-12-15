@@ -45,6 +45,10 @@ Hazır cümleyi değiştirebilirsin. Yanlış komutta **Örneği getir** seçene
 
 [Saat örneğini](web/work-demo.html#times) aç. **Devam ediyor** sütununda 4 numaralı **İletişim formunu düzenle** kartını bul. **Hatırlat** seç. Yarının tarihini koru ve 10:00 gir. **Önizle** ile çakışmayı gör. **10:15** önerisini seçip **İptal** et. Tekrar dene ve bu kez **Onayla ve ekle** seç. Altı görev kalmalı. Aynı kart için 10:15’i tekrar önizle. İkinci kaydı engelleyen uyarı görünmeli. F5 denemeyi sıfırlar.
 
+### Hatırlatıcıyı yeniden planla
+
+[Saat örneğinde](web/work-demo.html#times) **Hatırlatıcılar** düğmesine bas. 7 numaralı hatırlatıcının yarın 10:00:25 için ayarlandığını kontrol et. Tarihi koru ve 11:00 gir. **Önizle → İptal** ile vazgeç. Tekrar açınca eski saat görünmeli. Aynı değişikliği önizleyip **Değişikliği onayla** seç. **Saat değişikliğini geri al** ile eski zamanı incele. **Geri almayı onayla** ile 10:00:25 geri gelmeli. Altı görev aynı kalır. Örnek bildirim göndermez ve F5 ile sıfırlanır.
+
 ### Geri bildirim
 
 - Bir adımda sorun çıkarsa sayfayı yenilemeden **Geri bildirim hazırla** düğmesine bas. Konu seç, metni incele ve istersen **TXT indir** seç. Dosyaya sürüm, dil, tamamlanan adım sayısı, aşama, işlem durumu ve konu yazılır.
@@ -92,6 +96,10 @@ Reload the [time review example](web/work-demo.html#en-times). Choose **Create d
 ### Pick a time for a saved task
 
 Open the [time example](web/work-demo.html#en-times). On task 4, **Edit the contact form**, choose **Remind**. Keep tomorrow’s date and enter 10:00. Select **Preview**, choose **10:15** and cancel. Repeat and choose **Confirm and add**. There should still be six tasks. Preview 10:15 again for the same card. Expect a duplicate warning and no approval button. Reload to reset.
+
+### Reschedule and undo
+
+In the [time example](web/work-demo.html#en-times), open **Reminders**. Select reminder 7, due tomorrow at 10:00:25. Enter 11:00, preview and cancel. Reopen to check the old time. Repeat and choose **Confirm change**. Select **Undo time change**, check the original seconds and choose **Confirm undo**. The six tasks stay intact. This demo never delivers alerts and resets on reload.
 
 If you get stuck, choose **Prepare feedback** before refreshing. Select a topic, review the report, then optionally download it. It contains only version, language, completion count, stage, status and topic. Nothing is sent automatically.
 
