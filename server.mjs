@@ -61,6 +61,7 @@ const routes = new Map([
   ['/pilot.js',['pilot.js','text/javascript']], ['/pilot-ui.js',['pilot-ui.js','text/javascript']],
   ['/', ['index.html','text/html']], ['/app.css',['app.css','text/css']],
   ['/commands.js',['commands.js','text/javascript']], ['/app.js',['app.js','text/javascript']],
+  ['/panel-readout.js',['panel-readout.js','text/javascript']],
   ['/backup.js',['backup.js','text/javascript']],
   ['/backup-diff.js',['backup-diff.js','text/javascript']], ['/backup-diff.css',['backup-diff.css','text/css']],
   ['/backup-demo.html',['backup-demo.html','text/html']], ['/backup-demo.js',['backup-demo.js','text/javascript']],

@@ -39,6 +39,15 @@ Türkçe ve İngilizce görev komutlarını tarayıcıda veya Node.js içinde i�
 | Giriş seviyesi / Input level | `web/level.html` | Sesi cihazda ölçer. / Measures the input locally. |
 | Sesli komut / Speech | `web/voice.html` | Üç komutu sınar. Tarayıcı sesi bir hizmete gönderebilir. / Checks three phrases. The browser may send audio to a speech provider. |
 
+## v0.52.0 · Yerel ses gecikirse yazıyla devam et
+
+[Ana panelde](web/index.html) bir yanıt veya onay bekleyen taslak varken **Sesli yanıtlar** düğmesine bas. Yanıtın yerinde kalır. Düğmenin altında ayrı bir durum satırı görünür. Seçili dilde yerel ses varsa açılışta yalnızca “Sesli yanıt açık” duyarsın.
+
+- Ses listesi henüz boşsa yazmaya devam edebilirsin. Tarayıcı uygun sesi sonradan bildirirse **Yerel ses hazır** görünür. Açmak için düğmeye yeniden bas. Olay bildirmeyen tarayıcılarda da düğme listeyi yeniden kontrol eder.
+- Okuma hata verirse veya beş saniye içinde başlama ya da bitiş sinyali gelmezse panel okumayı kapatıp iptal ister. Görev sonucu ve metin korunur. Önceki yanıtlar ve kaçırılan uyarılar sıraya alınmaz.
+
+Bu davranış ana panelin sesli yanıtlarına aittir. Mikrofon, sohbet provası ve bulut bağlantısı ayrı denetimlere sahiptir. [İki dakikalık kontrol](PILOT.md)
+
 ## v0.51.0 · Geciken ve yeni hatırlatıcılar
 
 Bir hatırlatıcının zamanı komut onayı sırasında geçti. Onayı kapattığında başka bir hatırlatıcının zamanı geldi. İki kayıt aynı kontrolde görünürse **ekran ikisini birlikte özetler**, ses açıksa ve panel odaktaysa yalnızca son kontrolden sonra zamanı gelen başlık okunur. Gecikmiş kayıt artık yeni kaydı susturmaz.
@@ -505,7 +514,7 @@ Yedek Community görevlerini, varsa görev notlarını ve hatırlatıcıları i�
 
 ## Üç adımda mikrofon testi
 
-**v0.51.0** sürümünde komut kutusunun üstündeki **Mikrofon testi** düğmesini aç. Mikrofon izni isteğe bağlıdır. Tarayıcı sesi kendi hizmetine gönderebilir. Her adım için düğmeye basıp ekranda vurgulanan cümleyi söyle. Test görevlerini değiştirmez. Başarı durumunda **3/3** görünür. Sorun yaşarsan [hata kodlarına bak](VOICE-CHECK.md).
+**v0.52.0** sürümünde komut kutusunun üstündeki **Mikrofon testi** düğmesini aç. Mikrofon izni isteğe bağlıdır. Tarayıcı sesi kendi hizmetine gönderebilir. Her adım için düğmeye basıp ekranda vurgulanan cümleyi söyle. Test görevlerini değiştirmez. Başarı durumunda **3/3** görünür. Sorun yaşarsan [hata kodlarına bak](VOICE-CHECK.md).
 
 Ayrı deneme için ayıkladığın klasörde [web/voice.html](web/voice.html) dosyasını aç. **Sonuç raporunu incele** bölümünde her adımın kaçıncı denemede geçtiğini ve son hata kodunu görebilirsin. **Raporu indir (.txt)** ile yalnızca bu özeti kaydedersin. Söylediklerin, görevlerin ve cihaz bilgilerin özete eklenmez. Dosyadan izin alamazsan yerel paneli kullan.
 
@@ -601,6 +610,12 @@ console.log(draft); // Liste henüz boş
 `node examples/demo.cjs` ile çalıştır. `web/extensions.js` salt okunur bir yanıt örneği sağlar. [Geliştirme ve gizlilik notları](CONTRIBUTING.md).
 
 ## English
+
+### v0.52.0 · Keep the reply when local speech is unavailable
+
+In the [main panel](web/index.html), use **Spoken replies** while reading an answer or reviewing a draft. A separate status line reports availability. When a matching local voice arrives, press the button again to opt in. Only the short confirmation is spoken on activation.
+
+On an output error or five seconds without a start or end signal, the panel requests cancellation and turns readout off. A failed read cannot change the result of a task save. Earlier alerts are never queued for a retry. No microphone, cloud fallback or new permission is required. [Try it](PILOT.md)
 
 ### v0.51.0 · Hear a new reminder alongside overdue ones
 

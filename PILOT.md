@@ -1,5 +1,17 @@
 # Jarvis Community · Deneme ve geri bildirim / Practice and feedback
 
+## v0.52.0 · Yerel ses ve yazılı yanıt / Local voice and text
+
+1. Boş bir deneme profilinde **BASLAT.cmd** ile paneli aç. Bu adımlarda mikrofonu açma. **Saat kaç** yazıp Enter’a bas. Saat ve tarih ekranda kalsın.
+2. Üstteki hoparlör düğmesine Tab ile git. **Sesli yanıtlar** üzerinde Enter’a bas. Saat ve tarih değişmemeli. Uygun ses varsa yalnız “Sesli yanıt açık” duyulmalı. Düğmeye tekrar basıp kapat.
+3. Ses bulunamadıysa yazmaya devam et. **Yerel ses hazır** görünürse kendiliğinden okuma başlamamalı. Düğmeye tekrar bas. Tarayıcı ses değişikliğini bildirmiyorsa düğmeyle yeniden kontrol edebilirsin. Ses paketi kurman gerekmez.
+4. **Görev ekle Prova** yaz. Hoparlör düğmesini kullan. Taslak aynı kalmalı. **İptal** seç. Görev eklenmemeli. Yeni bir denemede yalnızca örnek kaydı onayla ve F5 ile tek kayıt kaldığını doğrula. Sonunda kendi örneğini kaldır.
+5. EN seçip **What time is it** ve **Spoken replies** ile yeniden dene. Dil değişince okuma kapalı başlamalı. Sonucu tarayıcı sürümü, dil, görünen durum ve sesli tekrar sayısıyla bildir. Gerçek başlık veya ses kaydı paylaşma.
+
+Yapay ses hatası ve zaman aşımı otomatik sınanır. Gerçek cihazında sorun oluşmadıysa hata denemesini yapılmış sayma. İki sekme, uyku ve üç tur kontrolleri ayrıca açık.
+
+In a clean test profile, ask **What time is it**. Toggle **Spoken replies** with the keyboard. Keep the clock reply in view. A late voice may update the status but must never start playback by itself. Try **Add task Rehearsal**, toggle readout and cancel the review. Nothing should be saved. Confirm only a fresh example and reload to check that it was saved once. No microphone is needed.
+
 ## v0.51.0 · İki sekme ve gecikmiş uyarılar / Staggered reminders
 
 1. Boş bir deneme profilinde **BASLAT.cmd** ile yerel paneli aç. Aynı adresi ikinci sekmede aç. İki sekmede aynı çalışma alanını kullan. Yalnızca örnek başlıklar gir. Mikrofon gerekmez.

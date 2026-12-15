@@ -25,7 +25,7 @@ class Element {
   scrollIntoView(){}
   focus(){this.onfocus?.()}
 }
-function screen(storage=new Map(),voice=false,tab=new Map(),mockFetch=null,clock=Date,spoken=null){
+function screen(storage=new Map(),voice=false,tab=new Map(),mockFetch=null,clock=Date,spoken=null,engine=null){
   const elements=Object.fromEntries([...html.matchAll(/\bid="([^"]+)"/g)].map(m=>[m[1],new Element()]));
   const events={},timers=[],mics=[];
   const downloads=[];
@@ -56,6 +56,10 @@ function screen(storage=new Map(),voice=false,tab=new Map(),mockFetch=null,clock
     context.SpeechSynthesisUtterance=class {constructor(text){this.text=text}};
     context.speechSynthesis={getVoices:()=>['tr-TR','en-US'].map(lang=>({lang,localService:true})),
       cancel(){},speak(u){spoken.push(u.text)}};
+  }
+  if(engine){
+    context.speechSynthesis=engine;
+    context.SpeechSynthesisUtterance=class {constructor(text){this.text=text}};
   }
   context.window=context;
   vm.createContext(context);
@@ -2085,4 +2089,127 @@ test('A late second panel silently catches up after deletion and reads only a re
     a.deepEqual(aTab.spoken,[prefix+'New']);a.deepEqual(bTab.spoken,[prefix+'Moved']);
     a.equal(bTab.el.info.textContent,'Moved');a.deepEqual([...db],before);
   }
+});
+
+function soundPanel(lang='tr',work=false,initial={}){
+  const lines=[],local={lang:lang+'-XX',localService:true},listeners=new Set();
+  let now=1000;
+  const db=new Map([['jarvis.community.lang',lang]]);
+  const engine={
+    voices:[local],getVoices(){return this.voices},
+    addEventListener(name,f){a.equal(name,'voiceschanged');listeners.add(f)},
+    removeEventListener(name,f){a.equal(name,'voiceschanged');listeners.delete(f)},
+    cancel(){lines.at(-1)?.onerror?.()},speak(line){lines.push(line)},...initial
+  };
+  const ui=screen(db,true,work?profileTab('work:viewer'):new Map(),null,
+    class extends Date{static now(){return now}},null,engine);
+  ui.document.hasFocus=()=>true;
+  return {...ui,engine,local,lines,db,change:()=>[...listeners].forEach(f=>f()),
+    read:()=>[ui.el.headline.textContent,ui.el.info.textContent],
+    enabled:()=>ui.el.sound.getAttribute('aria-pressed')==='true',
+    note:()=>ui.el.soundStatus.textContent,advance:t=>{now=t;ui.timers[0]()}};
+}
+test('Panel sound preserves the last reply when voices load late and waits for a second click',()=>{
+  for(const lang of ['tr','en'])for(const work of [false,true]){
+    const p=soundPanel(lang,work,{voices:[]});
+    p.click('clock');
+    const before=p.read(),stored=[...p.db];
+    p.click('sound');a.deepEqual(p.read(),before);a.equal(p.enabled(),false);
+    a.match(p.note(),lang==='tr'?/yerel ses/i:/local voice/i);
+    p.engine.voices=[p.local];p.change();p.change();
+    a.equal(p.lines.length,0);a.equal(p.enabled(),false);a.deepEqual(p.read(),before);
+    a.match(p.note(),lang==='tr'?/hazır/i:/ready/i);
+    p.click('sound');a.equal(p.enabled(),true);a.equal(p.lines.length,1);
+    a.equal(p.lines[0].text,lang==='tr'?'Sesli yanıt açık':'Spoken replies on');
+    p.click('sound');p.change();a.equal(p.enabled(),false);a.deepEqual(p.read(),before);
+    a.deepEqual([...p.db],stored);a.equal(p.mics.length,0);
+  }
+});
+test('Panel sound accepts only local voices in the exact language, including after a language switch',()=>{
+  const p=soundPanel();
+  p.engine.voices=[{lang:'tr-TR',localService:false},{lang:'tr-TR',localService:'true'},
+    {lang:'trick',localService:true},{lang:'en-US',localService:true},null];
+  p.click('sound');a.equal(p.lines.length,0);
+  p.click('en');p.change();a.equal(p.note(),'');a.equal(p.enabled(),false);
+  p.click('sound');a.equal(p.lines[0].lang,'en-US');a.equal(p.lines.length,1);
+  p.click('tr');p.lines[0].onerror?.();a.equal(p.enabled(),false);a.equal(p.note(),'');
+});
+test('Panel sound cannot break startup, typed editing or storage when voice enumeration throws',()=>{
+  const p=soundPanel('tr',false,{getVoices(){throw Error('private diagnostic')}});
+  p.click('sound');a.equal(p.enabled(),false);a.doesNotMatch(p.note(),/private/);
+  p.type('Görev ekle Örnek');p.click('confirm');
+  a.equal(p.state().tasks.length,1);a.equal(p.state().tasks[0].title,'Örnek');
+  a.equal(p.lines.length,0);
+});
+test('Panel sound leaves a pending review unchanged and never approves it',()=>{
+  const p=soundPanel();
+  p.type('Görev ekle Örnek');const before=p.read();
+  p.click('sound');a.deepEqual(p.read(),before);a.equal(p.el.draft.hidden,false);
+  a.equal(p.lines[0].text,'Sesli yanıt açık');
+  p.lines[0].onerror({error:'unavailable'});p.change();
+  a.deepEqual(p.read(),before);a.equal(p.state(),null);a.equal(p.enabled(),false);
+  p.click('cancel');a.equal(p.state(),null);
+});
+test('Panel sound failure during confirmation does not report a failed write or create a second task',()=>{
+  const p=soundPanel();p.click('sound');p.type('Görev ekle Örnek');
+  p.engine.speak=()=>{throw Error('private diagnostic')};
+  p.click('confirm');a.equal(p.state().tasks.length,1);
+  a.equal(p.el.info.textContent,'Örnek');a.equal(p.enabled(),false);
+  a.match(p.note(),/okuma/i);a.doesNotMatch(p.note(),/private/);
+  a.equal(p.el.draft.hidden,true);a.equal(p.mics.length,0);
+});
+test('Panel sound startup timeout and late signals can only affect their own utterance',()=>{
+  const p=soundPanel();p.click('sound');
+  const first=p.lines[0],expire=p.timers.at(-1);expire();
+  a.equal(p.enabled(),false);a.match(p.note(),/okuma/i);
+  p.click('sound');const second=p.lines[1],late=p.timers.at(-1);
+  second.onstart();late();first.onstart();first.onerror();first.onend();expire();
+  a.ok(p.enabled());a.equal(p.lines.length,2);
+  second.onend();second.onerror();a.ok(p.enabled());
+  p.click('clock');p.lines.at(-1).onerror();a.equal(p.enabled(),false);
+});
+test('Panel sound never replays an alarm when a missing voice returns',()=>{
+  const p=soundPanel();p.click('sound');
+  const saved=JSON.stringify({revision:1,nextId:3,tasks:[],reminders:[
+    {id:1,title:'Earlier',at:1800},{id:2,title:'Later',at:2800}]});
+  p.db.set(storageKey,saved);p.events.storage({key:storageKey});
+  p.engine.voices=[];p.advance(2000);
+  a.equal(p.el.info.textContent,'Earlier');a.equal(p.enabled(),false);
+  p.engine.voices=[p.local];p.change();p.advance(2100);
+  a.equal(p.lines.length,1);p.click('sound');p.advance(3000);p.advance(3100);
+  a.equal(p.el.info.textContent,'Later');
+  a.deepEqual(p.lines.map(u=>u.text),['Sesli yanıt açık','Sesli yanıt açık','Hatırlatma zamanı. Later']);
+  a.equal(p.db.get(storageKey),saved);
+});
+test('Panel sound discards old timers and errors after a new request, a dialog, hiding or page exit',()=>{
+  for(const reason of ['next','profiles','hide','exit','mute']){
+    const p=soundPanel();p.click('sound');
+    const old=p.lines[0],timeout=p.timers.at(-1);
+    if(reason==='next')p.click('list');
+    if(reason==='profiles')p.click('profiles');
+    if(reason==='hide'){p.document.hidden=true;p.events.visibilitychange()}
+    if(reason==='exit')p.events.pagehide();
+    if(reason==='mute')p.click('sound');
+    const status=p.note(),before=p.read();
+    old.onerror();old.onstart();old.onend();timeout();p.change();
+    a.equal(p.note(),status);a.deepEqual(p.read(),before);
+    a.equal(p.enabled(),reason!=='mute');a.equal(p.lines.length,reason==='next'?2:1);
+  }
+});
+test('Panel sound stays usable without change events and without a working speech engine',()=>{
+  const p=soundPanel('en',false,{voices:[],addEventListener:undefined});
+  p.click('sound');a.equal(p.enabled(),false);p.engine.voices=[p.local];
+  p.click('sound');a.equal(p.enabled(),true);
+  const ui=screen();ui.click('clock');const before=ui.el.info.textContent;
+  ui.click('sound');a.equal(ui.el.info.textContent,before);a.match(ui.el.soundStatus.textContent,/yerel ses/i);
+});
+test('Panel sound handles a disappearing voice, broken discovery and cancellation errors without replay',()=>{
+  const p=soundPanel();p.click('sound');const stale=p.lines[0];
+  p.engine.voices=[];p.change();a.equal(p.enabled(),false);
+  p.engine.voices=[p.local];p.change();stale.onerror();a.match(p.note(),/hazır/);
+  a.equal(p.lines.length,1);a.equal(p.enabled(),false);
+  const q=soundPanel('en',false,{addEventListener(){throw Error('events')},cancel(){throw Error('cancel')}});
+  q.click('sound');q.click('clock');a.equal(q.enabled(),false);
+  a.equal(q.lines.length,1);a.match(q.note(),/stopped/);
+  q.click('sound');q.lines.at(-1).onend();q.click('list');a.equal(q.lines.length,3);
 });
