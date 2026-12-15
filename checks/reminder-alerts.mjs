@@ -14,10 +14,14 @@ function simulatedPanel(){
   Object.defineProperty(document,'hidden',{get:()=>sample.hidden});
   document.hasFocus=()=>sample.focus;
   window.addEventListener('storage',e=>{if(sample.delay)e.stopImmediatePropagation()});
-  Object.defineProperty(window,'speechSynthesis',{value:{
+  Object.defineProperty(window,'speechSynthesis',{value:Object.assign(new EventTarget(),{
     getVoices:()=>['tr-TR','en-US'].map(lang=>({lang,localService:true})),
-    cancel(){},speak(utterance){sample.spoken.push(utterance.text)}
-  }});
+    cancel(){sample.last?.onerror?.()},
+    speak(utterance){
+      if(sample.fail)throw Error('test output unavailable');
+      sample.last=utterance;sample.spoken.push(utterance.text);utterance.onstart?.();
+    }
+  })});
   window.SpeechSynthesisUtterance=class{constructor(text){this.text=text}};
 }
 export async function checkReminderAlerts(browser,origin){
@@ -84,6 +88,7 @@ export async function checkReminderAlerts(browser,origin){
       assert.deepEqual(await p.evaluate(k=>JSON.parse(localStorage.getItem(k)),key),changed);
       await ctx.setOffline(false);
       await checkStaggered(p,q,key,lang,width);
+      await checkPanelSound(p,key,lang,width);
       assert.deepEqual(errors,[]);
       console.log('PASS Chrome · '+name);
     }finally{await ctx.close()}
@@ -499,5 +504,62 @@ async function checkStaggered(p,q,key,lang,width){
     stale:heard.filter(s=>/Original|Removed|Earlier/.test(s)).length
   };
   console.log('Staggered counters · '+lang+' · '+JSON.stringify(counts));
+  console.log('PASS Chrome · '+name);
+}
+
+async function checkPanelSound(p,key,lang,width){
+  const name='local voice recovery · '+width+'px · '+lang;
+  const press=()=>p.locator('#sound').press('Enter');
+  const enabled=()=>p.getAttribute('#sound','aria-pressed');
+  const reply=()=>p.textContent('#answer');
+  const announce=()=>p.evaluate(()=>speechSynthesis.dispatchEvent(new Event('voiceschanged')));
+  const spoken=()=>p.evaluate(()=>sample.spoken);
+  const confirmation=lang==='tr'?'Sesli yanıt açık':'Spoken replies on';
+  const saved=await p.evaluate(key=>{
+    const state=JSON.stringify({revision:1,nextId:3,tasks:[],
+      reminders:[{id:1,title:'Earlier',at:2000},{id:2,title:'New',at:3500}]});
+    localStorage.setItem(key,state);return state;
+  },key);
+  await p.reload();
+  await p.evaluate(()=>{
+    sample.focus=true;sample.time=2500;sample.tick();
+    sample.voices=speechSynthesis.getVoices;
+    speechSynthesis.getVoices=()=>[{localService:false,lang:document.documentElement.lang}];
+  });
+  assert.equal(await p.textContent('#info'),'Earlier');
+  const before=await reply();
+  await press();
+  assert.equal(await enabled(),'false');
+  assert.equal(await reply(),before);
+  assert.match(await p.textContent('#soundStatus'),lang==='tr'?/yerel ses/i:/local voice/i);
+  await p.evaluate(()=>{speechSynthesis.getVoices=sample.voices});
+  await announce();await announce();
+  assert.equal(await enabled(),'false');
+  assert.equal(await reply(),before);
+  assert.match(await p.textContent('#soundStatus'),lang==='tr'?/hazır/i:/ready/i);
+  assert.deepEqual(await spoken(),[]);
+  await press();assert.deepEqual(await spoken(),[confirmation]);
+  await p.evaluate(()=>{sample.fail=true;sample.time=4000;sample.tick();sample.tick()});
+  assert.equal(await enabled(),'false');
+  assert.equal(await p.textContent('#info'),'New');
+  assert.match(await p.textContent('#soundStatus'),lang==='tr'?/okuma/i:/stopped/i);
+  await audit(p,name);
+  await p.evaluate(()=>{sample.fail=false;sample.tick()});
+  await announce();assert.deepEqual(await spoken(),[confirmation]);
+  await press();assert.equal(await enabled(),'true');
+  await p.evaluate(()=>{
+    const stale=sample.last;
+    document.getElementById('sound').click();
+    stale.onerror();stale.onend();sample.tick();
+  });
+  assert.equal(await enabled(),'false');
+  assert.equal(await p.textContent('#info'),'New');
+  const lines=await spoken();
+  assert.deepEqual(lines,[confirmation,confirmation]);
+  assert.equal(await p.evaluate(k=>localStorage.getItem(k),key),saved);
+  assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+  console.log('Readout counters · '+lang+' · '+JSON.stringify({
+    confirmations:lines.length,replayed:lines.filter(t=>/Earlier|New/.test(t)).length
+  }));
   console.log('PASS Chrome · '+name);
 }

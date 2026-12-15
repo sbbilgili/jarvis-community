@@ -1,5 +1,11 @@
 # Sürüm notları / Changelog
 
+## 0.52.0
+
+- Ana panelde ses durumu ayrı gösterilir. Yerel ses geç gelirse açmak için yeniden bas. Ses hatası yazılı yanıtı, görev taslağını veya kaydetme sonucunu değiştirmez. [Deneme](PILOT.md)
+- Keep text and review state across local voice discovery and playback failures. Require an explicit press after recovery and retire late speech events on stop, navigation and replacement.
+- Share the local language check with chat. Cover keyboard access, a missing voice, delayed availability, startup timeout and failed playback with simulated speech. Physical Windows checks remain open.
+
 ## 0.51.0
 
 - Gecikmiş ve yeni hatırlatıcılar aynı özete girince ilk kayıt yenisini de susturabiliyordu. Görünen tüm uyarıların özetini koruyup yerel okuma için yalnızca yeni zamanı gelenleri ayırdık. [Deneme adımları](PILOT.md).

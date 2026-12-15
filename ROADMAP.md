@@ -19,6 +19,7 @@ Bu sıra bir geliştirme planıdır. Yayınlanmış davranış için [sürüm no
 | Panel · v0.49.0 | İşareti düzelt ve eski seçimi geçersiz kıl. | Yeni hedef yalnızca gösterilir. Eski süre sonu, geç uygulama ve çift gönderim filtreyi değiştirmemeli. |
 | Panel · v0.50.0 | Filtre turunu elle devral, doğrulamadan sonra sürdür veya kapat. | Duraklama, açık devam, süre sonu, elle seçim, izin kaybı, eski olay ve yinelenen işlem sınanır. |
 | A · v0.51.0 | Gecikmiş kayıt yeni uyarıyı susturmasın. | Dönüşte sessiz kal. Normal kontrolde ses için yalnız yeni aralığı kullan. İki sekmede değişen, ertelenen ve kaldırılan kayıtları gecikmiş olaylarla sına. |
+| A · v0.52.0 | Yerel ses geciktiğinde metni koru. | Ses listesinin geç gelmesi, uyarının tekrarlanmaması, kayıt sonrası okuma hatası, başlangıç süresi ve eski olaylar sınanır. |
 | A · Sırada | Windows üzerinde üç tur, izin kaybı ve okuma bitişini [süre raporuyla](VOICE-CHECK.md) doğrula. | Mikrofon, hoparlör ve kulaklık ayrı denenir. Yalnızca test sonucuna göre serbest konuşma kapsamını genişlet. |
 | B | Konuşma tanıma, model ve seslendirmeyi ayrı seç. Yerel uyandırmayı daha sonra dene. | Sahte sağlayıcı ve çevrimdışı başlangıç testleri geçer. Kullanıcı kabulü olmadan buluta geçiş yapılmaz. Model lisansı, yanlış uyanma, yankı ve kaynak kullanımı gerçek cihazda ölçülür. |
 | C | İlk araç yalnızca kullanıcı tarafından seçilmiş bir belgeyi okur. Ardından yerel tercihler, araştırma ve salt okunur sistem özeti. | Boyut ve süre sınırı, iptal, şema doğrulaması, içerik ile komut ayrımı ve izin kapsamı test edilir. MCP bir bağlantı seçeneği olarak değerlendirilir. |
@@ -118,6 +119,12 @@ v0.49.0 sonrasında planlanan panel adımı, kullanıcı devraldığında durakl
 İki sayfa ve geciktirilmiş depolama bildirimiyle güncel listeyi doğrula. Silinen kaydı okuma. Ertelenen kaydı yalnız yeni zamanında değerlendir. Son kontrol anında veya daha önce zamanı gelmiş kaydı sonraki sesli özete taşıma. Ekran ve okuma aynı sıralı kayıtlardan ayrı özetler üretir. Yeni bir veri deposu, cihaz bağlantısı veya arka plan hizmeti eklenmedi.
 
 [Dört teknik referansın](DEVICES.md) incelenen sürümleri aynı kaldı. Gerçek Windows uykusu, iki sekmede fiziksel ses ve üç turlu konuşma açık. Sonraki yazılım deneyi, yerel ses geç yüklenirse veya okuma başlayamazsa metin ve kullanıcı denetiminin korunmasını sınamak. Gerçek cihaz verileri gelmeden otomatik tekrar ya da bulut hizmetine geçiş ekleme.
+
+### v0.52.0 · Ses çıkışı ve yazılı sonuç
+
+Ana panel bir görev kaydını tamamladıktan sonra oluşan okuma hatasını kaydetme hatası olarak göstermemeli. Yerel ses seçimi sohbetle aynı dil kuralını kullanır. Ses geç yüklenince önceki mesajı saklayıp sonradan okumaz. Kullanıcı yeniden seçer. Beş saniyelik sınır yalnızca başlama sinyalini bekler. Aktif konuşmayı beşinci saniyede kesmez.
+
+[Dört referansın](DEVICES.md) kaynak sürümleri değişmedi. Windows’ta [sesli yanıtlar](PILOT.md), üç tur, izin kaybı, iki sekme ve uykudan dönüş henüz doğrulanmadı. Sıradaki yazılım deneyi, konuşma provasında ikinci turda yerel çıkış kesilince son yazılı yanıtın ve durdurma kararının korunmasını ölçmek. Önce mevcut senaryoları karşılaştır. Geç bitiş olayı, kendiliğinden mikrofon açılması ve tekrar sayısını izle. Kullanıcı istemeden otomatik yeniden deneme veya servis değişimi ekleme.
 
 ### Contributor priorities
 

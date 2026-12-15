@@ -106,7 +106,9 @@ const words={
   consent:['Sesli komut isteğe bağlıdır. Tarayıcın sesi tanıma hizmetine gönderebilir. Özel bilgi söyleme. Jarvis ses dosyası kaydetmez.','Voice is optional. Your browser may send audio to its recognition provider. Avoid private details. Jarvis records no audio files.'],
   listen:['Mikrofonu başlat','Start microphone'],stop:['Dinlemeyi durdur','Stop listening'],talk:['Şimdi konuşabilirsin.','Speak now.'],
   mute:['Sesli yanıt kapalı','Spoken replies off'],speak:['Sesli yanıt açık','Spoken replies on'],
-  noVoice:['Bu dil için yerel ses bulunamadı. Yazılı yanıtlar açık.','No local voice found for this language. Text replies remain available.'],
+  noVoice:['Bu dil için yerel ses bulunamadı. Metin ekranda kalır. Sesli yanıtlar düğmesini tekrar deneyebilirsin.','No local voice found for this language. Text stays on screen. Try Spoken replies again.'],
+  voiceReady:['Yerel ses hazır. Açmak için Sesli yanıtlar düğmesine bas.','Local voice ready. Select Spoken replies to turn it on.'],
+  voiceError:['Sesli okuma durdu. Metin ekranda kaldı. Yeniden açmak için Sesli yanıtlar düğmesine bas.','Readout stopped. Text is still on screen. Select Spoken replies to turn it back on.'],
   remaining:['kaldı','left'],ask:['Yapay zekâya sor','Ask AI'],
   aiIntro:['OpenAI bağlantısı kapalı. Yerel örneği ücretsiz deneyebilirsin.','OpenAI is off. Try the free local example.'],
   helpIntro:['Örneğe tıklayarak komut kutusuna taşı. Değişiklikleri “Onaylıyorum” veya “İptal et” diyerek de yönetebilirsin.','Select a sample to fill the input. You can also say “Confirm” or “Cancel” when reviewing changes.'],
@@ -114,7 +116,7 @@ const words={
 };
 const localKey='jarvis.community.v1.tasks';
 const isServer=location.origin==='http://127.0.0.1:48321';
-let lang='tr',persistent=true,invalid=false,draft=null,voice=false,consent=false,active=null,ai=false,chatWindow=null;
+let lang='tr',persistent=true,invalid=false,draft=null,consent=false,active=null,ai=false,chatWindow=null;
 let data=C.initial(),tabOnly=C.initial();
 const tr=()=>lang==='tr';
 const t=k=>words[k]?.[tr()?0:1]||k;
@@ -144,17 +146,26 @@ function read() {
 try { db.getItem(localKey); lang=db.getItem('jarvis.community.lang')==='en'?'en':'tr'; }
 catch {persistent=false}
 try {data=read()} catch {invalid=true}
-const say=text=>{
-  if(!voice || active) return;
-  const chosen=localVoice();
-  if(chosen) {
-    const utter=new SpeechSynthesisUtterance(text.slice(0,650));utter.voice=chosen;utter.lang=chosen.lang;
-    speechSynthesis.cancel();speechSynthesis.speak(utter);
+function soundButton(on){
+  $('sound').setAttribute('aria-pressed',String(on));
+  $('sound').replaceChildren(icon(on?'on':'off'));
+}
+const readout=globalThis.JarvisPanelReadout({
+  engine:window.speechSynthesis,Utterance:window.SpeechSynthesisUtterance,
+  select:engine=>globalThis.JarvisChatVoice.localVoice(engine,lang),
+  notify(on,key){
+    soundButton(on);
+    const note=$('soundStatus');
+    note.dataset.warning=String(key==='noVoice'||key==='voiceError');
+    note.textContent=key?t(key):'';
   }
-};
-function localVoice(){return window.speechSynthesis?.getVoices().find(v=>v.localService && v.lang.toLowerCase().startsWith(lang))}
+});
+function say(text){
+  if(!active&&!document.hidden)readout.say(text);
+}
 function status(){ $('mode').textContent=t(active?'listening':draft?'pending':'ready') }
 function message(heading,info='',readOut=true) {
+  if(!readOut)readout.stop();
   $('headline').textContent=heading;$('info').textContent=info;$('info').scrollTop=0;
   const infoNode=$('info');
   infoNode.tabIndex=infoNode.scrollHeight>infoNode.clientHeight?0:-1;
@@ -208,12 +219,12 @@ function drawText(){
   for(const [id,key] of Object.entries({help:'help',sound:'sound',microphone:'mic',close:'close',send:'send',addTask:'add',addReminder:'newReminder',text:'commandLabel'})) label($(id),t(key));
   packStatus();drawProfile();
   $('text').placeholder=t(session.can('edit')?'type':'viewerHint');$('privacy').textContent=t(invalid?'invalid':persistent?'privacy':'volatile');
-  $('sound').setAttribute('aria-pressed',String(voice));$('sound').replaceChildren(icon(voice?'on':'off'));
+  soundButton(readout.enabled);
 }
 function changeLanguage(next) {
   if (lang===next) return;
   if(active)endVoice();
-  window.speechSynthesis?.cancel();voice=false;lang=next;
+  readout.reset();lang=next;
   try{if(session.can('edit'))db.setItem('jarvis.community.lang',lang)}catch{}
   drawText();render();
   if(draft)showDraft();else if(invalid)error('invalid');else home();
@@ -314,7 +325,7 @@ function checkAlarms(returning=false){
 }
 function announceAlarms(now,speakAfter=now){
   pendingAlarm=false;
-  const batch=alarms.take(data.reminders,now,lang,voice?speakAfter:now);
+  const batch=alarms.take(data.reminders,now,lang,readout.enabled?speakAfter:now);
   if(!batch)return;
   message(batch.heading,batch.info,false);
   if(batch.readout)say(batch.readout);
@@ -457,6 +468,7 @@ function run(value){
   }
 }
 function dialog(title) {
+  readout.stop();
   alarmList.clearGuide();
   if(active) endVoice();
   $('dlgTitle').textContent=title;$('body').replaceChildren();
@@ -473,7 +485,6 @@ function backups(){
   if(deny('backup'))return;
   if(active)endVoice();
   if(block())return;
-  window.speechSynthesis?.cancel();
   const B=globalThis.JarvisBackup;
   const body=dialog(t('backups')),panel=node('section','backup-panel');
   const stats=node('div','backup-stats');
@@ -703,10 +714,9 @@ function ask(){
   if(deny('chat'))return;
   if(block()||$('dialog').open)return;
   const body=dialog(t('ask'));
-  window.speechSynthesis?.cancel();
   if(!ai)body.append(node('p','',t('aiIntro')));
   chatWindow=globalThis.JarvisChatPanel.mount(body,{
-    language:lang,respond:ai?askOpenAI:null,voice:globalThis.JarvisChatVoice,autoRead:voice,
+    language:lang,respond:ai?askOpenAI:null,voice:globalThis.JarvisChatVoice,autoRead:readout.enabled,
     memory:{mount:(root,options)=>globalThis.JarvisMemoryPanel.mount(root,{...options,storage:db})}
   });
   chatWindow.input.focus();
@@ -730,7 +740,7 @@ function micProblem(code){
   else message(t('error'),reason,false);
 }
 function capture(onStart,onResult,onError){
-  window.speechSynthesis?.cancel();
+  readout.stop();
   active=speech.session(locale(),onStart,
     choices=>{
       resetMic();
@@ -778,6 +788,7 @@ function leaveCheck(){
   check=null;
 }
 function stopListening(){
+  readout.stop();
   if(active)endVoice();
   check?.stop();
   chatWindow?.stopAudio();
@@ -787,7 +798,6 @@ function openProfiles(modules=false){
   if(active)endVoice();
   if(draft){block();return}
   if($('text').value.trim()){message(t(modules?'modules':'profiles'),t('finishText'),false);$('text').focus();return}
-  window.speechSynthesis?.cancel();
   const body=dialog(t(modules?'modules':'profiles'));
   const temporary=!persistent&&(data.tasks.length>0||data.reminders.length>0);
   const trialCount=packs.items.filter(x=>!x.saved).length;
@@ -804,7 +814,6 @@ $('spaces').onclick=()=>{
   if(active)endVoice();
   if(draft){block();return}
   if($('text').value.trim()){message(t('spaces'),t('finishText'),false);$('text').focus();return}
-  window.speechSynthesis?.cancel();
   const host=dialog(t('spaces'));
   globalThis.JarvisSpacePanel({host,session,lang,close,trials:packs.items.filter(x=>!x.saved).length,
     visible:panel=>$('dialog').open&&host.contains(panel),saved:()=>{close();location.reload()}});
@@ -846,11 +855,9 @@ $('examples').onclick=$('help').onclick=help;$('close').onclick=close;
 $('confirm').onclick=()=>{if(active)endVoice();confirm()};$('cancel').onclick=()=>{if(active)endVoice();cancel()};
 $('ask').onclick=ask;$('microphone').onclick=listen;
 $('sound').onclick=()=>{
+  if(document.hidden||$('dialog').open)return;
   if(active)endVoice();
-  window.speechSynthesis?.cancel();voice=!voice && !!localVoice();drawText();
-  const msg=voice?'speak':localVoice()?'mute':'noVoice';
-  if(draft){showDraft();$('info').textContent+='\n'+t(msg)}
-  else message(t(msg),t('intro'));
+  readout.toggle(t('speak'));
 };
 document.addEventListener('visibilitychange',()=>{
   if(document.hidden){alarmList.clearGuide();stopListening()}
@@ -870,7 +877,6 @@ if(isServer&&session.can('chat')){
     .then(r=>r.json()).then(s=>{ai=s.ai===true}).catch(()=>{})
     .finally(()=>{$('ask').disabled=!session.can('chat')});
 }
-window.speechSynthesis?.getVoices();
 const openedAt=Date.now();
 drawText();home();render(openedAt);
 if(session.problem)message(t('profiles'),t('profileProblem'),false);

@@ -22,6 +22,11 @@
     return chunks;
   }
 
+  function localVoice(engine,language){
+    return engine?.getVoices().find(v=>v?.localService===true&&typeof v.lang==='string'&&
+      v.lang.toLowerCase().split(/[-_]/)[0]===language);
+  }
+
   // Both forms of practice and manual readout share the local-voice policy.
   function reader(language,text,{done,fail}){
     const engine=window.speechSynthesis,parts=split(text);
@@ -47,8 +52,7 @@
       if(closed||started)return;
       started=true;
       try{
-        voice=engine?.getVoices().find(v=>v.localService===true&&
-          v.lang.toLowerCase().split(/[-_]/)[0]===language);
+        voice=localVoice(engine,language);
       }catch{return finish('playback')}
       if(!voice)return finish('no-voice');
       next();
@@ -200,5 +204,5 @@
       dispose(){disposed=true;clear();input.oninput=null}
     });
   }
-  globalThis.JarvisChatVoice=Object.freeze({attach,reader});
+  globalThis.JarvisChatVoice=Object.freeze({attach,reader,localVoice});
 })();
