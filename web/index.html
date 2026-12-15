@@ -76,7 +76,8 @@
       <button class="small" id="voiceCheck" aria-haspopup="dialog"><svg><use href="#i-wave"/></svg><span data-t="check"></span></button>
       <button class="small" aria-haspopup="dialog" id="examples" data-t="commands"></button>
     </div>
-    <form id="command"><input id="text" aria-describedby="keyHint" maxlength="300" autocomplete="off" required><button type="submit" id="send" class="primary icon"><svg><use href="#i-send"/></svg></button></form>
+    <form id="command"><input id="text" aria-describedby="alarmGuide keyHint" maxlength="300" autocomplete="off" required><button type="submit" id="send" class="primary icon"><svg><use href="#i-send"/></svg></button></form>
+    <p id="alarmGuide" role="status" aria-atomic="true"></p>
     <p id="keyHint" class="key-hint" data-t="keyboard"></p>
   </div>
 </section>
@@ -112,7 +113,7 @@
     <span data-t="backups"></span>
   </button>
   </div>
-  <span>BilgiliMedia <em>·</em> v0.46.0</span></footer>
+  <span>BilgiliMedia <em>·</em> v0.47.0</span></footer>
 </div>
 <dialog id="dialog" aria-labelledby="dlgTitle"><div class="sectionhead"><h2 id="dlgTitle"></h2><button class="icon" id="close"><svg><use href="#i-close"/></svg></button></div><div id="body"></div></dialog>
 <script src="commands.js"></script>

@@ -1,5 +1,14 @@
 # Jarvis Community · Deneme ve geri bildirim / Practice and feedback
 
+## Filtreyi bul / Find a filter
+
+1. Boş bir tarayıcı deneme profilinde **5 dakika sonra mola ver** yaz ve onayla. **Tümü (1)** seçili kalsın. Mikrofona veya ses düğmesine basma.
+2. **Yaklaşan hatırlatıcıların düğmesini göster** yaz ve Enter’a bas. İmleç yazı kutusunda kalmalı. Yalnız **Yaklaşan** kesik çizgiyle işaretlenmeli. Açıklamayı oku. **Tümü (1)**, kayıt ve üstteki yanıt aynı kalmalı.
+3. Esc’ye bas. İşaret ve açıklama kalkmalı. Tekrar gösterip 12 saniye bekle. İşaret kendiliğinden kalkmalı. Üçüncü denemede işaretliyken düğmeyi kendin tıkla. Yalnız bu tıklama filtreyi değiştirmeli.
+4. **Tümü** seç. Deneme kaydını kaldırıp onayla. Yeniden komut verdiğinde başka bir düğmenin işaretlenmediğini kontrol et. Sürüm, tarayıcı, yanlış hedef, kapatma sonrası işlem ve tekrar sayılarını kaydet. Kişisel verileri paylaşma.
+
+Use a fresh browser profile. Confirm **Remind me in 5 minutes to take a break**. Leave **All** selected. Type **Show the upcoming reminders button** and press Enter. Check the explanation, the single dashed outline, unchanged answer and input focus. Dismiss with Esc. Repeat and wait for expiry. Repeat and click the marked button yourself. Only that click should change the filter. Remove the test record and check that the missing control has no substitute.
+
 ## Filtreleri dene / Try the filters
 
 1. Ayrı bir test profilinde ana paneli aç. **45 saniye sonra su iç** ve **5 dakika sonra mola ver** yazıp ayrı ayrı onayla.

@@ -1,5 +1,12 @@
 # Sürüm notları / Changelog
 
+## 0.47.0
+
+- Ana panelde yazılı **Göster** komutuyla Tümü, Zamanı gelen veya Yaklaşan düğmesini bul. İşareti Esc ile kapat veya 12 saniye bekle. [Deneme adımları](PILOT.md).
+- Düğme yoksa başka bir öğe işaretlenmez. Taslak, seçili filtre, odak ve mevcut uyarı korunur. Otomatik uygulama kapsam dışındadır.
+- Added a text-only guide for the three existing reminder filters. The outline allows pointer input. A separate status message explains the filter without sending a command to the model or the speech service.
+- Added tests for stale timers, read-only views, missing targets, pending drafts, keyboard and manual clicks. No new permissions, dependencies or data format changes.
+
 ## 0.46.0
 
 - [Üç turlu provada](web/talk.html) ikinci veya üçüncü giriş kesildiğinde ilk yanıtları koruyarak aynı ders içinde yazıyla devam et. İkinci turda izin kaybı örneği çevrimdışı ve mikrofonsuz çalışır.

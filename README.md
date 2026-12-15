@@ -39,6 +39,12 @@ Türkçe ve İngilizce görev komutlarını tarayıcıda veya Node.js içinde i�
 | Giriş seviyesi / Input level | `web/level.html` | Sesi cihazda ölçer. / Measures the input locally. |
 | Sesli komut / Speech | `web/voice.html` | Üç komutu sınar. Tarayıcı sesi bir hizmete gönderebilir. / Checks three phrases. The browser may send audio to a speech provider. |
 
+## v0.47.0 · Filtreyi seçmeden yerini gör
+
+[Ana panelde](web/index.html) en az bir hatırlatıcı varsa **Tümü** seçiliyken komut kutusuna **Yaklaşan hatırlatıcıların düğmesini göster** yaz ve Enter’a bas. **Yaklaşan** kesik çizgiyle işaretlenir. Düğmenin ne yaptığını kutunun altında okuyabilirsin. Dar ekranda Hatırlatıcılar bölümüne kaydır. **Esc** ile işareti kaldır veya 12 saniye bekle.
+
+**Tümü düğmesini göster** ve **Zamanı gelen düğmesini göster** komutlarını da deneyebilirsin. Filtreyi seçmek istersen düğmeye kendin bas. Bu yazılı yardım odağı, onay bekleyen taslağı, kayıtları ve uyarıları değiştirmez. Masaüstü, ekran görüntüsü, mikrofon ve model kullanmaz. [Deneme adımları](PILOT.md).
+
 ## v0.46.0 · Mikrofon kesilince yazıyla devam et
 
 [Sesli sohbet](web/talk.html) içinde **3 turlu prova → 2. turda izin kaybını dene · Mikrofonsuz** seç. İlk yanıtı bekle. **Yazıyla devam et** seçip “Örnek ver” yaz ve Enter’a bas. Sonra “Özetle” yaz ve Enter’a bas. İlk yanıt korunur. Bu örnek mikrofonu veya tarayıcının izin sorgusunu kullanmaz.
@@ -465,7 +471,7 @@ Yedek Community görevlerini, varsa görev notlarını ve hatırlatıcıları i�
 
 ## Üç adımda mikrofon testi
 
-**v0.46.0** sürümünde komut kutusunun üstündeki **Mikrofon testi** düğmesini aç. Mikrofon izni isteğe bağlıdır. Tarayıcı sesi kendi hizmetine gönderebilir. Her adım için düğmeye basıp ekranda vurgulanan cümleyi söyle. Test görevlerini değiştirmez. Başarı durumunda **3/3** görünür. Sorun yaşarsan [hata kodlarına bak](VOICE-CHECK.md).
+**v0.47.0** sürümünde komut kutusunun üstündeki **Mikrofon testi** düğmesini aç. Mikrofon izni isteğe bağlıdır. Tarayıcı sesi kendi hizmetine gönderebilir. Her adım için düğmeye basıp ekranda vurgulanan cümleyi söyle. Test görevlerini değiştirmez. Başarı durumunda **3/3** görünür. Sorun yaşarsan [hata kodlarına bak](VOICE-CHECK.md).
 
 Ayrı deneme için ayıkladığın klasörde [web/voice.html](web/voice.html) dosyasını aç. **Sonuç raporunu incele** bölümünde her adımın kaçıncı denemede geçtiğini ve son hata kodunu görebilirsin. **Raporu indir (.txt)** ile yalnızca bu özeti kaydedersin. Söylediklerin, görevlerin ve cihaz bilgilerin özete eklenmez. Dosyadan izin alamazsan yerel paneli kullan.
 
@@ -561,6 +567,12 @@ console.log(draft); // Liste henüz boş
 `node examples/demo.cjs` ile çalıştır. `web/extensions.js` salt okunur bir yanıt örneği sağlar. [Geliştirme ve gizlilik notları](CONTRIBUTING.md).
 
 ## English
+
+### v0.47.0 · Find a filter without selecting it
+
+With at least one reminder in the [main panel](web/index.html), leave **All** selected. Type **Show the upcoming reminders button** and press Enter. Look for the dashed outline and an explanation below the command box. Scroll to Reminders on small screens. Press Esc or wait 12 seconds to dismiss. Try **Show the due button** and **Show the all button** too.
+
+This aid only handles typed requests for these three controls. It does not move focus, change filters, approve a draft or alter alert delivery. No desktop, microphone, screen capture or AI access is needed. [Try it](PILOT.md).
 
 ### v0.46.0 · Type the rest of an interrupted exercise
 
