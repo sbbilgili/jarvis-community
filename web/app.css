@@ -196,3 +196,5 @@ header nav{order:2;margin-left:auto}
   #profileNote{font-size:11px}
   .profile-option{font-size:13px}
 }
+#workBoard{min-height:39px;border:1px solid #398577;background:#133632;color:var(--a);padding:6px 12px}
+#workBoard:hover{background:#21524b}

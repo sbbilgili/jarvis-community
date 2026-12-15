@@ -17,12 +17,14 @@
   }
   function encode(state,now=Date.now(),profile='personal') {
     assert(profile==='personal'||profile==='work','profile');
-    const header=profile==='work'?{version:2,profile}:{version:1};
     assert(C.valid(state));
+    const detailed=state.tasks.some(t=>Object.hasOwn(t,'work'));
+    assert(!detailed||profile==='work','profile');
+    const header=profile==='work'?{version:detailed?3:2,profile}:{version:1};
     assert(state.tasks.length+state.reminders.length<=maxItems,'large');
     const text=JSON.stringify({
       format,...header,createdAt:new Date(now).toISOString(),
-      tasks:state.tasks.map(({title,done})=>({title,done})),
+      tasks:state.tasks.map(({title,done,work})=>({title,done,work})),
       reminders:state.reminders.map(({title,at})=>({title,at}))
     },null,2);
     size(text);
@@ -41,7 +43,7 @@
     let obj;
     try {obj=JSON.parse(text)} catch {throw Error('invalid')}
     const fields=['format','version','createdAt','tasks','reminders'];
-    const work=obj?.version===2;
+    const work=obj?.version===2||obj?.version===3;
     if(work)fields.push('profile');
     assert(shape(obj,fields)&&obj.format===format);
     assert(work?obj.profile==='work':obj.version===1);
@@ -50,7 +52,8 @@
       new Date(obj.createdAt).toISOString()===obj.createdAt);
     assert(Array.isArray(obj.tasks) && Array.isArray(obj.reminders));
     assert(obj.tasks.length+obj.reminders.length<=maxItems,'large');
-    assert(obj.tasks.every(x=>shape(x,['title','done'])) &&
+    assert(obj.tasks.every(x=>shape(x,['title','done'])||
+      (obj.version===3 && shape(x,['title','done','work']))) &&
       obj.reminders.every(x=>shape(x,['title','at'])));
     // Share all title, type and timestamp constraints with the main application.
     const temp=C.initial();
@@ -93,7 +96,7 @@
       skipped:src.tasks.length+src.reminders.length-total};
     return {
       counts,createdAt:src.createdAt,
-      tasks:tasks.map(t=>({...t})),reminders:reminders.map(r=>({...r})),
+      tasks:tasks.map(t=>t.work?{...t,work:{...t.work}}:{...t}),reminders:reminders.map(r=>({...r})),
       apply(latest) {
         assert(C.valid(latest) && JSON.stringify(latest)===base,'stale');
         return total?next:latest;

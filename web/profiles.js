@@ -51,7 +51,12 @@
       }catch{throw Error('storage')}
       retired=true;
     }
-    return Object.freeze({id,mode,problem,storage,current,can,choose});
+    function withTaskLock(fn){
+      const locks=globalThis.navigator?.locks;
+      if(id==='work'&&locks)return locks.request(keyFor(base+'tasks'),fn);
+      return fn();
+    }
+    return Object.freeze({id,mode,problem,storage,current,can,choose,withTaskLock});
   }
   return Object.freeze({open,key});
 });
