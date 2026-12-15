@@ -2,7 +2,7 @@
 (() => {
   'use strict';
   const W=globalThis.JarvisWork;
-  const lang=['#en','#en-report','#en-calendar'].includes(location.hash)?'en':'tr';
+  const lang=['#en','#en-report','#en-calendar','#en-repeat'].includes(location.hash)?'en':'tr';
   const t=(tr,en)=>lang==='tr'?tr:en;
   let state=globalThis.JarvisCommands.initial();
   state=globalThis.JarvisTaskHistory.configure(state,true).apply(state);
@@ -20,4 +20,6 @@
   add(t('Salonu seç','Choose a venue'),event,'done',-2);
   globalThis.JarvisWorkPanel({root:document.getElementById('board'),lang,demo:true,editable:true,
     read:()=>state,save:plan=>{state=plan.apply(state)}});
+  if(['#repeat','#en-repeat'].includes(location.hash)||document.body.dataset.demo==='repeat')
+    document.getElementById('openRepeat').click();
 })();

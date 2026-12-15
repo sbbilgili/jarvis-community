@@ -1,0 +1,142 @@
+/* A review belongs to one open dialog. Closing it retires even a queued write. */
+globalThis.JarvisRepeatPanel=function(options){
+  'use strict';
+  const {root,trigger,t,element,field,button,labels,lang,read,save,refresh,space,demo}=options;
+  const W=globalThis.JarvisWork,K=globalThis.JarvisCalendar,R=globalThis.JarvisRecurrence;
+  const weekdays=t(['Pzt','Sal','Çar','Per','Cum','Cmt','Paz'],['Mon','Tue','Wed','Thu','Fri','Sat','Sun']);
+  const format=new Intl.DateTimeFormat(lang==='tr'?'tr-TR':'en-US',{
+    weekday:'short',day:'numeric',month:'short',year:'numeric',timeZone:'UTC'});
+  const errors={
+    title:t('Görev adını kontrol et. En çok 87 karakter kullan.','Check the task name. Use up to 87 characters.'),
+    project:labels.details,
+    range:t('Başlangıç ve bitiş dâhil en çok 366 gün seç.','Choose up to 366 days including both endpoints.'),
+    days:t('En az bir gün seç.','Choose at least one weekday.'),
+    time:t('Geçerli bir saat seç.','Choose a valid time.'),
+    gap:t('Saat değişimi nedeniyle bu saat her tarihte yok. Başka bir saat seç.','That time falls in a clock change gap. Choose another time.'),
+    limit:t('Tek seferde en çok 50 yeni görev eklenebilir. Aralığı kısalt.','Add up to 50 new tasks at once. Shorten the range.'),
+    large:t('Yedek sınırı aşılır. Daha az görev seç.','This would exceed the backup limit. Select fewer tasks.'),
+    stale:t('Liste veya saat değişti. Planı tekrar önizle.','The list or clock changed. Preview again.')
+  };
+  trigger.onclick=()=>{
+    if(trigger.hidden||trigger.disabled||root.querySelector('dialog[open]'))return;
+    let base;
+    try{base=read()}catch{return refresh(labels.error)}
+    const dialog=element('dialog'),heading=element('h2',trigger.textContent);
+    dialog.id='repeatDialog';heading.id='repeatHeading';
+    dialog.setAttribute('aria-labelledby',heading.id);
+    const form=element('form'),review=element('div'),error=element('p','','warning');
+    error.id='repeatError';error.setAttribute('role','alert');error.tabIndex=-1;
+    review.hidden=true;
+    const subtitle=element('p',(demo?t('Deneme · F5 sıfırlar','Demo · Reload to reset'):
+      space?.name||t('Ana alan','Default workspace'))+' / '+t('İş paneli','Work board'),'badge');
+    const name=element('input'),project=element('input'),choices=element('datalist');
+    name.required=true;name.maxLength=87;project.maxLength=60;
+    choices.id='repeatProjects';project.setAttribute('list',choices.id);
+    const known=W.projects(base.tasks);
+    for(const value of known.values())choices.append(new Option(value,value));
+    project.value=known.get(options.selected())||'';
+    const start=element('input'),end=element('input'),frequency=element('select'),time=element('input');
+    for(const date of [start,end]){
+      date.type='date';date.required=true;date.min='1000-01-01';date.max='9999-12-31';
+    }
+    start.value=W.day();end.value=K.shift(start.value,13)||start.value;
+    time.type='time';
+    frequency.add(new Option(t('Her gün','Daily'),'daily'));
+    frequency.add(new Option(t('Haftalık','Weekly'),'weekly'));
+    frequency.add(new Option(t('Aylık','Monthly'),'monthly'));
+    frequency.value='weekly';
+    const days=element('fieldset'),picks=element('div','','repeat-days');
+    days.append(element('legend',t('Haftanın günleri','Weekdays')),picks);
+    const checks=weekdays.map((word,i)=>{
+      const label=element('label'),input=element('input');
+      input.type='checkbox';input.value=i+1;input.checked=i===0||i===4;
+      label.append(input,element('span',word));picks.append(label);
+      return input;
+    });
+    const help=element('p','','hint');
+    frequency.onchange=()=>{
+      days.hidden=frequency.value!=='weekly';
+      help.textContent=frequency.value==='monthly'?
+        t('Başlangıç günü kısa aylarda ay sonuna alınır.','Short months use the last day if the start day is missing.'):
+        t('İki tarih de dâhil. Geçmiş günler atlanır.','Both dates included. Past days are skipped.');
+    };
+    frequency.onchange();
+    if(demo){
+      name.value=t('Haftalık planı gözden geçir','Review the weekly plan');
+      if(!project.value)project.value=t('Atölye','Workshop');
+    }
+    const grid=element('div','','repeat-grid');
+    grid.append(field(labels.title,name,'repeatTitle'),field(labels.project,project,'repeatProject'),
+      field(t('Başlangıç','Start'),start,'repeatStart'),field(t('Bitiş','End'),end,'repeatEnd'),
+      field(t('Sıklık','Frequency'),frequency,'repeatFrequency'),
+      field(t('Yerel saat (isteğe bağlı)','Local time (optional)'),time,'repeatTime'));
+    const buttons=element('div','','actions'),cancel=()=>dialog.close();
+    const preview=element('button',t('Önizle','Preview'),'primary');
+    preview.type='submit';preview.id='repeatPreview';
+    buttons.append(button(labels.cancel,cancel),preview);
+    form.append(grid,choices,days,help,element('p',t('Saat seçersen her yeni görev için ayrı bir hatırlatıcı planlanır.',
+      'Choose a time for a separate reminder per new task.'),'hint'),buttons);
+    dialog.append(subtitle,heading,form,review,error);root.append(dialog);
+    dialog.onclose=()=>{dialog.remove();if(!root.querySelector('dialog[open]'))trigger.focus()};
+    function edit(reason){
+      review.hidden=true;review.replaceChildren();form.hidden=false;
+      error.textContent=reason?(errors[reason]||labels.error):'';
+      if(reason)error.focus();else name.focus();
+    }
+    form.onsubmit=e=>{
+      e.preventDefault();
+      error.textContent='';
+      let plan;
+      try{
+        plan=R.plan(read(),{title:name.value,project:project.value,start:start.value,end:end.value,
+          frequency:frequency.value,weekdays:checks.filter(x=>x.checked).map(x=>Number(x.value)),time:time.value},{space});
+      }catch(err){edit(err.message);return}
+      const {rows,count,past,existing,elapsed,retained,removed}=plan;
+      const summary=t(rows.length+' yeni görev · '+count+' hatırlatıcı',
+        'New tasks: '+rows.length+' · Reminders: '+count);
+      const total=element('h3',summary);total.id='repeatSummary';total.tabIndex=-1;
+      const list=element('ul','','repeat-list');
+      for(const row of rows){
+        const line=element('li');
+        line.append(element('span',format.format(new Date(row.due+'T00:00:00Z'))));
+        if(row.at!==null)line.append(element('strong',plan.time));
+        list.append(line);
+      }
+      const details=element('p',(plan.project||labels.none)+' / '+(rows[0]?.title||name.value),'hint');
+      review.append(total,details);
+      if(past||existing||elapsed||retained)review.append(element('p',
+        t('Atlanan günler · geçmiş '+past+' · kayıtlı ad '+existing+'. Atlanan hatırlatıcılar · saati geçmiş '+elapsed+' · kayıtlı '+retained+'.',
+          'Skipped days · past '+past+' · existing title '+existing+'. Skipped reminders · elapsed '+elapsed+' · existing '+retained+'.'),'repeat-note'));
+      if(!rows.length)review.append(element('p',t('Yeni tarih yok. Aralığı ve seçili günleri kontrol et.',
+        'No new dates. Check the date range and weekdays.')));
+      else{
+        review.append(list,element('p',t('Her tarih bağımsız kaydedilir. Toplu geri alma yok.',
+          'Dates are saved separately. No bulk undo.'),'hint'));
+        if(removed)review.append(element('p',t('Geçmişte en eski '+removed+' kayıt yerini yeni kayıtlara bırakacak.',
+          'Old history entries that will be replaced: '+removed+'.'),'warning'));
+        if(count)review.append(element('p',demo?t('Denemede hatırlatma çalışmaz.','The demo does not deliver reminders.'):
+          t('Hatırlatma için bu alanın ana ekranını açık tut. Görevi silmek hatırlatıcıyı kaldırmaz.',
+            'Keep Home open in this workspace. Deleting a task leaves its reminder in place.'),'repeat-note'));
+      }
+      const actions=element('div','','actions'),abort=button(labels.cancel,cancel);
+      abort.id='repeatCancel';
+      actions.append(abort,button(t('Düzenle','Edit'),()=>edit()));
+      if(rows.length){
+        const approve=button(t('Onayla ve ekle','Confirm and add'),async()=>{
+          if(approve.disabled||!dialog.open)return;
+          for(const b of actions.children)b.disabled=true;
+          try{
+            await save({apply(latest){
+              if(!dialog.open||!dialog.isConnected||!review.contains(approve))throw Error('stale');
+              return plan.apply(latest);
+            }});
+          }catch(err){if(dialog.open)edit(err.message);return}
+          dialog.close();refresh(t('Kaydedildi · ','Saved · ')+summary);
+        },'primary');
+        approve.id='repeatApprove';actions.append(approve);
+      }
+      review.append(actions);form.hidden=true;review.hidden=false;total.focus();dialog.scrollTop=0;
+    };
+    dialog.showModal();name.focus();if(demo)name.select();
+  };
+};

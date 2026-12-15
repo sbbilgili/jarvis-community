@@ -12,6 +12,7 @@ Türkçe ve İngilizce görev komutlarını tarayıcıda veya Node.js içinde i�
 
 | Başlangıç / Start | Dosya / File | Ne yapar? / Purpose |
 | --- | --- | --- |
+| Tekrarlayan görev / Recurring task | [web/work-demo.html#repeat](web/work-demo.html#repeat) | Haftanın günlerini seç, tarihleri incele. / Pick weekdays and preview the dates. |
 | Çalışma alanları / Workspaces | [web/spaces-demo.html](web/spaces-demo.html) | İki ayrı görev listesi arasında geçiş yap. / Switch between independent task lists. |
 | Modül izinleri / Module permissions | [web/modules-demo.html](web/modules-demo.html) | Örnek profilde işlemleri aç ve kapat. / Try optional controls in a sample profile. |
 | Takvim / Calendar | [web/work-demo.html#calendar](web/work-demo.html#calendar) | Teslimleri gör, bir güne görev ekle. / Review deadlines and add a task to a day. |
@@ -137,6 +138,16 @@ Bu tercihler tarayıcıdaki yanlış işlemleri azaltır. Aynı cihazı kullanan
 
 Proje adı isteğe bağlıdır ve en çok 60 karakterdir. İlk görevle birlikte proje adı önerilere eklenir. Son görev kaldırıldığında öneri kaybolur. Görev adları etkin çalışma alanında benzersizdir. Teslim günü cihazın yerel takvimine göredir. Tamamlanmış görevler gecikmez. Teslim tarihi otomatik hatırlatıcı oluşturmaz. Açık hatırlatmaları görmek için ana ekranı kullan. Aynı kayıt başka sekmede değişirse düzenlemeyi kapatıp yeni değerleri kontrol et.
 
+### Tekrarlayan görev
+
+[Örnek planı aç](web/work-demo.html#repeat). Kendi listende **İş · Düzenleme → İş paneli → Tekrarlayan görev** yolunu izle. Penceredeki alan adını kontrol et.
+
+1. Göreve ad ver ve istersen proje seç. **Haftalık** ile pazartesi ve cuma günlerini seç. Bugünden başlayarak 14 günlük aralıkta dört tarih görmelisin. **Aylık** seçersen 31 Ocak'tan sonra şubatın son günü, ardından 31 Mart gelir.
+2. İstersen yerel saat seç. **Önizle** ile tarihleri, hatırlatma saatlerini, atlanan kayıtları ve varsa geçmişten düşecek kayıt sayısını incele. **İptal** veya **Esc** değişiklik yapmaz. **Onayla ve ekle** bütün planı etkin alana tek seferde kaydeder. Liste değişirse, gün dönerse veya planlanan saat geçerse tekrar önizle.
+3. Her tarih **Haftalık kontrol · 2028-01-31** gibi ayrı bir görev olur. İki uç dâhil en çok 366 gün ve tek onayda en çok 50 yeni görev seçebilirsin. Ad için 87 karakter ayrılır. Geçmiş günler atlanır. Aynı alanda tarihli başlık kullanılıyorsa farklı proje veya tamamlanmış görev olsa bile o tarih ve hatırlatıcısı atlanır. Başlığı değiştirirsen yeniden planlama eski adı boşta görebilir.
+4. Hatırlatıcılar bağımsızdır. Bugünün saati geçmişse sadece görev eklenir. Aynı tarihli başlıkla kayıtlı bir hatırlatıcı korunur. Yaz saati geçişinde olmayan saat reddedilir, iki kez yaşanan saatin ilk karşılığı kullanılır. Kayıt sonrasında saat dilimini değiştirirsen hatırlatma anı sabit kalır. Hatırlatma için o alanın **Ana ekran** sekmesini açık tut. Deneme sayfası hatırlatma iletmez.
+5. Görevleri tek tek düzenle veya kaldır. Geçmiş açıksa son 50 görev değişikliğinden seçim yapabilirsin. Görevi silmek, tamamlamak veya geri almak hatırlatıcıyı etkilemez. Gerekirse ana ekrandan ayrıca kaldır. Otomatik uzatma ve toplu geri alma yok. Yeni görevler ve hatırlatıcılar mevcut İş yedeğine girer. Geçmişi geri yüklemek için yedek kullanılamaz.
+
 ### Teslim takvimi ve uyarılar
 
 **İş paneli → Takvim** yolunu izle. [Çevrimdışı örnekte](web/work-demo.html#calendar) bugünün göreviyle başla. [Kendi takvimin](http://127.0.0.1:48321/work.html#calendar) için yerel sunucuyu çalıştır. F5 takvimi bugüne döndürür. Gerçek listede onaylı değişiklikler korunur. Örnekte F5 ilk altı görevi geri getirir.
@@ -213,7 +224,7 @@ Yedek sadece Community görevlerini ve hatırlatıcılarını içerir. Ses, dil 
 
 ## Üç adımda mikrofon testi
 
-**v0.21.0** sürümünde komut kutusunun üstündeki **Mikrofon testi** düğmesini aç. Mikrofon izni isteğe bağlıdır. Tarayıcı sesi kendi hizmetine gönderebilir. Her adım için düğmeye basıp ekranda vurgulanan cümleyi söyle. Test görevlerini değiştirmez. Başarı durumunda **3/3** görünür. Sorun yaşarsan [hata kodlarına bak](VOICE-CHECK.md).
+**v0.22.0** sürümünde komut kutusunun üstündeki **Mikrofon testi** düğmesini aç. Mikrofon izni isteğe bağlıdır. Tarayıcı sesi kendi hizmetine gönderebilir. Her adım için düğmeye basıp ekranda vurgulanan cümleyi söyle. Test görevlerini değiştirmez. Başarı durumunda **3/3** görünür. Sorun yaşarsan [hata kodlarına bak](VOICE-CHECK.md).
 
 Ayrı deneme için ayıkladığın klasörde [web/voice.html](web/voice.html) dosyasını aç. **Sonuç raporunu incele** bölümünde her adımın kaçıncı denemede geçtiğini ve son hata kodunu görebilirsin. **Raporu indir (.txt)** ile yalnızca bu özeti kaydedersin. Söylediklerin, görevlerin ve cihaz bilgilerin özete eklenmez. Dosyadan izin alamazsan yerel paneli kullan.
 
@@ -364,6 +375,15 @@ These preferences guard local interactions. Anyone with browser access can chang
 Try [six sample tasks](web/work-demo.html#en) without storage. Reload to reset the example. For persistent tasks, use the local server, select **Work → Edit → Apply selection**, then **Work board**. File mode does not provide the shared board. Export existing file-mode data before switching origins.
 
 Use **New task** or **Edit** to assign a project, a calendar due date and a status. Review the preview, then cancel or confirm. Wait for the save confirmation. Reload keeps the board and saved tasks, and resets filters and unsaved edits. Project suggestions come from task labels (up to 60 characters). Titles must be unique within the active workspace. Project filters scope the totals. Due dates use the local day, exclude completed tasks from Today and Overdue, and do not schedule reminders. Use Home to view reminders. Closing a task on the main screen moves the same task to Done. Reopening restores its previous active column. Review conflicting edits again after another tab changes the list.
+
+### Recurring tasks
+
+[Try the sample](web/work-demo.html#en-repeat) or open **Work → Edit → Work board → Recurring task**. Check the workspace, enter a name (up to 87 characters), pick a project if needed and select a date range. Preview before saving. Escape cancels. Review again after a list change, midnight or an elapsed scheduled time.
+
+- Choose daily, selected weekdays or monthly. January 31 becomes the last day of February and then March 31. Both endpoints count. The range may cover 366 days and one approval adds at most 50 new tasks. Past days are skipped.
+- Each date becomes an independent task such as **Review · 2028-01-31**. An existing matching title in this workspace skips that date including its reminder, even if completed or in another project. Renaming frees up a title. Plans do not renew automatically.
+- Optional local reminders skip elapsed times and existing reminders with the same dated title. A missing local time is rejected. An ambiguous time uses the earlier instant. Travel leaves saved instants fixed. Keep Home open in the corresponding workspace to see reminders. The demo does not deliver reminders.
+- One approval saves the batch. Each task counts toward the optional 50-entry history. Review any eviction count. Undo, completion and deletion affect only the task. Dismiss reminders separately on Home. There is no batch undo. Existing Work backups include tasks and reminders and exclude history.
 
 ### Deadline calendar and optional alerts
 
