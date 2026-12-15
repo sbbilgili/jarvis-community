@@ -82,6 +82,7 @@ globalThis.JarvisWorkPanel=function(options){
   const notice=element('p','','notice');
   notice.setAttribute('role','status');
   const columns=element('div','','columns'),popup=element('dialog');
+  popup.id='taskEditor';
   popup.setAttribute('aria-labelledby','dialogTitle');
   popup.onclose=()=>{if(!popup.open)popup.replaceChildren()};
   const foot=element('footer');
