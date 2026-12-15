@@ -90,6 +90,78 @@ export async function checkReminderAlerts(browser,origin){
 
 // Time thresholds vary by runner. Gate on stable controls and accurate visibility,
 // and record elapsed times separately for performance comparisons.
+async function checkGuide(p,ctx,key,lang,width){
+  const name='show reminder filter · '+width+'px · '+lang;
+  await p.evaluate(({key,lang})=>{
+    localStorage.setItem('jarvis.community.lang',lang);
+    localStorage.setItem(key,JSON.stringify({revision:1,nextId:3,tasks:[],reminders:[
+      {id:1,at:900,title:'Alpha'},{id:2,at:3000,title:'Beta'}
+    ]}));
+  },{key,lang});
+  await p.reload();
+  await ctx.setOffline(true);
+  const before=await p.evaluate(()=>{
+    const bar=document.getElementById('alarmFilters');
+    sample.clicks=[];sample.marks=[];sample.stopped=false;
+    bar.addEventListener('click',e=>sample.clicks.push({id:e.target.id,stopped:sample.stopped}));
+    new MutationObserver(changes=>{
+      for(const {target,oldValue} of changes){
+        if(oldValue===null)sample.marks.push({id:target.id,stopped:sample.stopped});
+      }
+    }).observe(bar,{subtree:true,attributes:true,attributeOldValue:true,attributeFilter:['data-guide']});
+    // Keep a reference to invoke even after cancellation.
+    const schedule=window.setTimeout;
+    window.setTimeout=(fn,ms,...args)=>{
+      if(ms===12000)sample.expire=fn;
+      return schedule(fn,ms,...args);
+    };
+    return JSON.stringify(localStorage);
+  });
+  const command=lang==='tr'?'Yaklaşan hatırlatıcıların düğmesini göster':'Show the upcoming reminders button';
+  const send=async()=>{await p.fill('#text',command);await p.press('#text','Enter')};
+  const unchanged=async()=>{
+    assert.equal(await p.evaluate(()=>document.activeElement.id),'text');
+    assert.equal(await p.getAttribute('#alarmAll','aria-pressed'),'true');
+    assert.equal(await p.getAttribute('#alarmUpcoming','aria-pressed'),'false');
+    assert.equal(await p.locator('#reminders .row:not([hidden])').count(),2);
+    assert.equal(await p.textContent('#info'),'Alpha');
+    assert.equal(await p.evaluate(()=>JSON.stringify(localStorage)),before);
+    assert.deepEqual(await p.evaluate(()=>sample.spoken),[]);
+  };
+  await send();await unchanged();
+  assert.match(await p.textContent('#alarmGuide'),lang==='tr'?/Yaklaşan.*Esc/:/Upcoming.*Esc/);
+  const mark=p.locator('[data-guide]');
+  assert.equal(await mark.count(),1);assert.equal(await mark.getAttribute('id'),'alarmUpcoming');
+  assert.ok(await mark.isVisible());
+  assert.equal(await mark.evaluate(el=>getComputedStyle(el,'::after').pointerEvents),'none');
+  assert.equal(await mark.evaluate(el=>getComputedStyle(el,'::after').borderTopStyle),'dashed');
+  assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+  await audit(p,name);
+  await p.keyboard.press('Escape');
+  assert.equal(await mark.count(),0);
+  const counts=await p.evaluate(async()=>{
+    sample.stopped=true;sample.expire();sample.tick();
+    await new Promise(resolve=>requestAnimationFrame(()=>resolve()));
+    const actions=[...sample.marks,...sample.clicks];
+    return {
+      wrongTarget:actions.filter(e=>e.id!=='alarmUpcoming').length,
+      afterStop:actions.filter(e=>e.stopped).length,
+      duplicates:actions.length-new Set(actions.map(e=>e.id)).size,
+      clicks:sample.clicks.length,marks:sample.marks.length
+    };
+  });
+  console.log('Guide counters · '+lang+' · '+JSON.stringify(counts));
+  assert.deepEqual(counts,{wrongTarget:0,afterStop:0,duplicates:0,clicks:0,marks:1});
+  await unchanged();assert.equal(await p.textContent('#alarmGuide'),'');
+  await send();await p.click('#alarmUpcoming');
+  assert.equal(await mark.count(),0);
+  assert.equal(await p.getAttribute('#alarmUpcoming','aria-pressed'),'true');
+  assert.equal(await p.evaluate(()=>sample.clicks.length),1);
+  assert.equal(await p.evaluate(()=>JSON.stringify(localStorage)),before);
+  await ctx.setOffline(false);
+  console.log('PASS Chrome · '+name);
+}
+
 export async function checkReminderLists(browser,origin){
   for(const [width,lang] of [[360,'tr'],[1280,'en']]){
     const name='reminder list · '+width+'px · '+lang,errors=[];
@@ -101,6 +173,7 @@ export async function checkReminderLists(browser,origin){
     try{
       const p=await ctx.newPage(),key='jarvis.community.v1.tasks';
       await p.goto(origin+'/');
+      await checkGuide(p,ctx,key,lang,width);
       const raw=await p.evaluate(({key,lang})=>{
         const reminders=Array.from({length:1000},(_,i)=>({id:i+1,at:2000+i*1000,title:'Sample '+i}));
         localStorage.setItem(key,JSON.stringify({revision:8,nextId:1001,tasks:[],reminders}));

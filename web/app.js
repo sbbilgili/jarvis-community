@@ -336,6 +336,7 @@ function returnFromReview(){
   ($(id)||$(id.startsWith('task-')?'addTask':'text')).focus();
 }
 function begin(cmd){
+  alarmList.clearGuide();
   if(active)endVoice();
   if(block())return;
   if(deny('edit'))return;
@@ -349,6 +350,7 @@ function begin(cmd){
   $('answer').scrollIntoView({block:'nearest'});
 }
 function cancel(){
+  alarmList.clearGuide();
   if(!draft) return error('nothing');
   draft=null;message(t('cancelled'),t('unchanged'));
   returnFromReview();
@@ -363,6 +365,7 @@ function writeVerified(state){
   return check;
 }
 function confirm(){
+  alarmList.clearGuide();
   const expected=draft;
   const request=session.withTaskLock(()=>{if(expected===draft)commitTask()});
   request?.catch(()=>error('storage'));
@@ -421,6 +424,7 @@ function replyCounts(){
   return {lang,done,open:data.tasks.length-done,due,scheduled:data.reminders.length-due};
 }
 function run(value){
+  alarmList.clearGuide();
   if(deny('read'))return;
   const command=C.parse(value);
   if(command.kind==='confirm')return confirm();
@@ -445,6 +449,7 @@ function run(value){
   }
 }
 function dialog(title) {
+  alarmList.clearGuide();
   if(active) endVoice();
   $('dlgTitle').textContent=title;$('body').replaceChildren();
   $('dialog').showModal();return $('body');
@@ -629,6 +634,7 @@ function help() {
   const examples=tr()?['Görev ekle sunum hazırla','Görevlerimi göster','Görev '+id+' adını Yeni sunum olarak değiştir',
     id+'. görevi tamamla','10 saniye sonra mola ver','Kaç görevim kaldı?','Görev özeti','Bugün günlerden ne?']:
     ['Add task prepare slides','List my tasks','Rename task '+id+' to New slides','Complete task '+id,'Remind me in 10 seconds to stretch','How many tasks are left?','Task summary','What day is it?'];
+  if(data.reminders.length)examples.push(tr()?'Yaklaşan hatırlatıcıların düğmesini göster':'Show the upcoming reminders button');
   for(const s of examples){
     const b=button(s,()=>{close();$('text').value=s;$('text').focus()},'sample');b.append(icon('send'));body.append(b);
   }
@@ -727,6 +733,7 @@ function capture(onStart,onResult,onError){
   active.start();
 }
 function listen(){
+  alarmList.clearGuide();
   if($('dialog').open)return;
   if(active)return endVoice();
   if(!speech.supported)return micProblem('unsupported');
@@ -808,8 +815,16 @@ $('voiceCheck').onclick=voiceCheck;
 $('dialog').oncancel=leaveDialog;
 $('dialog').onclose=()=>{if(!$('dialog').open)leaveDialog()};
 $('text').oninput=()=>{if(active)endVoice()};
-window.addEventListener('pagehide',()=>{stopListening();if(chatWindow)close()});
-$('command').onsubmit=e=>{e.preventDefault();if(active)endVoice();const s=$('text').value.trim();if(s){$('text').value='';run(s)}};
+window.addEventListener('pagehide',()=>{alarmList.clearGuide();stopListening();if(chatWindow)close()});
+$('command').onsubmit=e=>{
+  e.preventDefault();
+  if(active)endVoice();
+  const s=$('text').value.trim();
+  if(!s)return;
+  $('text').value='';
+  if(session.can('read')&&alarmList.guide(C.commandKey(s)))return;
+  run(s);
+};
 $('tr').onclick=()=>changeLanguage('tr');$('en').onclick=()=>changeLanguage('en');
 $('addTask').onclick=$('taskQuick').onclick=()=>edit('add');
 $('addReminder').onclick=$('reminderQuick').onclick=()=>edit('remind');
@@ -825,11 +840,15 @@ $('sound').onclick=()=>{
   if(draft){showDraft();$('info').textContent+='\n'+t(msg)}
   else message(t(msg),t('intro'));
 };
-document.addEventListener('visibilitychange',()=>{if(document.hidden)stopListening();else checkAlarms(true)});
+document.addEventListener('visibilitychange',()=>{
+  if(document.hidden){alarmList.clearGuide();stopListening()}
+  else checkAlarms(true);
+});
 document.addEventListener('keydown',e=>{
   if(e.defaultPrevented || e.isComposing || $('dialog').open)return;
   if(e.repeat && e.key==='Enter' && draft){e.preventDefault();return}
   if(e.key!=='Escape' || e.repeat)return;
+  if(alarmList.clearGuide()){e.preventDefault();return}
   if(active)endVoice();else if(draft)cancel();
 });
 if(isServer&&session.can('chat')){

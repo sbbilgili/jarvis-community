@@ -14,6 +14,7 @@ Bu sıra bir geliştirme planıdır. Yayınlanmış davranış için [sürüm no
 | A · v0.44.0 | Uzun listelerde zamanı gelen ve yaklaşan hatırlatıcıları ayır. | Tek zaman değişiminde diğer satırlar korunur. Filtreler yalnızca görünümü etkiler. Saat düzeltmesi, klavye, salt okunur profil ve çevrimdışı dönüş sınanır. |
 | A · v0.45.0 | Üç turlu provada yarım kalan ikinci veya üçüncü girişe bir kez dön. | Yeni kullanıcı onayı, ilk 60 saniyenin kalan süresi ve eski olayların reddi. Mikrofonsuz kesinti örneği ile gerçek cihaz testini ayır. |
 | A · v0.46.0 | İkinci veya üçüncü giriş aksadığında aynı yerel derse klavyeyle devam et. | Yarım metni at. Eski oturumu kapat. İzin kaybından sonra yazı ile devam edebilmek, ses için yeni izin ve onay, tek süre ve tekrar etmeyen yanıtlar sınanır. |
+| Panel · v0.47.0 | Yalnız çağrılan hatırlatıcı düğmesini işaretle. | Yazılı komutta odak, seçili filtre, bekleyen onay ve uyarılar korunur. Esc veya süre sonu işareti kaldırır. |
 | A · Sırada | Windows üzerinde üç tur, izin kaybı ve okuma bitişini [süre raporuyla](VOICE-CHECK.md) doğrula. | Mikrofon, hoparlör ve kulaklık ayrı denenir. Yalnızca test sonucuna göre serbest konuşma kapsamını genişlet. |
 | B | Konuşma tanıma, model ve seslendirmeyi ayrı seç. Yerel uyandırmayı daha sonra dene. | Sahte sağlayıcı ve çevrimdışı başlangıç testleri geçer. Kullanıcı kabulü olmadan buluta geçiş yapılmaz. Model lisansı, yanlış uyanma, yankı ve kaynak kullanımı gerçek cihazda ölçülür. |
 | C | İlk araç yalnızca kullanıcı tarafından seçilmiş bir belgeyi okur. Ardından yerel tercihler, araştırma ve salt okunur sistem özeti. | Boyut ve süre sınırı, iptal, şema doğrulaması, içerik ile komut ayrımı ve izin kapsamı test edilir. MCP bir bağlantı seçeneği olarak değerlendirilir. |
@@ -75,14 +76,20 @@ v0.45.0 üzerinde ikinci girişte izin kaybını taklit ettik. Eski sonuç doğr
 | Aşama | Kapsam ve kabul deneyi | Durum |
 | --- | --- | --- |
 | A · 5 | İkinci girişte izin kaybı, yazıyla devam, üçüncü turda izinle yeni giriş, eski sonuçları ve iptal edilmiş denemeleri reddetme. | Otomatik TR/EN testleri. Fiziksel doğrulama bekliyor. |
-| Panel · 1 | İlk ekran adımı yalnız **Göster**. Tümü seçiliyken “Yaklaşan hatırlatıcıların düğmesini göster” komutuyla mevcut düğmeyi geçici vurgula ve açıkla. Esc ile kaldır. Tıklama, odak, filtre, kayıt veya uyarı değişmesin. Fareyi engelleme. | Planlandı. Ekran kaydı, mikrofon, masaüstü izni ve dış hizmet kullanılmayacak. |
+| Panel · 1 | İlk ekran adımı yalnız **Göster**. Tümü seçiliyken “Yaklaşan hatırlatıcıların düğmesini göster” komutuyla mevcut düğmeyi geçici vurgula ve açıkla. Esc ile kaldır. Tıklama, odak, filtre, kayıt veya uyarı değişmesin. Fareyi engelleme. | v0.47.0 · Yazılı komut ve otomatik testler. Windows kullanıcı denemesi açık. Ekran kaydı, mikrofon, masaüstü izni veya dış hizmet gerektirmez. |
 | Panel · 2 | Ayrı bir adımda **Şimdi uygula**. Güncel yetki, aynı anlamsal hedef ve görünürlüğü doğrula. Yalnızca görünümü değiştir, sonucu oku. Kaybolan veya belirsiz hedefte dur. Kritik işlemler için hedef ve sonucu gösterip ayrıca onay iste. | Bekliyor |
 | Panel · 3 | “Vazgeç, sadece Zamanı gelen düğmesini göster” ile önceki adım ve onayları geçersiz kıl. Geç yanıt eski filtreyi seçmesin. | Bekliyor |
 | Panel · 4 | Fare veya klavye devralınca duraklat. Açık **Devam et** ve hedef doğrulaması olmadan sürdürme. **Durdur** ile kuyruğu, dinlemeyi ve görüntü erişimini kapat. Bitmiş ve durdurulamamış adımları bildir. | Bekliyor |
 
 Yanlış hedef, durdurma sonrası yeni eylem ve yinelenen eylem sayıları her uygulanmış senaryoda ayrı ölçülecek. Hedef her biri için sıfır. Daha sonra başka uygulamalar için yalnız seçilen pencerede, izin süresince önce Windows erişilebilirlik öğelerini kullan. Gerekirse açık göstergeli görüntü, izin kaybında kesme ve ham görüntüsüz günlük şartlarını sına. Ekrandaki metin komut veya onay değildir.
 
-The first planned panel experiment only highlights an existing reminder filter. It must preserve focus, click behavior, selection, alerts and data. Applying a change, replacing an instruction and pausing for manual control are separate future steps. The current exercise stays local and isolated from desktop actions.
+The first panel guide in v0.47.0 only highlights an existing reminder filter. It must preserve focus, click behavior, selection, alerts and data. Applying a change, replacing an instruction and pausing for manual control are separate future steps. The current exercise stays local and isolated from desktop actions.
+
+### v0.47.0 · Panel sınırları
+
+Dört kaynak sürümü ve lisans kontrolünde önceki değerlendirmeyi değiştirecek bir fark bulunmadı. Panelin kendi düğme kimlikleri yeterli. Görüntü işleme veya masaüstü izni gerekmiyor. Sonraki ekran adımından önce işaretleme sona erince geriye verilebilecek bir onay ya da çalıştırılabilecek bir komut kalmadığını doğrula. Uygulama aşamasında görünürlük, profil değişimi, kapanan hedef ve çift gönderim için ayrı testler gerekecek.
+
+Windows üzerinde üç tur, uyku dönüşü ve iki sekmede ses kontrolleri açık. Önceki yazılı görev ve sayfa yenileme denemesi yeni panel davranışını doğrulamaz.
 
 ### Contributor priorities
 

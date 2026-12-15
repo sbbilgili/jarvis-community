@@ -1581,3 +1581,88 @@ test('A freshly loaded due record survives a later render before the next delive
   a.equal(ui.el.info.textContent,'Alpha');a.equal(ui.el.headline.textContent,'Reminder due');
   a.deepEqual(visibleAlarms(ui),[]);ui.click('clock');tick();a.doesNotMatch(ui.el.info.textContent,/Alpha/);
 });
+
+const guideRequest='Yaklaşan hatırlatıcıların düğmesini göster';
+const marked=ui=>['alarmAll','alarmDue','alarmUpcoming'].filter(id=>ui.el[id].dataset.guide==='true');
+function dismissGuide(ui){
+  let handled=false;
+  ui.events.keydown({key:'Escape',preventDefault(){handled=true}});
+  a.ok(handled);a.deepEqual(marked(ui),[]);a.equal(ui.el.alarmGuide.textContent,'');
+}
+test('Show points to Upcoming without changing All, the current alert, focus, rows or storage',()=>{
+  for(const work of [false,true]){
+    const {ui,db,at,tick}=returningPanel([firstAlarm,secondAlarm],work);
+    at(2000);tick();ui.el.text.focus();
+    const before=[...db],rows=[...ui.el.reminders.children];
+    const check=()=>{
+      a.equal(ui.focused(),'text');a.equal(ui.el.info.textContent,'Alpha');
+      a.equal(ui.el.alarmAll['aria-pressed'],'true');a.equal(ui.el.alarmUpcoming['aria-pressed'],'false');
+      a.deepEqual(visibleAlarms(ui),['reminder-1-dismiss','reminder-2-dismiss']);
+      rows.forEach((row,i)=>a.equal(row,ui.el.reminders.children[i]));
+      a.deepEqual([...db],before);a.equal(ui.mics.length,0);
+    };
+    ui.type(guideRequest);a.deepEqual(marked(ui),['alarmUpcoming']);
+    a.match(ui.el.alarmGuide.textContent,/Yaklaşan.*henüz.*Esc/);check();
+    dismissGuide(ui);ui.timers.at(-1)();tick();check();
+    at(2300);tick();a.equal(ui.el.info.textContent,'Beta');
+  }
+});
+test('Guidance accepts only named panel filters, independently of the UI language',()=>{
+  const {ui}=returningPanel([firstAlarm]);
+  for(const [request,id] of [
+    ['Jarvis, TÜMÜ düğmesini göster!','alarmAll'],['Show the due reminders button','alarmDue'],
+    ['Yaklaşan düğmesini göster','alarmUpcoming'],['show all button','alarmAll'],
+    ['Zamani gelen dugmesini goster','alarmDue'],['Show the upcoming reminders button','alarmUpcoming']
+  ]){
+    ui.type(request);a.deepEqual(marked(ui),[id]);dismissGuide(ui);
+  }
+  ui.click('en');ui.type(guideRequest);
+  a.match(ui.el.alarmGuide.textContent,/Upcoming.*later.*Esc/);
+  for(const request of ['Şimdi uygula','Show the due and upcoming button','Yaklaşan düğmesini göster ve onayla',
+    'Show #alarmAll button','Vazgeç, sadece Zamanı gelen düğmesini göster']){
+    ui.type(request);a.deepEqual(marked(ui),[]);a.equal(ui.el.alarmAll['aria-pressed'],'true');
+    a.equal(ui.el.draft.hidden,true);
+  }
+  ui.type('Görev ekle '+guideRequest);a.equal(ui.el.draft.hidden,false);a.deepEqual(marked(ui),[]);
+});
+test('A late expiry cannot hide a new guide or reactivate a closed one',()=>{
+  const {ui}=returningPanel([firstAlarm]);
+  ui.type(guideRequest);const old=ui.timers.at(-1);
+  ui.type('Show the due button');const current=ui.timers.at(-1);
+  old();a.deepEqual(marked(ui),['alarmDue']);
+  current();a.deepEqual(marked(ui),[]);a.equal(ui.el.alarmGuide.textContent,'');
+  ui.type(guideRequest);const after=ui.timers.at(-1);
+  dismissGuide(ui);old();current();after();a.deepEqual(marked(ui),[]);
+  a.equal(ui.el.alarmAll['aria-pressed'],'true');
+});
+test('Esc for a guide leaves an unconfirmed draft intact',()=>{
+  const {ui,db}=returningPanel([firstAlarm]),before=[...db];
+  ui.type('Görev ekle Prova');const note=ui.el.info.textContent;
+  ui.el.text.focus();ui.type(guideRequest);dismissGuide(ui);
+  a.equal(ui.el.draft.hidden,false);a.equal(ui.el.info.textContent,note);
+  a.equal(ui.focused(),'text');a.deepEqual([...db],before);
+  ui.events.keydown({key:'Escape'});a.equal(ui.el.draft.hidden,true);a.deepEqual([...db],before);
+});
+test('A guide shuts down on explicit clicks, navigation, tab hiding or replacement',()=>{
+  for(const action of ['alarmAll','alarmUpcoming','en','help','pagehide','visibilitychange','storage']){
+    const {ui,save}=returningPanel([firstAlarm]);
+    ui.type(guideRequest);const old=ui.timers.at(-1);
+    if(action==='storage'){save([]);ui.events.storage({key:storageKey})}
+    else if(action==='visibilitychange'){ui.document.hidden=true;ui.events.visibilitychange()}
+    else if(action==='pagehide')ui.events.pagehide();
+    else ui.click(action);
+    old();a.deepEqual(marked(ui),[]);a.equal(ui.el.alarmGuide.textContent,'');
+    a.equal(ui.el.alarmUpcoming['aria-pressed'],String(action==='alarmUpcoming'));
+  }
+});
+test('Unavailable targets have no fallback and never replace the panel answer',()=>{
+  for(const state of ['empty','hidden','disabled','detached']){
+    const {ui}=returningPanel(state==='empty'?[]:[firstAlarm]);
+    const answer=ui.el.info.textContent;
+    if(state==='detached')ui.el.alarmUpcoming.isConnected=false;
+    else if(state!=='empty')ui.el.alarmUpcoming[state]=true;
+    ui.type(guideRequest);a.deepEqual(marked(ui),[]);
+    a.match(ui.el.alarmGuide.textContent,/görünmüyor/);a.equal(ui.el.info.textContent,answer);
+    dismissGuide(ui);
+  }
+});
