@@ -51,11 +51,12 @@ const words={
   tryCommand:['Şunu dene','Try this command'],
   backups:['Yedekle ve geri yükle','Backup and restore'],
   currentList:['Bu cihazda','On this device'],download:['JSON yedeğini indir','Download JSON backup'],
-  plainFile:['Görevler, varsa görev notları ve hatırlatıcılar şifresiz kaydedilir. Yedeği özel bir klasörde tut.','Tasks, any task notes and reminders are unencrypted. Store the backup in a private folder.'],
-  linked:['Önce İş panelinde Görev notları bölümünden bu görevin notunu ve ilgili bağlantıları kaldır.','Remove this task’s note and related links under Task notes on the Work board first.'],
+  plainFile:['Görevler, notlar, alt görevler ve hatırlatıcılar şifresiz kaydedilir. Yedeği özel bir klasörde tut.','Tasks, notes, checklists and reminders are unencrypted. Store the backup in a private folder.'],
+  linked:['Önce İş panelinde bu görevin alt görevlerini, notunu ve ilgili bağlantıları kaldır.','Remove this task’s checklist, note and related links on the Work board first.'],
   partial:['Bağımsız görevleri önizle','Preview independent tasks'],
   savePartial:['Görevleri ekle','Add tasks'],
-  collision:['Notlu veya bağlantılı görevler mevcut listeyle çakışıyor. Liste değişmedi. Tüm yedeği açmak için boş bir tarayıcı profili kullan.','Annotated or linked tasks conflict with this list. Nothing changed. Use an empty browser profile for a full restore.'],
+  collision:['Yedekteki görev ayrıntıları mevcut listeyle çakışıyor. Liste değişmedi. Tüm yedeği açmak için boş bir tarayıcı profili kullan.','Task details conflict with this list. Nothing changed. Use an empty browser profile for a full restore.'],
+  checklistCount:['kontrol listesi','checklists'],
   noteCount:['görev notu','task notes'],
   keepExisting:['Yalnızca eksik kayıtlar eklenir. Aynı adlı görevlerde mevcut durum korunur. Dosyayı seçtikten sonra önizlemeyi kontrol et.','Only missing items will be added. Existing tasks keep their current status. Review the preview after choosing a file.'],
   chooseFile:['Yedek dosyası seç','Choose backup file'],merge:['Kayıtları ekle','Add items'],
@@ -87,7 +88,7 @@ const words={
   formTitle:['Görev adı','Task name'], min:['dakika','minutes'], sec:['saniye','seconds'], hour:['saat','hours'], after:['Ne kadar sonra?','After'],
   text:['Hatırlatma metni','Reminder text'], rename:['Görevi yeniden adlandır','Rename task'],
   done:['Görevi tamamla','Complete task'],reopen:['Görevi yeniden aç','Reopen task'], remove:['Görevi sil','Delete task'],
-  clear:['Tüm görev ve hatırlatıcıları sil','Delete all tasks and reminders'],clearNote:['Seçili alanın görevleri, görev notları ve hatırlatıcıları silinecek. Geri alınamaz.','This permanently clears tasks, task notes and reminders in the selected area.'],
+  clear:['Tüm görev ve hatırlatıcıları sil','Delete all tasks and reminders'],clearNote:['Seçili alanın görevleri, alt görevleri, notları ve hatırlatıcıları silinecek. Geri alınamaz.','This permanently clears tasks, checklists, notes and reminders in the selected area.'],
   remind:['Hatırlatıcı kur','Set reminder'], dismiss:['Hatırlatıcıyı kaldır','Dismiss reminder'], empty:['Liste boş','List is empty'],
   saved:['Kaydedildi ve doğrulandı','Saved and verified'],tempSaved:['Bu oturumda uygulandı','Applied in this session'],
   cancelled:['İşlem iptal edildi','Change cancelled'], unchanged:['Liste değişmedi.','List unchanged.'],
@@ -329,7 +330,7 @@ function cancel(){
 }
 function writeVerified(state){
   if(!session.can('edit'))throw Error('readonly');
-  if(state.workNotes)globalThis.JarvisBackup.encode(state,Date.now(),session.id,session.space);
+  if(state.workNotes||state.workChecklists)globalThis.JarvisBackup.encode(state,Date.now(),session.id,session.space);
   const json=JSON.stringify(state);
   if(persistent)db.setItem(localKey,json);else tabOnly=state;
   const check=read();
@@ -454,7 +455,8 @@ function backups(){
   }
   function refreshStats(){
     stats.textContent=t(session.id)+(session.space?' · '+session.space.name:'')+' · '+counts(data.tasks.length,data.reminders.length)+
-      (data.workNotes?' · '+data.workNotes.length+' '+t('noteCount')+' · v5':'');
+      (data.workNotes?' · '+data.workNotes.length+' '+t('noteCount'):'')+
+      (data.workChecklists?' · '+data.workChecklists.length+' '+t('checklistCount')+' · v6':data.workNotes?' · v5':'');
   }
   function visible(){return $('dialog').open && body.contains(panel)}
   // Closing, changing the chosen file, or editing in another tab cancels a pending read.
@@ -498,7 +500,8 @@ function backups(){
           return;
         }
         notice.textContent=t('toAdd')+' · '+counts(tasks,reminders)+
-          (plan.counts.notes?' · '+plan.counts.notes+' '+t('noteCount'):'')+' · '+t('skipped')+' '+skipped;
+          (plan.counts.notes?' · '+plan.counts.notes+' '+t('noteCount'):'')+
+          (plan.counts.checklists?' · '+plan.counts.checklists+' '+t('checklistCount'):'')+' · '+t('skipped')+' '+skipped;
         if(!persistent)preview.append(node('p','hint',t('volatile')));
         approve.textContent=t(independent?'savePartial':'merge');
         actions.hidden=false;approve.disabled=false;

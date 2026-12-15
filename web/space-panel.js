@@ -53,8 +53,8 @@ globalThis.JarvisSpacePanel=function({host,session,lang,close,visible,saved,tria
         'Local records already exist. Open the matching workspace and use Backup and restore.'),
       large:t('Dosya veya geri yüklenecek alanın yedeği 2 MiB sınırını aşıyor. Alan oluşturulmadı.',
         'The file or restored backup exceeds 2 MiB. No workspace was created.'),
-      file:t('Geçerli bir v4 veya v5 alan yedeği seç. Dosya sınırı 2 MiB.',
-        'Choose a valid v4 or v5 workspace backup up to 2 MiB.'),
+      file:t('Geçerli bir v4, v5 veya v6 alan yedeği seç. Dosya sınırı 2 MiB.',
+        'Choose a valid v4, v5 or v6 workspace backup up to 2 MiB.'),
       stale:t('Seçim değişti. Sayfayı yenile ve tekrar dene.','Selection changed. Reload and try again.')
     };
     note.textContent=Object.hasOwn(messages,e.message)?messages[e.message]:
@@ -74,6 +74,7 @@ globalThis.JarvisSpacePanel=function({host,session,lang,close,visible,saved,tria
     const expected=plan;
     review.replaceChildren(element('strong',createdAt?t('Alanı geri yükle','Recover workspace'):t('Yeni alan','New workspace')),
       element('h3',info.name),element('span',info.id.slice(0,8)+' · '+plan.tasks+t(' görev · ',' tasks · ')+plan.reminders+t(' hatırlatıcı',' reminders')));
+    if(state?.workChecklists)review.append(element('p',state.workChecklists.length+t(' kontrol listesi · Şifresiz',' checklists · Unencrypted')));
     if(state?.workNotes)review.append(element('p',state.workNotes.length+t(' görev notu · Şifresiz',' task notes · Unencrypted')));
     if(createdAt)review.append(element('p',new Date(createdAt).toLocaleString(t('tr-TR','en-US'))));
     review.append(element('p',t('Diğer alanlar korunur. İsteğe bağlı modüller kapalı başlar.',

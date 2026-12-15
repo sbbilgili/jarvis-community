@@ -16,7 +16,7 @@ function ask(origin, question='How?',input={}) {
 }
 test('Local assets load and AI is off by default',async t=>{
   const url=await serve(t);
-  for(const path of ['/','/app.css','/app.js','/commands.js','/extension-panel.js','/extensions.js','/pack-store.js','/profiles.js','/profile-panel.js','/speech.js','/backup.js','/backup-diff.js','/backup-diff.css','/backup-demo.html','/backup-demo.js','/backup-demo.css']){
+  for(const path of ['/','/app.css','/app.js','/commands.js','/extension-panel.js','/extensions.js','/pack-store.js','/profiles.js','/profile-panel.js','/speech.js','/backup.js','/backup-diff.js','/backup-diff.css','/backup-demo.html','/backup-demo.js','/backup-demo.css','/checklist.css','/checklists.js','/checklist-panel.js']){
     const result=await fetch(url+path);
     a.equal(result.status,200);a.ok(result.headers.get('content-security-policy'));
     a.ok((await result.text()).length>30);

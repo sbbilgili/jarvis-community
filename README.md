@@ -12,6 +12,7 @@ Türkçe ve İngilizce görev komutlarını tarayıcıda veya Node.js içinde i�
 
 | Başlangıç / Start | Dosya / File | Ne yapar? / Purpose |
 | --- | --- | --- |
+| Alt görevler / Subtasks | [web/work-demo.html#steps](web/work-demo.html#steps) | Bir adımı işaretle ve sıralamayı değiştir. / Check and reorder steps. |
 | Yedek karşılaştırma / Compare backups | [web/backup-demo.html](web/backup-demo.html) | Çakışan zinciri koru, iki bağımsız görevi dene. / Recover two independent tasks. |
 | Görev notları / Task notes | [web/work-demo.html#notes](web/work-demo.html#notes) | Öncelik ve önceki görev seç. / Add a priority and a predecessor. |
 | Planları yönet / Manage plans | [web/work-demo.html#batch](web/work-demo.html#batch) | Bir plandan iki tarihi geri al. / Undo two dates from a plan. |
@@ -104,10 +105,10 @@ Görev numaraları ve hatırlatma süreleri için 1–99 arasındaki sayıları 
 4. Görevler, hatırlatıcılar, proje özetleri, takvim, görev geçmişi, kayıtlı paketler ve şifreli sohbet hafızası her alanda ayrıdır. Dil ortaktır. Her yeni alanda isteğe bağlı modüller başlangıçta kapalıdır. Gerekli işlemleri **Modül izinleri** bölümünden o sekme ve alan için aç. Ana alanın tercihleri değişmez.
 5. İş içindeki mod değişiminde alan korunur. Kişisel profilden İş profiline geçtiğinde Ana alan açılır. Alan değiştirirken kaydedilmemiş metni tamamla veya temizle. Geçici komut paketleri kapanır.
 
-**Yedek ve geri dönüş.** Her adlandırılmış alan için **Yedekle ve geri yükle → JSON yedeğini indir** ile her alanı ayrı yedekle. Görev notu varsa v5, yoksa v4 kullanılır. Dosya alanın adını ve benzersiz kimliğini, görevlerini, proje ayrıntılarını ve hatırlatıcılarını içerir. Geçmiş, paketler, izinler ve sohbet hafızası dahil edilmez. Yedek şifresizdir.
+**Yedek ve geri dönüş.** Her adlandırılmış alan için **Yedekle ve geri yükle → JSON yedeğini indir** ile her alanı ayrı yedekle. Alt görev varsa v6, yalnızca not veya bağlantı varsa v5, ikisi de yoksa v4 kullanılır. Dosya alanın adını ve benzersiz kimliğini, görevlerini, proje ayrıntılarını ve hatırlatıcılarını içerir. Geçmiş, paketler, izinler ve sohbet hafızası dahil edilmez. Yedek şifresizdir.
 
 - Mevcut alana eksik kayıtları eklemek için o alanı aç ve eşleşen dosyayı **Yedek dosyası seç** ile önizle. Aynı ada sahip farklı kimlikler eşleşmez.
-- Alan tarayıcıda yoksa **İş → Düzenleme → Çalışma alanları → Yedekten eksik alanı aç** yoluyla v4 veya v5 alan yedeğini seç. Adı, kimliğin ilk sekiz hanesini, zamanı ve kayıt sayılarını kontrol edip onayla. Kurtarma mevcut alanların üzerine yazmaz. Aynı ad başka bir alanda kullanılıyorsa yedeği ayrı ve temiz bir tarayıcı profilinde dene.
+- Alan tarayıcıda yoksa **İş → Düzenleme → Çalışma alanları → Yedekten eksik alanı aç** yoluyla v4, v5 veya v6 alan yedeğini seç. Adı, kimliğin ilk sekiz hanesini, zamanı ve kayıt sayılarını kontrol edip onayla. Kurtarma mevcut alanların üzerine yazmaz. Aynı ad başka bir alanda kullanılıyorsa yedeği ayrı ve temiz bir tarayıcı profilinde dene.
 - Site verilerini silmek yerel alanları da siler. Önce her alanı yedekle. Görev notu eklediysen o tarayıcı profilinde v0.25 öncesini açma. Eski sürümü ayrı tarayıcı profilinde, güncelleme öncesi yedekle dene. v0.20 ve öncesi adlandırılmış alanları ve v4 dosyalarını açamaz. Aynı tarayıcı profili ve adreste v0.21 veya üstüne dön.
 
 **Gizlilik.** Adlar ve görevler bu tarayıcıda şifresizdir. Erişimi olan kişiler yerel alanlar arasında geçebilir. Alan kimliği yanlış dosya seçimini önlemeye yardımcı olur. Dosyaya güvenilirlik kazandırmaz. Bu sürümde işletmeler için sunucuda kimlik doğrulama veya yetki denetimi yoktur. Gerçek müşteri verileri kullanma.
@@ -141,6 +142,17 @@ Bu tercihler tarayıcıdaki yanlış işlemleri azaltır. Aynı cihazı kullanan
 4. **Salt okunur** modda filtreler çalışır, düzenleme kapalıdır. Bu yerel ayarı tarayıcıyı kullanan herkes değiştirebilir.
 
 Proje adı isteğe bağlıdır ve en çok 60 karakterdir. İlk görevle birlikte proje adı önerilere eklenir. Son görev kaldırıldığında öneri kaybolur. Görev adları etkin çalışma alanında benzersizdir. Teslim günü cihazın yerel takvimine göredir. Tamamlanmış görevler gecikmez. Teslim tarihi otomatik hatırlatıcı oluşturmaz. Açık hatırlatmaları görmek için ana ekranı kullan. Aynı kayıt başka sekmede değişirse düzenlemeyi kapatıp yeni değerleri kontrol et.
+
+### Alt görevler
+
+[Örneği aç](web/work-demo.html#steps). “Mobil menüyü test et” görevinde ilk adım tamamlandı. İkinci adımı işaretle, oklarla sıralamayı değiştir, **Önizle** ve **Kaydetmeyi onayla** düğmelerini kullan. Kartta **2 / 3** görünür. Örneği yenilemek başlangıç verilerini getirir.
+
+- Kalıcı kullanım için **İş → Düzenleme → İş paneli** yolunu izle. Kartta **Alt görev ekle** veya **Alt görevler** düğmesini seç. Son satırda Enter ile adım ekle. Her görevde en fazla 30 farklı adım olabilir. Başlık sınırı 100 UTF-16 birimidir. Bazı emojiler iki birim kullanır.
+- Adımlar tek seviyelidir. Tüm adımları bitirsen bile ana görevin durumuna sen karar verirsin. İptal veya Esc taslağı kapatır. Başka bir sekme veriyi değiştirmişse listeyi yeniden aç. Salt okunur görünümde listeyi inceleyebilirsin.
+- Liste varken görev tek başına silinemez. Listeyi kaldırmak için tüm satırları × ile çıkar, önizle ve **Kaldırmayı onayla** düğmesini kullan. Liste değişiklikleri geçmişten geri alınamaz. Alanı veya tüm listeyi temizlemek alt görevleri de siler. Önce yedek al.
+- Adımlar bu tarayıcıda ve İş yedeğinde şifresiz tutulur. Adım başlıkları CSV’ye veya yapay zekâya gönderilmez. Bu yerel alanlar kurumsal kullanıcı doğrulaması sağlamaz. Gizli bilgi girme.
+
+**v6 İş yedeği** yalnızca alt görev varsa oluşturulur. Ana alan ve adlandırılmış alanlar için v0.27.0 veya üstünü kullan. Varsa notlar, öncelikler ve bağlantılar da korunur. Yedek karşılaştırması başlıkları göstermeden adım sayısını, tamamlananları ve değişen listeyi belirtir. Sıra farkı bile çakışma sayılır. Aynı görevdeki çakışan liste ve bağlantılı zincir üzerine yazılmaz. Eski yedekler yerel alt görevleri silmez. Güncelleme öncesi her alanı ayrı yedekle. Eski sürüme dönmek için ayrı bir tarayıcı profili ve güncelleme öncesi yedek kullan.
 
 ### Görev notları ve öncelik
 
@@ -262,7 +274,7 @@ Yedek alma ve geri yükleme **Düzenleme** modundadır. Kişisel, eski sürümle
 
 Geri yükleme yalnızca eksik kayıtları ekler. Aynı adlı görevlerde hedefteki durum korunur. Adlar karşılaştırılırken büyük harf, aksan ve boşluk farklılıkları göz ardı edilir. Başlığı ve zamanı aynı olan hatırlatıcılar yeniden eklenmez. Saatler korunur, geçmiş hatırlatıcılar listede işaretlenir. Yeni kayıtlara hedef listede yeni numaralar verilir.
 
-**v5 İş yedeği** görev notu, öncelik veya görev bağlantısı varsa oluşturulur. Ana alanda ve adlandırılmış alanlarda v0.25.0 ve üzeriyle açılır. Bağlantılar dosyadaki görev sırasından yeni numaralara çevrilir. Notlu görev veya bağlantının bir ucu yerel kayıtlarla çakışırsa tam yükleme durur. Tüm dosyayı açmak için ayrı, temiz bir tarayıcı profili kullan. Aynı yedeği değişiklik yapmadan tekrar seçmek kopya oluşturmaz.
+**v5 İş yedeği** alt görev yokken görev notu, öncelik veya görev bağlantısı varsa oluşturulur. Ana alanda ve adlandırılmış alanlarda v0.25.0 ve üzeriyle açılır. Bağlantılar dosyadaki görev sırasından yeni numaralara çevrilir. Notlu görev veya bağlantının bir ucu yerel kayıtlarla çakışırsa tam yükleme durur. Tüm dosyayı açmak için ayrı, temiz bir tarayıcı profili kullan. Aynı yedeği değişiklik yapmadan tekrar seçmek kopya oluşturmaz.
 
 **Karşılaştırma ve kısmi geri yükleme (v0.26.0).** [Çevrimdışı örneği aç](web/backup-demo.html). Örnek cihazda üç görev, yedekte altı görev var. İki görevin bağlı olduğu zincir çakışır. Bağımsız iki görevi önizleyip onayladığında cihazdaki görev sayısı beş olur. F5 örneği sıfırlar.
 
@@ -280,7 +292,7 @@ Yedek Community görevlerini, varsa görev notlarını ve hatırlatıcıları i�
 
 ## Üç adımda mikrofon testi
 
-**v0.26.0** sürümünde komut kutusunun üstündeki **Mikrofon testi** düğmesini aç. Mikrofon izni isteğe bağlıdır. Tarayıcı sesi kendi hizmetine gönderebilir. Her adım için düğmeye basıp ekranda vurgulanan cümleyi söyle. Test görevlerini değiştirmez. Başarı durumunda **3/3** görünür. Sorun yaşarsan [hata kodlarına bak](VOICE-CHECK.md).
+**v0.27.0** sürümünde komut kutusunun üstündeki **Mikrofon testi** düğmesini aç. Mikrofon izni isteğe bağlıdır. Tarayıcı sesi kendi hizmetine gönderebilir. Her adım için düğmeye basıp ekranda vurgulanan cümleyi söyle. Test görevlerini değiştirmez. Başarı durumunda **3/3** görünür. Sorun yaşarsan [hata kodlarına bak](VOICE-CHECK.md).
 
 Ayrı deneme için ayıkladığın klasörde [web/voice.html](web/voice.html) dosyasını aç. **Sonuç raporunu incele** bölümünde her adımın kaçıncı denemede geçtiğini ve son hata kodunu görebilirsin. **Raporu indir (.txt)** ile yalnızca bu özeti kaydedersin. Söylediklerin, görevlerin ve cihaz bilgilerin özete eklenmez. Dosyadan izin alamazsan yerel paneli kullan.
 
@@ -404,7 +416,7 @@ In the running panel select **Work → Edit → Apply selection**. Existing Work
 
 Each named workspace has its own tasks, reminders, projects, history, calendar, packs and encrypted chat slots. Language is shared. Each tab keeps its selection on reload. Optional actions start off in new workspaces. Enable the required ones for that tab and workspace under **Module permissions**.
 
-- Download a separate JSON backup for every workspace. A named area uses v4 or v5 with annotations. Both include the name and unique ID, tasks, project details and reminders. History, packs, permissions and memory are excluded. Backups are plain text.
+- Download a separate JSON backup for every workspace. Named areas use v6 for checklists, v5 for annotations without checklists and v4 otherwise. All include the name and unique ID, tasks, project details and reminders. History, packs, permissions and memory are excluded. Backups are plain text.
 - To merge missing records, open the matching workspace and use **Backup and restore**. An identical name with a different ID is rejected.
 - On a clean browser profile, choose **Work → Edit → Workspaces → Recover missing workspace**. Review the name, ID prefix, time and counts before confirming. Existing names and IDs block recovery. If a name conflicts, use a separate clean browser profile.
 - Back up before clearing site data. After adding annotations, test older versions in a separate browser profile with a pre-upgrade backup. Named workspaces and v4 require v0.21 or later. Return to the same browser profile and address to reopen them.
@@ -431,6 +443,17 @@ These preferences guard local interactions. Anyone with browser access can chang
 Try [six sample tasks](web/work-demo.html#en) without storage. Reload to reset the example. For persistent tasks, use the local server, select **Work → Edit → Apply selection**, then **Work board**. File mode does not provide the shared board. Export existing file-mode data before switching origins.
 
 Use **New task** or **Edit** to assign a project, a calendar due date and a status. Review the preview, then cancel or confirm. Wait for the save confirmation. Reload keeps the board and saved tasks, and resets filters and unsaved edits. Project suggestions come from task labels (up to 60 characters). Titles must be unique within the active workspace. Project filters scope the totals. Due dates use the local day, exclude completed tasks from Today and Overdue, and do not schedule reminders. Use Home to view reminders. Closing a task on the main screen moves the same task to Done. Reopening restores its previous active column. Review conflicting edits again after another tab changes the list.
+
+### Subtasks
+
+[Try the offline example](web/work-demo.html#en-steps). Check the second step, move it up, then choose **Preview → Confirm save**. The card shows **2 / 3**. Reload to reset the example.
+
+- For persistent use choose **Work → Edit → Work board**, then **Add subtask** or **Subtasks** on a card. Press Enter on the last populated row to add a step. Each task supports up to 30 distinct steps of up to 100 UTF-16 units each. Some emoji use two units.
+- Steps have one level. Completing all steps leaves the parent status in your hands. Cancel or press Escape to discard a draft. Reopen it if another tab changed the data. Viewers can inspect saved steps.
+- A checklist protects its parent from individual deletion and creation undo. Remove every row, preview and confirm removal to clear the checklist. Step edits have no undo history. Clearing all tasks or deleting the workspace removes the steps too. Back up first.
+- Steps are stored unencrypted in this browser and in Work backups. Titles stay out of CSV and AI requests. Local views provide no enterprise authentication. Keep secrets out.
+
+**Work backup v6** is emitted only when a checklist exists. Open it with v0.27.0 or later in the matching Work scope. Optional annotations and links travel with it. Comparison displays progress and flags differences without revealing step titles. Even a different order on a matching task protects that list and its connected chain from replacement. Older backups cannot erase local steps. Before upgrading, export each area separately. Use a separate browser profile and pre-upgrade backup for a downgrade.
 
 ### Task notes and priority
 
@@ -508,7 +531,7 @@ To test updates, save [the first version](examples/day-review.json), reload and 
 
 ### Backup and restore
 
-Personal retains v1 compatibility, including all previous backups. The default Work area reads v2 and v3. Named workspaces read matching v4 files. Both Work scopes use v5 when notes, priorities or links exist. Use v0.25.0 or later for these files. Restore remaps one-based task positions to new IDs. An exact replay is safe. Conflicting annotations or partially matching links stop full import. Use a clean browser profile to restore everything. Default Work exports with project details use v3 and require v0.16.0 or newer. Matching task titles keep all local fields, even across projects. A mismatched file is refused before preview. Backups can be edited externally, so only open files you trust.
+Personal retains v1 compatibility, including all previous backups. The default Work area reads v2 and v3. Named workspaces read matching v4 files. Both Work scopes use v5 when notes, priorities or links exist without checklists. Use v0.25.0 or later for these files. Restore remaps one-based task positions to new IDs. An exact replay is safe. Conflicting annotations or partially matching links stop full import. Use a clean browser profile to restore everything. Default Work exports with project details use v3 and require v0.16.0 or newer. Matching task titles keep all local fields, even across projects. A mismatched file is refused before preview. Backups can be edited externally, so only open files you trust.
 
 **Compare before restoring (v0.26.0).** [Try the offline example](web/backup-demo.html#en). Inspect the conflicting chain and preview two independent tasks. Confirm to go from three to five sample tasks. Reload to reset.
 

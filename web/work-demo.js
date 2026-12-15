@@ -2,7 +2,7 @@
 (() => {
   'use strict';
   const W=globalThis.JarvisWork;
-  const lang=['#en','#en-report','#en-calendar','#en-repeat','#en-schedule','#en-batch','#en-notes'].includes(location.hash)?'en':'tr';
+  const lang=['#en','#en-report','#en-calendar','#en-repeat','#en-schedule','#en-batch','#en-notes','#en-steps'].includes(location.hash)?'en':'tr';
   const t=(tr,en)=>lang==='tr'?tr:en;
   let state=globalThis.JarvisCommands.initial();
   state=globalThis.JarvisTaskHistory.configure(state,true).apply(state);
@@ -18,6 +18,15 @@
   add(t('İletişim formunu düzenle','Edit the contact form'),site,'doing',1);
   add(t('Senaryoyu tamamla','Finish the script'),film,'done',-3);
   add(t('Salonu seç','Choose a venue'),event,'done',-2);
+  const steps=['#steps','#en-steps'].includes(location.hash)||document.body.dataset.demo==='steps';
+  if(steps){
+    const items=[
+      {title:t('Menüyü dar ekranda aç','Open the menu on a narrow screen'),done:true},
+      {title:t('Bağlantıları klavyeyle dene','Check links with the keyboard'),done:false},
+      {title:t('Esc ile menüyü kapat','Close the menu with Escape'),done:false}
+    ];
+    state=globalThis.JarvisChecklists.plan(state,1,items).apply(state);
+  }
   const notes=['#notes','#en-notes'].includes(location.hash)||document.body.dataset.demo==='notes';
   if(notes){
     function annotate(id,text,priority,requires){
@@ -39,7 +48,8 @@
   }
   globalThis.JarvisWorkPanel({root:document.getElementById('board'),lang,demo:true,editable:true,
     read:()=>state,save:plan=>{state=plan.apply(state)}});
-  if(notes)document.getElementById('openNotes').click();
+  if(steps)document.querySelector('[data-id="1"] .checklist-link').click();
+  else if(notes)document.getElementById('openNotes').click();
   else if(batch)document.getElementById('openBatch').click();
   else if(['#repeat','#en-repeat'].includes(location.hash)||document.body.dataset.demo==='repeat')
     document.getElementById('openRepeat').click();

@@ -19,17 +19,18 @@
     assert(profile==='personal'||profile==='work','profile');
     assert(C.valid(state));
     const detailed=state.tasks.some(t=>Object.hasOwn(t,'work'));
-    assert((!detailed&&!state.workNotes)||profile==='work','profile');
+    assert((!detailed&&!state.workNotes&&!state.workChecklists)||profile==='work','profile');
     assert(space===null||profile==='work'&&Spaces.valid(space),'workspace');
     const header=space?{version:4,profile,space}:profile==='work'?{version:detailed?3:2,profile}:{version:1};
     assert(state.tasks.length+state.reminders.length<=maxItems,'large');
-    if(state.workNotes){
+    if(state.workNotes||state.workChecklists){
       const ids=new Map(state.tasks.map((task,i)=>[task.id,i+1]));
       assert(new Set(state.tasks.map(t=>C.titleKey(t.title))).size===state.tasks.length);
       // One-based positions in the exported task list, never live storage IDs.
-      header.version=5;
+      header.version=state.workChecklists?6:5;
       header.space=space;
-      header.notes=remap(state.workNotes,ids);
+      if(state.workNotes)header.notes=remap(state.workNotes,ids);
+      if(state.workChecklists)header.checklists=remapLists(state.workChecklists,ids);
     }
     const text=JSON.stringify({
       format,...header,createdAt:new Date(now).toISOString(),
@@ -44,6 +45,9 @@
       id:ids.get(id),text,priority,requires:requires===null?null:ids.get(requires)
     }));
   }
+  function remapLists(lists,ids){
+    return lists.map(({id,items})=>({id:ids.get(id),items:items.map(({title,done})=>({title,done}))}));
+  }
   async function readFile(file) {
     assert(file && file.size>0);
     assert(file.size<=maxBytes,'large');
@@ -57,11 +61,14 @@
     let obj;
     try {obj=JSON.parse(text)} catch {throw Error('invalid')}
     const fields=['format','version','createdAt','tasks','reminders'];
-    const annotated=obj?.version===5;
+    const withLists=obj?.version===6;
+    const annotated=obj?.version===5||withLists;
+    const withNotes=obj?.version===5||(withLists&&Object.hasOwn(obj,'notes'));
     const scoped=obj?.version===4||(annotated&&obj.space!==null);
     const work=obj?.version===2||obj?.version===3||scoped||annotated;
     if(scoped||annotated)fields.push('space');
-    if(annotated)fields.push('notes');
+    if(withNotes)fields.push('notes');
+    if(withLists)fields.push('checklists');
     if(work)fields.push('profile');
     assert(shape(obj,fields)&&obj.format===format);
     assert(work?obj.profile==='work':obj.version===1);
@@ -81,7 +88,8 @@
     const temp=C.initial();
     temp.tasks=obj.tasks.map(t=>({...t,id:temp.nextId++}));
     temp.reminders=obj.reminders.map(r=>({...r,id:temp.nextId++}));
-    if(annotated)temp.workNotes=obj.notes;
+    if(withNotes)temp.workNotes=obj.notes;
+    if(withLists)temp.workChecklists=obj.checklists;
     assert(C.valid(temp));
     if(scoped||annotated)assert(new Set(temp.tasks.map(t=>C.titleKey(t.title))).size===temp.tasks.length);
     return {obj,state:temp};
@@ -90,26 +98,29 @@
     const {obj,state}=decode(text,'work',null,true);
     // A compact input may fit while its next formatted export would exceed 2 MiB.
     // Check the same budget as ordinary imports before creating a named area.
-    if(state.workNotes)encode(state,Date.now(),'work',obj.space);
+    if(state.workNotes||state.workChecklists)encode(state,Date.now(),'work',obj.space);
     return {space:obj.space,state,createdAt:obj.createdAt};
   }
-  // Public comparison rows intentionally omit note bodies, history and internal IDs.
-  function describe(state){
+  // Public comparison rows intentionally omit note bodies, step titles, history and internal IDs.
+  function describe(state,lists){
     const notes=new Map(state.workNotes?.map(n=>[n.id,n]));
     const names=new Map(state.tasks.map(t=>[t.id,t.title]));
     return task=>{
-      const note=notes.get(task.id);
+      const note=notes.get(task.id),items=lists.get(task.id);
       return Object.freeze({
         title:task.title,done:task.done,project:task.work?.project,due:task.work?.due,
         started:task.work?.started,priority:note?.priority??'normal',
-        requires:note?.requires?names.get(note.requires):null,hasText:!!note?.text
+        requires:note?.requires?names.get(note.requires):null,hasText:!!note?.text,
+        checklist:items?items.filter(item=>item.done).length+'/'+items.length:null
       });
     };
   }
   function taskRows(local,source){
     const present=new Map(local.tasks.map(t=>[C.titleKey(t.title),t]));
-    if(source.workNotes)assert(present.size===local.tasks.length,'collision');
-    const localDetails=describe(local),incomingDetails=describe(source);
+    if(source.workNotes||source.workChecklists)assert(present.size===local.tasks.length,'collision');
+    const lists=state=>new Map(state.workChecklists?.map(list=>[list.id,list.items]));
+    const currentLists=lists(local),incomingLists=lists(source);
+    const localDetails=describe(local,currentLists),incomingDetails=describe(source,incomingLists);
     const saved=new Map(local.workNotes?.map(n=>[n.id,n]));
     const incoming=new Map(source.workNotes?.map(n=>[n.id,n]));
     const seen=new Set();
@@ -123,17 +134,20 @@
         for(const field of ['title','done','project','due','started','priority','requires']){
           if(before[field]!==after[field])changes.push(field);
         }
+        const savedItems=currentLists.get(target.id)||[],newItems=incomingLists.get(task.id)||[];
+        if(savedItems.length!==newItems.length||savedItems.some((item,i)=>
+          item.title!==newItems[i].title||item.done!==newItems[i].done))changes.push('checklist');
         if((saved.get(target.id)?.text??'')!==(incoming.get(task.id)?.text??''))changes.push('text');
       }
       const status=duplicate?'keep':!target?'add':changes.length?'keep':'same';
       return {kind:'task',status,before,after,changes:Object.freeze(changes),reason:duplicate?'duplicate':''};
     });
-    if(source.workNotes)protectLinks(source.workNotes,rows);
+    if(source.workNotes||source.workChecklists)protectLinks(source.workNotes||[],rows,incomingLists);
     return rows;
   }
   // Backup positions are one-based and have already passed graph validation.
   // A conflict quarantines the entire connected component in both directions.
-  function protectLinks(notes,rows){
+  function protectLinks(notes,rows,lists){
     const neighbours=new Map(),queue=[];
     function block(i,reason){
       if(rows[i].status==='conflict')return;
@@ -142,6 +156,11 @@
     function connect(i,j){
       if(!neighbours.has(i))neighbours.set(i,[]);
       neighbours.get(i).push(j);
+    }
+    // Protect checklist owners even when a backup has no notes or links.
+    for(const id of lists.keys()){
+      const row=rows[id-1];
+      if(row.before&&row.changes.length)block(id-1,'different');
     }
     for(const {id,requires} of notes){
       const i=id-1,row=rows[i];
@@ -206,8 +225,13 @@
         if(fresh.length)next.workNotes=(local.workNotes||[]).concat(remap(fresh,ids));
         summary.notes=fresh.length;
       }
+      if(source.workChecklists){
+        const fresh=source.workChecklists.filter(list=>ids.has(list.id));
+        if(fresh.length)next.workChecklists=(local.workChecklists||[]).concat(remapLists(fresh,ids));
+        summary.checklists=fresh.length;
+      }
       assert(C.valid(next));
-      if(next.workNotes)encode(next,Date.now(),profile,area);
+      if(next.workNotes||next.workChecklists)encode(next,Date.now(),profile,area);
       return {
         counts:summary,createdAt:obj.createdAt,
         tasks:added.map(({id,...t})=>t.work?{...t,work:{...t.work}}:t),

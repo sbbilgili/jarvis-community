@@ -16,12 +16,13 @@ globalThis.JarvisBackupDiff=function(comparison,lang,independent){
   const field={
     title:t('Başlık','Title'),done:t('Tamamlama','Completion'),project:t('Proje','Project'),
     due:t('Teslim','Due date'),started:t('Başlama','Started'),priority:t('Öncelik','Priority'),
+    checklist:t('Alt görevler','Checklist'),
     requires:t('Önceki görev','Predecessor'),text:t('Not içeriği','Note content')
   };
   const reason={
     partial:t('Bağlantının yalnız bir ucu cihazda.','Only one endpoint exists on this device.'),
     connected:t('Aynı zincirde çakışan bir görev var.','Another task in this chain conflicts.'),
-    different:t('Bağlı veya notlu görev farklı.','Linked or annotated task differs.'),
+    different:t('Görev ayrıntıları farklı.','Task details differ.'),
     alarm:t('Kısmi yüklemede hatırlatıcılar atlanır.','Partial recovery skips reminders.'),
     duplicate:t('Dosyada aynı başlık birden fazla kez geçiyor.','Repeated title in this file.')
   };
@@ -30,7 +31,7 @@ globalThis.JarvisBackupDiff=function(comparison,lang,independent){
   function describe(task){
     if(task.at!==undefined)return (task.at<=Date.now()?t('Süresi geçmiş','Overdue'):t('Hatırlatıcı','Reminder'))+' · '+stamp(task.at);
     const progress=task.done?t('Tamamlandı','Done'):task.started?t('Devam ediyor','In progress'):t('Açık görev','Open task');
-    return [progress,task.project,task.due,task.priority!=='normal'&&rank[task.priority],
+    return [progress,task.project,task.due,task.checklist&&field.checklist+' '+task.checklist,task.priority!=='normal'&&rank[task.priority],
       task.hasText&&t('Not var','Has note'),task.requires&&t('Önce ','After ')+task.requires].filter(Boolean).join(' · ');
   }
   function rowView(row){
@@ -58,10 +59,10 @@ globalThis.JarvisBackupDiff=function(comparison,lang,independent){
   root.append(meta);
   if(counts.conflict){
     const warning=independent?
-      t('Yalnızca aşağıdaki yeni görevler ve bunlara ait notlar eklenecek. Çakışan zincirler ve tüm hatırlatıcılar atlanacak.',
-        'Only the new tasks below and their annotations will be added. Conflicting chains and all reminders will be skipped.'):
-      t('Tam yükleme durduruldu. Çakışan zincirler korunur. Kısmi yükleme yalnızca bağımsız yeni görevleri ve notlarını ekler. Hatırlatıcılar atlanır.',
-        'Full import blocked. Conflicting chains stay intact. Partial recovery adds only independent new tasks and their annotations. Reminders are skipped.');
+      t('Yalnızca aşağıdaki yeni görevler, alt görevleri ve notları eklenecek. Çakışan zincirler ve tüm hatırlatıcılar atlanacak.',
+        'Only the new tasks below with their checklists and notes will be added. Conflicting chains and all reminders will be skipped.'):
+      t('Tam yükleme durduruldu. Çakışan zincirler korunur. Kısmi yükleme yalnızca bağımsız yeni görevleri, alt görevlerini ve notlarını ekler. Hatırlatıcılar atlanır.',
+        'Full import blocked. Conflicting chains stay intact. Partial recovery adds only independent new tasks with checklists and notes. Reminders are skipped.');
     root.append(el('div','diff-warning',warning));
   }
   if(!rows.length)return root;
