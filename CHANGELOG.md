@@ -1,5 +1,11 @@
 # Sürüm notları / Changelog
 
+## 0.50.0
+
+- **Filtreleri tanıt** ile üç hatırlatıcı düğmesini seçim yapmadan sırayla incele. Fare veya klavye kullanımında tur duraklar. Yalnız **Devam et** ile yeniden doğrulanan adımdan sürer. **Durdur** tek düğme için bekleyen uygulama isteğini de iptal eder. [Deneme adımları](PILOT.md).
+- Added a local **Tour filters** exercise. **Continue** rechecks permissions, stored data, view state and control identities. **Stop** reports progress. Stale callbacks cannot advance after pause, stop or replacement. No new package, storage format or device permission.
+- Added bilingual tests for takeover, expiry, duplicate callbacks, manual control, alerts and pending tasks. Physical Windows checks remain open.
+
 ## 0.49.0
 
 - Yazılı komutla işareti değiştir. **Yaklaşan düğmesini göster** sonrasında **Vazgeç, sadece Zamanı gelen düğmesini göster** gönder. Önceki istek geçersiz olur. Filtre, kayıt, uyarı ve görev taslağı korunur.

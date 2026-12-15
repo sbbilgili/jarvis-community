@@ -1,5 +1,18 @@
 # Jarvis Community · Deneme ve geri bildirim / Practice and feedback
 
+## Filtre turunu devral / Take over the filter tour
+
+1. Boş bir test profilinde **5 dakika sonra mola ver** yazıp yalnız bu örneği onayla. **Tümü (1)** seçili kalsın.
+2. **Filtreleri tanıt** yazıp Enter’a bas. **1/3** görünürken sol ok tuşuna bas. **Duraklatıldı** görünmeli. Sekiz saniye bekle. Aynı düğme işaretli, komut kutusu odakta kalmalı.
+3. **Devam et** yazıp Enter’a bas. Altı saniye fareyi hareket ettirme veya tuşa basma. **2/3** ve Zamanı gelen işaretini bekle. Seçili filtre hâlâ Tümü olmalı.
+4. Fareyi hareket ettir. **Duraklatıldı** yazısını gör. **Durdur** yazıp Enter’a bas. **2/3** ve seçimin değişmediği bilgisi görünmeli. Ardından **Devam et** gönder. İşaret geri gelmemeli.
+5. Tekrar başlat, bu kez **Yaklaşan** düğmesine bas. Tur kapanmalı. Elle yaptığın seçim değişmemeli. **Tümü** ile dön. Yeni bir turda Esc ve ayrı bir turda 60 saniyelik duraklama sınırını dene.
+6. Son bir turu müdahale etmeden izle. 18 saniye civarında **3/3** görünmeli. Örnek kaydı kaldırmak istersen yalnızca bu deneme kaydını seç ve işlemi onayla.
+
+Ses, görüntü veya gerçek başlık paylaşma. Tarayıcı sürümünü, dili, durduğun adımı, yanlış hedef, durdurma sonrası işlem ve yinelenen işlem sayılarını kaydet. Son üçü sıfır olmalı.
+
+In a clean profile, confirm **Remind me in 5 minutes to take a break**. Send **Tour filters** and press an arrow key during step 1. Wait eight seconds. Send **Continue** and keep the pointer still for six seconds. At step 2 move the pointer, submit **Stop**, then **Continue**. Nothing should restart. Check the displayed progress, manual selection, Escape, a full uninterrupted tour and the one-minute limit separately. Share only the browser version, language, step and counters.
+
 ## Talimatı düzelt / Correct a guide
 
 1. Boş bir tarayıcı deneme profilinde ana paneli aç. **5 dakika sonra mola ver** yaz ve örneği onayla. **Tümü (1)** seçili kalsın. Ses ve mikrofon gerekmez.

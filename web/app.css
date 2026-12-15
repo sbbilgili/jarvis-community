@@ -56,6 +56,8 @@ aside>.board{flex-basis:auto;flex-shrink:0}
 #alarmGuide{pointer-events:none;color:#ffda91;font-size:14px;text-align:center;margin:0}
 #alarmGuide:not(:empty){margin-top:8px}
 #alarmGuide:not(:empty)+#keyHint{display:none}
+#alarmGuide[data-tour]{text-align:left;border-inline-start:3px solid currentColor;border-radius:4px 12px 12px 4px;padding:9px 12px;background:#122c32;color:#9bf5e4}
+#alarmGuide[data-tour=paused]{color:#ffda91;background:#30281e}
 @media(forced-colors:active){.alarm-filters button[aria-pressed=true]{border:3px solid Highlight}}
 .items{max-height:241px;overflow:auto;margin:12px -5px 10px;padding:0 5px;scrollbar-width:thin}
 .row{gap:9px;padding:12px 0;border-bottom:1px solid var(--line);font-size:14px;overflow-wrap:anywhere}.row:last-child{border:0}

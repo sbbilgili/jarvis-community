@@ -17,6 +17,7 @@ Bu sıra bir geliştirme planıdır. Yayınlanmış davranış için [sürüm no
 | Panel · v0.47.0 | Yalnız çağrılan hatırlatıcı düğmesini işaretle. | Yazılı komutta odak, seçili filtre, bekleyen onay ve uyarılar korunur. Esc veya süre sonu işareti kaldırır. |
 | Panel · v0.48.0 | Gösterilen hatırlatıcı filtresini ayrı bir yazılı istekle seç. | Tek kullanım, süre, profil, görünür hedef ve güncel liste doğrulanır. Seçim sonrası görünen satırlar kontrol edilir. |
 | Panel · v0.49.0 | İşareti düzelt ve eski seçimi geçersiz kıl. | Yeni hedef yalnızca gösterilir. Eski süre sonu, geç uygulama ve çift gönderim filtreyi değiştirmemeli. |
+| Panel · v0.50.0 | Filtre turunu elle devral, doğrulamadan sonra sürdür veya kapat. | Duraklama, açık devam, süre sonu, elle seçim, izin kaybı, eski olay ve yinelenen işlem sınanır. |
 | A · Sırada | Windows üzerinde üç tur, izin kaybı ve okuma bitişini [süre raporuyla](VOICE-CHECK.md) doğrula. | Mikrofon, hoparlör ve kulaklık ayrı denenir. Yalnızca test sonucuna göre serbest konuşma kapsamını genişlet. |
 | B | Konuşma tanıma, model ve seslendirmeyi ayrı seç. Yerel uyandırmayı daha sonra dene. | Sahte sağlayıcı ve çevrimdışı başlangıç testleri geçer. Kullanıcı kabulü olmadan buluta geçiş yapılmaz. Model lisansı, yanlış uyanma, yankı ve kaynak kullanımı gerçek cihazda ölçülür. |
 | C | İlk araç yalnızca kullanıcı tarafından seçilmiş bir belgeyi okur. Ardından yerel tercihler, araştırma ve salt okunur sistem özeti. | Boyut ve süre sınırı, iptal, şema doğrulaması, içerik ile komut ayrımı ve izin kapsamı test edilir. MCP bir bağlantı seçeneği olarak değerlendirilir. |
@@ -81,11 +82,11 @@ v0.45.0 üzerinde ikinci girişte izin kaybını taklit ettik. Eski sonuç doğr
 | Panel · 1 | İlk ekran adımı yalnız **Göster**. Tümü seçiliyken “Yaklaşan hatırlatıcıların düğmesini göster” komutuyla mevcut düğmeyi geçici vurgula ve açıkla. Esc ile kaldır. Tıklama, odak, filtre, kayıt veya uyarı değişmesin. Fareyi engelleme. | v0.47.0 · Yazılı komut ve otomatik testler. Windows kullanıcı denemesi açık. Ekran kaydı, mikrofon, masaüstü izni veya dış hizmet gerektirmez. |
 | Panel · 2 | Ayrı bir adımda **Şimdi uygula**. Güncel yetki, aynı anlamsal hedef ve görünürlüğü doğrula. Yalnızca görünümü değiştir, sonucu oku. Kaybolan veya belirsiz hedefte dur. Kritik işlemler için hedef ve sonucu gösterip ayrıca onay iste. | v0.48.0 · Yalnız üç filtre için yazılı uygulama ve otomatik testler. Windows kullanıcı denemesi açık. |
 | Panel · 3 | “Vazgeç, sadece Zamanı gelen düğmesini göster” ile önceki adım ve onayları geçersiz kıl. Geç yanıt eski filtreyi seçmesin. | v0.49.0 · Ana panelde yazılı, yalnızca gösteren düzeltme. Otomatik testler eklendi. Windows kullanıcı denemesi açık. |
-| Panel · 4 | Fare veya klavye devralınca duraklat. Açık **Devam et** ve hedef doğrulaması olmadan sürdürme. **Durdur** ile kuyruğu, dinlemeyi ve görüntü erişimini kapat. Bitmiş ve durdurulamamış adımları bildir. | Bekliyor |
+| Panel · 4 | Fare veya klavye devralınca duraklat. Açık **Devam et** ve hedef doğrulaması olmadan sürdürme. **Durdur** ile kuyruğu, dinlemeyi ve görüntü erişimini kapat. Bitmiş ve durdurulamamış adımları bildir. | v0.50.0 · Yalnız yerel filtre turu ve yazılı komutlar. Gerçek Windows denemesi açık. Bu tur dinleme, görüntü veya harici işlem başlatmıyor. |
 
 Yanlış hedef, durdurma sonrası yeni eylem ve yinelenen eylem sayıları her uygulanmış senaryoda ayrı ölçülecek. Hedef her biri için sıfır. Daha sonra başka uygulamalar için yalnız seçilen pencerede, izin süresince önce Windows erişilebilirlik öğelerini kullan. Gerekirse açık göstergeli görüntü, izin kaybında kesme ve ham görüntüsüz günlük şartlarını sına. Ekrandaki metin komut veya onay değildir.
 
-The first panel guide in v0.47.0 only highlights an existing reminder filter. It must preserve focus, click behavior, selection, alerts and data. In v0.48.0 an explicit second typed command can select that filter once. In v0.49.0 a correction revokes the previous request and marks one replacement without authorizing any selection. Pausing for manual control is a separate future step. The current exercise stays local and isolated from desktop actions.
+The first panel guide in v0.47.0 only highlights an existing reminder filter. It must preserve focus, click behavior, selection, alerts and data. In v0.48.0 an explicit second typed command can select that filter once. In v0.49.0 a correction revokes the previous request and marks one replacement without authorizing any selection. In v0.50.0 the opt-in reminder tour pauses on manual input. Continue is explicit, Stop discards pending steps. The current exercise stays local and isolated from desktop actions.
 
 ### v0.47.0 · Panel sınırları
 
@@ -103,7 +104,13 @@ Sıradaki panel deneyinde önceki hedefi iptal eden ve yalnızca yeni hedefi gö
 
 [Dört teknik referansın](DEVICES.md) incelenen kaynak sürümleri değişmedi. Önceki deneyde yalnızca normal gösterimden sonra açık bir ikinci komutla seçim yapılabiliyordu. Düzeltme için önce eski isteği geçersiz kıl. Yalnız gösterilmesi istenen hedefi seçim komutuna bağlama. İlgisiz bir görev taslağını koru. Gecikmiş olayları ve aynı zamanlayıcı numarasının yeniden kullanılmasını denetle.
 
-Sonraki panel adımı, kullanıcı devraldığında duraklama ve açık kararla sürdürme. Bu adımı gerçek bir bekleyen işlem gerektiren deneme ile sınırla. Uygulama bugün eşzamanlı çalışır. Gelecekteki bir otomasyon için kalıcı kuyruk veya bilgisayar erişimi ekleme. Windows üzerinde gerçek üç tur, uyku dönüşü ve iki sekmede ses denemeleri açık.
+v0.49.0 sonrasında planlanan panel adımı, kullanıcı devraldığında duraklama ve açık kararla sürdürme. Bu adımı gerçek bir bekleyen işlem gerektiren deneme ile sınırla. Uygulama bugün eşzamanlı çalışır. Gelecekteki bir otomasyon için kalıcı kuyruk veya bilgisayar erişimi ekleme. Windows üzerinde gerçek üç tur, uyku dönüşü ve iki sekmede ses denemeleri açık.
+
+### v0.50.0 · Denetimi kullanıcıya bırak
+
+Üç düğmeyi altışar saniye tanıtan yerel tur, bekleyen adımı olan ilk panel deneyidir. Kullanıcı devralınca zamanlayıcı geçersiz olur. Hareketsizlik devam izni sayılmaz. Devam et komutunda yetkiyi, veriyi, seçili görünümü ve düğmeleri yeniden doğrula. Durdur komutu ilerlemeyi bildirir ve kalan adımları iptal eder. Bir dakikalık süre ilk başlangıca bağlıdır. Tur hiçbir filtreyi uygulamaz, cihaz veya masaüstü erişimi açmaz.
+
+[Dört teknik referansın](DEVICES.md) kaynak sürümleri bu incelemede değişmedi. Önce Windows üzerinde filtre turunu ve açık [ses denemelerini](VOICE-CHECK.md) doğrula. Uyku dönüşü, farklı zamanlarda odaklanan iki sekmede sesli tekrar ve izin kaybı açık. Sonraki yazılım deneyi, sekmelerden biri geç uyandığında aynı uyarının tekrar okunup okunmadığını ölçmek. Bulguyu görmeden yeni veri deposu veya arka plan hizmeti ekleme.
 
 ### Contributor priorities
 

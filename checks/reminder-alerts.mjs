@@ -161,6 +161,7 @@ async function checkGuide(p,ctx,key,lang,width){
   console.log('PASS Chrome · '+name);
   await checkApply(p,lang,width,send,unchanged,before);
   await checkCorrection(p,lang,width,send,before);
+  await checkTour(p,lang,width,before);
   await ctx.setOffline(false);
 }
 
@@ -369,4 +370,63 @@ export async function checkReminderLists(browser,origin){
       console.log('PASS Chrome · '+name);
     }finally{await ctx.close()}
   }
+}
+
+async function checkTour(p,lang,width,before){
+  const name='pause reminder tour · '+width+'px · '+lang;
+  const [start,resume,stop]=lang==='tr'?['Filtreleri tanıt','Devam et','Durdur']:['Tour filters','Continue','Stop'];
+  const send=async command=>{await p.fill('#text',command);await p.press('#text','Enter')};
+  const check=async (id,mode)=>{
+    assert.deepEqual(await p.locator('[data-guide]').evaluateAll(nodes=>nodes.map(n=>n.id)),id?[id]:[]);
+    assert.equal(await p.getAttribute('#alarmGuide','data-tour'),mode);
+    assert.equal(await p.getAttribute('#alarmAll','aria-pressed'),'true');
+    assert.equal(await p.locator('#reminders .row:not([hidden])').count(),2);
+    assert.equal(await p.evaluate(()=>document.activeElement.id),'text');
+    assert.equal(await p.textContent('#info'),'Alpha');
+    assert.equal(await p.evaluate(()=>JSON.stringify(localStorage)),before);
+    assert.deepEqual(await p.evaluate(()=>sample.spoken),[]);
+    assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+  };
+  await p.click('#alarmAll');
+  await p.evaluate(()=>{
+    sample.clicks=[];sample.applied=[];sample.marks=[];sample.stopped=false;
+    const schedule=window.setTimeout;
+    window.setTimeout=(fn,ms,...args)=>{
+      if(ms===6000)sample.step=fn;
+      if(ms===60000)sample.limit=fn;
+      return schedule(fn,ms,...args);
+    };
+  });
+  await send(start);await check('alarmAll','running');
+  await p.evaluate(()=>{sample.oldStep=sample.step});
+  await p.mouse.move(12,18);await check('alarmAll','paused');
+  await p.evaluate(()=>{sample.oldStep();sample.tick();sample.oldLimit=sample.limit});
+  await check('alarmAll','paused');await audit(p,name);
+  await send(resume);await check('alarmAll','running');
+  await p.evaluate(()=>{sample.oldStep();sample.oldLimit();sample.step()});
+  await check('alarmDue','running');
+  await p.keyboard.press('ArrowLeft');await check('alarmDue','paused');
+  await send(stop);await check(null,null);
+  assert.match(await p.textContent('#alarmGuide'),/2\/3/);
+  await p.evaluate(()=>{sample.stopped=true;sample.oldStep();sample.step();sample.limit();sample.tick()});
+  await send(resume);await check(null,null);
+  const counts=await p.evaluate(()=>{
+    const marks=sample.marks,actions=[...marks,...sample.applied,...sample.clicks];
+    return {
+      wrongTarget:actions.filter((e,i)=>e.id!==['alarmAll','alarmDue'][i]).length,
+      afterStop:actions.filter(e=>e.stopped).length,duplicates:marks.length-new Set(marks.map(e=>e.id)).size,
+      clicks:sample.clicks.length,selections:sample.applied.length,marks:marks.length
+    };
+  });
+  console.log('Tour counters · '+lang+' · '+JSON.stringify(counts));
+  assert.deepEqual(counts,{wrongTarget:0,afterStop:0,duplicates:0,clicks:0,selections:0,marks:2});
+  await send(start);await p.keyboard.press('ArrowLeft');
+  await p.evaluate(()=>{document.getElementById('alarmUpcoming').disabled=true});
+  await send(resume);await check(null,null);
+  await p.evaluate(()=>{document.getElementById('alarmUpcoming').disabled=false});
+  await send(start);await p.evaluate(()=>sample.step());await check('alarmDue','running');
+  await p.evaluate(()=>sample.step());await check('alarmUpcoming','running');
+  await p.evaluate(()=>sample.step());await check(null,null);
+  assert.match(await p.textContent('#alarmGuide'),/3\/3/);
+  console.log('PASS Chrome · '+name);
 }

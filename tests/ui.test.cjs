@@ -1887,3 +1887,130 @@ test('A manual click still works after a correction, late messages cannot change
   a.deepEqual(marked(ui),[]);a.deepEqual(selectedFilter(ui),['alarmUpcoming']);
   a.deepEqual([...db],before);
 });
+
+const startTour='Filtreleri tanıt',resumeTour='Devam et';
+function tourPanel(work=false,en=false){
+  const panel=returningPanel([firstAlarm,{...secondAlarm,at:90000}],work);
+  const {ui,at,tick}=panel;
+  if(en)ui.click('en');
+  at(2000);tick();ui.el.text.focus();
+  ui.type(en?'Tour filters':startTour);
+  a.deepEqual(marked(ui),['alarmAll']);
+  return panel;
+}
+test('A local filter tour only points at three controls and cannot apply them',()=>{
+  for(const work of [true,false])for(const en of [true,false]){
+    const {ui,db,at}=tourPanel(work,en),before=[...db],rows=[...ui.el.reminders.children];
+    const late=[];
+    for(const [i,id] of ['alarmAll','alarmDue','alarmUpcoming'].entries()){
+      ui.el[id].onclick=()=>a.fail('No generated click');
+      a.deepEqual(marked(ui),[id]);a.ok(ui.el.alarmGuide.textContent.includes((i+1)+'/3'));
+      const next=ui.timers.at(-1);late.push(next);
+      ui.type(en?'Apply now':'Şimdi uygula');
+      a.deepEqual(selectedFilter(ui),['alarmAll']);a.equal(ui.timers.at(-1),next);
+      at(8000+6000*i);next();next();
+    }
+    a.deepEqual(marked(ui),[]);a.match(ui.el.alarmGuide.textContent,en?/complete.*3\/3/i:/bitti.*3\/3/i);
+    ui.type(en?'Continue':resumeTour);late.forEach(fn=>fn());a.deepEqual(marked(ui),[]);
+    a.equal(ui.focused(),'text');a.equal(ui.el.info.textContent,'Alpha');
+    a.deepEqual([...db],before);a.equal(ui.mics.length,0);
+    rows.forEach((row,i)=>{a.equal(row,ui.el.reminders.children[i]);a.equal(row.hidden,false)});
+  }
+});
+test('Takeover pauses until an explicit Continue, with no automatic resume or duplicate step',()=>{
+  for(const kind of ['pointerdown','pointermove','keydown','input','wheel','blur']){
+    const {ui,at,tick}=tourPanel(),first=ui.timers.at(-1);
+    ui.events[kind]({key:'Tab'});const paused=ui.timers.at(-1);
+    a.match(ui.el.alarmGuide.textContent,/Duraklatıldı.*1\/3/);
+    ui.events[kind]({key:'a'});ui.type(startTour);
+    a.equal(ui.timers.at(-1),paused);
+    at(26000);first();tick();a.deepEqual(marked(ui),['alarmAll']);
+    ui.type(resumeTour);const resumed=ui.timers.at(-1);
+    a.notEqual(resumed,paused);a.doesNotMatch(ui.el.alarmGuide.textContent,/Duraklatıldı/);
+    ui.type(resumeTour);a.equal(ui.timers.at(-1),resumed);
+    paused();first();a.deepEqual(marked(ui),['alarmAll']);
+    at(32000);resumed();a.deepEqual(marked(ui),['alarmDue']);
+    ui.events.keydown({key:'x'});ui.type('Durdur');
+    a.match(ui.el.alarmGuide.textContent,/Durduruldu.*2\/3/);
+    ui.type(resumeTour);resumed();a.deepEqual(marked(ui),[]);
+  }
+});
+test('Stop and Escape discard the entire tour even when a timer ID gets reused',()=>{
+  for(const stop of ['Stop','Durdur','Escape','pagehide','visibilitychange']){
+    const {ui}=tourPanel(),old=[ui.timers.at(-1)];
+    ui.timers.push=fn=>{Array.prototype.push.call(ui.timers,fn);return 7};
+    ui.events.pointerdown();old.push(ui.timers.at(-1));ui.type('Continue');old.push(ui.timers.at(-1));
+    if(stop==='Escape')dismissGuide(ui);
+    else if(stop==='visibilitychange'){ui.document.hidden=true;ui.events.visibilitychange();ui.document.hidden=false}
+    else if(stop==='pagehide')ui.events.pagehide();
+    else ui.type(stop);
+    a.deepEqual(marked(ui),[]);ui.type(resumeTour);old.forEach(fn=>fn());a.deepEqual(marked(ui),[]);
+    ui.type(startTour);const current=ui.timers.at(-1);
+    old.forEach(fn=>fn());a.deepEqual(marked(ui),['alarmAll']);
+    current();a.deepEqual(marked(ui),['alarmDue']);
+    a.deepEqual(selectedFilter(ui),['alarmAll']);a.equal(ui.mics.length,0);
+  }
+});
+test('Resume and delayed steps recheck the clock, permissions, data and real control identities',()=>{
+  for(const paused of [false,true])for(const change of [
+    ({at})=>at(1999),({at})=>at(62000),({tab})=>tab.set('jarvis.community.v1.context','other'),
+    ({ui})=>ui.el.alarmAll.isConnected=false,({ui})=>ui.el.alarmDue.disabled=true,
+    ({ui})=>ui.el.alarmUpcoming.hidden=true,({ui})=>ui.el.alarmDue.textContent='Other',
+    ({ui})=>ui.el.alarmFilters.children.reverse(),({ui})=>ui.document.hidden=true,
+    ({ui})=>ui.el.alarmAll['aria-pressed']='false',({ui})=>ui.el.reminders.children[0].hidden=true,
+    ({ui})=>ui.document.querySelectorAll=()=>[ui.el.alarmDue,ui.el.alarmDue],
+    ({save})=>save([firstAlarm]),({db})=>db.set(storageKey,'{')
+  ]){
+    const p=tourPanel(),{ui,db}=p,next=ui.timers.at(-1);
+    if(paused)ui.events.pointermove();
+    change(p);const before=[...db];
+    if(paused)ui.type(resumeTour);else next();
+    a.deepEqual(marked(ui),[],String(change));a.deepEqual([...db],before);
+    next();ui.type('Continue');a.deepEqual(marked(ui),[]);
+  }
+});
+test('Pausing repeatedly cannot extend the 60 second limit or relaunch a timed out tour',()=>{
+  const {ui,at}=tourPanel(),first=ui.timers.at(-1);
+  ui.events.keydown({key:'Tab'});at(61900);ui.type(resumeTour);
+  ui.events.pointerdown();const expiry=ui.timers.at(-1);
+  at(62000);expiry();ui.type(resumeTour);first();a.deepEqual(marked(ui),[]);
+  a.match(ui.el.alarmGuide.textContent,/Süre doldu/);
+});
+test('Explicit selection, fresh guide and correction supersede all pending tour steps',()=>{
+  for(const action of ['manual','normal','correction']){
+    const {ui,db}=tourPanel(),before=[...db],late=ui.timers.at(-1);
+    ui.events.pointerdown();
+    if(action==='manual')ui.click('alarmUpcoming');
+    if(action==='normal')ui.type(guideRequest);
+    if(action==='correction')ui.type(correction);
+    late();ui.type(resumeTour);late();
+    a.deepEqual(marked(ui),action==='manual'?[]:[action==='normal'?'alarmUpcoming':'alarmDue']);
+    ui.type('Apply now');a.deepEqual(selectedFilter(ui),[action==='correction'?'alarmAll':'alarmUpcoming']);
+    a.deepEqual([...db],before);
+  }
+});
+test('The tour never consumes a task approval or suppresses a newly due reminder',()=>{
+  const {ui,at,tick,db}=returningPanel([firstAlarm,secondAlarm]);
+  const before=[...db];ui.type('Görev ekle Prova');const info=ui.el.info.textContent;
+  ui.type(startTour);a.deepEqual(marked(ui),['alarmAll']);ui.events.pointermove();
+  ui.type('Durdur');ui.type('Devam et');a.equal(ui.el.draft.hidden,false);a.equal(ui.el.info.textContent,info);
+  ui.click('cancel');ui.type(startTour);const late=ui.timers.at(-1);
+  at(2000);tick();late();a.deepEqual(marked(ui),[]);a.equal(ui.el.info.textContent,'Alpha');
+  a.deepEqual([...db],before);a.equal(ui.mics.length,0);
+});
+test('Stop also revokes a pending single-filter selection and never approves a task',()=>{
+  const {ui,db}=returningPanel([firstAlarm]);
+  const before=[...db];
+  ui.type(guideRequest);ui.type('Durdur');ui.type(applyRequest);
+  a.deepEqual(selectedFilter(ui),['alarmAll']);a.deepEqual([...db],before);
+});
+test('No tour starts against a missing, empty or ambiguously marked panel',()=>{
+  for(const broken of ['empty','mark','hidden']){
+    const {ui}=returningPanel(broken==='empty'?[]:[firstAlarm]);
+    if(broken==='mark')ui.el.alarmDue.dataset.guide='true';
+    if(broken==='hidden')ui.el.alarmFilters.hidden=true;
+    ui.type(startTour);ui.type(resumeTour);a.deepEqual(marked(ui),[]);
+    a.match(ui.el.alarmGuide.textContent,/0\/3/);
+    ui.timers.at(-1)();a.deepEqual(marked(ui),[]);
+  }
+});
