@@ -126,13 +126,25 @@
   function initial() { return {revision:0, nextId:1, tasks:[], reminders:[]}; }
   const validTitle = v => typeof v === 'string' && v.trim().length>0 && v.length<=100 && !/[\u0000-\u001F\u007F]/.test(v);
   const idOk = n => Number.isSafeInteger(n) && n>0;
+  // A deadline is a calendar date. Never convert a user's local midnight to UTC.
+  function validDate(value){
+    if(typeof value!=='string'||!/^[1-9]\d{3}-\d{2}-\d{2}$/.test(value))return false;
+    const date=new Date(value+'T00:00:00Z');
+    return Number.isFinite(date.valueOf())&&date.toISOString().slice(0,10)===value;
+  }
+  function validWork(w){
+    return !!w && typeof w==='object' && !Array.isArray(w) && Object.keys(w).length===3 &&
+      ['project','due','started'].every(k=>Object.hasOwn(w,k)) &&
+      (w.project===''||(validTitle(w.project)&&w.project.length<=60&&w.project.trim()===w.project&&!!norm(w.project))) &&
+      (w.due===''||validDate(w.due)) && typeof w.started==='boolean';
+  }
   function valid(state) {
     if(!state || !idOk(state.nextId) || !Number.isSafeInteger(state.revision) || state.revision<0 ||
       !Array.isArray(state.tasks) || !Array.isArray(state.reminders)) return false;
     const items = [...state.tasks,...state.reminders];
     return items.every(t=>t && idOk(t.id) && t.id<state.nextId && validTitle(t.title)) &&
       new Set(items.map(t=>t.id)).size===items.length &&
-      state.tasks.every(t=>typeof t.done==='boolean') &&
+      state.tasks.every(t=>typeof t.done==='boolean' && (!Object.hasOwn(t,'work')||validWork(t.work))) &&
       state.reminders.every(r=>idOk(r.at) && r.at<8640000000000000);
   }
   // Two-phase changes. A preview never writes to the caller's state.
@@ -178,5 +190,5 @@
     }
     return valid(next)?{kind:'saved',state:next}:failure('invalid');
   }
-  return Object.freeze({parse,resolveSpeech,initial,valid,preview,apply,titleKey:norm,commandKey});
+  return Object.freeze({parse,resolveSpeech,initial,valid,validDate,validWork,preview,apply,titleKey:norm,commandKey});
 });

@@ -23,7 +23,12 @@ export async function checkProfiles(browser,origin,pack){
       }));
     };
     const send=async value=>{await page.fill('#text',value);await page.click('#send')};
-    const task=async label=>{await send(text('Görev ekle ','Add task ')+label);await page.click('#confirm')};
+    const task=async label=>{
+      await send(text('Görev ekle ','Add task ')+label);
+      await page.click('#confirm');
+      // Verify approval has finished in the UI before checking persistence.
+      await page.locator('#tasks .row .name').filter({hasText:label}).waitFor();
+    };
     const change=async(id,mode)=>{
       await page.click('#profiles');
       await page.click('.profile-'+id);

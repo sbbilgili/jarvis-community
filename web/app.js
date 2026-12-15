@@ -12,6 +12,9 @@ const db=session.storage;
 const packs=globalThis.JarvisPackStore.open(db);
 let disposePack=null;
 const words={
+  workBoard:['İş paneli','Work board'],doing:['Devam ediyor','In progress'],
+  boardLocal:['İş paneli için BASLAT.cmd ile yerel sunucuyu başlat.','Use BASLAT.cmd to start the local server for the work board.'],
+  leavePacks:['Paneli açarsan geçici komut paketleri kapanacak. Devam edilsin mi?','Opening the board will close temporary command packs. Continue?'],
   profiles:['Profiller','Profiles'],personal:['Kişisel','Personal'],work:['İş','Work'],
   viewer:['Salt okunur','Read only'],editor:['Düzenleme','Edit'],
   localProfile:['Bu sekmede','This tab'],profileProblem:['Profil seçimini kontrol et.','Check your profile selection.'],
@@ -157,6 +160,8 @@ function deny(operation){
 }
 function drawProfile(){
   const view=!session.can('edit');
+  $('workBoard').hidden=session.id!=='work'||!session.can('read')||!persistent||invalid;
+  $('workBoard').textContent=t('workBoard');
   $('profileName').textContent=t(session.id||'profiles');
   $('profileMode').textContent=session.mode?t(session.mode):'!';
   $('profiles').setAttribute('data-view',String(view));
@@ -308,6 +313,11 @@ function writeVerified(state){
   return check;
 }
 function confirm(){
+  const expected=draft;
+  const request=session.withTaskLock(()=>{if(expected===draft)commitTask()});
+  request?.catch(()=>error('storage'));
+}
+function commitTask(){
   if(deny('edit'))return;
   if(!draft)return error('nothing');
   const d=draft;draft=null;
@@ -326,7 +336,8 @@ function checkPacks(){
   packStatus();
   if(!draft&&!invalid&&!$('dialog').open)message(t('packs'),t('packChanged'),false);
 }
-window.addEventListener('pageshow',()=>{
+window.addEventListener('pageshow',event=>{
+  if(event?.persisted && session.id==='work'){location.reload();return}
   if(!session.problem&&!session.current()){location.reload();return}
   checkPacks();
 });
@@ -460,7 +471,8 @@ function backups(){
       rows.tabIndex=0;label(rows,t('toAdd'));
       for(const item of plan.tasks){
         const row=node('li','',item.title);
-        row.prepend(node('small','',t(item.done?'completeItem':'openItem')));
+        const status=t(item.done?'completeItem':item.work?.started?'doing':'openItem');
+        row.prepend(node('small','',[status,item.work?.project,item.work?.due].filter(Boolean).join(' · ')));
         rows.append(row);
       }
       const now=Date.now();
@@ -479,6 +491,11 @@ function backups(){
     }
   };
   function merge(){
+    const expected=plan;
+    const request=session.withTaskLock(()=>{if(expected===plan)commitImport()});
+    request?.catch(()=>reset(t('storage')));
+  }
+  function commitImport(){
     if(!plan || approve.disabled || !visible())return;
     approve.disabled=true;
     const pending=plan;plan=null;
@@ -681,6 +698,15 @@ function openProfiles(){
     visible:panel=>$('dialog').open&&body.contains(panel)});
 }
 $('profiles').onclick=openProfiles;
+$('workBoard').onclick=()=>{
+  if(session.id!=='work'||!session.can('read')||!persistent||$('dialog').open)return;
+  if(active)endVoice();
+  if(block())return;
+  if($('text').value.trim()){message(t('workBoard'),t('finishText'),false);$('text').focus();return}
+  if(location.protocol==='file:')return message(t('workBoard'),t('boardLocal'),false);
+  if(packs.items.some(x=>!x.saved)&&!window.confirm(t('leavePacks')))return;
+  location.assign('work.html');
+};
 $('voiceCheck').onclick=voiceCheck;
 $('dialog').oncancel=leaveDialog;
 $('dialog').onclose=()=>{if(!$('dialog').open)leaveDialog()};

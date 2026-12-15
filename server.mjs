@@ -6,6 +6,10 @@ import {resolve} from 'node:path';
 import {spawn} from 'node:child_process';
 
 const routes = new Map([
+  ['/work.html',['work.html','text/html']], ['/work.css',['work.css','text/css']],
+  ['/work-demo.html',['work-demo.html','text/html']], ['/work-demo.js',['work-demo.js','text/javascript']],
+  ['/work.js',['work.js','text/javascript']], ['/work-panel.js',['work-panel.js','text/javascript']],
+  ['/work-page.js',['work-page.js','text/javascript']],
   ['/builder.html',['builder.html','text/html']], ['/builder.js',['builder.js','text/javascript']],
   ['/builder.css',['builder.css','text/css']],
   ['/memory.html',['memory.html','text/html']], ['/chat-memory.js',['chat-memory.js','text/javascript']],
@@ -35,7 +39,7 @@ export function makeServer({key='',request=fetch,now=Date.now}={}) {
   let busy=false, last=-Infinity;
   return createServer(async (req,res)=>{
     const origin='http://127.0.0.1:'+req.socket.localPort;
-    const practice=req.url==='/pilot.html' || req.url==='/chat.html' || req.url==='/memory.html' || req.url==='/builder.html';
+    const practice=req.url==='/work.html' || req.url==='/work-demo.html' || req.url==='/pilot.html' || req.url==='/chat.html' || req.url==='/memory.html' || req.url==='/builder.html';
     const isolated=practice || req.url==='/talk.html' || req.url==='/level.html' || req.url==='/voice.html';
     res.setHeader('Content-Security-Policy',isolated?csp.replace("connect-src 'self'","connect-src 'none'"):csp);
     res.setHeader('Referrer-Policy','no-referrer');

@@ -12,6 +12,7 @@ Türkçe ve İngilizce görev komutlarını tarayıcıda veya Node.js içinde i�
 
 | Başlangıç / Start | Dosya / File | Ne yapar? / Purpose |
 | --- | --- | --- |
+| İş paneli / Work board | [web/work-demo.html](web/work-demo.html) | Proje, durum ve teslim tarihini örneklerle dene. / Try sample projects, status and deadlines. |
 | Yazılı deneme / Practice | `web/pilot.html` | Örnek listeyle dört adım. Mikrofon kullanmaz. / Four steps with sample tasks, no microphone. |
 | Sohbet / Chat | [web/chat.html](web/chat.html) | Bir sunum planını adım adım incele. / Explore a presentation outline offline. |
 | Sesli sohbet / Voice chat | [web/talk.html](web/talk.html) | Söylediğin metni kontrol et, ardından yanıtı dinle. / Review dictation and play a reply. The browser may send audio to a speech provider. |
@@ -83,6 +84,19 @@ Görev numaraları ve hatırlatma süreleri için 1–99 arasındaki sayıları 
 
 **Geçişten önce** bekleyen komutu tamamla veya iptal et. Geçici eklentiler kapanır. Kaydedilen eklentiler ve önceki sürümleri ilgili profilde kalır. Her profilin hatırlatıcıları yalnızca o profilin açık olduğu panelde görünür. İki listenin de hatırlatıcılarını görmek için profilleri iki ayrı sekmede açık tut. Tarayıcı sekme verilerine izin vermediğinde ayarları kontrol et ve sayfayı yenile.
 
+## İş paneli
+
+**Önce örnekle dene.** [İş paneli denemesi](web/work-demo.html) altı örnek görevle açılır. Görevi düzenle ve önizle. İptal et veya onayla. Bu sayfa gerçek görevlerini okumaz. F5 örnekleri sıfırlar.
+
+**Kendi İş listenle kullan.** Node.js 20 veya üzeriyle **BASLAT.cmd** ya da `node server.mjs` çalıştır. [Ana ekranı](http://127.0.0.1:48321/) aynı tarayıcı profilinde aç. Bu özellik için yerel sunucu ve tarayıcıda kayıt izni gerekir. Dosyadan açılan eski listeni önce JSON olarak yedekle.
+
+1. **İş · Düzenleme** seç ve uygula. Üst çubuktan **İş paneli** düğmesine bas. Bir görev için **Düzenle** veya **Yeni görev** seç.
+2. Örneğin **Mobil menüyü dene** yaz, projeyi **Web sitesi** olarak ayarla, bugünün tarihini ve **Devam ediyor** durumunu seç. **Önizle → Onayla** ile kaydet. Görev kaydedildi mesajını bekle. F5 aynı paneli açar. Filtreler sıfırlanır ve onaylanmamış değişiklikler kaybolur.
+3. Projeyi seçip **Bugün** filtresini dene. **Ana ekran** ile dön ve görevi tamamla. İş panelini açtığında **Tamamlandı** sütununa taşınmış olmalı. Ana ekrandan yeniden açınca önceki açık durumuna döner.
+4. **Salt okunur** modda filtreler çalışır, düzenleme kapalıdır. Bu yerel ayarı tarayıcıyı kullanan herkes değiştirebilir.
+
+Proje adı isteğe bağlıdır ve en çok 60 karakterdir. İlk görevle birlikte proje adı önerilere eklenir. Son görev kaldırıldığında öneri kaybolur. Görev adları İş profilinin tamamında benzersizdir. Teslim günü cihazın yerel takvimine göredir. Tamamlanmış görevler gecikmez. Teslim tarihi otomatik hatırlatıcı oluşturmaz. Açık hatırlatmaları görmek için ana ekranı kullan. Aynı kayıt başka sekmede değişirse düzenlemeyi kapatıp yeni değerleri kontrol et.
+
 ## Kendi komutunu ekle
 
 **Görev özeti** yazdığında tamamlanan görevleri, açık görev sayısını ve ilerleme yüzdesini görürsün. **İş yüküm** örneğinde görevlerle birlikte gelecek ve zamanı gelmiş hatırlatıcıları da sayabilirsin.
@@ -105,7 +119,7 @@ Panel sayısal alanları yerel olarak doldurur. JSON içeriği kod olarak çalı
 
 ## Yedekle ve geri yükle
 
-Yedek alma ve geri yükleme **Düzenleme** modundadır. Kişisel, eski sürümlerle uyumlu v1 dosyalarını kullanır. İş, profil alanını içeren v2 dosyalarını kullanır. İçe aktarmadan önce doğru profili seç. Uyumsuz dosyalar önizlemeden önce reddedilir. Bir profil etiketi dosyanın gerçekliğini doğrulamaz.
+Yedek alma ve geri yükleme **Düzenleme** modundadır. Kişisel, eski sürümlerle uyumlu v1 dosyalarını kullanır. İş profili hem v2 hem v3 yedeklerini açar. İş paneli ayrıntıları kaydedildiğinde v3 dosyası proje, teslim tarihi ve başlama bilgisini de içerir. v3 için en az v0.16.0 kullan. Aynı başlığa sahip yerel görevin proje ve durum bilgileri korunur. İçe aktarmadan önce doğru profili seç. Uyumsuz dosyalar önizlemeden önce reddedilir. Bir profil etiketi dosyanın gerçekliğini doğrulamaz.
 
 1. Panelin altındaki **Yedekle ve geri yükle** düğmesini aç. **JSON yedeğini indir** seçeneğiyle dosyayı özel bir klasöre kaydet. Dosya şifresizdir. GitHub'a yükleme ve hata bildirimine ekleme.
 2. Hedef tarayıcıda **Yedek dosyası seç** düğmesine bas. Dosya yalnızca tarayıcıda okunur. Görev adlarını, durumlarını, hatırlatma zamanlarını ve atlanan kayıt sayısını kontrol et.
@@ -123,7 +137,7 @@ Yedek sadece Community görevlerini ve hatırlatıcılarını içerir. Ses, dil 
 
 ## Üç adımda mikrofon testi
 
-**v0.15.0** sürümünde komut kutusunun üstündeki **Mikrofon testi** düğmesini aç. Mikrofon izni isteğe bağlıdır. Tarayıcı sesi kendi hizmetine gönderebilir. Her adım için düğmeye basıp ekranda vurgulanan cümleyi söyle. Test görevlerini değiştirmez. Başarı durumunda **3/3** görünür. Sorun yaşarsan [hata kodlarına bak](VOICE-CHECK.md).
+**v0.16.0** sürümünde komut kutusunun üstündeki **Mikrofon testi** düğmesini aç. Mikrofon izni isteğe bağlıdır. Tarayıcı sesi kendi hizmetine gönderebilir. Her adım için düğmeye basıp ekranda vurgulanan cümleyi söyle. Test görevlerini değiştirmez. Başarı durumunda **3/3** görünür. Sorun yaşarsan [hata kodlarına bak](VOICE-CHECK.md).
 
 Ayrı deneme için ayıkladığın klasörde [web/voice.html](web/voice.html) dosyasını aç. **Sonuç raporunu incele** bölümünde her adımın kaçıncı denemede geçtiğini ve son hata kodunu görebilirsin. **Raporu indir (.txt)** ile yalnızca bu özeti kaydedersin. Söylediklerin, görevlerin ve cihaz bilgilerin özete eklenmez. Dosyadan izin alamazsan yerel paneli kullan.
 
@@ -239,6 +253,12 @@ The panel keeps this setting per tab across reloads. A fresh independent tab def
 
 Read-only mode allows queries and active pack replies. It disables edits, backup and restore, extension management and chat in the panel. Anyone using the browser can change modes. These profiles provide local organization only. There is no sign-in or server-enforced access control. Keep real customer information out of the demo. Tasks and packs remain unencrypted.
 
+### Work board
+
+Try [six sample tasks](web/work-demo.html#en) without storage. Reload to reset the example. For persistent tasks, use the local server, select **Work → Edit → Apply selection**, then **Work board**. File mode does not provide the shared board. Export existing file-mode data before switching origins.
+
+Use **New task** or **Edit** to assign a project, a calendar due date and a status. Review the preview, then cancel or confirm. Wait for the save confirmation. Reload keeps the board and saved tasks, and resets filters and unsaved edits. Project suggestions come from task labels (up to 60 characters). Titles must be unique across the Work profile. Project filters scope the totals. Due dates use the local day, exclude completed tasks from Today and Overdue, and do not schedule reminders. Use Home to view reminders. Closing a task on the main screen moves the same task to Done. Reopening restores its previous active column. Review conflicting edits again after another tab changes the list.
+
 ### First task by keyboard
 
 On a freshly opened page, press **Tab** and then **Enter** to skip to the command box. Use the demo sample or type **Add task Slides** in the panel. Press **Enter** to preview. Focus starts on **Cancel**. Press **Esc** to discard, or **Tab** to **Confirm** and **Enter** to save. After a row action, focus returns to its button or to the matching add button when the row is gone.
@@ -257,7 +277,7 @@ To test updates, save [the first version](examples/day-review.json), reload and 
 
 ### Backup and restore
 
-Personal retains v1 compatibility, including all previous backups. Work requires v2 files marked for Work. A mismatched file is refused before preview. Backups can be edited externally, so only open files you trust.
+Personal retains v1 compatibility, including all previous backups. Work reads v2 and v3 files marked for Work. Exports with project details use v3 and require v0.16.0 or newer. Matching task titles keep all local fields, even across projects. A mismatched file is refused before preview. Backups can be edited externally, so only open files you trust.
 
 In Edit mode at the bottom of the panel, select **Backup and restore → Download JSON backup**. The unencrypted file contains task titles, completion flags and reminders with their original timestamps. Keep it private. Never attach a real backup to an issue.
 

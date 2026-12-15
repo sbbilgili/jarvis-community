@@ -1,0 +1,203 @@
+/* The real board and the memory-only example share every editing step. */
+globalThis.JarvisWorkPanel=function(options){
+  'use strict';
+  const {root,lang,read,save,editable,demo=false}=options;
+  const W=globalThis.JarvisWork, C=globalThis.JarvisCommands;
+  const t=(tr,en)=>lang==='tr'?tr:en;
+  const labels={
+    todo:t('Bekliyor','To do'),doing:t('Devam ediyor','In progress'),done:t('Tamamlandı','Done'),
+    all:t('Tüm görevler','All tasks'),open:t('Açık','Open'),today:t('Bugün','Today'),late:t('Geciken','Overdue'),
+    none:t('Projesiz','Unassigned'),noDate:t('Tarih yok','No date'),
+    title:t('Görev adı','Task title'),project:t('Proje','Project'),
+    due:t('Teslim tarihi','Due date'),status:t('Durum','Status'),
+    add:t('Yeni görev','New task'),edit:t('Düzenle','Edit'),cancel:t('İptal','Cancel'),
+    stale:t('Liste değişti. Pencereyi kapatıp güncel görevi incele.','The list changed. Close this window and check the latest task.'),
+    duplicate:t('Bu adla bir görev var. Başka bir ad seç.','This task title already exists. Choose another title.'),
+    same:t('Henüz bir değişiklik yapmadın.','No changes yet.'),
+    details:t('Proje adını ve teslim tarihini kontrol et.','Check the project name and due date.'),
+    error:t('Kayıt doğrulanamadı. Listeyi ve tarayıcı depolamasını kontrol et.','Unable to verify this change. Check the list and browser storage.')
+  };
+  const format=new Intl.DateTimeFormat(t('tr-TR','en-US'),{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'});
+  const dateText=due=>due?format.format(new Date(due+'T00:00:00Z')):labels.noDate;
+  const element=(tag,text='',cls='')=>{
+    const el=document.createElement(tag);
+    if(cls)el.className=cls;
+    el.textContent=text;
+    return el;
+  };
+  function button(name,action,cls=''){
+    const el=element('button',name,cls);
+    el.type='button';el.onclick=action;
+    return el;
+  }
+  function field(name,input,id){
+    const wrap=element('div','','field'),label=element('label',name);
+    label.htmlFor=input.id=id;
+    wrap.append(label,input);
+    return wrap;
+  }
+  let state,when='all',selected=null,today=W.day();
+  document.documentElement.lang=lang;
+  const title=t('İş paneli','Work board');
+  document.title=(demo?t('Deneme · ','Demo · '):'')+title+' · Jarvis Community';
+  const bar=element('header'),brand=element('div','Jarvis ','brand');
+  brand.append(element('span','Community'));
+  const back=element('a',demo?t('English','Türkçe'):t('← Ana ekran','← Home'));
+  if(demo){
+    back.href=lang==='tr'?'#en':'#tr';
+    back.onclick=e=>{e.preventDefault();location.hash=back.hash;location.reload()};
+  }else back.href='./';
+  bar.append(brand,back);
+  const heading=element('div','','heading'),intro=element('div');
+  const badge=demo?t('DENEME','DEMO'):editable?t('İŞ  /  DÜZENLEME','WORK  /  EDIT'):t('İŞ  /  SALT OKUNUR','WORK  /  READ ONLY');
+  intro.append(element('span',badge,'badge'),element('h1',title));
+  const add=button('＋ '+labels.add,()=>edit(), 'primary');
+  add.id='newTask';add.hidden=!editable;
+  heading.append(intro,add);
+  const hint=element('p',demo?t('Örnek görevlerle çalışıyorsun. F5 denemeyi sıfırlar.','These are sample tasks. Reload to reset this demo.'):
+    t('Görevler bu tarayıcıdaki İş profiliyle paylaşılır.','Tasks are shared with the Work profile in this browser.'),'hint');
+  const stats=element('div','','stats'),filters=new Map();
+  for(const key of ['all','open','today','late']){
+    const b=button('',()=>{when=key;draw()});
+    b.dataset.when=key;
+    b.append(element('span',labels[key]),element('strong'));
+    stats.append(b);filters.set(key,b);
+  }
+  const toolbar=element('div','','toolbar'),project=element('select'),summary=element('p');
+  project.onchange=()=>{selected=project.value==='*'?null:project.value.slice(1);draw()};
+  summary.setAttribute('role','status');
+  toolbar.append(field(labels.project,project,'filterProject'),summary);
+  const notice=element('p','','notice');
+  notice.setAttribute('role','status');
+  const columns=element('div','','columns'),popup=element('dialog');
+  popup.setAttribute('aria-labelledby','dialogTitle');
+  const foot=element('footer');
+  foot.append(element('span','Jarvis Community  /  v0.16.0'),element('span',demo?
+    t('Geçici örnek veriler','Temporary sample data'):t('Yerel kayıt · Şifresiz','Local storage · Unencrypted')));
+  root.replaceChildren(bar,heading,hint,stats,toolbar,notice,columns,foot,popup);
+
+  function card(task){
+    const tile=element('article'),top=element('div','','meta'),bottom=element('div','','meta');
+    tile.dataset.id=task.id;
+    top.append(element('span',task.work?.project||labels.none,'tag'),element('span','#'+task.id));
+    const timing=W.timing(task,today),due=task.work?.due;
+    const prefix=timing==='late'?labels.late+' · ':timing==='today'?labels.today+' · ':'';
+    bottom.append(element('span',prefix+dateText(due),timing));
+    if(editable){
+      const change=button(labels.edit,()=>edit(task),'change');
+      change.setAttribute('aria-label',labels.edit+' · '+task.title);
+      bottom.append(change);
+    }
+    tile.append(top,element('h3',task.title),bottom);
+    return tile;
+  }
+  function draw(){
+    const {counts,lanes}=W.board(state,{project:selected,when,today});
+    for(const [key,b] of filters){
+      b.setAttribute('aria-pressed',String(key===when));
+      b.lastChild.textContent=counts[key];
+    }
+    summary.textContent=counts[when]+t(' görev gösteriliyor',' tasks shown')+'  ·  '+dateText(today);
+    columns.replaceChildren();
+    for(const key of W.columns){
+      const lane=element('section','',key);
+      const h=element('h2',labels[key]);
+      h.append(element('span',lanes[key].length));
+      lane.append(h);
+      if(!lanes[key].length)lane.append(element('p',t('Görev yok','No tasks'),'empty'));
+      for(const task of lanes[key])lane.append(card(task));
+      columns.append(lane);
+    }
+  }
+  function refresh(message=''){
+    try{state=read()}catch{
+      state=null;columns.replaceChildren();project.replaceChildren();
+      summary.textContent='';notice.textContent=labels.error;
+      if(popup.open)popup.close();
+    }
+    stats.hidden=toolbar.hidden=!state;add.hidden=!editable||!state;
+    if(!state)return;
+    today=W.day();
+    const choices=W.projects(state.tasks);
+    if(selected&&!choices.has(selected))selected=null;
+    project.replaceChildren(new Option(t('Tüm projeler','All projects'),'*'),new Option(labels.none,':'));
+    for(const [key,name] of [...choices].sort((a,b)=>a[1].localeCompare(b[1],lang))){
+      project.add(new Option(name,':'+key));
+    }
+    project.value=selected===null?'*':':'+selected;
+    draw();notice.textContent=message;
+  }
+
+  function edit(old){
+    if(!editable||!state||popup.open)return;
+    const base=state;
+    const h=element('h2',old?t('Görevi düzenle','Edit task'):labels.add);
+    h.id='dialogTitle';
+    const form=element('form'),name=element('input'),group=element('input'),due=element('input');
+    const suggestions=element('datalist'),options=W.projects(base.tasks);
+    name.required=true;name.maxLength=100;name.value=old?.title||'';
+    group.maxLength=60;group.value=old?old.work?.project||'':options.get(selected)||'';
+    suggestions.id='knownProjects';group.setAttribute('list',suggestions.id);
+    for(const projectName of options.values())suggestions.append(new Option(projectName,projectName));
+    due.type='date';due.min='1000-01-01';due.max='9999-12-31';due.value=old?.work?.due||'';
+    const status=element('select');
+    for(const key of W.columns)status.add(new Option(labels[key],key));
+    status.value=old?W.status(old):'todo';
+    const alert=element('p','','warning');
+    alert.setAttribute('role','alert');
+    const actions=element('div','','actions'),preview=element('button',t('Önizle','Preview'),'primary');
+    preview.type='submit';preview.id='preview';
+    const cancel=()=>button(labels.cancel,()=>popup.close(),'cancel');
+    actions.append(cancel(),preview);
+    form.append(field(labels.title,name,'taskName'),field(labels.project,group,'projectName'),suggestions,
+      field(labels.due,due,'deadline'),field(labels.status,status,'taskStatus'),actions);
+    const review=element('div');
+    review.hidden=true;
+    popup.replaceChildren(h,form,review,alert);
+    popup.showModal();name.focus();
+    form.onsubmit=e=>{
+      e.preventDefault();
+      if(form.hidden||!popup.open)return;
+      alert.textContent='';
+      let pending;
+      try{
+        pending=W.plan(base,{id:old?.id,title:name.value,project:group.value,due:due.value,status:status.value});
+      }catch(e){
+        alert.textContent=e.message==='title'?t('Görev adını kontrol et.','Check the task title.'):
+          ['details','same','duplicate','stale'].includes(e.message)?labels[e.message]:labels.error;
+        return;
+      }
+      const task=pending.item,details=element('dl');
+      for(const [key,value] of [['title',task.title],['project',task.work.project||labels.none],
+        ['due',dateText(task.work.due)],['status',labels[W.status(task)]]]){
+        details.append(element('dt',labels[key]),element('dd',value));
+      }
+      const buttons=element('div','','actions'),abort=cancel();
+      const revise=button(labels.edit,()=>{
+        review.hidden=true;form.hidden=false;alert.textContent='';name.focus();
+      });
+      const approve=button(t('Onayla','Confirm'),async()=>{
+        if(approve.disabled||review.hidden||!popup.open)return;
+        approve.disabled=abort.disabled=revise.disabled=true;
+        popup.oncancel=e=>e.preventDefault();
+        try{
+          await save(pending);
+          popup.close();
+          when='all';selected=null;
+          refresh(t('Görev kaydedildi','Task saved')+' · #'+task.id);
+          (columns.querySelector('[data-id="'+task.id+'"] button')||add).focus();
+        }catch(e){
+          alert.textContent=e.message==='stale'?labels.stale:labels.error;
+          abort.disabled=false;abort.focus();
+        }finally{popup.oncancel=null}
+      },'primary');
+      approve.id='approve';
+      buttons.append(abort,revise,approve);
+      review.replaceChildren(element('p',t('Kaydetmeden önce kontrol et','Review before saving')+' · #'+task.id),details,buttons);
+      form.hidden=true;review.hidden=false;abort.focus();
+    };
+  }
+  refresh();
+  setInterval(()=>{if(state&&today!==W.day()){today=W.day();draw()}},30000);
+  return {refresh};
+};

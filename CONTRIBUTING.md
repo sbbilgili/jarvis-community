@@ -15,7 +15,7 @@ Dikte testi için `node --test tests/chat-voice.test.cjs tests/ui.test.cjs` çal
 
 Ses girişini değiştirirken ses, sessizlik, izin reddi, geç gelen izin ve iptal durumlarını kontrol et. Chrome testi yapay sinyal üretir. Gerçek cihaz sonucunu ayrıca belirt.
 
-Profil değişikliklerinde `node --test tests/profiles.test.cjs tests/ui.test.cjs` çalıştır. Eski Kişisel yedeği, İş yedeği, salt okunur mod, başka sekmede güncelleme ve bekleyen onay akışlarını kontrol et. Hata raporunda profil adını ve modu belirt. Örnek veriler kullan.
+İş panelinde örnek verilerle F5, iptal, iki sekmede çakışma ve geciken görev filtrelerini dene. Profil değişikliklerinde `node --test tests/profiles.test.cjs tests/ui.test.cjs tests/work.test.cjs` çalıştır. Eski Kişisel yedeği, İş yedeği, salt okunur mod, başka sekmede güncelleme ve bekleyen onay akışlarını kontrol et. Hata raporunda profil adını ve modu belirt. Örnek veriler kullan.
 
 ## English
 
@@ -35,7 +35,7 @@ Run [the offline example](examples/chat.cjs) with `node examples/chat.cjs`. Crea
 - [ ] Denying microphone permission leaves the text box usable.
 - [ ] The ten-second reminder appears in the open tab and can be dismissed.
 - [ ] Use Personal and Work in separate tabs. Verify task lists, saved packs and reminders stay separate. Block changes in read-only mode and confirm the correct profile after reload.
-- [ ] Restore v1 backups in Personal and v2 backups in Work. Reject mismatches before showing rows. Run `node --test tests/profiles.test.cjs tests/ui.test.cjs` for changes to these paths.
+- [ ] Restore v1 backups in Personal and v2/v3 backups in Work. Reject mismatches before showing rows. Run `node --test tests/profiles.test.cjs tests/ui.test.cjs tests/work.test.cjs` for changes to these paths.
 - [ ] The [workload sample](examples/workload.json) activates only after confirmation and disappears on reload unless saved.
 - [ ] Save [day review](examples/day-review.json). Restart the browser and verify it works. Approve [its update](examples/day-review-v2.json), try **Evening recap**, then restore the previous version and verify the new phrase disappears.
 - [ ] Pause, resume and forget a saved pack. Check that task contents and unrelated browser data stay intact. Exercise storage recovery only in a throwaway profile.

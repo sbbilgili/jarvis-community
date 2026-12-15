@@ -1,5 +1,12 @@
 # Sürüm notları / Changelog
 
+## 0.16.0
+
+- İş profilindeki görevleri projeye, duruma ve teslim gününe göre takip et. Ana ekran ve İş paneli aynı listeyi kullanır. Önizleme, onay, salt okunur mod ve sekmeler arası değişiklik kontrolleri korunur.
+- [Geçici örneklerle dene](web/work-demo.html). Gerçek listeyi yerel sunucudan aç. İş paneli ayrıntıları v3 yedeğinde yer alır. Kişisel v1 ve İş v2 dosyaları açılabilir.
+- Added a Work board with project filters, three status columns and local calendar deadlines. The board and command panel use the same records. Browsers supporting Web Locks serialize Work writes across tabs. Every board save checks the original snapshot and verifies the write.
+- Added an offline sample board, Work v3 backup support and browser checks covering approval, keyboard navigation, reload, conflicts, read-only mode and backup restoration.
+
 ## 0.15.0
 
 - Kişisel ve İş profilleri aynı tarayıcıda ayrı görev, hatırlatıcı, eklenti ve sohbet kayıtları kullanır. Mevcut kayıtlar ve eski yedekler Kişisel profilinde açılır.
