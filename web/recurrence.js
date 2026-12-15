@@ -126,22 +126,50 @@
           if(row.at!==null&&(row.at<=stamp||row.at!==alarm(row.due,changes[row.due]||time)))throw Error('stale');
         }
       }
+      // Iterate the plan, not the order of clicks. Only still-unresolved dates
+      // with a visible suggestion participate in a combined selection.
+      const pending=new Map(),timeChanges=[];
+      for(const {due} of selected){
+        const to=changes[due],options=choices.get(due);
+        if(to)timeChanges.push(Object.freeze({due,from:time,to}));
+        else if(options?.size)pending.set(due,options.keys().next().value);
+      }
+      function revise(updates,stamp){
+        if(!updates.size)throw Error('choice');
+        for(const [due,label] of updates){
+          const options=choices.get(due);
+          const reset=label===time&&Object.hasOwn(changes,due);
+          if(!options||(!reset&&!options.has(label))||changes[due]===label)throw Error('choice');
+        }
+        checkClock(stamp);
+        // Validate every replacement against the original preview before
+        // returning a new draft. Do not substitute another time if one expired.
+        const next={...changes};
+        const revised=selected.map((row,i)=>{
+          const {due}=row;
+          if(!updates.has(due))return row;
+          const label=updates.get(due),reset=label===time;
+          const at=reset?rows[i].at:choices.get(due).get(label);
+          if(at<=stamp||alarm(due,label)!==at)throw Error('stale');
+          if(reset)delete next[due];else next[due]=label;
+          return reset?rows[i]:Object.freeze({...row,at});
+        });
+        return review(Object.freeze(revised),next,stamp);
+      }
       return Object.freeze({rows:selected,project:group,time,count,past,existing,elapsed,retained,removed,
         closed,skipClosed,calendarAvailable:!!calendar,changes:Object.freeze(changes),
+        timeChanges:Object.freeze(timeChanges),suggestedCount:pending.size,
         suggestions(due){
           return Object.freeze(Array.from(choices.get(due)?.keys()||[]));
         },
         withTime(due,label,stamp=Date.now()){
-          const options=choices.get(due);
-          const reset=label===time&&Object.hasOwn(changes,due);
-          if(!options||(!reset&&!options.has(label))||changes[due]===label)throw Error('choice');
-          checkClock(stamp);
-          const at=reset?rows.find(row=>row.due===due).at:options.get(label);
-          if(at<=stamp||alarm(due,label)!==at)throw Error('stale');
-          const next={...changes};
-          if(reset)delete next[due];else next[due]=label;
-          const revised=selected.map(row=>row.due===due?Object.freeze({...row,at}):row);
-          return review(Object.freeze(revised),next,stamp);
+          return revise(new Map([[due,label]]),stamp);
+        },
+        withSuggestions(stamp=Date.now()){
+          return revise(pending,stamp);
+        },
+        restoreTimes(stamp=Date.now()){
+          return revise(new Map(timeChanges.map(({due})=>[due,time])),stamp);
         },
         apply(latest,stamp=Date.now()){
           if(!selected.length)throw Error('empty');

@@ -2,7 +2,7 @@
 (() => {
   'use strict';
   const W=globalThis.JarvisWork;
-  const lang=['#en','#en-report','#en-calendar','#en-repeat','#en-schedule','#en-batch','#en-notes','#en-steps','#en-step-history','#en-workload','#en-workdays','#en-capacity'].includes(location.hash)?'en':'tr';
+  const lang=['#en','#en-report','#en-calendar','#en-repeat','#en-schedule','#en-batch','#en-notes','#en-steps','#en-step-history','#en-workload','#en-workdays','#en-capacity','#en-times'].includes(location.hash)?'en':'tr';
   const t=(tr,en)=>lang==='tr'?tr:en;
   let state=globalThis.JarvisCommands.initial();
   state=globalThis.JarvisTaskHistory.configure(state,true).apply(state);
@@ -35,6 +35,18 @@
     const day=globalThis.JarvisCalendar.shift(W.day(),2);
     const reminder={id:state.nextId,title:t('Deneme hatırlatıcısı','Demo reminder'),at:Date.parse(day+'T10:00:25')};
     state={...state,nextId:state.nextId+1,revision:state.revision+1,reminders:[reminder]};
+  }
+  // Three different first choices and one date with every nearby slot occupied.
+  if(document.body.dataset.demo==='times'||['#times','#en-times'].includes(location.hash)){
+    const offsets=[[0],[0,15],[0,15,-15],Array.from({length:17},(_,i)=>(i-8)*15)];
+    for(const [index,minutes] of offsets.entries()){
+      const day=globalThis.JarvisCalendar.shift(W.day(),index+1);
+      for(const offset of minutes){
+        const id=state.nextId++,at=Date.parse(day+'T10:00:25')+offset*60000;
+        state.reminders.push({id,title:t('Örnek saat ','Example time ')+id,at});
+      }
+    }
+    state.revision++;
   }
   // Seven demo days always contain one Sunday and one special Wednesday closure.
   if(document.body.dataset.demo==='workdays'||['#workdays','#en-workdays'].includes(location.hash)){
