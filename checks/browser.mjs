@@ -10,6 +10,7 @@ import {checkHistory} from './history.mjs';
 import {checkReport} from './report.mjs';
 import {checkCalendar} from './calendar.mjs';
 import {checkModules} from './modules.mjs';
+import {checkWorkload} from './workload.mjs';
 import {checkStepHistory} from './step-history.mjs';
 import {checkStepReport} from './step-report.mjs';
 import {checkLists} from './checklists.mjs';
@@ -432,6 +433,7 @@ try {
   server.listen(0,'127.0.0.1');
   await once(server,'listening');
   const origin='http://127.0.0.1:'+server.address().port;
+  await checkWorkload(browser,origin,work);
   await checkStepHistory(browser,origin,work);
   await checkStepReport(browser,origin,work);
   await checkLists(browser,origin,work);
