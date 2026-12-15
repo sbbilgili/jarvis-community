@@ -2,7 +2,7 @@
 (() => {
   'use strict';
   const W=globalThis.JarvisWork;
-  const lang=['#en','#en-report','#en-calendar','#en-repeat','#en-schedule'].includes(location.hash)?'en':'tr';
+  const lang=['#en','#en-report','#en-calendar','#en-repeat','#en-schedule','#en-batch'].includes(location.hash)?'en':'tr';
   const t=(tr,en)=>lang==='tr'?tr:en;
   let state=globalThis.JarvisCommands.initial();
   state=globalThis.JarvisTaskHistory.configure(state,true).apply(state);
@@ -18,8 +18,19 @@
   add(t('İletişim formunu düzenle','Edit the contact form'),site,'doing',1);
   add(t('Senaryoyu tamamla','Finish the script'),film,'done',-3);
   add(t('Salonu seç','Choose a venue'),event,'done',-2);
+  const batch=['#batch','#en-batch'].includes(location.hash)||document.body.dataset.demo==='batch';
+  if(batch){
+    const start=W.day(),end=globalThis.JarvisCalendar.shift(start,3);
+    const plan=globalThis.JarvisRecurrence.plan(state,{title:t('Proje kontrolü','Project review'),project:site,
+      start,end,frequency:'daily',time:'18:00'});
+    state=plan.apply(state);
+    const id=state.tasks.at(-1).id;
+    const done=globalThis.JarvisCommands.preview(state,{kind:'done',id});
+    state=globalThis.JarvisTaskHistory.command(state,done,'board').state;
+  }
   globalThis.JarvisWorkPanel({root:document.getElementById('board'),lang,demo:true,editable:true,
     read:()=>state,save:plan=>{state=plan.apply(state)}});
-  if(['#repeat','#en-repeat'].includes(location.hash)||document.body.dataset.demo==='repeat')
+  if(batch)document.getElementById('openBatch').click();
+  else if(['#repeat','#en-repeat'].includes(location.hash)||document.body.dataset.demo==='repeat')
     document.getElementById('openRepeat').click();
 })();

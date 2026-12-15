@@ -46,6 +46,12 @@
     if(same(before,after))return next;
     const entry={revision:next.revision,at:now,source,before,after,undoneAt:null};
     const result={...next,workHistory:[...state.workHistory.slice(1-limit),entry]};
+    if(Object.hasOwn(result,'workBatches')){
+      const first=result.workHistory[0].revision;
+      const groups=Array.isArray(result.workBatches)?result.workBatches.filter(g=>g?.first>=first):[];
+      if(groups.length)result.workBatches=groups;
+      else delete result.workBatches;
+    }
     if(inspect(result)!=='on')throw Error('history');
     return result;
   }
@@ -55,6 +61,7 @@
     if(draft.action==='clear'){
       // Bulk clearing is irreversible, including any retained titles.
       delete out.state.workHistory;
+      delete out.state.workBatches;
     }else if(['add','rename','done','reopen','remove'].includes(draft.action)){
       const id=draft.action==='add'?state.nextId:draft.id;
       out.state=record(state,out.state,id,source,now);
@@ -76,6 +83,7 @@
     if(enabled!==true&&enabled!==false)throw Error('invalid');
     if(enabled&&mode!=='off'||!enabled&&mode==='off')throw Error('same');
     return plan(state,next=>{
+      delete next.workBatches;
       if(enabled)next.workHistory=[];
       else delete next.workHistory;
       return next;

@@ -13,8 +13,8 @@ globalThis.JarvisHistoryPanel=function(options){
   const privacy=demo?t('Geçmiş örnek verilerle çalışır. F5 ile sıfırlanır.','History uses sample data. Reload to reset the demo.'):
     t('Son '+H.limit+' değişiklik ve silinen görevler bu tarayıcıda şifresiz tutulur. Geçmiş yedeğe eklenmez.',
       'The last '+H.limit+' changes, including deleted tasks, stay unencrypted in this browser. Backups omit history.');
-  const scope=t('Yalnızca tek görev ekleme, düzenleme ve silme işlemleri kaydedilir.',
-    'Only individual task additions, edits and deletions are recorded.');
+  const scope=t('Görev işlemleri kaydedilir. Yeni planlar için görev numaraları, ekleme sırası ve varsa hatırlatma anları da tutulur.',
+    'History records tasks. New plans also retain task numbers, creation order and any reminder times.');
   let state,filter='',busy=false;
   function title(text){
     const heading=element('h2',text);
