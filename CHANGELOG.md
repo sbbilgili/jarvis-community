@@ -1,5 +1,12 @@
 # Sürüm notları / Changelog
 
+## 0.35.0
+
+- [Plan önizlemesinde](web/work-demo.html#capacity) aynı dakikaya denk gelen yeni hatırlatıcılar için üçe kadar alternatif saat gösterilir. Yalnız seçilen tarihler değişir. Her seçim ortak saate döndürülebilir.
+- Onay öncesinde güncel liste ve saat yeniden kontrol edilir. Geri alma gerçek kayıt zamanını izler. Önceki yedek biçimi ve varsayılan plan davranışı korunur.
+- In [Work plan previews](web/work-demo.html#en-capacity), choose a nearby time for a conflicting reminder on an individual date. Compare the old and new time or restore the original before approval.
+- Added tests for local clock changes, occupied minutes, stale and queued approvals, undo and backup compatibility. No new storage fields, dependencies or network requests.
+
 ## 0.34.0
 
 - [Plan önizlemesinde](web/work-demo.html#capacity) her tarihin açık teslim sayısını ekleme öncesi ve sonrasıyla karşılaştır. Aynı dakikaya denk gelen hatırlatıcıları ayrıca gör ve ilk uyarıya klavyeyle git.

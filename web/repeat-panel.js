@@ -22,7 +22,8 @@ globalThis.JarvisRepeatPanel=function(options){
     stale:t('Liste veya saat değişti. Planı tekrar önizle.','The list or clock changed. Preview again.')
   };
   // The comparison is a read-only view of the exact draft awaiting confirmation.
-  function showImpact(state,rows,list,threshold){
+  function showImpact(state,initial,list,threshold,onError){
+    let plan=initial;
     const box=element('div','','plan-impact'),head=element('div','','impact-heading');
     box.id='repeatImpact';
     const select=element('select');
@@ -43,8 +44,45 @@ globalThis.JarvisRepeatPanel=function(options){
       item.append(number,element('span',label));
       return item;
     }
+    const notice=element('p','','time-notice');
+    notice.id='repeatTimeNotice';notice.setAttribute('role','status');
+    function timeChoices(li,day){
+      const {due}=day,chosen=plan.changes[due],options=plan.suggestions(due);
+      li.querySelector('.time-options')?.remove();
+      const clock=li.querySelector('.impact-time');
+      if(!clock)return;
+      clock.textContent=chosen?plan.time+' → '+chosen:plan.time;
+      li.dataset.adjusted=String(!!chosen);
+      if(!day.conflicts&&!chosen)return;
+      const panel=element('div','','time-options'),date=li.firstChild.firstChild.textContent;
+      const caption=chosen?t('Bu tarih için seçildi','Selected for this date'):
+        options.length?t('Bu tarihe özel saat seç','Choose a time for this date'):
+        t('Yakında uygun saat bulunamadı.','No nearby time available.');
+      panel.append(element('span',caption));
+      function option(value,reset){
+        const label=reset?t('İlk saate dön','Restore original time')+' · '+value:value;
+        const choice=button(label,()=>{
+          if(select.disabled||!choice.isConnected)return;
+          try{
+            if(JSON.stringify(read())!==JSON.stringify(state))throw Error('stale');
+            plan=plan.withTime(due,value);
+          }catch(err){onError(err.message);return}
+          draw();li.focus();
+        },reset?'time-reset':'time-choice');
+        choice.setAttribute('aria-label',label+' · '+date);
+        panel.append(choice);
+      }
+      if(chosen)option(plan.time,true);
+      else for(const value of options)option(value,false);
+      li.append(panel);
+    }
     function draw(){
-      const impact=Load.previewPlan(state,rows,Number(select.value));
+      const impact=Load.previewPlan(state,plan.rows,Number(select.value));
+      const changed=Object.keys(plan.changes).length;
+      notice.hidden=!changed;
+      notice.textContent=changed?t('Saati değişen tarih sayısı · '+changed+'. Düzenle seçeneği bu saatleri sıfırlar.',
+        'Dates with a new time · '+changed+'. Edit resets these choices.'):'';
+      hint.hidden=!changed&&!impact.collisionDays;
       metrics.replaceChildren(metric(t('Eşiği aşan gün','Days over threshold'),impact.overDays,'repeatOver'),
         metric(t('Hatırlatıcı çakışması olan gün','Days with reminder conflicts'),impact.collisionDays,'repeatCollisions'));
       first=null;
@@ -59,6 +97,7 @@ globalThis.JarvisRepeatPanel=function(options){
           day.excess+' above threshold'),'impact-warning'));
         if(day.conflicts)detail.append(element('span',t('Aynı dakikada kayıtlı hatırlatıcı · ',
           'Existing reminders in the same minute · ')+day.conflicts,'impact-alarm'));
+        timeChoices(li,day);
         const warn=!!(day.excess||day.conflicts);
         li.dataset.warning=String(warn);
         if(warn&&!first)first=li;
@@ -66,8 +105,10 @@ globalThis.JarvisRepeatPanel=function(options){
       jump.hidden=!first;
     }
     select.onchange=draw;
-    box.append(head,metrics,guide,jump);draw();
-    return {box,select};
+    const hint=element('p',t('Öneriler yalnızca bu alandaki hatırlatıcıları kontrol eder. Aynı gün içinde 15 dakikalık adımlarla en çok iki saat ileri ve geri bakılır. Seçimler onaydan sonra kaydedilir.',
+      'Suggestions check reminders in this workspace only, up to two hours either way in 15-minute steps on the same date. Choices are saved on confirmation.'),'hint');
+    box.append(head,metrics,guide,hint,jump,notice);draw();
+    return {box,select,get plan(){return plan}};
   }
   trigger.onclick=()=>open();
   return open;
@@ -213,7 +254,7 @@ globalThis.JarvisRepeatPanel=function(options){
       }
       const details=element('p',(plan.project||labels.none)+' / '+(rows[0]?.title||name.value),'hint');
       review.append(total,details);
-      const impact=rows.length?showImpact(current,rows,list,threshold):null;
+      const impact=rows.length?showImpact(current,plan,list,threshold,edit):null;
       if(impact){
         review.append(impact.box);
         impact.select.addEventListener('change',()=>{threshold=Number(impact.select.value)});
@@ -263,12 +304,14 @@ globalThis.JarvisRepeatPanel=function(options){
           if(approve.disabled||!dialog.open)return;
           for(const b of actions.children)if(b!==abort)b.disabled=true;
           impact.select.disabled=true;
+          for(const b of list.querySelectorAll('button'))b.disabled=true;
+          const approved=impact.plan;
           let receipt;
           try{
             await save({apply(latest){
               if(!dialog.open||!dialog.isConnected||!review.contains(approve))throw Error('stale');
-              const next=plan.apply(latest);
-              receipt=globalThis.JarvisBatches.recent(next,plan.rows);
+              const next=approved.apply(latest);
+              receipt=globalThis.JarvisBatches.recent(next,approved.rows);
               return next;
             }});
           }catch(err){if(dialog.open)edit(err.message);return}

@@ -33,6 +33,30 @@
       d.getMinutes()!==Number(time.slice(3)))throw Error('gap');
     return d.getTime();
   }
+  // Search local wall time, then check actual minutes. Never roll into another date.
+  function alternatives(rows,time,reminders,now){
+    const choices=new Map();
+    if(!time||!reminders.length)return choices;
+    const occupied=new Set(reminders.map(r=>Math.floor(r.at/60000)));
+    const [hour,minute]=time.split(':').map(Number),start=hour*60+minute;
+    const pad=n=>String(n).padStart(2,'0');
+    for(const {due,at} of rows){
+      if(at===null||!occupied.has(Math.floor(at/60000)))continue;
+      const options=new Map();
+      for(let step=1;step<=16&&options.size<3;step++){
+        // For equal distances prefer the later time.
+        const offset=Math.ceil(step/2)*15*(step%2?1:-1);
+        const value=start+offset;
+        if(value<0||value>=1440)continue;
+        const label=pad(Math.floor(value/60))+':'+pad(value%60);
+        let target;
+        try{target=alarm(due,label)}catch(err){if(err.message==='gap')continue;throw err}
+        if(target>now&&!occupied.has(Math.floor(target/60000)))options.set(label,target);
+      }
+      choices.set(due,options);
+    }
+    return choices;
+  }
   function plan(state,input,{space=null,now=Date.now()}={}){
     if(!C.valid(state)||H.inspect(state)==='damaged'||!Number.isSafeInteger(now))throw Error('invalid');
     const title=typeof input?.title==='string'?input.title.trim():'';
@@ -78,9 +102,9 @@
     const count=rows.filter(r=>r.at!==null).length;
     const removed=state.workHistory?Math.max(0,state.workHistory.length+rows.length-H.limit):0;
     const base=JSON.stringify(state);
-    function expand(latest,stamp){
+    function expand(latest,stamp,selected){
       let next=latest;
-      for(const row of rows){
+      for(const row of selected){
         const id=next.nextId,work={project:group,due:row.due,started:false};
         const task={id,title:row.title,done:false,work};
         const reminder=row.at===null?null:{id:id+1,title:row.title,at:row.at};
@@ -89,21 +113,45 @@
       }
       // Exercise the actual export limits, including UTF-8 bytes and the workspace header.
       B.encode(next,stamp,'work',space);
-      return Groups.link(latest,next,rows,stamp);
+      return Groups.link(latest,next,selected,stamp);
     }
-    if(rows.length)expand(state,now);
-    return Object.freeze({rows,project:group,time,count,past,existing,elapsed,retained,removed,
-      closed,skipClosed,calendarAvailable:!!calendar,
-      apply(latest,stamp=Date.now()){
-        if(!rows.length)throw Error('empty');
-        if(!Number.isSafeInteger(stamp)||stamp<now||W.day(new Date(stamp))!==today||
-          !C.valid(latest)||JSON.stringify(latest)!==base)throw Error('stale');
-        for(const row of rows){
-          if(row.at!==null&&(row.at<=stamp||row.at!==alarm(row.due,time)))throw Error('stale');
+    if(rows.length)expand(state,now,rows);
+    const choices=alternatives(rows,time,state.reminders,now);
+    // A suggestion only creates a new immutable review. The original approval
+    // guard and the batch receipt both use the exact timestamps in that review.
+    function review(selected,changes,reviewedAt){
+      function checkClock(stamp){
+        if(!Number.isSafeInteger(stamp)||stamp<reviewedAt||W.day(new Date(stamp))!==today)throw Error('stale');
+        for(const row of selected){
+          if(row.at!==null&&(row.at<=stamp||row.at!==alarm(row.due,changes[row.due]||time)))throw Error('stale');
         }
-        return expand(latest,stamp);
       }
-    });
+      return Object.freeze({rows:selected,project:group,time,count,past,existing,elapsed,retained,removed,
+        closed,skipClosed,calendarAvailable:!!calendar,changes:Object.freeze(changes),
+        suggestions(due){
+          return Object.freeze(Array.from(choices.get(due)?.keys()||[]));
+        },
+        withTime(due,label,stamp=Date.now()){
+          const options=choices.get(due);
+          const reset=label===time&&Object.hasOwn(changes,due);
+          if(!options||(!reset&&!options.has(label))||changes[due]===label)throw Error('choice');
+          checkClock(stamp);
+          const at=reset?rows.find(row=>row.due===due).at:options.get(label);
+          if(at<=stamp||alarm(due,label)!==at)throw Error('stale');
+          const next={...changes};
+          if(reset)delete next[due];else next[due]=label;
+          const revised=selected.map(row=>row.due===due?Object.freeze({...row,at}):row);
+          return review(Object.freeze(revised),next,stamp);
+        },
+        apply(latest,stamp=Date.now()){
+          if(!selected.length)throw Error('empty');
+          if(!C.valid(latest)||JSON.stringify(latest)!==base)throw Error('stale');
+          checkClock(stamp);
+          return expand(latest,stamp,selected);
+        }
+      });
+    }
+    return review(rows,{},now);
   }
   return Object.freeze({plan,limit});
 });

@@ -62,7 +62,7 @@ export async function checkBatch(browser,origin,folder){
       await fits();await audit(p,name+' review');
       await click('#batchCancel');await closed();assert.deepEqual(await saved(),s);
       await click('#openBatch');await click('#batchPreview');
-      const other=await ctx.newPage();await other.goto(origin+'/work.html');
+      const other=await ctx.newPage();await other.goto(origin+'/work.html');await p.bringToFront();
       const newer={...s,revision:s.revision+1};
       await other.evaluate(([k,v])=>localStorage.setItem(k,JSON.stringify(v)),[key,newer]);
       await click('#batchConfirm');await p.waitForSelector('#batchError:not(:empty)');
