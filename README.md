@@ -39,6 +39,14 @@ Türkçe ve İngilizce görev komutlarını tarayıcıda veya Node.js içinde i�
 | Giriş seviyesi / Input level | `web/level.html` | Sesi cihazda ölçer. / Measures the input locally. |
 | Sesli komut / Speech | `web/voice.html` | Üç komutu sınar. Tarayıcı sesi bir hizmete gönderebilir. / Checks three phrases. The browser may send audio to a speech provider. |
 
+## v0.45.0 · Yarım kalan turu yeniden dene
+
+[Sesli sohbet](web/talk.html) içinde **3 turlu prova → 3. turda kesintiyi dene · Mikrofonsuz** seç. İki yanıtın ardından **Simülasyonu 3. turdan sürdür** ile son yanıtı ekle. Mikrofon izni gerekmez.
+
+Mikrofonla ikinci veya üçüncü turda sessizlik, belirsiz ya da farklı ifade veya 18 saniyelik tanıma sınırı nedeniyle durduğunda **bir kez** aynı turu deneyebilirsin. İlk 60 saniye içinde **yeniden dene** düğmesini seç, açıklamayı incele ve kabul ediyorsan **Onayla ve sürdür** seç. Önceki örnek yanıtlar ekranda kalır. Tarayıcın sesi bir hizmete gönderebilir.
+
+Esc, sekme gizleme, izin kaybı, bağlantı kesilmesi, dil veya mod değişimi ve F5 devam hakkını kaldırır. İsteğe bağlı seslendirme ve süre raporu yeniden seçilir. [Windows denemesi ve raporu okuma](VOICE-CHECK.md).
+
 ## v0.44.0 · Hatırlatıcıları ayır
 
 [Ana panelde](web/index.html) en az bir hatırlatıcın varsa üç görünümden birini seç. **Zamanı gelen** süresi dolanları, **Yaklaşan** ilerideki kayıtları, **Tümü** ikisini birden gösterir. Parantezler her gruptaki kayıt sayısıdır. Saatleri eşitse küçük numara önce gelir.
@@ -449,7 +457,7 @@ Yedek Community görevlerini, varsa görev notlarını ve hatırlatıcıları i�
 
 ## Üç adımda mikrofon testi
 
-**v0.44.0** sürümünde komut kutusunun üstündeki **Mikrofon testi** düğmesini aç. Mikrofon izni isteğe bağlıdır. Tarayıcı sesi kendi hizmetine gönderebilir. Her adım için düğmeye basıp ekranda vurgulanan cümleyi söyle. Test görevlerini değiştirmez. Başarı durumunda **3/3** görünür. Sorun yaşarsan [hata kodlarına bak](VOICE-CHECK.md).
+**v0.45.0** sürümünde komut kutusunun üstündeki **Mikrofon testi** düğmesini aç. Mikrofon izni isteğe bağlıdır. Tarayıcı sesi kendi hizmetine gönderebilir. Her adım için düğmeye basıp ekranda vurgulanan cümleyi söyle. Test görevlerini değiştirmez. Başarı durumunda **3/3** görünür. Sorun yaşarsan [hata kodlarına bak](VOICE-CHECK.md).
 
 Ayrı deneme için ayıkladığın klasörde [web/voice.html](web/voice.html) dosyasını aç. **Sonuç raporunu incele** bölümünde her adımın kaçıncı denemede geçtiğini ve son hata kodunu görebilirsin. **Raporu indir (.txt)** ile yalnızca bu özeti kaydedersin. Söylediklerin, görevlerin ve cihaz bilgilerin özete eklenmez. Dosyadan izin alamazsan yerel paneli kullan.
 
@@ -545,6 +553,12 @@ console.log(draft); // Liste henüz boş
 `node examples/demo.cjs` ile çalıştır. `web/extensions.js` salt okunur bir yanıt örneği sağlar. [Geliştirme ve gizlilik notları](CONTRIBUTING.md).
 
 ## English
+
+### v0.45.0 · Retry an interrupted turn
+
+In [Voice chat](web/talk.html) choose **EN → 3-turn practice → Simulate a turn 3 interruption · No mic**. After two replies, choose **Resume simulation at turn 3**. In mic practice, silence, an ambiguous or unexpected phrase or an input timeout on turn two or three allows one retry. Choose **Retry turn 2** or **Retry turn 3**, then review the notice before **Agree and resume**. Browser speech services may receive audio.
+
+The original 60 seconds include the decision. A stop, hidden tab, loss of permission or connection, switching mode or language and reload invalidate a pending retry. Readout and timing require a fresh opt-in. [Windows checks](VOICE-CHECK.md).
 
 ### v0.44.0 · Filter reminders
 

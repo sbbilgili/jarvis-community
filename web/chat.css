@@ -135,6 +135,10 @@
 #practiceActions,#practiceConsent>div{flex-wrap:wrap}
 #practiceActions button,#practiceConsent button{flex-basis:140px}
 #practice #simulate,#practice #startPractice{background:var(--a);color:#062622;border-color:transparent}
+#practice #simulateBreak{flex-basis:100%;color:#c8dbf6}
+#retryBox{background:#102c34;border:1px solid #457e7b;padding:12px 14px;border-radius:14px;margin:0 0 14px}
+#practice #retryInfo{color:#d3e8ed;margin:0 0 10px;font-size:14px}
+#practice #retryTurn{width:100%;background:var(--a);color:#062622;border-color:transparent;font-weight:650}
 #practice #stopPractice{position:sticky;top:8px;bottom:8px;width:100%;background:#452534;color:#ffdbe4;border-color:#a65971}
 #practiceConsent label{font-size:15px;display:flex;gap:10px;align-items:center;margin:14px 0}
 #practiceRead{width:20px;height:20px;accent-color:var(--a)}

@@ -11,14 +11,15 @@ function rig(extra={}){
     const device={...events,start(){list.push(device)},stop(){device.cancelled=true;events.fail('late')}};
     return device;
   }
-  const session=create({
+  const options={
     listen:events=>source(inputs,events),speak:(text,events)=>source(outputs,{...events,text}),
     answer:(n,words)=>words==='ok'?'answer '+n:null,
     enabled:()=>allowed,change:(...args)=>states.push(args),
     now:()=>now,delay:(fn,ms)=>{timers.set(fn,now+ms);return fn},cancel:fn=>timers.delete(fn),
     ...extra
-  });
-  return {session,inputs,outputs,states,timers,last:()=>states.at(-1)[0],block:()=>{allowed=false},
+  };
+  const session=create(options);
+  return {session,options,inputs,outputs,states,timers,last:()=>states.at(-1)[0],block:()=>{allowed=false},
     advance(ms,run=true){
       now+=ms;
       if(run)for(const [fn,at] of [...timers])if(at<=now&&timers.delete(fn))fn();
@@ -254,4 +255,89 @@ test('The recognition adapter reports only an empty pending signal while a final
     s.stop();ctx.mic.onend();
     a.deepEqual(events,waitForEnd?['start',[]]:['start','received']);
   }
+});
+
+function interrupted(turn=2,code='no-speech'){
+  const x=rig({diagnostics:true});
+  x.session.start();
+  for(let n=0;n<turn;n++){
+    x.inputs[n].heard('ok');x.outputs[n].done();x.advance(600);
+  }
+  const mic=x.inputs.at(-1);
+  mic.ready();
+  if(code==='mismatch')mic.heard('PRIVATE');
+  else if(code==='stop')x.session.stop();
+  else {if(code==='timeout')mic.pending();mic.fail(code)}
+  return x;
+}
+
+test('Only recoverable input failures after a completed turn allow a retry',()=>{
+  for(const code of ['no-speech','mismatch','ambiguous','timeout']){
+    a.equal(interrupted(0,code).session.retry(),null);
+    for(const turn of [1,2]){
+      const x=interrupted(turn,code);
+      a.equal(x.session.retry().turn,turn);
+      a.equal(x.session.report().completed,turn);
+      a.equal(x.timers.size,0);a.equal(x.inputs.length,turn+1);
+      a.doesNotMatch(JSON.stringify(x.session.report()),/PRIVATE/);
+    }
+  }
+  for(const code of ['stop','unsupported','not-allowed','service-not-allowed','language-not-supported',
+    'network','audio-capture','unknown','playback','no-voice','other']){
+    a.equal(interrupted(2,code).session.retry(),null);
+  }
+  const x=rig();x.session.start();x.inputs[0].heard('ok');x.outputs[0].done();x.advance(600);
+  x.inputs[1].heard('ok');x.outputs[1].fail('no-speech');a.equal(x.session.retry(),null);
+});
+test('One fresh run at turn two ignores old results, finishes in order and reports separate timings',()=>{
+  const x=interrupted(1,'mismatch'),ticket=x.session.retry(),old=x.inputs[1];
+  x.advance(9000);a.equal(ticket.remaining(),50400);
+  const next=ticket.create(x.options);
+  a.equal(ticket.create(x.options),null);a.equal(x.inputs.length,2);
+  next.start();next.start();old.heard('ok');old.fail('network');x.outputs[0].done();
+  a.equal(x.inputs.length,3);a.equal(x.outputs.length,1);a.equal(x.last(),'opening');
+  x.inputs[2].heard('ok');x.outputs[1].done();x.advance(600);
+  x.inputs[3].heard('ok');x.outputs[2].done();
+  a.deepEqual(x.outputs.map(o=>o.text),['answer 0','answer 1','answer 2']);
+  const result=next.report();
+  a.deepEqual([result.from,result.completed,result.ms,result.reason],[1,3,600,'complete']);
+  a.ok(result.steps.every(s=>s.turn>=2));a.equal(x.session.report().completed,1);
+  a.equal(next.retry(),null);a.equal(x.timers.size,0);
+});
+test('A second interruption cannot chain retries or inherit diagnostics',()=>{
+  const x=interrupted(2,'timeout');
+  const next=x.session.retry().create({...x.options,diagnostics:undefined});
+  next.start();x.inputs.at(-1).fail('no-speech');
+  a.equal(next.report(),null);a.equal(next.retry(),null);a.equal(x.timers.size,0);
+  const y=interrupted(1),later=y.session.retry().create(y.options);
+  later.start();y.inputs.at(-1).heard('ok');y.outputs.at(-1).done();y.advance(600);
+  y.inputs.at(-1).fail('no-speech');
+  a.equal(later.report().completed,2);a.equal(later.retry(),null);
+});
+test('The original deadline includes the decision, deferred start and delayed final callbacks',()=>{
+  for(const stage of ['offer','start','active','delayed']){
+    const x=interrupted(),ticket=x.session.retry();
+    x.advance(ticket.remaining()-1);
+    if(stage==='offer'){
+      x.advance(1);a.equal(ticket.create(x.options),null);continue;
+    }
+    const next=ticket.create(x.options);
+    if(stage==='start')x.advance(1);
+    next.start();
+    x.advance(1,stage!=='delayed');x.inputs.at(-1).heard('ok');
+    a.equal(x.last(),'timeout');a.equal(x.outputs.length,2);
+    a.equal(x.inputs.length,stage==='start'?3:4);a.equal(x.timers.size,0);
+  }
+});
+test('Revocation, an invalid clock or loss of eligibility prevents reopening',()=>{
+  for(const reason of ['hidden','offline','permission-lost','stopped']){
+    const x=interrupted(),ticket=x.session.retry();x.session.stop(reason);
+    a.equal(ticket.create(x.options),null);
+  }
+  for(const change of [-1,NaN,Infinity]){
+    const x=interrupted(),ticket=x.session.retry();x.advance(change,false);
+    a.equal(ticket.remaining(),0);a.equal(ticket.create(x.options),null);
+  }
+  const x=interrupted(),next=x.session.retry().create(x.options);
+  x.block();next.start();a.equal(x.last(),'stopped');a.equal(x.inputs.length,3);
 });

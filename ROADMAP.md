@@ -12,6 +12,7 @@ Bu sıra bir geliştirme planıdır. Yayınlanmış davranış için [sürüm no
 | A · v0.42.0 | Provanın hangi turda ve hangi aşamada durduğunu göster. | İsteğe bağlı, cihazda kalan süre raporu. Geç gelen tanıma kapanışı, izin kaybı, ağ kesintisi ve okuma sınırı yapay olaylarla sınanır. |
 | A · v0.43.0 | Ana panelde gecikmiş hatırlatıcıları güncel alandan denetle. | Aynı anda gelenleri grupla. Başka sekmede kaldırılan veya ertelenen kaydı eski saatte duyurma. Onay ekranını ve dinlemeyi kesme. |
 | A · v0.44.0 | Uzun listelerde zamanı gelen ve yaklaşan hatırlatıcıları ayır. | Tek zaman değişiminde diğer satırlar korunur. Filtreler yalnızca görünümü etkiler. Saat düzeltmesi, klavye, salt okunur profil ve çevrimdışı dönüş sınanır. |
+| A · v0.45.0 | Üç turlu provada yarım kalan ikinci veya üçüncü girişe bir kez dön. | Yeni kullanıcı onayı, ilk 60 saniyenin kalan süresi ve eski olayların reddi. Mikrofonsuz kesinti örneği ile gerçek cihaz testini ayır. |
 | A · Sırada | Windows üzerinde üç tur, izin kaybı ve okuma bitişini [süre raporuyla](VOICE-CHECK.md) doğrula. | Mikrofon, hoparlör ve kulaklık ayrı denenir. Yalnızca test sonucuna göre serbest konuşma kapsamını genişlet. |
 | B | Konuşma tanıma, model ve seslendirmeyi ayrı seç. Yerel uyandırmayı daha sonra dene. | Sahte sağlayıcı ve çevrimdışı başlangıç testleri geçer. Kullanıcı kabulü olmadan buluta geçiş yapılmaz. Model lisansı, yanlış uyanma, yankı ve kaynak kullanımı gerçek cihazda ölçülür. |
 | C | İlk araç yalnızca kullanıcı tarafından seçilmiş bir belgeyi okur. Ardından yerel tercihler, araştırma ve salt okunur sistem özeti. | Boyut ve süre sınırı, iptal, şema doğrulaması, içerik ile komut ayrımı ve izin kapsamı test edilir. MCP bir bağlantı seçeneği olarak değerlendirilir. |
@@ -55,6 +56,14 @@ v0.43.0'da 1.000 örnek kayıttan birinin zamanı geldiğinde ana panel 1.000 sa
 15 Aralık'ta dört referansın kaynak sürümleri v0.43.0 değerlendirmesiyle aynıydı. [Cihaz ve ses planındaki](DEVICES.md) kaynak kullanımı hedefini önce masaüstünde uygula. Görünüm seçimi bir bildirimi teslim edilmiş saymamalı. Bu ayrım ileride mobil istemcilerde de korunmalı.
 
 Sırada fiziksel Windows uyku dönüşü ve üç turlu ses denemesi var. Tarayıcıda gerçek listelerle ölçüm için kişisel kayıt göndermeden yalnızca satır sayısı ve süreleri paylaş. Yeni arka plan servisi veya cihaz protokolü gerekmiyor.
+
+### v0.45.0 · Kesintiden sonra kullanıcı kararı
+
+v0.44.0 denemesinde üçüncü tanımanın kapanışı gelmediğinde 18 saniyelik sınır girdiyi güvenle bıraktı. Tekrar başlatmak ilk iki örnek yanıtı da siliyordu. Kararımız, ilk 60 saniye içinde kalan örnekleri bir defa yeniden denemek. Hiçbir yanıt tamamlanmadıysa baştan başla. Görev paneli, serbest konuşma ve harici araçlar bu kapsamda yer almıyor.
+
+15 Aralık kontrolünde dört [teknik referansın](DEVICES.md) kaynak sürümleri aynıydı. [XiaoZhi #2469](https://github.com/78/xiaozhi-esp32/issues/2469) ile ilişkili gecikmiş olay senaryosunu farklı oturumlar arasına genişlet. Önceki sonucun veya geç bir kapanışın yeni girdiye dönüşemediğini doğrula. Bu, harici cihazın ses tamponunu test etmez.
+
+Sıradaki ölçüm Windows üzerinde sessizlik, tarayıcı izinleri, kulaklık ve hoparlörle yapılmalı. Sonuç olmadan genel komutlara otomatik dinleme ekleme. Sesli görüşme sağlayıcılarının giriş, yanıt ve iptal sınırlarını ayrı tut.
 
 ### Contributor priorities
 
