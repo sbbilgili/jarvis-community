@@ -119,7 +119,11 @@ export async function checkReminderLists(browser,origin){
       await p.focus('#alarmUpcoming');await p.keyboard.press('Enter');
       assert.equal(await p.getAttribute('#alarmUpcoming','aria-pressed'),'true');
       assert.equal(await p.locator('#reminders .row:not([hidden])').count(),999);
-      await p.focus('#reminder-2-dismiss');
+      assert.ok(await p.evaluate(()=>document.getElementById('reminders').clientHeight>=100));
+      await p.click('#reminder-2-dismiss');
+      assert.ok(await p.isVisible('#cancel'));
+      await p.keyboard.press('Escape');
+      assert.equal(await p.evaluate(()=>document.activeElement.id),'reminder-2-dismiss');
       await p.evaluate(()=>{sample.time=3000;sample.tick()});
       assert.equal(await p.evaluate(()=>document.activeElement.id),'alarmUpcoming');
       assert.equal(await p.textContent('#info'),'Sample 1');
