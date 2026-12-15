@@ -1,5 +1,12 @@
 # Sürüm notları / Changelog
 
+## 0.32.0
+
+- [Çalışma takvimi](web/work-demo.html#workload) ile her alan için çalışma günlerini ve tek seferlik kapanışları önizleyip onayla. Kapalı günler önerilerden çıkarılır. Mevcut teslimler taşınmadan işaretlenir.
+- Görev yedeği biçimleri korundu. Takvim ayarları **Kayıtlı takvimi indir** ile ayrıca yedeklenir. Başka bir alanın takvim dosyası reddedilir.
+- Added a reviewed [work calendar](web/work-demo.html#en-workload) per workspace, with weekly working days, one-off closures, an affected task count and manual date warnings. All seven days remain available by default.
+- Added a separate, scoped calendar JSON backup and restoration review. Tests cover damaged settings, stale edits, quota errors, read-only access, scheduling constraints and offline use.
+
 ## 0.31.0
 
 - [İş yükü](web/work-demo.html#workload) ekranında **Tarih öner** ile bugünden başlayan 14 gün içinde en fazla üç seçeneği incele. Öncelik, günlük eşik, doğrudan bağlı teslimler ve isteğe bağlı hafta içi filtresi dikkate alınır.

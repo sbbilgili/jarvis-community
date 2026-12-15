@@ -1,3 +1,36 @@
+.wc-bar,.wc-picker,.wc-list,.wc-files{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.wc-bar{margin:-8px 0 14px;justify-content:space-between;color:var(--dim);font-size:.88rem}
+#openWorkCalendar{color:var(--mint);background:#122d30;border-color:#458e83}
+.load-day[data-closed=true]{border-style:dashed;background:#26202f;border-color:#b49bd6}
+.load-day .wc-off,.wc-off{font-size:.78rem;color:var(--purple)}
+.load-chart .load-day{grid-template-rows:auto auto auto auto 1fr;align-items:start}
+#workCalendar{width:min(560px,94vw)}
+.wc-week{border:0;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;padding:0;margin:16px 0;min-width:0}
+.wc-week legend{padding:0;margin-bottom:8px;font-size:.9rem}
+.wc-week label{display:grid;justify-items:center;gap:6px;padding:9px 0;font-size:.86rem;cursor:pointer;border:1px solid #62788e;border-radius:10px;background:var(--bg);color:var(--dim)}
+.wc-week label:has(input:checked){background:#143436;border-color:#55b49e;color:var(--mint)}
+.wc-week input{width:17px;height:17px;min-height:0;margin:0;accent-color:var(--mint)}
+.wc-picker{align-items:flex-end;margin-top:18px}
+.wc-picker .field{display:grid;gap:5px;flex:1;min-width:0}
+.wc-picker input{min-width:0}
+.wc-list,.wc-dates{max-height:145px;overflow:auto}
+.wc-list:not(:empty){margin-top:10px;padding:4px}
+.wc-list button{padding:6px 9px;font-size:.85rem;color:var(--purple);background:var(--bg)}
+.wc-files:not(:empty){margin-top:16px;border-top:1px solid var(--line);padding-top:9px}
+.wc-files .hint{margin-bottom:3px}
+.wc-files button{font-size:.84rem;padding:9px}
+.wc-card{display:grid;gap:6px;padding:12px;margin:10px 0;background:var(--bg);border-radius:12px;color:var(--dim);font-size:.9rem}
+.wc-card strong{color:var(--mint)}
+@media(min-width:881px){
+  .load-filters:has([data-load=closed]:not([hidden])){grid-template-columns:repeat(6,minmax(0,1fr))}
+}
+@media(max-width:660px){
+  .load-day .wc-off{font-size:.64rem}
+  #workCalendar{padding:15px}
+  .wc-week{gap:3px}
+  .wc-week label{font-size:.74rem}
+  #workCalendar .actions button{padding:9px 10px}
+}
 .load-tools{display:grid;grid-template-columns:minmax(0,1fr) minmax(115px,175px);gap:14px;margin:19px 0 10px}
 .load-tools .field{display:grid;gap:5px;min-width:0}
 .load-overview{padding:18px;border:1px solid var(--line);border-radius:20px;background:linear-gradient(125deg,#122435,#0c1522)}
@@ -66,7 +99,7 @@
   .load-day svg{height:65px;margin:2px 0}
   .load-filters{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
   .load-filters button{padding:8px 10px;font-size:.83rem}
-  .load-filters button:last-child{grid-column:1/-1}
+  .load-filters button:nth-child(5):has(+button[hidden]){grid-column:1/-1}
   .load-row{grid-template-columns:minmax(0,1fr) auto;gap:10px;padding:13px}
   .load-row>div{grid-column:1/-1}
   .load-change{padding:7px 10px;font-size:.83rem}

@@ -222,6 +222,18 @@ Notlar bu tarayıcıda ve İş yedeklerinde şifresizdir. Görev geçmişine, ra
 
 Gerçek panelde önizleme tüm projeleri kapsar. Geçmiş günler, yoğunluk ve doğrudan bağlantılar için uyarı verilir. Yalnız seçilen görevin teslimi onayla değişir. Hatırlatıcılar ve tekrarlayan görevlerin başlıklarındaki tarihler olduğu gibi kalır. Görev geçmişini önceden açtıysan kaydı geçmişten geri alabilirsin. Salt okunur modda veya geçmiş bozuksa tarih değiştirilemez. Sekmedeki kayıt veya gün değişirse yeniden incele. Ekran yerel çalışır ve yedek biçimi değişmez.
 
+### Çalışma alanına özel takvim
+
+**İş paneli → İş yükü → Çalışma takvimi** yolunu izle. Başlangıçta haftanın yedi günü de açıktır. Örneğin cumartesi çalışan bir ekip yalnızca pazarı kapatabilir. En az bir çalışma günü seç. Belirli bir günü kapatmak için tarihi seçip **Ekle** düğmesine bas. Listede en fazla 366 ayrı tarih olabilir. Bir tarihi kaldırmak için yanındaki × işaretini kullan.
+
+- **Önizle** kayıtlı ayarı, yeni düzeni ve tüm alanda kapalı günlere denk gelecek açık teslim sayısını gösterir. **Takvimi onayla** kaydeder. **Sıfırla** da onay gerektirir. Salt okunur modda yalnızca ayarları görebilirsin.
+- İş yükü ve aylık takvim kapalı günleri işaretler. **Kapalı güne denk gelen** filtresi seçilen projenin tüm tarihlerine bakar. Tarih önerileri kapalı günleri atlar. Elle böyle bir tarih seçersen tek görev önizlemesinde uyarı görürsün. Mevcut teslimler, tekrar kuralları ve hatırlatıcılar kendiliğinden değişmez.
+- Ayarlar yerel ve şifresizdir. Görev geçmişi takvim değişikliklerini geri almaz. Hasarlı bir takvimde öneriler durur. Görevlerin görünür kalır. Takvimi inceleyip sıfırlayabilir veya kendi yedeğini yükleyebilirsin.
+
+**İki ayrı yedek al.** Görev yedeği takvimi içermez. Gerçek panelde **Kayıtlı takvimi indir** ile onaylanmış ayarları ayrıca sakla. JSON dosyasında biçim, sürüm, alan kimliği ve günler vardır. **Yedeği incele** ile en fazla 8 KiB boyutunda bir takvim dosyası seçip değişikliği onayla. Ana alanın yedeği yalnızca ana alana yüklenir. Adlandırılmış alanda kimlik aynı olmalıdır. Aynı adla yeni alan oluşturmak yetmez. Yeni bir tarayıcıda önce adlandırılmış alanı görev yedeğinden kurtar. Kimlik kontrolü yanlış dosya seçimini önlemeye yardımcı olur. Dosya şifreli veya imzalı değildir.
+
+[Çevrimdışı örnekte](web/work-demo.html#workload) bugünü listeye ekleyip önizle. Dört açık teslim görünür. Örnekte dosya işlemleri yoktur ve F5 başlangıç ayarlarını geri getirir.
+
 ### Tarih önerileri
 
 **İş yükü → Tarihi değiştir** veya **Tarih ekle** penceresinde **Tarih öner** düğmesini seç. Bugün dâhil 14 takvim günü incelenir. Listede başka bir hafta veya tek proje seçili olsa da sayılar etkin çalışma alanının tüm projelerini kapsar. Her seçenek, bu görev eklenirse açık teslim sayısının nasıl değişeceğini gösterir.
@@ -232,7 +244,7 @@ Gerçek panelde önizleme tüm projeleri kapsar. Geçmiş günler, yoğunluk ve 
 | Normal | Önce mevcut teslimi geciktirmeyen günler, her grupta en az teslim olan gün |
 | Düşük | Önce en az teslim olan gün, gerekirse mevcut tarihten sonrası |
 
-Eşitlikte erken gün öne çıkar. En fazla üç seçenek görünür. **Yalnız hafta içi** cumartesi ve pazarı dışarıda bırakır. Her yeni düzenlemede kapalı başlar. Resmî tatiller, mesai saatleri ve çalışma süreleri hesaba katılmaz.
+Eşitlikte erken gün öne çıkar. En fazla üç seçenek görünür. **Yalnız hafta içi** çalışma takvimine ek olarak cumartesi ve pazarı dışarıda bırakır. Her yeni düzenlemede kapalı başlar. Resmî tatilleri kendin ekleyebilirsin. Mesai saatleri ve çalışma süreleri hesaba katılmaz.
 
 - Mevcut tarihin kendisi ve bir eklemeyle eşiği aşacak günler elenir. Eşiğe tam ulaşmak serbesttir.
 - Yalnızca doğrudan bağlı açık görevler denetlenir. Önerilen tarih önceki görevden sonra ve en erken bağlı teslimden önce olmalıdır. Bu görevlerden biri tarihsizse veya uygun gün yoksa açıklama gösterilir. Diğer görevler taşınmaz.
@@ -342,7 +354,7 @@ Yedek Community görevlerini, varsa görev notlarını ve hatırlatıcıları i�
 
 ## Üç adımda mikrofon testi
 
-**v0.31.0** sürümünde komut kutusunun üstündeki **Mikrofon testi** düğmesini aç. Mikrofon izni isteğe bağlıdır. Tarayıcı sesi kendi hizmetine gönderebilir. Her adım için düğmeye basıp ekranda vurgulanan cümleyi söyle. Test görevlerini değiştirmez. Başarı durumunda **3/3** görünür. Sorun yaşarsan [hata kodlarına bak](VOICE-CHECK.md).
+**v0.32.0** sürümünde komut kutusunun üstündeki **Mikrofon testi** düğmesini aç. Mikrofon izni isteğe bağlıdır. Tarayıcı sesi kendi hizmetine gönderebilir. Her adım için düğmeye basıp ekranda vurgulanan cümleyi söyle. Test görevlerini değiştirmez. Başarı durumunda **3/3** görünür. Sorun yaşarsan [hata kodlarına bak](VOICE-CHECK.md).
 
 Ayrı deneme için ayıkladığın klasörde [web/voice.html](web/voice.html) dosyasını aç. **Sonuç raporunu incele** bölümünde her adımın kaçıncı denemede geçtiğini ve son hata kodunu görebilirsin. **Raporu indir (.txt)** ile yalnızca bu özeti kaydedersin. Söylediklerin, görevlerin ve cihaz bilgilerin özete eklenmez. Dosyadan izin alamazsan yerel paneli kullan.
 
@@ -551,6 +563,18 @@ Open **Work board → Workload** for seven days starting today. Move by seven da
 
 The real board previews counts across all projects in this workspace. Past dates, threshold crossings and direct links are advisory. Confirmation moves just one deadline. Check reminders and dates embedded in recurring titles separately. Enable task history before changing a date to make undo available. Read-only mode and damaged history disable date editing. Review again if local data or the day changes. Everything runs locally with existing backup formats.
 
+### Workspace working days
+
+Open **Work board → Workload → Work calendar**. All seven days start open. For example, a team working on Saturdays can uncheck Sunday alone. Leave at least one weekday selected. Select a date and press **Add** for each one-off closure, up to 366 distinct dates. Use × to remove one.
+
+- **Preview** compares the saved and proposed settings and counts affected open deadlines across all projects. **Confirm calendar** saves them. **Reset** also requires review. Viewers can inspect settings only.
+- Workload and the monthly calendar mark closed days. **On closed days** covers all dates in the selected project. Suggestions skip closed days. Manual single-task reviews warn when you choose one. Deadlines, recurrence rules and reminders stay in place.
+- Settings are local and unencrypted. Task history cannot undo them. If a setting is unreadable, tasks remain visible and suggestions stop until you review and reset or restore the calendar.
+
+**Keep two backups.** Task backups omit calendar settings. In the local panel use **Download saved calendar** separately. The JSON contains the format, version, workspace ID and saved days. Choose **Review backup**, select a calendar file up to 8 KiB and confirm the proposed change. Default files only apply to the default workspace. Named workspaces require the same ID. Recreating the same display name creates a new ID. In a new browser, recover the named workspace from its task backup first. Matching IDs help prevent mistakes. Files are unsigned and unencrypted.
+
+In the [offline example](web/work-demo.html#en-workload), add today as a closure and preview four open deadlines. File controls are unavailable in the example and refresh restores the defaults.
+
 ### Date suggestions
 
 In **Workload**, select **Change date** or **Add date**, then **Suggest dates**. The window covers 14 calendar days starting today, even when the chart shows another week. Each option shows how the open count would change across all projects in this workspace.
@@ -561,7 +585,7 @@ In **Workload**, select **Change date** or **Add date**, then **Suggest dates**.
 | Normal | Avoid delays first, then choose quieter days within each group |
 | Low | Lightest days first, even if later than the current date |
 
-Earlier dates break ties. The list contains up to three dates. **Weekdays only** skips Saturdays and Sundays and resets on each new edit. Public holidays, work hours and task duration are outside this calculation.
+Earlier dates break ties. The list contains up to three dates. **Weekdays only** additionally skips Saturdays and Sundays and resets on each new edit. Add holidays as closures yourself. Work hours and task duration are outside this calculation.
 
 - The current date and days that would exceed the threshold are excluded. Reaching the threshold exactly is allowed.
 - Only direct open links constrain suggestions. Dates must fall strictly after the predecessor and strictly before the earliest dependent. Missing linked dates or no eligible days produce an explanation. No linked task moves.

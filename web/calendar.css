@@ -31,6 +31,8 @@
 .month-grid button:nth-child(7n),.month-grid button:nth-child(7n-1){background:#162333}
 .month-grid button[aria-current=date]{border-color:var(--mint);color:var(--mint)}
 .month-grid button[aria-pressed=true]{background:#183f3d;border-color:#55b49e;color:#9bffe7}
+.month-grid button[data-closed=true]{border-style:dashed;border-color:#b49bd6}
+.month-grid button[data-closed=true]::after{content:"";position:absolute;top:4px;right:4px;width:5px;height:5px;border-radius:50%;background:var(--purple)}
 .month-grid button:hover{border-color:var(--mint)}
 .month-grid strong{font-size:.74rem;line-height:1.5;background:#27354a;padding:0 7px;border-radius:10px;max-width:100%;overflow-wrap:anywhere}
 .month-grid .scheduled{color:#e1d8ff;background:#382f57}
