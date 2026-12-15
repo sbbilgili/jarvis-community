@@ -53,7 +53,9 @@ const words={
   currentList:['Bu cihazda','On this device'],download:['JSON yedeğini indir','Download JSON backup'],
   plainFile:['Görevler, varsa görev notları ve hatırlatıcılar şifresiz kaydedilir. Yedeği özel bir klasörde tut.','Tasks, any task notes and reminders are unencrypted. Store the backup in a private folder.'],
   linked:['Önce İş panelinde Görev notları bölümünden bu görevin notunu ve ilgili bağlantıları kaldır.','Remove this task’s note and related links under Task notes on the Work board first.'],
-  collision:['Notlu veya bağlantılı görevler mevcut listeyle çakışıyor. Liste değişmedi. Ayrı bir tarayıcı profilinde geri yükle.','Annotated or linked tasks conflict with this list. Nothing changed. Restore in a separate browser profile.'],
+  partial:['Bağımsız görevleri önizle','Preview independent tasks'],
+  savePartial:['Görevleri ekle','Add tasks'],
+  collision:['Notlu veya bağlantılı görevler mevcut listeyle çakışıyor. Liste değişmedi. Tüm yedeği açmak için boş bir tarayıcı profili kullan.','Annotated or linked tasks conflict with this list. Nothing changed. Use an empty browser profile for a full restore.'],
   noteCount:['görev notu','task notes'],
   keepExisting:['Yalnızca eksik kayıtlar eklenir. Aynı adlı görevlerde mevcut durum korunur. Dosyayı seçtikten sonra önizlemeyi kontrol et.','Only missing items will be added. Existing tasks keep their current status. Review the preview after choosing a file.'],
   chooseFile:['Yedek dosyası seç','Choose backup file'],merge:['Kayıtları ekle','Add items'],
@@ -444,7 +446,7 @@ function backups(){
   let plan=null,sequence=0;
   function reset(note=''){
     sequence++;plan=null;preview.replaceChildren();
-    approve.disabled=true;actions.hidden=true;notice.textContent=note;
+    approve.disabled=true;approve.textContent=t('merge');actions.hidden=true;notice.textContent=note;
   }
   function counts(tasks,reminders){
     return tr()?tasks+' görev · '+reminders+' hatırlatıcı':
@@ -485,35 +487,35 @@ function backups(){
       const raw=await B.readFile(source);
       if(!visible()||sequence!==seq)return;
       if(JSON.stringify(before)!==JSON.stringify(read()))return reset(t('stale'));
-      plan=B.preview(before,raw,session.id,session.space);
-      const {tasks,reminders,skipped}=plan.counts;
-      const date=new Date(plan.createdAt).toLocaleString(locale());
-      if(!tasks && !reminders) {
-        reset(t('noAdditions')+' '+t('skipped')+' '+skipped);
-        return;
+      const report=B.compare(before,raw,session.id,session.space);
+      function show(independent){
+        if(!visible()||seq!==sequence)return;
+        plan=independent?report.reviewIndependent():report.review();
+        const {tasks,reminders,skipped}=plan.counts;
+        preview.replaceChildren(globalThis.JarvisBackupDiff(report,lang,independent));
+        if(!tasks&&!reminders){
+          plan=null;notice.textContent=t('noAdditions')+' '+t('skipped')+' '+skipped;
+          return;
+        }
+        notice.textContent=t('toAdd')+' · '+counts(tasks,reminders)+
+          (plan.counts.notes?' · '+plan.counts.notes+' '+t('noteCount'):'')+' · '+t('skipped')+' '+skipped;
+        if(!persistent)preview.append(node('p','hint',t('volatile')));
+        approve.textContent=t(independent?'savePartial':'merge');
+        actions.hidden=false;approve.disabled=false;
+        cancel.focus();
       }
-      notice.textContent=t('toAdd')+' · '+counts(tasks,reminders)+
-        (plan.counts.notes?' · '+plan.counts.notes+' '+t('noteCount')+' · v5':'');
-      preview.append(node('p','backup-meta',date+' · '+t('skipped')+' '+skipped));
-      const rows=node('ul','backup-rows');
-      rows.tabIndex=0;label(rows,t('toAdd'));
-      for(const item of plan.tasks){
-        const row=node('li','',item.title);
-        const status=t(item.done?'completeItem':item.work?.started?'doing':'openItem');
-        row.prepend(node('small','',[status,item.work?.project,item.work?.due].filter(Boolean).join(' · ')));
-        rows.append(row);
-      }
-      const now=Date.now();
-      for(const item of plan.reminders){
-        const row=node('li','',item.title);
-        const when=new Date(item.at).toLocaleString(locale());
-        row.prepend(node('small','',t(item.at<=now?'overdue':'alarmItem')+' · '+when));
-        rows.append(row);
-      }
-      preview.append(rows);
-      if(!persistent)preview.append(node('p','hint',t('volatile')));
-      actions.hidden=false;approve.disabled=false;
-      cancel.focus();
+      if(!report.counts.conflict){show(false);return}
+      notice.textContent=t('collision');
+      preview.append(globalThis.JarvisBackupDiff(report,lang));
+      if(!report.counts.add)return;
+      const partial=button(t('partial')+' · '+report.counts.add,()=>{
+        if(!visible()||seq!==sequence||!preview.contains(partial))return;
+        try{
+          if(JSON.stringify(before)!==JSON.stringify(read()))return reset(t('stale'));
+          show(true);
+        }catch(e){reset(t(e.message==='large'?'tooLarge':'badBackup'))}
+      },'backup-inspect');
+      preview.append(partial);
     } catch(e){
       if(visible() && sequence===seq)reset(t(e.message==='collision'?'collision':e.message==='workspace'?'otherSpace':e.message==='profile'?'otherProfile':e.message==='large'?'tooLarge':'badBackup'));
     }

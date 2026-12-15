@@ -1238,3 +1238,58 @@ test('Invalid and late recovery files cannot create workspaces. Viewer and perso
   const personal=screen(db);personal.click('spaces');
   a.ok(personal.el.spaceBar.hidden);a.ok(!personal.el.dialog.open);
 });
+
+function diffSample(){
+  const B=require('../web/backup.js');
+  const local={revision:3,nextId:5,tasks:[{id:3,title:'Taslak',done:false}],reminders:[]};
+  const incoming={revision:1,nextId:8,tasks:[{id:1,title:'Taslak',done:false},{id:2,title:'Review',done:false},
+      {id:5,title:'New',done:true}],reminders:[{id:6,title:'Alarm',at:1000}],
+    workNotes:[{id:2,text:'Hidden note',priority:'high',requires:1}]};
+  const db=new Map([[workKey,JSON.stringify(local)]]);
+  return {local,incoming,db,ui:screen(db,false,profileTab()),file:new Blob([B.encode(incoming,0,'work')])};
+}
+const partialControl=panel=>panel.preview.children.find(n=>n.className==='backup-inspect');
+test('Conflicts disable normal import and require separate review followed by approval',async()=>{
+  const {local,ui,file,db}=diffSample(),panel=backupPanel(ui);
+  await panel.select(file);
+  a.ok(panel.go.disabled);panel.go.click();a.deepEqual(JSON.parse(db.get(workKey)),local);
+  const button=partialControl(panel);a.ok(button);
+  button.click();a.ok(!panel.go.disabled);a.match(panel.notice.textContent,/1 görev · 0 hatırlatıcı/);
+  a.deepEqual(JSON.parse(db.get(workKey)),local);
+  panel.go.click();panel.go.click();
+  const out=JSON.parse(db.get(workKey));
+  a.equal(out.revision,4);a.deepEqual(out.tasks,[...local.tasks,{id:5,title:'New',done:true}]);
+  a.deepEqual(out.reminders,[]);a.ok(!out.workNotes);a.ok(!db.has(storageKey));
+  const replay=backupPanel(ui);await replay.select(file);
+  a.ok(!partialControl(replay));a.ok(replay.go.disabled);
+});
+test('Cancellation and file replacement invalidate the old partial approval',async()=>{
+  const {local,ui,file,db}=diffSample(),p=backupPanel(ui);
+  await p.select(file);const button=partialControl(p);button.click();p.cancel.click();
+  button.click();p.go.click();a.deepEqual(JSON.parse(db.get(workKey)),local);
+  const next=backupPanel(ui);await next.select(file);const old=partialControl(next);
+  await next.select(new Blob(['{}']));old.click();next.go.click();
+  a.ok(next.go.disabled);a.equal(next.preview.children.length,0);
+  a.deepEqual(JSON.parse(db.get(workKey)),local);
+});
+test('A changed list invalidates both partial review and confirmation, even before a storage event',async()=>{
+  for(const alreadyReviewed of [true,false]){
+    const {local,ui,file,db}=diffSample(),p=backupPanel(ui);
+    await p.select(file);const button=partialControl(p);
+    if(alreadyReviewed)button.click();
+    local.tasks[0].done=true;db.set(workKey,JSON.stringify(local));
+    if(!alreadyReviewed)button.click();
+    p.go.click();a.match(p.notice.textContent,/Liste değişti/);
+    a.ok(p.go.disabled);a.deepEqual(JSON.parse(db.get(workKey)),local);
+  }
+});
+test('Partial recovery cannot write if storage fails or the Work editor context changed',async()=>{
+  for(const expired of [true,false]){
+    const {local,file,db}=diffSample(),tab=profileTab(),ui=screen(db,false,tab);
+    const p=backupPanel(ui);await p.select(file);partialControl(p).click();
+    if(expired)tab.set(profileKey,'work:viewer');
+    else db.set=()=>{throw Error('quota')};
+    p.go.click();a.ok(p.go.disabled);a.deepEqual(JSON.parse(db.get(workKey)),local);
+    a.ok(ui.el.dialog.open);
+  }
+});

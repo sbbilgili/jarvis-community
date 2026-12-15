@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jarvis Community · Yedek karşılaştırma</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="backup-demo.css">
+<link rel="stylesheet" href="backup-diff.css">
+</head>
+<body>
+<div class="shell">
+<header><div class="brand">Jarvis <span>Community</span></div><button id="language" type="button">English</button></header>
+<main>
+<div class="intro">
+<span id="mode"></span>
+<h1 id="heading"></h1>
+<p id="guide"></p>
+<div class="totals">
+<div><span id="localName"></span><strong id="localCount"></strong></div>
+<div><span id="fileName"></span><strong id="fileCount"></strong></div>
+</div>
+<h2 id="device"></h2>
+<ul id="saved"></ul>
+</div>
+<section aria-labelledby="step">
+<h2 id="step"></h2>
+<div id="result" role="status"></div>
+<div id="compare"></div>
+<div id="buttons"></div>
+</section>
+</main>
+<footer><span>Jarvis Community · v0.26.0</span><span id="privacy"></span></footer>
+</div>
+<script src="commands.js"></script>
+<script src="spaces.js"></script>
+<script src="backup.js"></script>
+<script src="backup-diff.js"></script>
+<script src="backup-demo.js"></script>
+</body>
+</html>

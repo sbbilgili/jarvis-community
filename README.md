@@ -12,6 +12,7 @@ Türkçe ve İngilizce görev komutlarını tarayıcıda veya Node.js içinde i�
 
 | Başlangıç / Start | Dosya / File | Ne yapar? / Purpose |
 | --- | --- | --- |
+| Yedek karşılaştırma / Compare backups | [web/backup-demo.html](web/backup-demo.html) | Çakışan zinciri koru, iki bağımsız görevi dene. / Recover two independent tasks. |
 | Görev notları / Task notes | [web/work-demo.html#notes](web/work-demo.html#notes) | Öncelik ve önceki görev seç. / Add a priority and a predecessor. |
 | Planları yönet / Manage plans | [web/work-demo.html#batch](web/work-demo.html#batch) | Bir plandan iki tarihi geri al. / Undo two dates from a plan. |
 | Cümleyle planla / Plan in words | [web/work-demo.html#schedule](web/work-demo.html#schedule) | Türkçe veya İngilizce bir cümleyi düzenlenebilir takvim taslağına dönüştür. / Turn a phrase into a draft. |
@@ -261,7 +262,13 @@ Yedek alma ve geri yükleme **Düzenleme** modundadır. Kişisel, eski sürümle
 
 Geri yükleme yalnızca eksik kayıtları ekler. Aynı adlı görevlerde hedefteki durum korunur. Adlar karşılaştırılırken büyük harf, aksan ve boşluk farklılıkları göz ardı edilir. Başlığı ve zamanı aynı olan hatırlatıcılar yeniden eklenmez. Saatler korunur, geçmiş hatırlatıcılar listede işaretlenir. Yeni kayıtlara hedef listede yeni numaralar verilir.
 
-**v5 İş yedeği** görev notu, öncelik veya görev bağlantısı varsa oluşturulur. Ana alanda ve adlandırılmış alanlarda v0.25.0 ve üzeriyle açılır. Bağlantılar dosyadaki görev sırasından yeni numaralara çevrilir. Notlu görev veya bağlantının bir ucu yerel kayıtlarla çakışırsa işlem durur. Dosyayı ayrı, temiz bir tarayıcı profilinde aç. Aynı yedeği değişiklik yapmadan tekrar seçmek kopya oluşturmaz.
+**v5 İş yedeği** görev notu, öncelik veya görev bağlantısı varsa oluşturulur. Ana alanda ve adlandırılmış alanlarda v0.25.0 ve üzeriyle açılır. Bağlantılar dosyadaki görev sırasından yeni numaralara çevrilir. Notlu görev veya bağlantının bir ucu yerel kayıtlarla çakışırsa tam yükleme durur. Tüm dosyayı açmak için ayrı, temiz bir tarayıcı profili kullan. Aynı yedeği değişiklik yapmadan tekrar seçmek kopya oluşturmaz.
+
+**Karşılaştırma ve kısmi geri yükleme (v0.26.0).** [Çevrimdışı örneği aç](web/backup-demo.html). Örnek cihazda üç görev, yedekte altı görev var. İki görevin bağlı olduğu zincir çakışır. Bağımsız iki görevi önizleyip onayladığında cihazdaki görev sayısı beş olur. F5 örneği sıfırlar.
+
+- Bir dosya seçtiğinde her yedek kaydı **Yeni**, **Aynı**, **Atlanacak** veya **Çakışma** grubunda gösterilir. Yalnızca cihazda olan kayıtlar korunur. Karşılaştırma, cihaz ve yedekteki durumları ve farklı alanları gösterir. Not metinleri ekrana yazılmaz. Filtreler ve 20 satırlık sayfalar eklenecek kayıtları değiştirmez.
+- **Çakışma** varsa bağlı görev zincirinin tamamı korunur. Bağımsız yeni görevler varsa **Bağımsız görevleri önizle** ile listeyi incele. **Görevleri ekle** ile ikinci kez seçim yapana kadar veri yazılmaz. Tamamen yeni bir zincir kendi bağlantılarıyla eklenebilir. Kısmi yükleme tüm hatırlatıcıları atlar, çünkü bunlar bağımsızdır ve doğrulanabilir bir görev bağlantısı taşımaz.
+- Başka sekme listeyi değiştirdiğinde dosyayı tekrar seç. İptal, hatalı dosya ve alan uyuşmazlığı yazma işlemini engeller. Geçersiz bir yedeğin sağlam görünen satırları da yüklenmez. Kısmi ekleme öncesi güncel listeyi ayrı yedekle. Kaydı onayladıktan sonra toplu geri alma yoktur.
 
 Yedek Community görevlerini, varsa görev notlarını ve hatırlatıcıları içerir. Ses, dil ayarları, API anahtarı ve onaylanmamış taslaklar dosyaya eklenmez. Yalnızca kendi oluşturduğun Community yedeklerini seç. Dosya sınırı 2 MiB, birleştirilmiş liste sınırı 5.000 kayıttır. Not içeren bir alanı geri yüklerken yeniden oluşturulacak yedek de 2 MiB sınırına uymalıdır.
 
@@ -273,7 +280,7 @@ Yedek Community görevlerini, varsa görev notlarını ve hatırlatıcıları i�
 
 ## Üç adımda mikrofon testi
 
-**v0.25.0** sürümünde komut kutusunun üstündeki **Mikrofon testi** düğmesini aç. Mikrofon izni isteğe bağlıdır. Tarayıcı sesi kendi hizmetine gönderebilir. Her adım için düğmeye basıp ekranda vurgulanan cümleyi söyle. Test görevlerini değiştirmez. Başarı durumunda **3/3** görünür. Sorun yaşarsan [hata kodlarına bak](VOICE-CHECK.md).
+**v0.26.0** sürümünde komut kutusunun üstündeki **Mikrofon testi** düğmesini aç. Mikrofon izni isteğe bağlıdır. Tarayıcı sesi kendi hizmetine gönderebilir. Her adım için düğmeye basıp ekranda vurgulanan cümleyi söyle. Test görevlerini değiştirmez. Başarı durumunda **3/3** görünür. Sorun yaşarsan [hata kodlarına bak](VOICE-CHECK.md).
 
 Ayrı deneme için ayıkladığın klasörde [web/voice.html](web/voice.html) dosyasını aç. **Sonuç raporunu incele** bölümünde her adımın kaçıncı denemede geçtiğini ve son hata kodunu görebilirsin. **Raporu indir (.txt)** ile yalnızca bu özeti kaydedersin. Söylediklerin, görevlerin ve cihaz bilgilerin özete eklenmez. Dosyadan izin alamazsan yerel paneli kullan.
 
@@ -501,7 +508,13 @@ To test updates, save [the first version](examples/day-review.json), reload and 
 
 ### Backup and restore
 
-Personal retains v1 compatibility, including all previous backups. The default Work area reads v2 and v3. Named workspaces read matching v4 files. Both Work scopes use v5 when notes, priorities or links exist. Use v0.25.0 or later for these files. Restore remaps one-based task positions to new IDs. An exact replay is safe. Conflicting annotations or partially matching links stop the entire import. Try a clean browser profile instead. Default Work exports with project details use v3 and require v0.16.0 or newer. Matching task titles keep all local fields, even across projects. A mismatched file is refused before preview. Backups can be edited externally, so only open files you trust.
+Personal retains v1 compatibility, including all previous backups. The default Work area reads v2 and v3. Named workspaces read matching v4 files. Both Work scopes use v5 when notes, priorities or links exist. Use v0.25.0 or later for these files. Restore remaps one-based task positions to new IDs. An exact replay is safe. Conflicting annotations or partially matching links stop full import. Use a clean browser profile to restore everything. Default Work exports with project details use v3 and require v0.16.0 or newer. Matching task titles keep all local fields, even across projects. A mismatched file is refused before preview. Backups can be edited externally, so only open files you trust.
+
+**Compare before restoring (v0.26.0).** [Try the offline example](web/backup-demo.html#en). Inspect the conflicting chain and preview two independent tasks. Confirm to go from three to five sample tasks. Reload to reset.
+
+- The preview groups records in the file as **New**, **Identical**, **Skipped** or **Conflict**. Local-only records remain untouched. Changed fields and the two versions are shown without note bodies. Filters and pages of 20 rows change only the view.
+- A conflict protects the entire connected chain. If other new tasks remain, choose **Preview independent tasks**. Review all pages and choose **Add tasks** to confirm. Wholly new chains keep their links. Partial recovery excludes all reminders because they have no verifiable task references.
+- Cancel to keep the list. If another tab edits it, select the file again. Invalid data and mismatched workspaces never offer partial recovery. Back up the current list first. There is no bulk undo for a confirmed import.
 
 In Edit mode at the bottom of the panel, select **Backup and restore → Download JSON backup**. The unencrypted file contains task titles, completion flags, any annotations and reminders with their original timestamps. Keep it private. Never attach a real backup to an issue.
 

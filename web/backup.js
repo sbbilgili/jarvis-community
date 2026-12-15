@@ -93,85 +93,136 @@
     if(state.workNotes)encode(state,Date.now(),'work',obj.space);
     return {space:obj.space,state,createdAt:obj.createdAt};
   }
-  // Never attach imported notes or links to existing tasks by title. An exact
-  // replay is harmless. A partially matching relationship cancels the import.
-  function mergeNotes(current,src,next){
-    const byTitle=new Map(next.tasks.map(t=>[C.titleKey(t.title),t]));
-    const ids=new Map(),added=new Set(),used=new Set();
-    assert(byTitle.size===next.tasks.length,'collision');
-    src.tasks.forEach((task,i)=>{
-      const target=byTitle.get(C.titleKey(task.title));
-      ids.set(i+1,target.id);
-      if(target.id>=current.nextId)added.add(target.id);
-    });
-    const existing=new Map(current.workNotes?.map(n=>[n.id,n]));
-    const fresh=[];
-    for(const row of remap(src.notes,ids)){
-      const {id,text,priority,requires}=row;
-      used.add(id);
-      if(requires!==null){
-        used.add(requires);
-        assert(added.has(id)===added.has(requires),'collision');
-      }
-      if(added.has(id))fresh.push(row);
-      else{
-        const local=existing.get(id);
-        assert(local&&local.text===text&&local.priority===priority&&local.requires===requires,'collision');
-      }
-    }
-    src.tasks.forEach((task,i)=>{
-      const target=byTitle.get(C.titleKey(task.title));
-      if(!used.has(target.id)||added.has(target.id))return;
-      assert(task.title===target.title&&task.done===target.done&&
-        task.work?.due===target.work?.due&&task.work?.started===target.work?.started&&
-        task.work?.project===target.work?.project,'collision');
-    });
-    if(fresh.length)next.workNotes=(current.workNotes||[]).concat(fresh);
-    return fresh.length;
-  }
-  function preview(current,text,profile='personal',space=null) {
-    assert(C.valid(current));
-    const base=JSON.stringify(current), src=decode(text,profile,space).obj;
-    const titles=new Set(current.tasks.map(t=>C.titleKey(t.title)));
-    const tasks=src.tasks.filter(t=>{
-      const key=C.titleKey(t.title);
-      if(titles.has(key))return false;
-      titles.add(key);
-      return true;
-    });
-    // Match occurrences one-to-one. Two alarms scheduled for exactly the same time
-    // in the original list survive a round trip, even after repeated imports.
-    const alarmKey=r=>JSON.stringify([r.at,r.title]);
-    const existing=new Map();
-    for(const r of current.reminders){
-      const k=alarmKey(r);
-      existing.set(k,(existing.get(k)||0)+1);
-    }
-    const reminders=src.reminders.filter(r=>{
-      const k=alarmKey(r),left=existing.get(k)||0;
-      if(!left)return true;
-      existing.set(k,left-1);
-      return false;
-    });
-    const total=tasks.length+reminders.length;
-    assert(current.tasks.length+current.reminders.length+total<=maxItems,'large');
-    const next={...current,revision:current.revision+(total?1:0)};
-    next.tasks=current.tasks.concat(tasks.map(t=>({...t,id:next.nextId++})));
-    next.reminders=current.reminders.concat(reminders.map(r=>({...r,id:next.nextId++})));
-    const imported=src.version===5?mergeNotes(current,src,next):0;
-    assert(C.valid(next));
-    if(next.workNotes)encode(next,Date.now(),profile,space);
-    const counts={tasks:tasks.length,reminders:reminders.length,
-      skipped:src.tasks.length+src.reminders.length-total};
-    if(src.version===5)counts.notes=imported;
-    return {
-      counts,createdAt:src.createdAt,
-      tasks:tasks.map(t=>t.work?{...t,work:{...t.work}}:{...t}),reminders:reminders.map(r=>({...r})),
-      apply(latest) {
-        assert(C.valid(latest) && JSON.stringify(latest)===base,'stale');
-        return total?next:latest;
-      }
+  // Public comparison rows intentionally omit note bodies, history and internal IDs.
+  function describe(state){
+    const notes=new Map(state.workNotes?.map(n=>[n.id,n]));
+    const names=new Map(state.tasks.map(t=>[t.id,t.title]));
+    return task=>{
+      const note=notes.get(task.id);
+      return Object.freeze({
+        title:task.title,done:task.done,project:task.work?.project,due:task.work?.due,
+        started:task.work?.started,priority:note?.priority??'normal',
+        requires:note?.requires?names.get(note.requires):null,hasText:!!note?.text
+      });
     };
   }
-  return Object.freeze({encode,readFile,preview,recover,maxBytes});
+  function taskRows(local,source){
+    const present=new Map(local.tasks.map(t=>[C.titleKey(t.title),t]));
+    if(source.workNotes)assert(present.size===local.tasks.length,'collision');
+    const localDetails=describe(local),incomingDetails=describe(source);
+    const saved=new Map(local.workNotes?.map(n=>[n.id,n]));
+    const incoming=new Map(source.workNotes?.map(n=>[n.id,n]));
+    const seen=new Set();
+    const rows=source.tasks.map(task=>{
+      const key=C.titleKey(task.title),target=present.get(key);
+      const before=target?localDetails(target):null,after=incomingDetails(task);
+      const duplicate=seen.has(key);
+      seen.add(key);
+      const changes=[];
+      if(before){
+        for(const field of ['title','done','project','due','started','priority','requires']){
+          if(before[field]!==after[field])changes.push(field);
+        }
+        if((saved.get(target.id)?.text??'')!==(incoming.get(task.id)?.text??''))changes.push('text');
+      }
+      const status=duplicate?'keep':!target?'add':changes.length?'keep':'same';
+      return {kind:'task',status,before,after,changes:Object.freeze(changes),reason:duplicate?'duplicate':''};
+    });
+    if(source.workNotes)protectLinks(source.workNotes,rows);
+    return rows;
+  }
+  // Backup positions are one-based and have already passed graph validation.
+  // A conflict quarantines the entire connected component in both directions.
+  function protectLinks(notes,rows){
+    const neighbours=new Map(),queue=[];
+    function block(i,reason){
+      if(rows[i].status==='conflict')return;
+      rows[i].status='conflict';rows[i].reason=reason;queue.push(i);
+    }
+    function connect(i,j){
+      if(!neighbours.has(i))neighbours.set(i,[]);
+      neighbours.get(i).push(j);
+    }
+    for(const {id,requires} of notes){
+      const i=id-1,row=rows[i];
+      if(row.before&&row.changes.length)block(i,'different');
+      if(requires===null)continue;
+      const j=requires-1,target=rows[j];
+      connect(i,j);connect(j,i);
+      if(!!row.before!==!!target.before){
+        block(i,'partial');block(j,'partial');
+      }
+      if(target.changes.some(k=>['title','done','project','due','started'].includes(k)))block(j,'different');
+    }
+    for(let i=0;i<queue.length;i++){
+      for(const related of neighbours.get(queue[i])||[])block(related,'connected');
+    }
+  }
+  function reminderRows(local,source,blocked){
+    // Equal reminders are matched one-to-one. A reminder has no reliable task
+    // reference, so partial recovery never implicitly imports any alarms.
+    const key=r=>JSON.stringify([r.at,r.title]),existing=new Map();
+    for(const r of local.reminders)existing.set(key(r),(existing.get(key(r))||0)+1);
+    return source.reminders.map(r=>{
+      const count=existing.get(key(r))||0;
+      if(count)existing.set(key(r),count-1);
+      const after=Object.freeze({title:r.title,at:r.at});
+      return {kind:'reminder',status:count?'same':blocked?'keep':'add',before:count?after:null,
+        after,changes:Object.freeze([]),reason:!count&&blocked?'alarm':''};
+    });
+  }
+  function compare(current,text,profile='personal',space=null){
+    assert(C.valid(current));
+    const {obj,state:source}=decode(text,profile,space);
+    const base=JSON.stringify(current),local=JSON.parse(base);
+    const tasks=taskRows(local,source);
+    const blocked=tasks.some(r=>r.status==='conflict');
+    const reminders=reminderRows(local,source,blocked);
+    const rows=Object.freeze([...tasks,...reminders].map(Object.freeze));
+    const counts={add:0,keep:0,same:0,conflict:0};
+    for(const row of rows)counts[row.status]++;
+    const area=space&&{...space};
+    function review(partial){
+      if(blocked&&!partial)throw Error('collision');
+      if(partial)assert(blocked&&counts.add>0,'selection');
+      const ids=new Map(),added=[],alarms=[];
+      let nextId=local.nextId;
+      tasks.forEach((row,i)=>{
+        if(row.status!=='add')return;
+        ids.set(i+1,nextId);
+        added.push({...obj.tasks[i],id:nextId++});
+      });
+      reminders.forEach((row,i)=>{
+        if(row.status==='add')alarms.push({...obj.reminders[i],id:nextId++});
+      });
+      const total=added.length+alarms.length;
+      assert(total===counts.add&&local.tasks.length+local.reminders.length+total<=maxItems,'large');
+      const next={...local,nextId,revision:local.revision+(total?1:0),
+        tasks:local.tasks.concat(added),reminders:local.reminders.concat(alarms)};
+      const summary={tasks:added.length,reminders:alarms.length,skipped:rows.length-total};
+      if(source.workNotes){
+        const fresh=source.workNotes.filter(n=>ids.has(n.id));
+        assert(fresh.every(n=>n.requires===null||ids.has(n.requires)),'collision');
+        if(fresh.length)next.workNotes=(local.workNotes||[]).concat(remap(fresh,ids));
+        summary.notes=fresh.length;
+      }
+      assert(C.valid(next));
+      if(next.workNotes)encode(next,Date.now(),profile,area);
+      return {
+        counts:summary,createdAt:obj.createdAt,
+        tasks:added.map(({id,...t})=>t.work?{...t,work:{...t.work}}:t),
+        reminders:alarms.map(({title,at})=>({title,at})),
+        apply(latest){
+          assert(C.valid(latest)&&JSON.stringify(latest)===base,'stale');
+          return total?JSON.parse(JSON.stringify(next)):latest;
+        }
+      };
+    }
+    return Object.freeze({rows,counts:Object.freeze(counts),createdAt:obj.createdAt,version:obj.version,
+      review:()=>review(false),reviewIndependent:()=>review(true)});
+  }
+  function preview(current,text,profile='personal',space=null){
+    return compare(current,text,profile,space).review();
+  }
+  return Object.freeze({encode,readFile,preview,recover,compare,maxBytes});
 });
