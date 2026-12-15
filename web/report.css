@@ -84,3 +84,29 @@
  .report-ring{width:125px}
  .report-shortcuts button{padding:10px 5px}
 }
+/* The lavender meter measures steps independently of the task completion ring. */
+.step-overview,.project-steps,.step-meter,.step-details{display:grid;min-width:0;gap:10px}
+.step-overview{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:clamp(20px,4vw,52px);border:1px solid #49466b;border-radius:20px;background:linear-gradient(110deg,#211f3b,#141e31);padding:clamp(19px,2.5vw,30px);margin-top:16px}
+.step-caption{display:flex;align-items:baseline;justify-content:space-between;gap:8px;font-weight:650}
+#projectReport .step-caption h2{margin:0}
+.step-rate{color:var(--purple);font-size:1.04rem}
+.step-overview .step-rate{font-size:1.42rem;letter-spacing:-.6px}
+.step-meter progress{display:block;width:100%;margin:0;height:7px;appearance:none;border:none;border-radius:8px;overflow:hidden;background:#393952;accent-color:var(--purple)}
+.step-overview progress{height:10px}
+.step-meter progress::-webkit-progress-bar{background:#393952}
+.step-meter progress::-webkit-progress-value{background:var(--purple);border-radius:8px}
+.step-meter progress::-moz-progress-bar{background:var(--purple)}
+.step-fraction,.step-details p,.no-steps{margin:0;font-size:.86rem;color:#c7d0e5}
+.step-details .step-caution{color:var(--amber);font-weight:600}
+.step-details button,#filterRemaining{justify-self:start;font-size:.85rem;color:var(--purple);border-color:#555179;background:#24243e}
+.step-details button:hover,#filterRemaining:hover,#filterRemaining[aria-pressed=true]{background:var(--purple);border-color:var(--purple);color:#161129}
+#filterRemaining[aria-pressed=true]::before{content:"✓ ";font-weight:750}
+.project-steps{margin:16px 0 0;border-top:1px solid var(--line);padding:16px 0 0;font-size:.9rem}
+.project-card:has(.project-steps) progress{margin-top:0}
+.project-card:has(.project-steps) .project-links{margin-top:auto}
+.project-card .project-steps{margin-bottom:16px}
+.report-step-option{display:flex;align-items:flex-start;gap:12px;background:#21243d;color:#e4e1ff;padding:14px;border-radius:12px;cursor:pointer;font-size:.9rem}
+.report-step-option input{flex:none;margin:0;min-height:0;width:21px;height:21px;accent-color:var(--purple)}
+@media(max-width:820px){
+ .step-overview{grid-template-columns:minmax(0,1fr);gap:16px}
+}

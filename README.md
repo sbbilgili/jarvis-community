@@ -21,7 +21,7 @@ Türkçe ve İngilizce görev komutlarını tarayıcıda veya Node.js içinde i�
 | Çalışma alanları / Workspaces | [web/spaces-demo.html](web/spaces-demo.html) | İki ayrı görev listesi arasında geçiş yap. / Switch between independent task lists. |
 | Modül izinleri / Module permissions | [web/modules-demo.html](web/modules-demo.html) | Örnek profilde işlemleri aç ve kapat. / Try optional controls in a sample profile. |
 | Takvim / Calendar | [web/work-demo.html#calendar](web/work-demo.html#calendar) | Teslimleri gör, bir güne görev ekle. / Review deadlines and add a task to a day. |
-| Proje raporu / Project report | [web/work-demo.html#report](web/work-demo.html#report) | İlerleme, teslim ve CSV örneği. / Try progress, deadlines and a CSV export. |
+| Proje raporu / Project report | [web/work-demo.html#report](web/work-demo.html#report) | Ana görev ve adım ilerlemesini karşılaştır. / Compare task and step progress. |
 | İş paneli / Work board | [web/work-demo.html](web/work-demo.html) | Proje, durum ve teslim tarihini örneklerle dene. / Try sample projects, status and deadlines. |
 | Yazılı deneme / Practice | `web/pilot.html` | Örnek listeyle dört adım. Mikrofon kullanmaz. / Four steps with sample tasks, no microphone. |
 | Sohbet / Chat | [web/chat.html](web/chat.html) | Bir sunum planını adım adım incele. / Explore a presentation outline offline. |
@@ -236,10 +236,14 @@ Uyarılar açık İş sayfasıyla sınırlıdır. Panel, takvim ve rapor arasın
 
 İş panelinde **Proje raporu** düğmesine bas. [Örnek rapor](web/work-demo.html#report) altı görevle açılır. Gerçek listen için yerel sunucuyu çalıştırıp [rapora geç](http://127.0.0.1:48321/work.html#report). F5 rapor ekranında kalır. Örnek veriler yenilemede sıfırlanır.
 
+- [Örnekte](web/work-demo.html#report) 6 ana görevin 2’si (%33,3), 7 adımın 4’ü (%57,1) tamamlandı. **Adımı kalan görevler · 2** ile iki göreve ulaş. “Senaryoyu tamamla” bitmiş olsa da son okuma hâlâ açık. Son okumayı işaretle, önizle ve kaydet. Rapora döndüğünde 5/7 adım (%71,4) bitmiş olur. Ana görev oranı değişmez.
+- **Alt görevler** bölümünde her adım bir kez sayılır. Tamamlanmış ana görevlerdeki açık adımlar da hesaba girer. Kalan adım sayısı ile bu adımları içeren görev sayısı farklı olabilir. Tamamlanmış bir görevde açık adım varsa rapor uyarır. Alt görevi olmayan projede oran yerine **Alt görev yok** görünür. Alanda hiç liste yoksa eski rapor düzeni korunur.
+- Genel veya proje içindeki **Adımı kalan görevler** düğmesi ilgili kartları açar. Bitirdiğin son adımı onaylayınca kart bu filtreden çıkar. Filtreyi kaldırmak için panoda aynı düğmeye tekrar bas. Ana görevler ve son teslim tarihleri değişmez.
 - Genel ilerleme, etkin alanda tamamlanan görevlerin toplam görev sayısına oranıdır. Her görevin ağırlığı aynıdır. Ekran en fazla bir ondalık basamak gösterir. Boş listede ilerleme oranı gösterilmez.
 - Rapor panonun filtrelerinden bağımsızdır. Projesiz görevler genel hesaba katılır ve ayrı grupta gösterilir. Bu grup proje sayısına eklenmez. Teslim hesabında cihazın yerel günü kullanılır. Tamamlanan görevler gecikenler arasında görünmez.
 - Kartlar önce geciken, ardından bugün teslim edilecek görev sayılarına göre sıralanır. Karttaki **Geciken**, **Bugün** veya **Görevleri aç** düğmesi ilgili görevleri panoda gösterir. **İş paneli** düğmesi önceden seçtiğin filtrelere döner.
 - **Düzenleme** modunda **CSV indir** ile kapsamı incele ve onayla. UTF-8 dosyasında her grup bir satırdır. Türkçede noktalı virgül, İngilizcede virgül ayırıcı kullanılır. Dosya proje adlarını, görev sayılarını, ilerlemeyi ve en erken açık teslim tarihini içerir. Özel proje adlarını paylaşmadan önce kontrol et. Görev başlıkları, geçmiş ve hatırlatıcılar eklenmez. Rapor yedek olarak kullanılamaz.
+- Varsayılan CSV önceki 14 sütunu korur. **Alt görev sayılarını ve ilerlemesini ekle** seçeneği sadece o indirme için yedi sütun ekler. Sırasıyla listeli görev, toplam adım, tamamlanan adım, kalan adım, adım ilerlemesi, adımı kalan görev ve bu görevlerden tamamlandı olarak işaretlenenlerin sayısı yazılır. Listesiz projelerin adım yüzdesi boş kalır. Adım başlıkları ve not metinleri iki biçimde de paylaşılmaz.
 - **Salt okunur** modda raporu görebilir ve görevleri filtreleyebilirsin. İndirme düğmesi kapalıdır. Aynı tarayıcıdaki başka bir sekmeden değişiklik geldiğinde açık indirme onayı iptal edilir.
 
 **Bir dakikalık kontrol** — Örnekte iki görev tamamlandığı için ilerleme %33,3 görünür. **Bugün** düğmesiyle görevi aç, **Tamamlandı** durumuna getir ve onayla. Raporda %50 görmelisin. İş panelinde **Görev geçmişi** ile son değişikliği geri al. İlerleme yeniden %33,3 olur.
@@ -292,7 +296,7 @@ Yedek Community görevlerini, varsa görev notlarını ve hatırlatıcıları i�
 
 ## Üç adımda mikrofon testi
 
-**v0.27.0** sürümünde komut kutusunun üstündeki **Mikrofon testi** düğmesini aç. Mikrofon izni isteğe bağlıdır. Tarayıcı sesi kendi hizmetine gönderebilir. Her adım için düğmeye basıp ekranda vurgulanan cümleyi söyle. Test görevlerini değiştirmez. Başarı durumunda **3/3** görünür. Sorun yaşarsan [hata kodlarına bak](VOICE-CHECK.md).
+**v0.28.0** sürümünde komut kutusunun üstündeki **Mikrofon testi** düğmesini aç. Mikrofon izni isteğe bağlıdır. Tarayıcı sesi kendi hizmetine gönderebilir. Her adım için düğmeye basıp ekranda vurgulanan cümleyi söyle. Test görevlerini değiştirmez. Başarı durumunda **3/3** görünür. Sorun yaşarsan [hata kodlarına bak](VOICE-CHECK.md).
 
 Ayrı deneme için ayıkladığın klasörde [web/voice.html](web/voice.html) dosyasını aç. **Sonuç raporunu incele** bölümünde her adımın kaçıncı denemede geçtiğini ve son hata kodunu görebilirsin. **Raporu indir (.txt)** ile yalnızca bu özeti kaydedersin. Söylediklerin, görevlerin ve cihaz bilgilerin özete eklenmez. Dosyadan izin alamazsan yerel paneli kullan.
 
@@ -509,9 +513,15 @@ The last 50 individual changes include old names and deleted tasks. They are une
 
 Use **Work board → Project report** or try [the offline example](web/work-demo.html#en-report). The report covers all tasks in the selected workspace regardless of board filters. Every task has equal weight. The overall percentage is completed tasks divided by total tasks. Unassigned tasks form a separate group and count towards the overall rate. Completed tasks are excluded from open deadlines. Dates follow the device's local calendar.
 
+The [example](web/work-demo.html#en-report) contains 2/6 completed tasks (33.3%) and 4/7 completed steps (57.1%). **Tasks with steps left · 2** opens both parents. “Finish the script” is complete but still needs proofreading. Check the remaining step, preview and confirm. Returning to the report shows 5/7 steps (71.4%) with task progress unchanged.
+
+Each step counts once, including unfinished steps on completed tasks. A warning flags these parents. Use **Tasks with steps left** for the whole workspace or one project. Clearing a task’s final outstanding step removes it from that view. Toggle the same filter on the board to show all statuses. Projects without lists have no step percentage. If the workspace has no lists, the original report layout remains.
+
 Select a project or an overdue count to open the matching tasks. **Work board** returns to the previous filters. Reload keeps the report open and resets sample data in the offline example. In the sample, completing today's task changes progress from 33.3% to 50%. Undo restores 33.3%.
 
 Editors can review and download a UTF-8 CSV with one row per group. Project names, counts, progress and earliest open deadlines are included. Check project names before sharing. Task titles, history and reminders are excluded. A CSV cannot restore your data. English uses comma separators, Turkish uses semicolons. A change from another tab cancels a pending download review. Read-only mode supports viewing and filtering.
+
+The default CSV retains its 14 columns. **Include subtask counts and progress** appends seven columns for this download only. They contain tasks with lists, total steps, completed steps, remaining steps, step progress, tasks with steps left and completed tasks with steps left. A project without lists has a blank step percentage. Both formats omit step titles and notes.
 
 ### First task by keyboard
 

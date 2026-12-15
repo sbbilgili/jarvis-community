@@ -19,13 +19,25 @@
   add(t('Senaryoyu tamamla','Finish the script'),film,'done',-3);
   add(t('Salonu seç','Choose a venue'),event,'done',-2);
   const steps=['#steps','#en-steps'].includes(location.hash)||document.body.dataset.demo==='steps';
-  if(steps){
+  const report=['#report','#en-report'].includes(location.hash)||document.body.dataset.start==='report';
+  if(steps||report){
     const items=[
       {title:t('Menüyü dar ekranda aç','Open the menu on a narrow screen'),done:true},
       {title:t('Bağlantıları klavyeyle dene','Check links with the keyboard'),done:false},
       {title:t('Esc ile menüyü kapat','Close the menu with Escape'),done:false}
     ];
     state=globalThis.JarvisChecklists.plan(state,1,items).apply(state);
+  }
+  if(report){
+    const lists=globalThis.JarvisChecklists;
+    state=lists.plan(state,3,[
+      {title:t('Zaman kodlarını doğrula','Verify time codes'),done:true},
+      {title:t('Satır sonlarını incele','Review line breaks'),done:true}
+    ]).apply(state);
+    state=lists.plan(state,5,[
+      {title:t('Taslağı gözden geçir','Review the draft'),done:true},
+      {title:t('Son okumayı yap','Proofread the final copy'),done:false}
+    ]).apply(state);
   }
   const notes=['#notes','#en-notes'].includes(location.hash)||document.body.dataset.demo==='notes';
   if(notes){

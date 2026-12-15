@@ -163,7 +163,8 @@ globalThis.JarvisChecklistPanel=function(options){
             }});
             close();
             refresh((plan.after?t('Alt görevler kaydedildi','Subtasks saved'):t('Alt görevler kaldırıldı','Subtasks removed'))+' · #'+id);
-            root.querySelector('[data-id="'+id+'"] .checklist-link')?.focus();
+            const trigger=root.querySelector('[data-id="'+id+'"] .checklist-link');
+            (trigger||root.querySelector('#filterRemaining[aria-pressed="true"]'))?.focus();
           }catch(e){
             if(live()){
               warning.textContent=e.message==='stale'?labels.stale:labels.error;

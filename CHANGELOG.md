@@ -1,5 +1,12 @@
 # Sürüm notları / Changelog
 
+## 0.28.0
+
+- [Proje raporunda](web/work-demo.html#report) ana görevler ve adımlar ayrı hesaplanır. Tamamlanmış görevlerde kalan adımlar belirtilir. Genel veya proje bazında **Adımı kalan görevler** filtresiyle ilgili kartlara ulaşabilirsin.
+- Varsayılan CSV’nin 14 sütunu korunur. Her indirmede isteğe bağlı yedi toplu sütun eklenebilir. Adım metinleri dışarı aktarılmaz. Kayıt ve yedek biçimleri değişmedi.
+- The [Work report](web/work-demo.html#en-report) now separates step completion from task completion, flags completed tasks with steps left and filters matching owners, including unassigned tasks.
+- Added opt-in CSV aggregates and tests covering pending steps, workspace isolation, stale downloads, offline review, legacy CSV compatibility and keyboard focus after the last step.
+
 ## 0.27.0
 
 - İş panelinde [alt görevler](web/work-demo.html#steps) eklendi. Adımları düzenle, sırala, işaretle ve onaydan önce karşılaştır. Kart ilerlemeyi gösterir. Ana görev durumunu kullanıcı belirler.
