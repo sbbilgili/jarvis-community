@@ -165,7 +165,36 @@
     }
     return true;
   }
-  const linked=(state,id)=>!!state.workNotes?.some(n=>n.id===id||n.requires===id);
+  // Checklist items have no independent identity outside their Work task.
+  const checklistLimit=30;
+  function checklistError(items){
+    if(!Array.isArray(items)||!items.length||items.length>checklistLimit)return 'length';
+    const names=new Set();
+    for(const item of items){
+      if(!item||typeof item!=='object'||Array.isArray(item)||Object.keys(item).length!==2||
+        !Object.hasOwn(item,'title')||!Object.hasOwn(item,'done')||typeof item.done!=='boolean')return 'invalid';
+      const title=item.title;
+      if(!validTitle(title)||title.trim()!==title||
+        /[\u0080-\u009f\u2028-\u202e\u2066-\u2069\ud800-\udfff]/u.test(title)||
+        !/[^\s\p{Cf}\p{M}]/u.test(title))return 'title';
+      const key=norm(title);
+      if(names.has(key))return 'duplicate';
+      names.add(key);
+    }
+    return '';
+  }
+  function validChecklists(tasks,lists){
+    if(!Array.isArray(lists)||!lists.length||lists.length>tasks.length)return false;
+    const available=new Set(tasks.map(task=>task.id));
+    for(const list of lists){
+      if(!list||typeof list!=='object'||Array.isArray(list)||Object.keys(list).length!==2||
+        !Object.hasOwn(list,'id')||!Object.hasOwn(list,'items')||!available.delete(list.id)||
+        checklistError(list.items))return false;
+    }
+    return true;
+  }
+  const linked=(state,id)=>!!state.workNotes?.some(n=>n.id===id||n.requires===id)||
+    !!state.workChecklists?.some(list=>list.id===id);
   function valid(state) {
     if(!state || !idOk(state.nextId) || !Number.isSafeInteger(state.revision) || state.revision<0 ||
       !Array.isArray(state.tasks) || !Array.isArray(state.reminders)) return false;
@@ -174,7 +203,8 @@
       new Set(items.map(t=>t.id)).size===items.length &&
       state.tasks.every(t=>typeof t.done==='boolean' && (!Object.hasOwn(t,'work')||validWork(t.work))) &&
       state.reminders.every(r=>idOk(r.at) && r.at<8640000000000000) &&
-      (!Object.hasOwn(state,'workNotes')||validNotes(state.tasks,state.workNotes));
+      (!Object.hasOwn(state,'workNotes')||validNotes(state.tasks,state.workNotes)) &&
+      (!Object.hasOwn(state,'workChecklists')||validChecklists(state.tasks,state.workChecklists));
   }
   // Two-phase changes. A preview never writes to the caller's state.
   function preview(state,cmd) {
@@ -216,9 +246,9 @@
       case 'remove': next.tasks=state.tasks.filter(t=>t.id!==id);break;
       case 'rename': next.tasks=state.tasks.map(t=>t.id===id?{...t,title}:t);break;
       case 'done': case 'reopen': next.tasks=state.tasks.map(t=>t.id===id?{...t,done:action==='done'}:t);break;
-      case 'clear': next.tasks=[]; next.reminders=[]; delete next.workNotes;break;
+      case 'clear': next.tasks=[]; next.reminders=[]; delete next.workNotes; delete next.workChecklists;break;
     }
     return valid(next)?{kind:'saved',state:next}:failure('invalid');
   }
-  return Object.freeze({parse,resolveSpeech,initial,valid,validDate,validWork,validNotes,linked,noteLimit,preview,apply,titleKey:norm,commandKey});
+  return Object.freeze({parse,resolveSpeech,initial,valid,validDate,validWork,validNotes,linked,noteLimit,checklistError,checklistLimit,preview,apply,titleKey:norm,commandKey});
 });

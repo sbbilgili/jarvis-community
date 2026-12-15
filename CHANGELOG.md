@@ -1,5 +1,12 @@
 # Sürüm notları / Changelog
 
+## 0.27.0
+
+- İş panelinde [alt görevler](web/work-demo.html#steps) eklendi. Adımları düzenle, sırala, işaretle ve onaydan önce karşılaştır. Kart ilerlemeyi gösterir. Ana görev durumunu kullanıcı belirler.
+- Alt görevli İş yedekleri v6 biçimindedir. Bu dosyaları v0.27.0 veya üstünde aç. Kontrol listesi olmayan kayıtlar önceki biçimlerini korur. Liste değişikliklerinde geçmişten geri alma yoktur.
+- Added [reviewed Work checklists](web/work-demo.html#en-steps), read-only inspection and progress on cards. A saved checklist protects its owner against individual deletion and undo of creation.
+- Work backup v6 preserves ordered steps across ID changes and supports optional notes. Comparison flags differences even at equal progress without displaying step titles. Added core and browser coverage for cancellations, conflicts, export limits, storage failure and offline use.
+
 ## 0.26.0
 
 - [Yedek karşılaştırma](web/backup-demo.html) eklendi. Türkçe ve İngilizce görünüm, değişen alanları ve korunacak görevleri gösterir. Not metinleri karşılaştırma ekranına yazılmaz.

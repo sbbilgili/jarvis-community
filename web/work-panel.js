@@ -12,7 +12,7 @@ globalThis.JarvisWorkPanel=function(options){
     due:t('Teslim tarihi','Due date'),status:t('Durum','Status'),
     add:t('Yeni görev','New task'),edit:t('Düzenle','Edit'),cancel:t('İptal','Cancel'),
     stale:t('Liste değişti. Pencereyi kapatıp güncel görevi incele.','The list changed. Close this window and check the latest task.'),
-    linked:t('Önce Görev notları bölümünden bu görevin notunu ve ilgili bağlantıları kaldır.','Remove this task’s note and related links in Task notes first.'),
+    linked:t('Önce bu görevin alt görevlerini, notunu ve ilgili bağlantıları kaldır.','Remove this task’s checklist, note and related links first.'),
     duplicate:t('Bu adla bir görev var. Başka bir ad seç.','This task title already exists. Choose another title.'),
     same:t('Henüz bir değişiklik yapmadın.','No changes yet.'),
     details:t('Proje adını ve teslim tarihini kontrol et.','Check the project name and due date.'),
@@ -101,7 +101,7 @@ globalThis.JarvisWorkPanel=function(options){
   popup.setAttribute('aria-labelledby','dialogTitle');
   popup.onclose=()=>{if(!popup.open)popup.replaceChildren()};
   const foot=element('footer');
-  foot.append(element('span','Jarvis Community  /  v0.26.0'),element('span',demo?
+  foot.append(element('span','Jarvis Community  /  v0.27.0'),element('span',demo?
     t('Geçici örnek veriler','Temporary sample data'):t('Yerel kayıt · Şifresiz','Local storage · Unencrypted')));
   const area=element('div'),reportHost=element('div');
   area.id='workTasks';reportHost.id='projectReport';reportHost.hidden=true;
@@ -123,6 +123,7 @@ globalThis.JarvisWorkPanel=function(options){
     refresh:message=>{when='all';selected=null;refresh(message)}});
   const notes=globalThis.JarvisNotesPanel({root,t,element,button,field,labels,trigger:openNotes,
     editable,space:options.space,demo,save,refresh});
+  const lists=globalThis.JarvisChecklistPanel({root,t,element,button,labels,editable,space:options.space,demo,save,refresh});
   let clearPhrase,batches;
   if(editable){
     const shared={root,t,element,field,button,labels,lang,read,save,space:options.space,demo,
@@ -152,6 +153,8 @@ globalThis.JarvisWorkPanel=function(options){
       chip.disabled=add.disabled;
       tile.append(chip);
     }
+    const checklist=lists.control(task);
+    if(checklist)tile.append(checklist);
     tile.append(bottom);
     return tile;
   }
@@ -207,6 +210,7 @@ globalThis.JarvisWorkPanel=function(options){
     batch.disabled=repeat.disabled;batch.hidden=repeat.hidden;
     batches?.update(state);
     notes.update(state,damaged);
+    lists.update(state,damaged);
     schedule.hidden=repeat.hidden||repeat.disabled;
     if(schedule.hidden)clearPhrase?.();
     if(!state)return;
@@ -285,7 +289,7 @@ globalThis.JarvisWorkPanel=function(options){
           else{when='all';selected=null;}
           refresh((deleting?t('Görev silindi','Task deleted'):t('Görev kaydedildi','Task saved'))+' · #'+task.id);
           if(view()==='calendar')calendar.focus();
-          else (columns.querySelector('[data-id="'+task.id+'"] button')||add).focus();
+          else (columns.querySelector('[data-id="'+task.id+'"] .change')||add).focus();
         }catch(e){
           alert.textContent=e.message==='stale'?labels.stale:e.message==='large'?
             t('İş yedeği sınırı aşıldı. Kayıt yapılmadı.','Work backup limit exceeded. Nothing saved.'):labels.error;
