@@ -28,13 +28,41 @@
     <p id="intro"></p>
     <ol><li id="topic"></li><li id="detail"></li><li id="summary"></li></ol>
   </div>
-  <div id="demo"></div>
+  <div id="demo">
+    <div id="practiceModes" role="group">
+      <button type="button" id="single" aria-pressed="true"></button>
+      <button type="button" id="guided" aria-pressed="false"></button>
+    </div>
+    <div id="manual"></div>
+    <section id="practice" hidden>
+      <h2 id="practiceTitle"></h2>
+      <p id="practiceInfo"></p>
+      <div id="practiceMeter" aria-hidden="true"><span></span><span></span><span></span></div>
+      <div id="practiceStatus" role="status" aria-atomic="true"></div>
+      <div id="practiceActions">
+        <button type="button" id="simulate"></button>
+        <button type="button" id="withMic"></button>
+      </div>
+      <div id="practiceConsent" hidden>
+        <p id="practiceWarning"></p>
+        <label><input type="checkbox" id="practiceRead"><span id="practiceReadLabel"></span></label>
+        <div>
+          <button type="button" id="cancelPractice"></button>
+          <button type="button" id="startPractice"></button>
+        </div>
+      </div>
+      <button type="button" id="stopPractice" hidden></button>
+      <div id="practiceLog" hidden></div>
+    </section>
+  </div>
 </main>
-<footer><span id="privacy"></span><span>v0.39.0</span></footer>
+<footer><span id="privacy"></span><span>v0.40.0</span></footer>
 <script src="chat.js"></script>
 <script src="speech.js"></script>
 <script src="chat-voice.js"></script>
 <script src="chat-panel.js"></script>
+<script src="voice-session.js"></script>
+<script src="practice.js"></script>
 <script src="chat-demo.js"></script>
 </body>
 </html>

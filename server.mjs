@@ -46,6 +46,7 @@ const routes = new Map([
   ['/builder.css',['builder.css','text/css']],
   ['/memory.html',['memory.html','text/html']], ['/chat-memory.js',['chat-memory.js','text/javascript']],
   ['/memory-panel.js',['memory-panel.js','text/javascript']],
+  ['/voice-session.js',['voice-session.js','text/javascript']], ['/practice.js',['practice.js','text/javascript']],
   ['/talk.html',['talk.html','text/html']], ['/chat-voice.js',['chat-voice.js','text/javascript']],
   ['/chat.html',['chat.html','text/html']], ['/chat.css',['chat.css','text/css']],
   ['/chat.js',['chat.js','text/javascript']], ['/chat-panel.js',['chat-panel.js','text/javascript']],

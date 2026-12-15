@@ -3,10 +3,10 @@
   const get=id=>document.getElementById(id);
   const voice=globalThis.JarvisChatVoice;
   const memory=globalThis.JarvisMemoryPanel;
-  let view;
+  let view,practice;
   function show(language){
     if(view&&language===document.documentElement.lang)return;
-    view?.dispose();
+    practice?.dispose();view?.dispose();
     document.documentElement.lang=language;
     for(const id of ['tr','en'])get(id).setAttribute('aria-pressed',String(language===id));
     const copy={
@@ -42,15 +42,16 @@
     });
     for(const [id,words] of Object.entries(copy))get(id).textContent=words[language==='tr'?0:1];
     document.title=get('title').textContent+' · Jarvis Community';
-    view=globalThis.JarvisChatPanel.mount(get('demo'),{language,voice,memory});
+    view=globalThis.JarvisChatPanel.mount(get('manual')||get('demo'),{language,voice,memory});
+    if(voice&&get('practice'))practice=globalThis.JarvisPractice.mount(language,view);
     if(!voice&&!memory)view.input.value=view.input.placeholder;
   }
   for(const id of ['tr','en'])get(id).onclick=()=>show(id);
   show('tr');
   if(memory)document.addEventListener('keydown',e=>{if(e.key==='Escape')view.back()});
   if(voice){
-    document.addEventListener('visibilitychange',()=>{if(document.hidden)view.stopAudio()});
-    document.addEventListener('keydown',event=>{if(event.key==='Escape')view.stopAudio()});
+    document.addEventListener('visibilitychange',()=>{if(document.hidden){practice?.stop();view.stopAudio()}});
+    document.addEventListener('keydown',event=>{if(event.key==='Escape'){practice?.stop();view.stopAudio()}});
   }
-  window.addEventListener('pagehide',()=>view.clear());
+  window.addEventListener('pagehide',()=>{practice?.clear();view.clear()});
 })();

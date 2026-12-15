@@ -6,7 +6,7 @@ Türkçe ve İngilizce görev komutlarını tarayıcıda veya Node.js içinde i�
 
 **Jarvis Community** includes a reusable Turkish and English command parser, a two-step task editor and a local web panel. No package installation or API key is required for text commands. Voice and AI are optional.
 
-[Yol haritası / Roadmap](ROADMAP.md) · [İlk deneme / First run](PILOT.md) · [Eklentiler / Extensions](EXTENSIONS.md) · [Komutları dene / Try the parser](#geliştirici-örneği) · [Katkı rehberi / Contributing](CONTRIBUTING.md) · [Ses testi / Voice test](VOICE-CHECK.md)
+[Yol haritası / Roadmap](ROADMAP.md) · [Ses ve cihazlar / Device design](DEVICES.md) · [İlk deneme / First run](PILOT.md) · [Eklentiler / Extensions](EXTENSIONS.md) · [Komutları dene / Try the parser](#geliştirici-örneği) · [Katkı rehberi / Contributing](CONTRIBUTING.md) · [Ses testi / Voice test](VOICE-CHECK.md)
 
 **[ZIP indir / Download ZIP](https://github.com/sbbilgili/jarvis-community/archive/refs/heads/main.zip)** · Tamamını ayıkla ve aşağıdaki dosyalardan birini tarayıcıda aç. Extract all files before opening a page in your browser.
 
@@ -32,6 +32,7 @@ Türkçe ve İngilizce görev komutlarını tarayıcıda veya Node.js içinde i�
 | İş paneli / Work board | [web/work-demo.html](web/work-demo.html) | Proje, durum ve teslim tarihini örneklerle dene. / Try sample projects, status and deadlines. |
 | Yazılı deneme / Practice | `web/pilot.html` | Örnek listeyle dört adım. Mikrofon kullanmaz. / Four steps with sample tasks, no microphone. |
 | Sohbet / Chat | [web/chat.html](web/chat.html) | Bir sunum planını adım adım incele. / Explore a presentation outline offline. |
+| Üç turlu prova / Three turns | [web/talk.html](web/talk.html) | **3 turlu prova → Mikrofonsuz dene** ile başla. / Choose **3-turn practice → Simulate without mic**. |
 | Sesli sohbet / Voice chat | [web/talk.html](web/talk.html) | Söylediğin metni kontrol et, ardından yanıtı dinle. / Review dictation and play a reply. The browser may send audio to a speech provider. |
 | Hafıza / Memory | [web/memory.html](web/memory.html) | Bir örneği şifrele ve F5 ile dene. / Encrypt a sample and reload to restore it. |
 | Komut oluştur / Build a command | [web/builder.html](web/builder.html) | İki dilde komut oluştur, dene ve JSON indir. / Build, preview and download a bilingual JSON pack. |
@@ -426,7 +427,7 @@ Yedek Community görevlerini, varsa görev notlarını ve hatırlatıcıları i�
 
 ## Üç adımda mikrofon testi
 
-**v0.39.0** sürümünde komut kutusunun üstündeki **Mikrofon testi** düğmesini aç. Mikrofon izni isteğe bağlıdır. Tarayıcı sesi kendi hizmetine gönderebilir. Her adım için düğmeye basıp ekranda vurgulanan cümleyi söyle. Test görevlerini değiştirmez. Başarı durumunda **3/3** görünür. Sorun yaşarsan [hata kodlarına bak](VOICE-CHECK.md).
+**v0.40.0** sürümünde komut kutusunun üstündeki **Mikrofon testi** düğmesini aç. Mikrofon izni isteğe bağlıdır. Tarayıcı sesi kendi hizmetine gönderebilir. Her adım için düğmeye basıp ekranda vurgulanan cümleyi söyle. Test görevlerini değiştirmez. Başarı durumunda **3/3** görünür. Sorun yaşarsan [hata kodlarına bak](VOICE-CHECK.md).
 
 Ayrı deneme için ayıkladığın klasörde [web/voice.html](web/voice.html) dosyasını aç. **Sonuç raporunu incele** bölümünde her adımın kaçıncı denemede geçtiğini ve son hata kodunu görebilirsin. **Raporu indir (.txt)** ile yalnızca bu özeti kaydedersin. Söylediklerin, görevlerin ve cihaz bilgilerin özete eklenmez. Dosyadan izin alamazsan yerel paneli kullan.
 
@@ -455,7 +456,17 @@ Ayrı deneme için ayıkladığın klasörde [web/voice.html](web/voice.html) do
 3. Aynı şekilde “Özetle” de ve **Bölümü göster** seç. **Yanıtı dinle** son yanıtı cihazdaki uygun sesle okur. **Yanıtları sesli oku** seçeneği yeni yanıtların otomatik okunmasını sağlar.
 4. **Sohbeti temizle** yeni bir konu başlatır. Ses tanıma veya [cihazda uygun bir ses](https://developer.mozilla.org/en-US/docs/Web/API/SpeechSynthesisVoice/localService) yoksa metinle devam edebilirsin. [Cihaz kontrolü](VOICE-CHECK.md)
 
-Her konuşma için yeniden bas. Sesli metin yazdıklarının sonuna eklenir. Dinlerken yazmak dinlemeyi bitirir. Tekrar **Konuş** seçmek önce okumayı durdurur. Sekmeden ayrılmak ses girişini ve okunmakta olan yanıtı durdurur. Yanıt sonrası mikrofon kendi kendine açılmaz.
+**Tek komut** varsayılandır. Bu modda her konuşma için yeniden bas. Sesli metin yazdıklarının sonuna eklenir. Dinlerken yazmak dinlemeyi bitirir. Tekrar **Konuş** seçmek önce okumayı durdurur. Sekmeden ayrılmak ses girişini ve okunmakta olan yanıtı durdurur. Yanıt sonrası mikrofon kendi kendine açılmaz.
+
+### Üç turlu prova
+
+[Sesli sohbet](web/talk.html) içinde **3 turlu prova → Mikrofonsuz dene** ile adımları çevrimdışı izle. Bu yol konuşma tanımayı veya hoparlörü başlatmaz.
+
+Mikrofonu denemek istersen **Mikrofonla dene** seç. Tarayıcı sesi bir tanıma hizmetine gönderebilir. İstersen yerel okuma kutusunu işaretle. **Onayla ve başlat** ile en fazla üç tur ve toplam 60 saniye için izin ver. Yalnızca **Dinliyorum** yazısı çıktığında sırasıyla “Güneş enerjisi”, “Örnek ver” ve “Özetle” de. Tanıma oturumu kapanınca yerel örnek yanıt görünür. Seçtiysen okuma da tamamlandıktan sonra sıradaki dinleme başlar. Tek dinleme için bekleme sınırı 18 saniyedir.
+
+**Durdur**, Esc, mod veya dil değişimi, sekmenin gizlenmesi, beklenmeyen ifade ve tanıma hatası provayı bitirir. Uygulama otomatik tekrar denemez. Tarayıcı ikinci mikrofon açılışını reddedebilir. Bu durumda tek komut veya mikrofonsuz prova ile devam et. Eşzamanlı konuşma ve uyandırma sözcüğü yoktur.
+
+Bu yol yalnızca üç örnek niyeti yerel olarak işler. Görev çalıştırmaz, mesaj göndermez ve ücretli sohbete bağlanmaz. Tek komut taslağı mod değiştirirken korunur. Dil değişimi ve F5 örneği temizler. [Gerçek cihaz testi](VOICE-CHECK.md)
 
 ## İsteğe bağlı cihaz hafızası
 
@@ -523,6 +534,8 @@ Jarvis Community is a local, bilingual task assistant with a reusable, dependenc
 **Practice chat offline.** Open [web/chat.html](web/chat.html), select **EN** and choose **Create outline → 2. Example → Summarize**. This uses templates. It requires no key and makes no network requests. Switching language or refreshing clears the exercise.
 
 **Practice voice chat.** Open [web/talk.html](web/talk.html) and switch to **EN**. If file permissions prevent recognition, use [the local exercise](http://127.0.0.1:48321/talk.html) with the server running. Choose **Speak → Start listening**, say “Solar energy”, review the draft and select **Create outline**. Press **Speak** again for “Give an example” and “Summarize”, choosing **Show section** after each. Use **Play reply** or enable **Read replies aloud**. Only matching local voices are used. You can type if audio is unavailable. This page uses templates without an API key. Your browser may send audio to its speech service. Avoid private information.
+
+**Three-turn practice.** In [Voice chat](web/talk.html), choose **3-turn practice → Simulate without mic**. This offline path needs no audio device. For real recognition, choose **Try with mic**, review the disclosure and select **Agree and start**. The browser may send audio to its speech service. Say “Solar energy”, “Give an example” and “Summarize” in order, only when listening. The exercise uses local templates, accepts three specific intents and ends after three turns or 60 seconds. Each recognition attempt times out after 18 seconds. Optional readout uses a matching local voice. Stop, Esc, hiding the tab or an error ends the run. Recognition can require a fresh gesture in some browsers. Single-turn dictation stays the default. No tasks or paid chat are connected to this exercise.
 
 **Optional device memory.** Open [the practice page](web/memory.html) or [the local exercise](http://127.0.0.1:48321/memory.html) and choose **EN**. Enter “Solar energy”, choose **Create outline → 2. Example → Memory** and review the selected text. Enter a new, unique passphrase twice and choose **Encrypt and save**. Refresh, choose **EN** again and use **Memory → Open save**. Continue with **Summarize**. Clear chat leaves the encrypted copy in place. Delete it in **Memory → Delete save…** and confirm. See [storage and privacy limits](MEMORY.md#english).
 

@@ -7,6 +7,7 @@ import {pathToFileURL} from 'node:url';
 import {buildChat} from './build-pilot.mjs';
 import {audit} from './keyboard.mjs';
 import {checkTalk,simulateConversation} from './talk.mjs';
+import {checkVoicePractice} from './voice-practice.mjs';
 import {checkMemory,panelMemory} from './memory.mjs';
 import {makeServer} from '../server.mjs';
 
@@ -169,5 +170,6 @@ export async function checkChat(browser,work){
   await practice(browser,work);
   await simulated(browser);
   await checkTalk(browser,work);
+  await checkVoicePractice(browser,work);
   await checkMemory(browser,work);
 }

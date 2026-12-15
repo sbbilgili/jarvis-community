@@ -22,6 +22,45 @@
     return chunks;
   }
 
+  // Both forms of practice and manual readout share the local-voice policy.
+  function reader(language,text,{done,fail}){
+    const engine=window.speechSynthesis,parts=split(text);
+    let started=false,closed=false,voice,line;
+    function finish(code){
+      if(closed)return;
+      closed=true;
+      if(code)fail(code);else done();
+    }
+    function next(){
+      if(closed)return;
+      if(document.hidden)return finish('stopped');
+      if(!parts.length)return finish();
+      try{
+        const part=new SpeechSynthesisUtterance(parts.shift());
+        line=part;part.voice=voice;part.lang=voice.lang;
+        part.onend=()=>{if(line===part)next()};
+        part.onerror=()=>{if(line===part)finish('playback')};
+        engine.speak(part);
+      }catch{finish('playback')}
+    }
+    function start(){
+      if(closed||started)return;
+      started=true;
+      try{
+        voice=engine?.getVoices().find(v=>v.localService===true&&
+          v.lang.toLowerCase().split(/[-_]/)[0]===language);
+      }catch{return finish('playback')}
+      if(!voice)return finish('no-voice');
+      next();
+    }
+    function stop(){
+      if(closed)return;
+      closed=true;
+      if(line)try{engine.cancel()}catch{ /* Output already closed. */ }
+    }
+    return {start,stop};
+  }
+
   function attach(root,{language,input,autoRead=false,onCapture}){
     const speech=globalThis.JarvisSpeech;
     const synthesizer=window.speechSynthesis;
@@ -68,8 +107,8 @@
     }
     function stopPlayback(){
       if(!playing)return;
-      playing=null;
-      try{ synthesizer.cancel() }catch{ /* Ignore an already closed output. */ }
+      const run=playing;
+      playing=null;run.stop();
     }
     function stop(){
       const previous=active;
@@ -130,33 +169,14 @@
     function read(){
       if(locked()||capturing()||!answer||!canRead)return;
       const problem=t('Okuma durdu. Yanıt ekranda duruyor.','Playback stopped. The reply is still on screen.');
-      let voice;
-      try{
-        voice=synthesizer.getVoices().find(v=>v.localService===true&&
-          v.lang.toLowerCase().split(/[-_]/)[0]===language);
-      }catch{status.textContent=problem;return}
-      if(!voice){status.textContent=noVoice;return}
-      const parts=split(answer);
-      const run={};
-      playing=run;update();
-      status.textContent=t('Yanıt okunuyor…','Reading the reply…');
       function finish(message){
         if(playing!==run)return;
         playing=null;status.textContent=message;update();
       }
-      function next(){
-        if(playing!==run)return;
-        if(!parts.length||locked()){finish('');return}
-        try{
-          const line=new SpeechSynthesisUtterance(parts.shift());
-          line.voice=voice;line.lang=voice.lang;
-          run.line=line;
-          line.onend=()=>{if(run.line===line)next()};
-          line.onerror=()=>{if(run.line===line)finish(problem)};
-          synthesizer.speak(line);
-        }catch{finish(problem)}
-      }
-      next();
+      const run=reader(language,answer,{done:()=>finish(''),fail:code=>finish(code==='no-voice'?noVoice:problem)});
+      playing=run;update();
+      status.textContent=t('Yanıt okunuyor…','Reading the reply…');
+      run.start();
     }
     play.onclick=()=>playing?stop():read();
     auto.onchange=()=>{
@@ -180,5 +200,5 @@
       dispose(){disposed=true;clear();input.oninput=null}
     });
   }
-  globalThis.JarvisChatVoice=Object.freeze({attach});
+  globalThis.JarvisChatVoice=Object.freeze({attach,reader});
 })();

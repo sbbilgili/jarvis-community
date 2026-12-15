@@ -23,7 +23,7 @@ export const buildRepeat=async()=>(await buildWork()).replace('<body>','<body da
 export const buildCalendar=async()=>(await buildWork()).replace('<body>','<body data-start="calendar">');
 export const buildReport=async()=>(await buildWork()).replace('<body>','<body data-start="report">');
 export const buildPilot=()=>bundle('pilot',['commands.js','extensions.js','pilot.js','pilot-ui.js']);
-export const buildTalk=()=>bundle('talk',['chat.js','speech.js','chat-voice.js','chat-panel.js','chat-demo.js'],['chat']);
+export const buildTalk=()=>bundle('talk',['chat.js','speech.js','chat-voice.js','chat-panel.js','voice-session.js','practice.js','chat-demo.js'],['chat']);
 export const buildMemory=()=>bundle('memory',['chat.js','chat-memory.js','memory-panel.js','chat-panel.js','chat-demo.js'],['chat']);
 export const buildBuilder=()=>bundle('builder',['commands.js','extensions.js','builder.js']);
 export const buildChat=()=>bundle('chat',['chat.js','chat-panel.js','chat-demo.js']);

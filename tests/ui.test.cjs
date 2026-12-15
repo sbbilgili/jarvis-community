@@ -1308,3 +1308,41 @@ test('A delivered reminder moved by another tab alerts again only at its new tim
   a.match(ui.el.reminders.children[0].className,/due/);
   ui.click('clock');tick();a.notEqual(ui.el.headline.textContent,'Hatırlatma zamanı');
 });
+
+// Two simulated clients use the existing local store. No network or pairing is assumed.
+test('A disconnected Work client must review again after a second client saves a task',()=>{
+  const db=new Map(),desktop=screen(db,false,profileTab()),peer=screen(db,false,profileTab());
+  peer.type('Görev ekle Saha');a.equal(db.has(workKey),false);
+  desktop.type('Görev ekle Çizim');desktop.click('confirm');
+  const current=db.get(workKey);
+  // The peer missed the storage event. It cannot confirm its obsolete draft.
+  peer.click('confirm');a.equal(db.get(workKey),current);
+  peer.events.storage({key:workKey});a.ok(peer.el.draft.hidden);
+  peer.type('Görev ekle Saha');a.equal(db.get(workKey),current);
+  peer.click('confirm');
+  for(let i=0;i<2;i++)desktop.events.storage({key:workKey});
+  a.deepEqual(JSON.parse(db.get(workKey)).tasks.map(t=>t.title),['Çizim','Saha']);
+  a.equal(desktop.el.tasks.children.length,2);
+  a.equal(db.has(storageKey),false);
+});
+test('Replayed storage events use the latest reminder time and stay inside the Work profile',()=>{
+  const state={revision:1,nextId:2,reminders:[{id:1,title:'Review',at:2000}],tasks:[]};
+  const db=new Map([[workKey,JSON.stringify(state)]]);
+  let now=1000;
+  const clock=class extends Date{static now(){return now}};
+  const work=screen(db,false,profileTab('work:viewer'),null,clock);
+  const personal=screen(db,false,profileTab('personal:editor'),null,clock);
+  const packet={key:workKey,newValue:db.get(workKey)};
+  state.revision++;state.reminders[0].at=4000;
+  db.set(workKey,JSON.stringify(state));
+  for(const ui of [work,personal]){
+    ui.events.storage(packet);ui.events.storage(packet);
+    now=2000;ui.timers[0]();a.notEqual(ui.el.headline.textContent,'Hatırlatma zamanı');
+    now=4000;ui.timers[0]();
+    a.equal(ui.el.headline.textContent==='Hatırlatma zamanı',ui===work);
+    ui.click('clock');ui.events.storage(packet);ui.timers[0]();
+    a.notEqual(ui.el.headline.textContent,'Hatırlatma zamanı');
+    now=1000;
+  }
+  a.equal(db.has(storageKey),false);
+});

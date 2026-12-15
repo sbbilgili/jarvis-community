@@ -225,7 +225,7 @@ test('The voice conversation exercise has isolated assets and a distinct microph
   a.match(page.headers.get('content-security-policy'),/connect-src 'none'/);
   a.match(page.headers.get('permissions-policy'),/microphone=\(self\)/);
   const markup=await page.text();
-  for(const name of ['chat.css','chat.js','chat-panel.js','chat-voice.js','chat-demo.js','speech.js']){
+  for(const name of ['chat.css','chat.js','chat-panel.js','chat-voice.js','chat-demo.js','speech.js','voice-session.js','practice.js']){
     a.ok(markup.includes('"'+name+'"'));
     a.equal((await fetch(origin+'/'+name)).status,200);
   }
