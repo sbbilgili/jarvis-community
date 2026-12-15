@@ -1,5 +1,12 @@
 # Sürüm notları / Changelog
 
+## 0.36.0
+
+- [Saat karşılaştırmasında](web/work-demo.html#times) birden fazla gün için ilk önerileri tek seferde dene. Önceden seçilen saatler korunur. Tarih sırasındaki özetten günün ayrıntısına git veya tüm seçimleri sıfırla.
+- Onay öncesinde kalan çakışmalar ve aynı dakikaya yeni bir hatırlatıcı ekleneceği gösterilir. Süresi geçen bir seçim tüm toplu denemeyi durdurur. Kayıt ve yedek biçimi değişmedi.
+- [Review changed times](web/work-demo.html#en-times) in date order. Try the first available options together while keeping prior picks. Jump to a date, reset one choice or restore them all.
+- The approval area warns about unresolved conflicts. One expired selection rejects the combined change. Added regression checks for partial availability, clock changes, undo, workspace backups, keyboard use and offline review. No new dependencies or storage fields.
+
 ## 0.35.0
 
 - [Plan önizlemesinde](web/work-demo.html#capacity) aynı dakikaya denk gelen yeni hatırlatıcılar için üçe kadar alternatif saat gösterilir. Yalnız seçilen tarihler değişir. Her seçim ortak saate döndürülebilir.

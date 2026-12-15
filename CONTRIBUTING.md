@@ -45,6 +45,7 @@ Run [the offline example](examples/chat.cjs) with `node examples/chat.cjs`. Crea
 - [ ] Run `node --test tests/notes.test.cjs`. Use [Task notes](web/work-demo.html#en-notes) to change priority, cancel once and confirm. Link two tasks and check that reversing the link would create a cycle. In a disposable Work area, verify reload, both protected endpoints, read-only access and v5 recovery with new IDs. Keep notes out of reports, history and public bug reports.
 - [ ] Run `node --test tests/batches.test.cjs`. Try [Manage plans](web/work-demo.html#en-batch). Confirm two dates, keep the completed one and check that reminders require opt-in. Test cancellation, a delayed lock, changed data, old backups and the history-off window in an isolated browser profile.
 - [ ] Run `node --test tests/schedule.test.cjs`. Try [Plan in words](web/work-demo.html#en-schedule) with a valid request in each language. Test an impossible date and two times in one request. Confirm that Escape preserves the sentence, that the edited draft wins, and that the original input stays out of storage.
+- [ ] Run `node --test tests/time-review.test.cjs`. In the [multi-date example](web/work-demo.html#en-times), try the first suggestions. Check three changed dates, one remaining warning, keyboard navigation, manual choices and both resets. See `checks/reminder-times.mjs` for offline and real board checks.
 - [ ] Run `node --test tests/reminder-times.test.cjs`. Use the [time suggestion example](web/work-demo.html#en-capacity) to compare a single-date choice with the original plan. Test restore, edit, threshold changes, cancel, a competing write and undo with reminders in a disposable workspace. See `checks/reminder-times.mjs`.
 - [ ] Run `node --test tests/plan-load.test.cjs`. In the [plan preview](web/work-demo.html#en-capacity), check that moving from 3 to 4 clears the threshold warning but keeps one reminder conflict. Use the keyboard jump, edit the time and cancel. Check that a competing write requires fresh review. Browser coverage lives in `checks/plan-load.mjs`.
 - [ ] Run `node --test tests/working-days.test.cjs`. In the [working days example](web/work-demo.html#en-workdays), compare five open dates against all seven. Verify the Wednesday and Sunday reasons, an empty plan, cancellation and a calendar change from a different tab. See `checks/working-days.mjs`.
@@ -61,6 +62,20 @@ Run [the offline example](examples/chat.cjs) with `node examples/chat.cjs`. Crea
 - [ ] Memory remains opt-in. A saved conversation reopens without playback or submission. Open chat and encrypted save can be cleared independently.
 - [ ] Download an example from the builder, preview it with the workload pack and test both languages. Disable one pack and check the other still works. A conflicting update leaves the active set intact.
 - [ ] No personal data, secrets or machine-specific files in the release archive.
+
+### Reviewing a draft from Node.js
+
+Use the same immutable draft in a UI or extension. Only the caller with edit permission should request explicit approval and apply the latest reviewed draft inside the workspace lock. Leave rejected changes unsaved and request a fresh review after a stale clock or list.
+
+```js
+const {plan} = require('./web/recurrence.js')
+const draft = plan(state, rule, {now, space})
+const review = draft.suggestedCount ? draft.withSuggestions(now) : draft
+// Only dates and clock labels, sorted by day. No existing reminder titles.
+for (const {due, from, to} of review.timeChanges) console.log(due, from, to)
+```
+
+Here `state` is the current Work snapshot, `rule` is a recurrence input and `space` is the workspace descriptor or null. Pass the current timestamp in milliseconds at each step. Use `withTime(due, label)` for one listed choice or `restoreTimes()` for all changes. An empty combined action throws `choice`. The methods return a fresh review and perform no I/O. Never treat a proposed change as approval.
 
 ## Otomatik kontroller / Automated checks
 

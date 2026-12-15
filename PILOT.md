@@ -33,6 +33,10 @@ Hazır cümleyi değiştirebilirsin. Yanlış komutta **Örneği getir** seçene
 
 **Saat önerilerini dene.** Eşik 4 iken çakışan tarihte **10:15** seç. Çakışma sıfıra düşmeli. Diğer günlerdeki saatler korunmalı. **İlk saate dön** ile çakışmayı geri getir ve bu kez **09:45** seç. **Onayla ve ekle** öncesinde hiçbir seçim kaydedilmez.
 
+### Üç değişikliği birlikte incele
+
+[Saat örneğinde](web/work-demo.html#times) **Taslak oluştur → Önizle → İlk önerileri dene · 3** seç. Dört çakışmadan biri kalır. Özette ikinci tarihi seçip **İlk saate dön** ile geri al. Şimdi iki çakışma ve iki değişiklik görünmeli. **Tüm saatleri sıfırla** ile dört çakışmaya dön. **İptal** edince altı görev kalır. Tekrar dene ve **Onayla ve ekle** seç. 13 görev görmelisin. F5 ile altı göreve dönersin. Onaydan önce hangi gün aynı dakikaya ikinci bir hatırlatıcı ekleneceği anlaşılır mıydı?
+
 ### Geri bildirim
 
 - Bir adımda sorun çıkarsa sayfayı yenilemeden **Geri bildirim hazırla** düğmesine bas. Konu seç, metni incele ve istersen **TXT indir** seç. Dosyaya sürüm, dil, tamamlanan adım sayısı, aşama, işlem durumu ve konu yazılır.
@@ -68,6 +72,10 @@ Open the [working days example](web/work-demo.html#en-workdays). Choose **Create
 Open the [workload preview](web/work-demo.html#en-capacity). Choose **Create draft → Preview**. Tomorrow shows **3 → 4** and the following day shows **2 → 3**. Raise the threshold to 4. **Go to first warning** should now focus the same-minute reminder on the second date. Cancel to keep nine tasks or approve to see 16. Reload to reset to nine. The example delivers no reminders.
 
 **Try time suggestions.** With the threshold at 4 pick **10:15** on the conflicting date. The conflict count should fall to zero. All other times stay unchanged. Choose **Restore original time**, then **09:45**. The choices are pending until you select **Confirm and add**.
+
+### Review three changes together
+
+In the [time review example](web/work-demo.html#en-times), select **Create draft → Preview → Try first suggestions · 3**. Of four conflicts, one remains. Choose the second comparison and **Restore original time**. Two conflicts and two changes remain. **Reset all times** brings back four conflicts. Cancel to keep six tasks. Repeat and confirm to see 13. Reload to return to six. Before approval, was it clear which date would receive a second reminder in the same minute?
 
 If you get stuck, choose **Prepare feedback** before refreshing. Select a topic, review the report, then optionally download it. It contains only version, language, completion count, stage, status and topic. Nothing is sent automatically.
 

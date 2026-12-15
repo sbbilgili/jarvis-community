@@ -12,6 +12,7 @@ Türkçe ve İngilizce görev komutlarını tarayıcıda veya Node.js içinde i�
 
 | Başlangıç / Start | Dosya / File | Ne yapar? / Purpose |
 | --- | --- | --- |
+| Saatleri karşılaştır / Review times | [web/work-demo.html#times](web/work-demo.html#times) | Dört çakışmanın üçünü taslakta çöz. / Try three changes and inspect the remaining conflict. |
 | Alt görev geçmişi / Subtask history | [web/work-demo.html#step-history](web/work-demo.html#step-history) | Kaldırılan listeyi geri getir. / Restore a removed checklist. |
 | Alt görevler / Subtasks | [web/work-demo.html#steps](web/work-demo.html#steps) | Bir adımı işaretle ve sıralamayı değiştir. / Check and reorder steps. |
 | Yedek karşılaştırma / Compare backups | [web/backup-demo.html](web/backup-demo.html) | Çakışan zinciri koru, iki bağımsız görevi dene. / Recover two independent tasks. |
@@ -241,6 +242,14 @@ Notlar bu tarayıcıda ve İş yedeklerinde şifresizdir. Görev geçmişine, ra
 - Birden fazla tarihe farklı saatler seçebilirsin. **İlk saate dön** yalnız o satırı geri alır. Günlük eşiği değiştirmek seçimleri korur. **Düzenle** tarih bazlı seçimleri sıfırlar ve tüm planın ortak saatine döner.
 - **İptal** hiçbir şey yazmaz. **Onayla ve ekle** son önizlemeyi kaydeder. Başka bir sekme kayıtları değiştirirse veya bir hatırlatıcı saati geçerse yeniden önizle ve saatlerini tekrar kontrol et. Geri alma, seçilip kaydedilen saatlerle çalışır.
 
+#### Birden fazla saati onaydan önce karşılaştır
+
+[Saat örneğini](web/work-demo.html#times) açıp **Taslak oluştur → Önizle** seç. Dört gün için çakışma görünür. **İlk önerileri dene · 3** ile üç günü değiştir. **Değişen saatler** listesi tarih sırasıyla 10:00 → 10:15, 10:00 → 09:45 ve 10:00 → 10:30 gösterir. Dördüncü günün yakınındaki tüm seçenekler dolu. **İlk uyarıya git** ile kontrol et. Bu haliyle onaylarsan o gün saat 10:00 için ikinci bir hatırlatıcı eklenir.
+
+- Toplu deneme düğmesi ilk önizlemede en az iki gün için öneri varsa görünür. Sayı, hâlâ önerisi olan çakışmaları gösterir. Önceden seçtiğin saatler korunur.
+- Özetteki bir satır seni ilgili güne götürür. **İlk saate dön** o tarihi, **Tüm saatleri sıfırla** elle seçtiklerin dâhil tüm değişiklikleri ortak saate döndürür. Geri aldığın tarih bir sonraki toplu denemeye tekrar katılır.
+- **Saat değişikliklerini incele** ile listenin sonundan özete dön. Tek bir önerinin bile süresi geçerse toplu seçim uygulanmaz. Tekrar önizle. **Onayla ve ekle** seçilene kadar her şey taslaktır.
+
 ### İş yükü ve teslim planlama
 
 **İş paneli → İş yükü** ekranı bugünden itibaren yedi günlük açık teslimleri gösterir. Oklarla önceki veya sonraki yedi güne geç. Bir çubuğu seçerek o günün görevlerini incele. Proje filtresi ve günlük eşik sayfa yenilenince sıfırlanır. Eşik başlangıçta 3’tür ve 1–20 arasında değiştirilebilir. Tam eşikteki gün normaldir. Her açık ana görev bir kez sayılır. Çalışma süresi, kişi kapasitesi ve alt görev sayıları hesaba katılmaz.
@@ -385,7 +394,7 @@ Yedek Community görevlerini, varsa görev notlarını ve hatırlatıcıları i�
 
 ## Üç adımda mikrofon testi
 
-**v0.35.0** sürümünde komut kutusunun üstündeki **Mikrofon testi** düğmesini aç. Mikrofon izni isteğe bağlıdır. Tarayıcı sesi kendi hizmetine gönderebilir. Her adım için düğmeye basıp ekranda vurgulanan cümleyi söyle. Test görevlerini değiştirmez. Başarı durumunda **3/3** görünür. Sorun yaşarsan [hata kodlarına bak](VOICE-CHECK.md).
+**v0.36.0** sürümünde komut kutusunun üstündeki **Mikrofon testi** düğmesini aç. Mikrofon izni isteğe bağlıdır. Tarayıcı sesi kendi hizmetine gönderebilir. Her adım için düğmeye basıp ekranda vurgulanan cümleyi söyle. Test görevlerini değiştirmez. Başarı durumunda **3/3** görünür. Sorun yaşarsan [hata kodlarına bak](VOICE-CHECK.md).
 
 Ayrı deneme için ayıkladığın klasörde [web/voice.html](web/voice.html) dosyasını aç. **Sonuç raporunu incele** bölümünde her adımın kaçıncı denemede geçtiğini ve son hata kodunu görebilirsin. **Raporu indir (.txt)** ile yalnızca bu özeti kaydedersin. Söylediklerin, görevlerin ve cihaz bilgilerin özete eklenmez. Dosyadan izin alamazsan yerel paneli kullan.
 
@@ -609,6 +618,14 @@ In the [example](web/work-demo.html#en-capacity) choose **Create draft → Previ
 - Search up to two hours either side of the original time, in 15-minute steps on that local date. The nearest three options appear, later first on ties. Occupied minutes, elapsed times and missing local times during clock changes are skipped. You can keep the original even if there are no alternatives.
 - Pick separate times for multiple dates. **Restore original time** resets one row. Changing the threshold keeps choices. **Edit** clears all per-date choices and returns to the shared time.
 - **Cancel** writes nothing. **Confirm and add** saves the reviewed times. If another tab changes the data or an alarm expires, preview again and review the choices. Batch undo tracks the times that were actually saved.
+
+#### Compare multiple time changes before approving
+
+Open the [time review example](web/work-demo.html#en-times). Select **Create draft → Preview**. Four days have conflicts. Choose **Try first suggestions · 3**. **Changed times** lists 10:00 → 10:15, 10:00 → 09:45 and 10:00 → 10:30 in date order. Every nearby slot on the fourth day is taken. Use **Go to first warning** to inspect it. Confirming as shown adds another reminder at 10:00 on that day.
+
+- The combined action appears if at least two dates initially offer alternatives. Its count shows remaining conflicts with suggestions. Previous choices stay in place.
+- Select a comparison row to focus the date. **Restore original time** resets one date. **Reset all times** resets every choice, including manual picks. A restored date is eligible again on the next combined action.
+- **Review time changes** takes you back to the comparison from the bottom of the list. If a single requested time has expired, preview again. No part of that selection is applied. Only **Confirm and add** saves records.
 
 ### Workload and due date review
 
