@@ -15,11 +15,13 @@
     [['kapanış','kapanışı aç','üçüncü bölüm'],['closing','close','third section']],
     [['özet','özetle','kısaca özetle','bunu özetle'],['summary','summarize','summarise','summarize it']]
   ];
-  function sectionFor(text,i){
-    const normalize=value=>value.toLocaleLowerCase(i?'en':'tr').normalize('NFC')
+  function normalize(value,i){
+    return value.toLocaleLowerCase(i?'en':'tr').normalize('NFC')
       .replace(/[.?!,]/g,' ').replace(/\s+/g,' ').trim();
-    const key=normalize(text);
-    return steps.findIndex((names,n)=>normalize(names[i])===key||prompts[n][i].includes(key));
+  }
+  function sectionFor(text,i){
+    const key=normalize(text,i);
+    return steps.findIndex((names,n)=>normalize(names[i],i)===key||prompts[n][i].includes(key));
   }
   function plan({language,question,history}){
     const i=language==='en'?1:0;
@@ -243,5 +245,16 @@
       audio?.dispose();panel.remove();
     }};
   }
-  globalThis.JarvisChatPanel=Object.freeze({mount});
+  // The guided exercise accepts only these local intents. It never submits a draft.
+  function lesson(language){
+    const i=language==='en'?1:0;
+    const topic=topics[i],outline=plan({language,question:topic});
+    return [topic,i?'Give an example':'Örnek ver',steps[3][i]].map((prompt,n)=>({
+      prompt,
+      matches:text=>typeof text==='string'&&text.length<=90&&(n===0?
+        normalize(text,i)===normalize(topic,i):sectionFor(text,i)===(n===1?1:3)),
+      reply:n===0?outline:plan({language,question:prompt,history:[{answer:outline}]})
+    }));
+  }
+  globalThis.JarvisChatPanel=Object.freeze({mount,lesson});
 })();

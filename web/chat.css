@@ -119,3 +119,26 @@
   .chat-head:has(.chat-memory) button{flex:1 0 auto;padding:6px 9px}
   .mem-title{font-size:18px}
 }
+
+/* Only the standalone voice exercise has practice controls. */
+#practiceModes,#practiceActions,#practiceConsent>div,#practiceMeter{display:flex;gap:8px}
+#practiceModes{background:#091423;padding:4px;border-radius:14px;margin-bottom:20px}
+#practiceModes button,#practice button{min-height:44px;border:1px solid #506885;border-radius:11px;padding:9px 12px;flex:1;color:#e2edff;font-size:14px}
+#practiceModes button{border-color:transparent;color:var(--dim)}
+#practiceModes [aria-pressed=true]{background:#204141;color:var(--a)}
+#practice h2{font-size:22px;line-height:1.25;letter-spacing:-.4px;margin:0}
+#practice p{font-size:15px;color:var(--dim);margin:9px 0 16px}
+#practice [hidden],#demo [hidden]{display:none!important}
+#practiceMeter span{flex:1;height:4px;background:#38506a;border-radius:6px}
+#practiceMeter .filled{background:var(--a)}
+#practiceStatus{font-weight:600;color:var(--a);margin:14px 0;overflow-wrap:anywhere}
+#practiceActions,#practiceConsent>div{flex-wrap:wrap}
+#practiceActions button,#practiceConsent button{flex-basis:140px}
+#practice #simulate,#practice #startPractice{background:var(--a);color:#062622;border-color:transparent}
+#practice #stopPractice{position:sticky;top:8px;bottom:8px;width:100%;background:#452534;color:#ffdbe4;border-color:#a65971}
+#practiceConsent label{font-size:15px;display:flex;gap:10px;align-items:center;margin:14px 0}
+#practiceRead{width:20px;height:20px;accent-color:var(--a)}
+#practiceLog{display:grid;gap:10px;margin-top:15px;overflow-wrap:anywhere}
+#practiceLog div{font-size:15px;white-space:pre-wrap;background:#0c1624;border-radius:14px;padding:14px;color:#d5e5fa}
+#practiceLog strong{display:block;font-size:13px;color:var(--a);margin-bottom:5px}
+@media(prefers-reduced-motion:no-preference){#practiceMeter span{transition:background-color .2s ease}}

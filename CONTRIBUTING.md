@@ -11,6 +11,8 @@
 
 [Sohbet modülünü](web/chat.js) `node examples/chat.cjs` ile çevrimdışı dene. Her pencere için ayrı bir oturum oluştur. İstek alanlarını genişletmeden önce tek soru, geçmiş izni, temizleme ve geç yanıt testlerini çalıştır.
 
+Önce `node --test tests/voice-session.test.cjs` çalıştır. [Cihaz sınırları](DEVICES.md) ve [manuel ses denemesi](VOICE-CHECK.md) ayrı doğrulanır.
+
 Dikte testi için `node --test tests/chat-voice.test.cjs tests/ui.test.cjs` çalıştır. Sesli sohbetin metin taslağı görev komutlarına bağlanmamalı. Tarayıcıdaki izin, ses tanıma ve seslendirme sonuçlarını [cihazda](VOICE-CHECK.md) ayrıca kontrol et.
 
 Ses girişini değiştirirken ses, sessizlik, izin reddi, geç gelen izin ve iptal durumlarını kontrol et. Chrome testi yapay sinyal üretir. Gerçek cihaz sonucunu ayrıca belirt.
@@ -28,6 +30,8 @@ Use `node examples/demo.cjs` to try the parser. Add command patterns to `web/com
 Run `node --test` before testing real audio. Report issues with browser version, locale, a synthetic command and expected versus actual outcomes. Never include real credentials or private records.
 
 ### Reuse chat without the interface
+
+Test the bounded session with `node --test tests/voice-session.test.cjs`. Keep the simulation free of recording, provider requests and task writes. Verify late callbacks after stop. Log real device results separately.
 
 Run [the offline example](examples/chat.cjs) with `node examples/chat.cjs`. Create one session per window with `create(language, respond)`. The callback receives a payload and an abort signal and returns text or a promise for text. Use `send(question)` for an independent question. Only call `send(question, true)` when the user has selected context for that request. Call `clear()` on close. It discards local turns, aborts the current request and ignores late replies. The module handles no accounts or persistent storage. Test with `node --test tests/chat.test.cjs tests/server.test.cjs`.
 

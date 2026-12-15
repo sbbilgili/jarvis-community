@@ -1,5 +1,12 @@
 # Sürüm notları / Changelog
 
+## 0.40.0
+
+- [Sesli sohbet](web/talk.html) içinde isteğe bağlı **3 turlu prova** ve tamamen mikrofonsuz örnek. Varsayılan tek komut, görev onayları ve eski yedekler korunur.
+- Tanıma kapanınca ve varsa yerel seslendirme bitince bir sonraki dinleme başlar. En fazla üç tur ve 60 saniye. Esc, durdurma, izin kaybı bildirimi, gizlenme ve hata sonrası otomatik tekrar yok.
+- Added an isolated TR/EN three-turn presentation exercise, silent simulation, and tests for delayed callbacks, stale client drafts and rescheduled notifications. Browser recognition may use an external service. Real microphone, speaker and device results are tracked separately.
+- [Device design](DEVICES.md) records the Windows-first roadmap and reference review. No new dependency, firmware, device pairing, task schema or cloud provider.
+
 ## 0.39.0
 
 - **İş paneli → Hatırlatıcılar** ile mevcut bir kaydın tarih ve saatini değiştir. Aynı kimlik, görevler ve yedek biçimi korunur. Kayıtlı zamanı ve yeni zamanı karşılaştırıp onayla.

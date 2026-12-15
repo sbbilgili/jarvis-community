@@ -129,7 +129,7 @@ test('Standalone voice conversation has integrity hashes and no provider, record
   a.ok(page.includes('v'+require('../package.json').version));
   a.doesNotMatch(page,/localStorage|sessionStorage|indexedDB|fetch\(|getUserMedia|MediaRecorder|<script src|innerHTML|\/api\/|JarvisCommands|XMLHttpRequest|sendBeacon/);
   const chunks=[...page.matchAll(/<(script|style)>([\s\S]*?)<\/\1>/g)];
-  a.equal(chunks.length,6);
+  a.equal(chunks.length,8);
   for(const [, ,body] of chunks)a.ok(page.includes("'sha256-"+createHash('sha256').update(body).digest('base64')+"'"));
 });
 test('A permission denial requires another explicit decision before starting',()=>{

@@ -21,8 +21,8 @@
   }
 
   // Mark a session finished before calling abort(), which can trigger further events.
-  function session(lang, onStart, onResult, onFailure) {
-    let mic, timer, finished = false;
+  function session(lang, onStart, onResult, onFailure, {waitForEnd=false}={}) {
+    let mic, timer, pending, finished = false;
     function finish(abort) {
       if (finished) return false;
       finished = true;
@@ -58,11 +58,18 @@
             return fail('ambiguous');
           const texts = Array.from(result, item => typeof item?.transcript === 'string' ? item.transcript.trim() : '');
           if (!texts[0]) return fail('no-speech');
-          if (finish(false)) onResult(texts);
+          // Guided practice must wait for disconnect before starting a reply.
+          if (waitForEnd) {
+            if (pending) return fail('ambiguous');
+            pending = texts;
+          } else if (finish(false)) onResult(texts);
         };
         mic.onerror = event => fail(event?.error);
         mic.onnomatch = () => fail('no-speech');
-        mic.onend = () => fail('no-speech');
+        mic.onend = () => {
+          if (!pending) return fail('no-speech');
+          if (finish(false)) onResult(pending);
+        };
         timer = setTimeout(() => fail('timeout'), 18000);
         mic.start();
       } catch (err) {
