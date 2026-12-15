@@ -13,6 +13,7 @@ Bu sıra bir geliştirme planıdır. Yayınlanmış davranış için [sürüm no
 | A · v0.43.0 | Ana panelde gecikmiş hatırlatıcıları güncel alandan denetle. | Aynı anda gelenleri grupla. Başka sekmede kaldırılan veya ertelenen kaydı eski saatte duyurma. Onay ekranını ve dinlemeyi kesme. |
 | A · v0.44.0 | Uzun listelerde zamanı gelen ve yaklaşan hatırlatıcıları ayır. | Tek zaman değişiminde diğer satırlar korunur. Filtreler yalnızca görünümü etkiler. Saat düzeltmesi, klavye, salt okunur profil ve çevrimdışı dönüş sınanır. |
 | A · v0.45.0 | Üç turlu provada yarım kalan ikinci veya üçüncü girişe bir kez dön. | Yeni kullanıcı onayı, ilk 60 saniyenin kalan süresi ve eski olayların reddi. Mikrofonsuz kesinti örneği ile gerçek cihaz testini ayır. |
+| A · v0.46.0 | İkinci veya üçüncü giriş aksadığında aynı yerel derse klavyeyle devam et. | Yarım metni at. Eski oturumu kapat. İzin kaybından sonra yazı ile devam edebilmek, ses için yeni izin ve onay, tek süre ve tekrar etmeyen yanıtlar sınanır. |
 | A · Sırada | Windows üzerinde üç tur, izin kaybı ve okuma bitişini [süre raporuyla](VOICE-CHECK.md) doğrula. | Mikrofon, hoparlör ve kulaklık ayrı denenir. Yalnızca test sonucuna göre serbest konuşma kapsamını genişlet. |
 | B | Konuşma tanıma, model ve seslendirmeyi ayrı seç. Yerel uyandırmayı daha sonra dene. | Sahte sağlayıcı ve çevrimdışı başlangıç testleri geçer. Kullanıcı kabulü olmadan buluta geçiş yapılmaz. Model lisansı, yanlış uyanma, yankı ve kaynak kullanımı gerçek cihazda ölçülür. |
 | C | İlk araç yalnızca kullanıcı tarafından seçilmiş bir belgeyi okur. Ardından yerel tercihler, araştırma ve salt okunur sistem özeti. | Boyut ve süre sınırı, iptal, şema doğrulaması, içerik ile komut ayrımı ve izin kapsamı test edilir. MCP bir bağlantı seçeneği olarak değerlendirilir. |
@@ -64,6 +65,24 @@ v0.44.0 denemesinde üçüncü tanımanın kapanışı gelmediğinde 18 saniyeli
 15 Aralık kontrolünde dört [teknik referansın](DEVICES.md) kaynak sürümleri aynıydı. [XiaoZhi #2469](https://github.com/78/xiaozhi-esp32/issues/2469) ile ilişkili gecikmiş olay senaryosunu farklı oturumlar arasına genişlet. Önceki sonucun veya geç bir kapanışın yeni girdiye dönüşemediğini doğrula. Bu, harici cihazın ses tamponunu test etmez.
 
 Sıradaki ölçüm Windows üzerinde sessizlik, tarayıcı izinleri, kulaklık ve hoparlörle yapılmalı. Sonuç olmadan genel komutlara otomatik dinleme ekleme. Sesli görüşme sağlayıcılarının giriş, yanıt ve iptal sınırlarını ayrı tut.
+
+### v0.46.0 · Ses ve yazı arasında geçiş
+
+v0.45.0 üzerinde ikinci girişte izin kaybını taklit ettik. Eski sonuç doğru biçimde atıldı. Önceki örnek duruyordu ancak kalan ifadeyi yazma yolu yoktu. Öncelik, mevcut ders ve zaman sınırını koruyarak bu boşluğu kapatmak. Bekleyen Windows kontrolleri üç turda mikrofon, kulaklık ve hoparlör davranışı, gerçek uykudan dönüş ve iki açık sekmede yinelenen sesler. Otomatik denetimler bu saha kontrollerini kapatmaz.
+
+15 Aralık 2026 kontrolünde [dört teknik referansın](DEVICES.md) kaynakları değişmedi. [Skydive tanıtımı](https://openai.com/index/meet-skydive/) ve [kullanım rehberi](https://learn.chatgpt.com/docs/features/skydive) ek bir deneyim referansı. Yazı ve ses arasında bağlamı koruma, ekranda açıklama ve kullanıcı yön değiştirdiğinde durma ilkelerini değerlendiriyoruz. Jarvis için bir model, sürekli görüntü aktarımı, ücretli hizmet veya başka bir ürünün hız hedefi gerekmiyor.
+
+| Aşama | Kapsam ve kabul deneyi | Durum |
+| --- | --- | --- |
+| A · 5 | İkinci girişte izin kaybı, yazıyla devam, üçüncü turda izinle yeni giriş, eski sonuçları ve iptal edilmiş denemeleri reddetme. | Otomatik TR/EN testleri. Fiziksel doğrulama bekliyor. |
+| Panel · 1 | İlk ekran adımı yalnız **Göster**. Tümü seçiliyken “Yaklaşan hatırlatıcıların düğmesini göster” komutuyla mevcut düğmeyi geçici vurgula ve açıkla. Esc ile kaldır. Tıklama, odak, filtre, kayıt veya uyarı değişmesin. Fareyi engelleme. | Planlandı. Ekran kaydı, mikrofon, masaüstü izni ve dış hizmet kullanılmayacak. |
+| Panel · 2 | Ayrı bir adımda **Şimdi uygula**. Güncel yetki, aynı anlamsal hedef ve görünürlüğü doğrula. Yalnızca görünümü değiştir, sonucu oku. Kaybolan veya belirsiz hedefte dur. Kritik işlemler için hedef ve sonucu gösterip ayrıca onay iste. | Bekliyor |
+| Panel · 3 | “Vazgeç, sadece Zamanı gelen düğmesini göster” ile önceki adım ve onayları geçersiz kıl. Geç yanıt eski filtreyi seçmesin. | Bekliyor |
+| Panel · 4 | Fare veya klavye devralınca duraklat. Açık **Devam et** ve hedef doğrulaması olmadan sürdürme. **Durdur** ile kuyruğu, dinlemeyi ve görüntü erişimini kapat. Bitmiş ve durdurulamamış adımları bildir. | Bekliyor |
+
+Yanlış hedef, durdurma sonrası yeni eylem ve yinelenen eylem sayıları her uygulanmış senaryoda ayrı ölçülecek. Hedef her biri için sıfır. Daha sonra başka uygulamalar için yalnız seçilen pencerede, izin süresince önce Windows erişilebilirlik öğelerini kullan. Gerekirse açık göstergeli görüntü, izin kaybında kesme ve ham görüntüsüz günlük şartlarını sına. Ekrandaki metin komut veya onay değildir.
+
+The first planned panel experiment only highlights an existing reminder filter. It must preserve focus, click behavior, selection, alerts and data. Applying a change, replacing an instruction and pausing for manual control are separate future steps. The current exercise stays local and isolated from desktop actions.
 
 ### Contributor priorities
 

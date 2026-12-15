@@ -21,6 +21,10 @@ In a clean test profile, confirm **Remind me in 60 seconds to drink water** and 
 
 ## Sesli prova / Voice practice
 
+**Yeni deneme.** **3 turlu prova → 2. turda izin kaybını dene · Mikrofonsuz → Yazıyla devam et** yolunu izle. “Örnek ver” ve “Özetle” yaz. Her birini Enter ile gönder. Önceki yanıt korunmalı. Tekrar dene ve yazarken Esc ile çık. [İzin ve cihaz kontrolleri](VOICE-CHECK.md).
+
+**New exercise.** Select **3-turn practice → Simulate lost permission on turn 2 · No mic → Continue by typing**. Submit “Give an example” and “Summarize” with Enter. The first reply must remain. Repeat and press Esc while typing. Check that no pending text remains.
+
 [Sesli sohbet](web/talk.html) içinde **3 turlu prova → Bu prova için süreleri göster → Mikrofonsuz dene** seç. Üç yanıtı bekle. **Teknik raporu incele** ile simülasyon sonucuna bak. **Raporu temizle** seç. Tekrar süreleri açıp prova ortasında Esc ile durdur. Son aşama ve tamamlanan tur sayısı görünmeli.
 
 **3. turda kesintiyi dene · Mikrofonsuz** seç. İki yanıttan sonra Tab ile devam düğmesine gel veya odak zaten üzerindeyse Enter kullan. **Simülasyonu 3. turdan sürdür** ile yalnızca son yanıt eklenmeli. Yeni denemede beklerken Esc kullan. Devam düğmesi kapanmalı.

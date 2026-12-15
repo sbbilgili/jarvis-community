@@ -53,6 +53,17 @@ export async function checkReminderAlerts(browser,origin){
         if(words.length)assert.ok(words[0].endsWith(title+' · Beta'));
       }
       await audit(p,name);
+      // Changing focus after both tabs observed the same batch must not replay it.
+      for(const foreground of [q,p]){
+        for(const tab of [p,q])await tab.evaluate(focused=>{
+          sample.focus=focused;
+          if(focused)window.dispatchEvent(new Event('focus'));
+          sample.tick();
+        },tab===foreground);
+      }
+      const spoken=await Promise.all([p,q].map(tab=>tab.evaluate(()=>sample.spoken.length)));
+      assert.deepEqual(spoken,[1,0]);
+      console.log('PASS Chrome · '+name+' · two focus transfers without replay');
       await ctx.setOffline(true);
       await p.evaluate(()=>{
         sample.hidden=true;sample.delay=true;
