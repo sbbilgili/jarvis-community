@@ -5,13 +5,17 @@ const $=id=>document.getElementById(id);
 const session=globalThis.JarvisProfiles.open({
   getItem:key=>sessionStorage.getItem(key),setItem:(key,value)=>sessionStorage.setItem(key,value)
 },{
-  getItem:key=>localStorage.getItem(key),setItem:(key,value)=>localStorage.setItem(key,value),
+  keys:()=>Array.from({length:localStorage.length},(_,i)=>localStorage.key(i)).filter(k=>k!==null),getItem:key=>localStorage.getItem(key),setItem:(key,value)=>localStorage.setItem(key,value),
   removeItem:key=>localStorage.removeItem(key)
 });
 const db=session.storage;
 const packs=globalThis.JarvisPackStore.open(db);
 let disposePack=null;
 const words={
+  spaces:['Çalışma alanları','Workspaces'],spaceNow:['Etkin çalışma alanı','Active workspace'],
+  defaultSpace:['Ana alan','Default workspace'],
+  otherSpace:['Yedek bu çalışma alanına ait değil. Doğru alanı aç. Eksik bir alanı Çalışma alanları bölümünden geri yükleyebilirsin.',
+    'This backup belongs to another workspace. Select the matching one or recover a missing workspace under Workspaces.'],
   modules:['Modül izinleri','Module permissions'],
   limited:['Sınırlı modüller','Limited modules'],
   offModule:['Bu işlem kapalı. Modül izinlerini kontrol et.','This action is off. Check Module permissions.'],
@@ -168,6 +172,8 @@ function drawProfile(){
   const view=!session.can('edit');
   $('workBoard').hidden=session.id!=='work'||!session.can('read')||!persistent||invalid;
   $('workBoard').textContent=t('workBoard');
+  $('spaceBar').hidden=session.id!=='work'||!session.can('read')||!persistent;
+  $('spaceName').textContent=session.space?.name||t('defaultSpace');
   $('profileName').textContent=t(session.id||'profiles');
   $('profileMode').textContent=session.mode?t(session.mode):'!';
   $('profiles').setAttribute('data-view',String(view));
@@ -441,7 +447,7 @@ function backups(){
       tasks+' task'+(tasks===1?'':'s')+' · '+reminders+' reminder'+(reminders===1?'':'s');
   }
   function refreshStats(){
-    stats.textContent=t(session.id)+' · '+counts(data.tasks.length,data.reminders.length);
+    stats.textContent=t(session.id)+(session.space?' · '+session.space.name:'')+' · '+counts(data.tasks.length,data.reminders.length);
   }
   function visible(){return $('dialog').open && body.contains(panel)}
   // Closing, changing the chosen file, or editing in another tab cancels a pending read.
@@ -454,10 +460,10 @@ function backups(){
     if(!visible())return;
     reset();
     try {
-      const now=Date.now(),raw=B.encode(read(),now,session.id);
+      const now=Date.now(),raw=B.encode(read(),now,session.id,session.space);
       const url=URL.createObjectURL(new Blob([raw],{type:'application/json'}));
       const link=node('a');
-      link.href=url;link.download='Jarvis-Community-Yedek-'+session.id+'-'+new Date(now).toISOString().replace(/[:.]/g,'-')+'.json';
+      link.href=url;link.download='Jarvis-Community-Yedek-'+session.id+(session.space?'-'+session.space.id.slice(0,8):'')+'-'+new Date(now).toISOString().replace(/[:.]/g,'-')+'.json';
       link.hidden=true;panel.append(link);
       try{link.click()}finally{link.remove();setTimeout(()=>URL.revokeObjectURL(url),30000)}
       notice.textContent=t('downloadStarted');
@@ -474,7 +480,7 @@ function backups(){
       const raw=await B.readFile(source);
       if(!visible()||sequence!==seq)return;
       if(JSON.stringify(before)!==JSON.stringify(read()))return reset(t('stale'));
-      plan=B.preview(before,raw,session.id);
+      plan=B.preview(before,raw,session.id,session.space);
       const {tasks,reminders,skipped}=plan.counts;
       const date=new Date(plan.createdAt).toLocaleString(locale());
       if(!tasks && !reminders) {
@@ -503,7 +509,7 @@ function backups(){
       actions.hidden=false;approve.disabled=false;
       cancel.focus();
     } catch(e){
-      if(visible() && sequence===seq)reset(t(e.message==='profile'?'otherProfile':e.message==='large'?'tooLarge':'badBackup'));
+      if(visible() && sequence===seq)reset(t(e.message==='workspace'?'otherSpace':e.message==='profile'?'otherProfile':e.message==='large'?'tooLarge':'badBackup'));
     }
   };
   function merge(){
@@ -719,6 +725,16 @@ function openProfiles(modules=false){
   }
   globalThis.JarvisProfilePanel({body,session,lang,node,button,close,temporary,trialCount,visible});
 }
+$('spaces').onclick=()=>{
+  if(session.id!=='work'||!persistent||!session.can('read')||$('dialog').open)return;
+  if(active)endVoice();
+  if(draft){block();return}
+  if($('text').value.trim()){message(t('spaces'),t('finishText'),false);$('text').focus();return}
+  window.speechSynthesis?.cancel();
+  const host=dialog(t('spaces'));
+  globalThis.JarvisSpacePanel({host,session,lang,close,trials:packs.items.filter(x=>!x.saved).length,
+    visible:panel=>$('dialog').open&&host.contains(panel),saved:()=>{close();location.reload()}});
+};
 $('profiles').onclick=()=>openProfiles();
 $('modules').onclick=()=>{if(session.can('read'))openProfiles(true)};
 $('workBoard').onclick=()=>{

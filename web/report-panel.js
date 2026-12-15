@@ -20,8 +20,8 @@ globalThis.JarvisReportPanel=function(options){
   actions.append(back);
   if(canExport())actions.append(download);
   banner.append(intro,actions);
-  const hint=element('p',t('Tüm İş görevleri · İlerleme, tamamlanan görev sayısının toplam görev sayısına oranıdır.',
-    'All Work tasks · Progress is the share of tasks completed. Each task counts equally.'),'hint');
+  const hint=element('p',t('Bu çalışma alanı · İlerleme, tamamlanan görev sayısının toplam görev sayısına oranıdır.',
+    'Current workspace · Progress is the share of tasks completed. Each task counts equally.'),'hint');
   if(editable&&!canExport())hint.textContent+=' '+t('CSV indirme kapalı. Ana ekrandaki Modül izinlerini kontrol et.',
     'CSV download is off. Check Module permissions on the home page.');
   const content=element('div');
@@ -157,7 +157,7 @@ globalThis.JarvisReportPanel=function(options){
         const url=URL.createObjectURL(new Blob([R.csv(snapshot,lang)],{type:'text/csv;charset=utf-8'}));
         const a=element('a');
         a.href=url;
-        a.download='Jarvis-Community-'+(demo?'Demo-':'')+'Report-'+day+'.csv';
+        a.download='Jarvis-Community-'+(demo?'Demo-':'')+'Report-'+(options.space?options.space.id.slice(0,8)+'-':'')+day+'.csv';
         a.hidden=true;modal.append(a);
         try{a.click()}finally{a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000)}
         modal.close();notice.textContent=t('CSV indirme başlatıldı.','CSV download started.');

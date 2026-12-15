@@ -1,5 +1,12 @@
 # Sürüm notları / Changelog
 
+## 0.21.0
+
+- İş profilinde adlandırılmış yerel alanlar oluştur, alanı seç ve görevlerini ayrı tut. Eski İş kayıtları Ana alanda kaldı. [Geçici örneklerle dene](web/spaces-demo.html).
+- Ayrı v4 yedekleri, kimlik ve ad denetimi, onaylı kurtarma ve yanlış hedef koruması eklendi. Kişisel v1 ve Ana alan v2/v3 dosyaları korunur.
+- Added named local Work areas, scoped tasks, reports, history, reminders, packs, chat slots and per-tab preferences. Optional actions start off for named areas. Existing keys remain unchanged.
+- Added [offline practice](web/spaces-demo.html#en) and checks for reload, cancellation, conflicting recovery, stale reviews, storage failure and workspace-specific backups. Local areas share a browser and provide no account authentication.
+
 ## 0.20.0
 
 - [Modül izinlerini dene](web/modules-demo.html). Sohbet ve eklenti yönetimini ayrı ayrı kapat. İş profilinde CSV indirme ve takvim uyarısı seçeneğini de kontrol et. Seçimleri onaydan önce incele.

@@ -79,7 +79,7 @@ globalThis.JarvisCalendarPanel=function(options){
     const messages={
       off:t('Teslim özetleri burada görünür. Tarayıcı uyarıları kapalı.','Deadline summaries are shown here. Browser alerts are off.'),
       pending:t('Tarayıcı izni bekleniyor.','Waiting for browser permission.'),
-      on:t('Tüm İş görevleri için günlük uyarı açık. F5 ile kapanır.','Daily alerts for all Work tasks are on until reload.'),
+      on:t('Bu alandaki görevler için günlük uyarı açık. F5 ile kapanır.','Daily alerts for this workspace are on until reload.'),
       unavailable:t('Tarayıcı uyarıları kullanılamıyor. Takvim çalışmaya devam eder.','Browser alerts are unavailable. The calendar still works.'),
       blocked:t('Bildirim izni kapalı. Tarayıcının site ayarlarını kontrol et.','Notifications blocked. Check your browser site settings.'),
       failed:t('Bildirim gösterilemedi. Tarayıcı ayarlarını kontrol et.','Could not show a notification. Check browser settings.')
@@ -94,8 +94,8 @@ globalThis.JarvisCalendarPanel=function(options){
     if(['pending','on'].includes(alerts.mode)){alerts.stop();return}
     const title=element('h2',t('Günlük teslim uyarısı','Daily deadline alert'));
     title.id='alertHeading';
-    const info=element('p',t('Bu sayfa açıkken tüm İş projelerinde geciken veya bugün teslim edilecek açık görev varsa günde bir kez uyarı iste. Görev ve proje adları bildirimde yer almaz.',
-      'Request one daily alert while this page is open if any Work task is overdue or due today. Task and project names stay out of the notification.'));
+    const info=element('p',t('Bu sayfa açıkken bu çalışma alanında geciken veya bugün teslim edilecek açık görev varsa günde bir kez uyarı iste. Görev ve proje adları bildirimde yer almaz.',
+      'Request one daily alert while this page is open if a task in this workspace is overdue or due today. Task and project names stay out of the notification.'));
     const limit=element('p',t('F5 veya sayfadan ayrılmak uyarıları durdurur. Tarayıcı izni kalabilir. Uyuyan sekmelerde gecikme olabilir.',
       'Reloading or leaving stops alerts. Browser permission may remain. Sleeping tabs can delay delivery.'),'hint');
     const actions=element('div','','actions');

@@ -6,14 +6,14 @@
   'use strict';
   const common=Object.freeze(['chat','extensions']);
   const work=Object.freeze([...common,'csv','alerts']);
-  function open(tab,profile,mode,active){
+  function open(tab,profile,mode,active,area=''){
     const ids=profile==='personal'?common:profile==='work'?work:Object.freeze([]);
-    const key='jarvis.community.v1.modules.'+profile;
+    const key='jarvis.community.v1.modules.'+profile+(area?'.'+area:'');
     const editor=mode==='editor'&&ids.length>0;
     // The original four operations keep their v0.19 behavior on a first visit.
     // A new option must be explicitly opted in or added to these defaults.
     const defaults=['chat','extensions','csv','alerts'];
-    const encode=list=>JSON.stringify({version:1,profile,enabled:list});
+    const encode=list=>JSON.stringify({version:1,profile,...(area?{area}:{}),enabled:list});
     function validate(list){
       if(!Array.isArray(list)||list.length>ids.length)throw Error('selection');
       const ordered=ids.filter(id=>list.includes(id));
@@ -23,7 +23,7 @@
     let raw,problem='',enabled=[],retired=false;
     try{
       raw=tab.getItem(key);
-      if(raw===null)enabled=ids.filter(id=>defaults.includes(id));
+      if(raw===null)enabled=area?[]:ids.filter(id=>defaults.includes(id));
       else{
         if(typeof raw!=='string'||raw.length>256)throw Error();
         const read=validate(JSON.parse(raw).enabled);

@@ -110,3 +110,5 @@ dd{margin:1px 0 12px;font-weight:600}
  .comparison dt{grid-row:1}
  .comparison dd{grid-row:2;margin:3px 0 0}
 }
+
+.space-tag{font-size:.9rem;overflow-wrap:anywhere;color:var(--mint);padding:8px 12px;border:1px solid #345962;border-radius:11px}
