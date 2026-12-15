@@ -35,6 +35,7 @@ Run [the offline example](examples/chat.cjs) with `node examples/chat.cjs`. Crea
 - [ ] Denying microphone permission leaves the text box usable.
 - [ ] The ten-second reminder appears in the open tab and can be dismissed.
 - [ ] Run `node --test tests/report.test.cjs`. Open the sample report, complete today's task, then undo. Check 33.3% → 50% → 33.3%, the unassigned group, both CSV separators and cancellation if another tab updates the list. Use synthetic project names only.
+- [ ] Check the calendar on a leap day and across month boundaries. Test the seven-day range, keyboard movement, old undated tasks, prefilled fields, cancellation, undo and read-only mode. Run the calendar tests in more than one time zone. Browser CI uses a simulated notification provider. Document any manual desktop result separately and keep real task names private.
 - [ ] On the Work board, enable history, change one task from Home, then edit a second task. Undo only the first change and check the second task and alarms. Erase history and verify current tasks remain. Never post real task history.
 - [ ] Use Personal and Work in separate tabs. Verify task lists, saved packs and reminders stay separate. Block changes in read-only mode and confirm the correct profile after reload.
 - [ ] Restore v1 backups in Personal and v2/v3 backups in Work. Reject mismatches before showing rows. Run `node --test tests/profiles.test.cjs tests/ui.test.cjs tests/work.test.cjs tests/history.test.cjs` for changes to these paths.

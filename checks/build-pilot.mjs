@@ -6,7 +6,8 @@ import {fileURLToPath} from 'node:url';
 const root=dirname(dirname(fileURLToPath(import.meta.url)));
 const read=async name=>(await readFile(join(root,name),'utf8')).replace(/\r\n?/g,'\n');
 const hash=text=>"'sha256-"+createHash('sha256').update(text).digest('base64')+"'";
-export const buildWork=()=>bundle('work-demo',['commands.js','task-history.js','work.js','history-panel.js','project-report.js','report-panel.js','work-panel.js','work-demo.js'],['work','report']);
+export const buildWork=()=>bundle('work-demo',['commands.js','task-history.js','work.js','history-panel.js','project-report.js','report-panel.js','calendar.js','calendar-panel.js','work-panel.js','work-demo.js'],['work','report','calendar']);
+export const buildCalendar=async()=>(await buildWork()).replace('<body>','<body data-start="calendar">');
 export const buildReport=async()=>(await buildWork()).replace('<body>','<body data-start="report">');
 export const buildPilot=()=>bundle('pilot',['commands.js','extensions.js','pilot.js','pilot-ui.js']);
 export const buildTalk=()=>bundle('talk',['chat.js','speech.js','chat-voice.js','chat-panel.js','chat-demo.js'],['chat']);
@@ -36,7 +37,7 @@ async function bundle(page,files,styles=[page]){
 if(process.argv[1] && resolve(process.argv[1])===fileURLToPath(import.meta.url)){
   const {version}=JSON.parse(await read('package.json'));
   await mkdir(join(root,'dist'),{recursive:true});
-  for(const [label,generate] of [['Deneme',buildPilot],['Mikrofon',buildLevel],['SesTesti',buildVoice],['Sohbet',buildChat],['SesliSohbet',buildTalk],['Hafiza',buildMemory],['Komut',buildBuilder],['IsPaneli',buildWork],['ProjeRaporu',buildReport]]){
+  for(const [label,generate] of [['Deneme',buildPilot],['Mikrofon',buildLevel],['SesTesti',buildVoice],['Sohbet',buildChat],['SesliSohbet',buildTalk],['Hafiza',buildMemory],['Komut',buildBuilder],['IsPaneli',buildWork],['ProjeRaporu',buildReport],['Takvim',buildCalendar]]){
     const output=join(root,'dist','Jarvis-Community-v'+version+'-'+label+'.html');
     await writeFile(output,await generate(),'utf8');
     console.log(output);

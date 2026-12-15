@@ -53,7 +53,13 @@
       if(db.getItem(key)!==raw)throw Error('storage');
     });
   }
-  const ui=globalThis.JarvisWorkPanel({root,lang,read,save,editable:ctx.can('edit')});
+  let ui,provider;
+  try{if(window.isSecureContext)provider=window.Notification}catch{}
+  const alerts=ctx.can('edit')?globalThis.JarvisDeadlineAlerts.create({
+    provider,read,lang,allowed:()=>ctx.can('edit'),onChange:()=>ui?.updateAlerts()
+  }):null;
+  ui=globalThis.JarvisWorkPanel({root,lang,read,save,alerts,editable:ctx.can('edit')});
+  window.addEventListener('pagehide',()=>alerts?.stop());
   window.addEventListener('storage',e=>{
     if(e.key===db.keyFor(key)||e.key===null)ui.refresh();
   });
