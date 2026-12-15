@@ -125,8 +125,11 @@ export async function checkWork(browser,origin,folder){
       await page.click('.change');await page.fill('#taskName','Old draft');await page.click('#preview');
       await other.click('.change');await other.fill('#taskName','New value');
       await other.click('#preview');await other.click('#approve');
-      await other.waitForSelector('dialog',{state:'hidden'});
+      await other.waitForSelector('#taskEditor',{state:'hidden'});
+      await other.waitForSelector('article h3:text("New value")');
+      await page.waitForSelector('article h3:text("New value")');
       const after=await saved();
+      assert.equal(JSON.parse(after).tasks[0].title,'New value');
       await page.click('#approve');
       await page.waitForSelector('.warning:not(:empty)');
       assert.match(await page.textContent('.warning'),/değişti|changed/);
@@ -154,7 +157,7 @@ export async function checkWork(browser,origin,folder){
       await page.click('.todo .change >> nth=0');
       await page.selectOption('#taskStatus','done');
       await page.click('#preview');await page.click('#approve');
-      await page.waitForSelector('dialog',{state:'hidden'});
+      await page.waitForSelector('#taskEditor',{state:'hidden'});
       assert.equal(await page.locator('.done article').count(),3);
       await page.reload();
       assert.equal(await page.locator('.done article').count(),2);

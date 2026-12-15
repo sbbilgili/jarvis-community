@@ -12,6 +12,7 @@ Türkçe ve İngilizce görev komutlarını tarayıcıda veya Node.js içinde i�
 
 | Başlangıç / Start | Dosya / File | Ne yapar? / Purpose |
 | --- | --- | --- |
+| Proje raporu / Project report | [web/work-demo.html#report](web/work-demo.html#report) | İlerleme, teslim ve CSV örneği. / Try progress, deadlines and a CSV export. |
 | İş paneli / Work board | [web/work-demo.html](web/work-demo.html) | Proje, durum ve teslim tarihini örneklerle dene. / Try sample projects, status and deadlines. |
 | Yazılı deneme / Practice | `web/pilot.html` | Örnek listeyle dört adım. Mikrofon kullanmaz. / Four steps with sample tasks, no microphone. |
 | Sohbet / Chat | [web/chat.html](web/chat.html) | Bir sunum planını adım adım incele. / Explore a presentation outline offline. |
@@ -108,6 +109,18 @@ Proje adı isteğe bağlıdır ve en çok 60 karakterdir. İlk görevle birlikte
 
 **Kapsam ve gizlilik.** Bu tarayıcıda son 50 tekil görev değişikliği saklanır. Eski adlar ve silinmiş görevler dâhil tüm kayıtlar şifresizdir. Erişimi olan herkes görebilir. Gerçek müşteri bilgileri kullanma. F5 sonrasında geçmiş korunur. Denemede F5 örnekleri sıfırlar. **Geçmişi sil ve kapat** geçmişi geri alınamaz şekilde temizler, görevleri ve hatırlatıcıları korur. Ana ekrandaki toplu silme işlemi geçmişi de siler ve kapatır. Hatırlatıcı, toplu silme ve yedek birleştirme işlemleri geri alınamaz. Geçmiş ve açma tercihi JSON yedeğine eklenmez. Güncel görevlerini ayrıca yedekle. Birden fazla sürümü aynı anda açık tutma.
 
+### Proje ilerlemesi ve CSV raporu
+
+İş panelinde **Proje raporu** düğmesine bas. [Örnek rapor](web/work-demo.html#report) altı görevle açılır. Gerçek listen için yerel sunucuyu çalıştırıp [rapora geç](http://127.0.0.1:48321/work.html#report). F5 rapor ekranında kalır. Örnek veriler yenilemede sıfırlanır.
+
+- Genel ilerleme, İş profilinde tamamlanan görevlerin toplam görev sayısına oranıdır. Her görevin ağırlığı aynıdır. Ekran en fazla bir ondalık basamak gösterir. Boş listede ilerleme oranı gösterilmez.
+- Rapor panonun filtrelerinden bağımsızdır. Projesiz görevler genel hesaba katılır ve ayrı grupta gösterilir. Bu grup proje sayısına eklenmez. Teslim hesabında cihazın yerel günü kullanılır. Tamamlanan görevler gecikenler arasında görünmez.
+- Kartlar önce geciken, ardından bugün teslim edilecek görev sayılarına göre sıralanır. Karttaki **Geciken**, **Bugün** veya **Görevleri aç** düğmesi ilgili görevleri panoda gösterir. **İş paneli** düğmesi önceden seçtiğin filtrelere döner.
+- **Düzenleme** modunda **CSV indir** ile kapsamı incele ve onayla. UTF-8 dosyasında her grup bir satırdır. Türkçede noktalı virgül, İngilizcede virgül ayırıcı kullanılır. Dosya proje adlarını, görev sayılarını, ilerlemeyi ve en erken açık teslim tarihini içerir. Özel proje adlarını paylaşmadan önce kontrol et. Görev başlıkları, geçmiş ve hatırlatıcılar eklenmez. Rapor yedek olarak kullanılamaz.
+- **Salt okunur** modda raporu görebilir ve görevleri filtreleyebilirsin. İndirme düğmesi kapalıdır. Aynı tarayıcıdaki başka bir sekmeden değişiklik geldiğinde açık indirme onayı iptal edilir.
+
+**Bir dakikalık kontrol** — Örnekte iki görev tamamlandığı için ilerleme %33,3 görünür. **Bugün** düğmesiyle görevi aç, **Tamamlandı** durumuna getir ve onayla. Raporda %50 görmelisin. İş panelinde **Görev geçmişi** ile son değişikliği geri al. İlerleme yeniden %33,3 olur.
+
 ## Kendi komutunu ekle
 
 **Görev özeti** yazdığında tamamlanan görevleri, açık görev sayısını ve ilerleme yüzdesini görürsün. **İş yüküm** örneğinde görevlerle birlikte gelecek ve zamanı gelmiş hatırlatıcıları da sayabilirsin.
@@ -148,7 +161,7 @@ Yedek sadece Community görevlerini ve hatırlatıcılarını içerir. Ses, dil 
 
 ## Üç adımda mikrofon testi
 
-**v0.17.0** sürümünde komut kutusunun üstündeki **Mikrofon testi** düğmesini aç. Mikrofon izni isteğe bağlıdır. Tarayıcı sesi kendi hizmetine gönderebilir. Her adım için düğmeye basıp ekranda vurgulanan cümleyi söyle. Test görevlerini değiştirmez. Başarı durumunda **3/3** görünür. Sorun yaşarsan [hata kodlarına bak](VOICE-CHECK.md).
+**v0.18.0** sürümünde komut kutusunun üstündeki **Mikrofon testi** düğmesini aç. Mikrofon izni isteğe bağlıdır. Tarayıcı sesi kendi hizmetine gönderebilir. Her adım için düğmeye basıp ekranda vurgulanan cümleyi söyle. Test görevlerini değiştirmez. Başarı durumunda **3/3** görünür. Sorun yaşarsan [hata kodlarına bak](VOICE-CHECK.md).
 
 Ayrı deneme için ayıkladığın klasörde [web/voice.html](web/voice.html) dosyasını aç. **Sonuç raporunu incele** bölümünde her adımın kaçıncı denemede geçtiğini ve son hata kodunu görebilirsin. **Raporu indir (.txt)** ile yalnızca bu özeti kaydedersin. Söylediklerin, görevlerin ve cihaz bilgilerin özete eklenmez. Dosyadan izin alamazsan yerel paneli kullan.
 
@@ -277,6 +290,14 @@ Open **Work board → Task history → Enable history** and confirm. Recording i
 Choose a task in history, compare Before and After, then preview **Undo**. Confirm to reverse the latest outstanding change for that task alone. Reversing an addition removes that task. Reversing a deletion restores its original ID, metadata and status. Resolve any title collision first. Reload the review if another tab updates the list. Read-only mode allows viewing only.
 
 The last 50 individual changes include old names and deleted tasks. They are unencrypted in this browser and visible to other users with access. Do not enter sensitive data. Use **Erase and turn off history** to remove only the history. Bulk clear erases history as well as tasks and reminders. Neither reminders, bulk clear nor backup merges are undoable. JSON backups omit the history and opt-in. Back up current tasks separately and avoid mixing application versions in open tabs.
+
+### Project report
+
+Use **Work board → Project report** or try [the offline example](web/work-demo.html#en-report). The report covers all Work tasks regardless of board filters. Every task has equal weight. The overall percentage is completed tasks divided by total tasks. Unassigned tasks form a separate group and count towards the overall rate. Completed tasks are excluded from open deadlines. Dates follow the device's local calendar.
+
+Select a project or an overdue count to open the matching tasks. **Work board** returns to the previous filters. Reload keeps the report open and resets sample data in the offline example. In the sample, completing today's task changes progress from 33.3% to 50%. Undo restores 33.3%.
+
+Editors can review and download a UTF-8 CSV with one row per group. Project names, counts, progress and earliest open deadlines are included. Check project names before sharing. Task titles, history and reminders are excluded. A CSV cannot restore your data. English uses comma separators, Turkish uses semicolons. A change from another tab cancels a pending download review. Read-only mode supports viewing and filtering.
 
 ### First task by keyboard
 

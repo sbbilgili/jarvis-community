@@ -1,5 +1,12 @@
 # Sürüm notları / Changelog
 
+## 0.18.0
+
+- İş paneline proje ilerlemesi ve teslim özeti eklendi. Proje ve teslim düğmelerinden ilgili görevleri aç. Rapor, onaylanan değişiklikler ve geri alma işlemleriyle güncellenir.
+- Düzenleme modunda proje özetlerini CSV olarak indir. Görev adları, hatırlatıcılar ve geçmiş dosyaya eklenmez. [Örnek raporu aç](web/work-demo.html#report).
+- Added task-weighted reporting with a local calendar, project filters and a standalone offline example. The report is calculated from the shared task list without additional storage.
+- Added tests for rounding, older tasks, history, CSV quoting, cross-tab changes, read-only access, keyboard navigation and browser accessibility.
+
 ## 0.17.0
 
 - İş panelinde isteğe bağlı görev geçmişi. Ana ekran ve panelden yapılan son 50 tekil değişikliği yerel olarak sakla. Göreve göre filtrele, eski ve yeni değerleri karşılaştır, geri almayı önizle ve onayla.

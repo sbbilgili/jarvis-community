@@ -39,12 +39,18 @@ globalThis.JarvisWorkPanel=function(options){
   let state,when='all',selected=null,today=W.day();
   document.documentElement.lang=lang;
   const title=t('İş paneli','Work board');
+  const inReport=()=>['#report','#en-report'].includes(location.hash)||
+    (!location.hash&&document.body.dataset.start==='report');
+  const route=(report,english=demo&&lang==='en')=>{
+    if(report)return english?'#en-report':'#report';
+    return demo?(english?'#en':'#tr'):'#board-view';
+  };
   document.title=(demo?t('Deneme · ','Demo · '):'')+title+' · Jarvis Community';
   const bar=element('header'),brand=element('div','Jarvis ','brand');
   brand.append(element('span','Community'));
   const back=element('a',demo?t('English','Türkçe'):t('← Ana ekran','← Home'));
   if(demo){
-    back.href=lang==='tr'?'#en':'#tr';
+    back.href=route(inReport(),lang==='tr');
     back.onclick=e=>{e.preventDefault();location.hash=back.hash;location.reload()};
   }else back.href='./';
   bar.append(brand,back);
@@ -56,7 +62,9 @@ globalThis.JarvisWorkPanel=function(options){
   const controls=element('div','','board-actions');
   const history=element('button');
   history.type='button';history.id='openHistory';
-  controls.append(history,add);
+  const showReport=button(t('Proje raporu','Project report'),()=>{location.hash=route(true)});
+  showReport.id='openReport';
+  controls.append(showReport,history,add);
   heading.append(intro,controls);
   const hint=element('p',demo?t('Örnek görevlerle çalışıyorsun. F5 denemeyi sıfırlar.','These are sample tasks. Reload to reset this demo.'):
     t('Görevler bu tarayıcıdaki İş profiliyle paylaşılır.','Tasks are shared with the Work profile in this browser.'),'hint');
@@ -74,12 +82,21 @@ globalThis.JarvisWorkPanel=function(options){
   const notice=element('p','','notice');
   notice.setAttribute('role','status');
   const columns=element('div','','columns'),popup=element('dialog');
+  popup.id='taskEditor';
   popup.setAttribute('aria-labelledby','dialogTitle');
   popup.onclose=()=>{if(!popup.open)popup.replaceChildren()};
   const foot=element('footer');
-  foot.append(element('span','Jarvis Community  /  v0.17.0'),element('span',demo?
+  foot.append(element('span','Jarvis Community  /  v0.18.0'),element('span',demo?
     t('Geçici örnek veriler','Temporary sample data'):t('Yerel kayıt · Şifresiz','Local storage · Unencrypted')));
-  root.replaceChildren(bar,heading,hint,stats,toolbar,notice,columns,foot,popup);
+  const area=element('div'),reportHost=element('div');
+  area.id='workTasks';reportHost.id='projectReport';reportHost.hidden=true;
+  area.append(heading,hint,stats,toolbar,notice,columns);
+  root.replaceChildren(bar,area,reportHost,foot,popup);
+  const report=globalThis.JarvisReportPanel({host:reportHost,lang,demo,read,canExport:editable,element,button,t,dateText,labels,
+    go:(key,filter)=>{
+      if(key!==undefined){selected=key;when=filter}
+      location.hash=route(false);
+    }});
 
   const updateHistory=globalThis.JarvisHistoryPanel({root,trigger:history,editable,demo,save,t,element,button,field,labels,dateText,
     refresh:message=>{when='all';selected=null;refresh(message)}});
@@ -100,6 +117,11 @@ globalThis.JarvisWorkPanel=function(options){
     return tile;
   }
   function draw(){
+    if(inReport()){
+      columns.replaceChildren();
+      report.render(state,today);
+      return;
+    }
     const {counts,lanes}=W.board(state,{project:selected,when,today});
     for(const [key,b] of filters){
       b.setAttribute('aria-pressed',String(key===when));
@@ -123,6 +145,11 @@ globalThis.JarvisWorkPanel=function(options){
       summary.textContent='';notice.textContent=labels.error;
       if(popup.open)popup.close();
     }
+    const active=!!state&&inReport();
+    area.hidden=active;reportHost.hidden=!active;showReport.hidden=!state;
+    if(!active)report.render(null);
+    if(demo)back.href=route(active,lang==='tr');
+    document.title=(demo?t('Deneme · ','Demo · '):'')+(active?report.title:title)+' · Jarvis Community';
     updateHistory(state);
     const damaged=state&&H.inspect(state)==='damaged';
     stats.hidden=toolbar.hidden=!state;add.hidden=!editable||!state;
@@ -218,6 +245,14 @@ globalThis.JarvisWorkPanel=function(options){
       form.hidden=true;review.hidden=false;abort.focus();
     }
   }
+  window.addEventListener('hashchange',()=>{
+    for(const dialog of root.querySelectorAll('dialog[open]'))dialog.close();
+    refresh();
+    if(!state)return;
+    if(inReport())reportHost.querySelector('h1').focus();
+    else if(selected!==null||when!=='all')project.focus();
+    else showReport.focus();
+  });
   refresh();
   setInterval(()=>{if(state&&today!==W.day()){today=W.day();draw()}},30000);
   return {refresh};
