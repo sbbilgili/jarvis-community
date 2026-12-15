@@ -18,7 +18,7 @@ Türkçe ve İngilizce görev komutlarını tarayıcıda veya Node.js içinde i�
 | Görev notları / Task notes | [web/work-demo.html#notes](web/work-demo.html#notes) | Öncelik ve önceki görev seç. / Add a priority and a predecessor. |
 | Planları yönet / Manage plans | [web/work-demo.html#batch](web/work-demo.html#batch) | Bir plandan iki tarihi geri al. / Undo two dates from a plan. |
 | Cümleyle planla / Plan in words | [web/work-demo.html#schedule](web/work-demo.html#schedule) | Türkçe veya İngilizce bir cümleyi düzenlenebilir takvim taslağına dönüştür. / Turn a phrase into a draft. |
-| Plan yükü / Plan workload | [web/work-demo.html#capacity](web/work-demo.html#capacity) | Kaydetmeden önce yoğun günleri ve aynı dakikadaki hatırlatıcıları gör. / Check busy days and same-minute reminders before saving. |
+| Plan yükü ve saat önerileri / Workload and time suggestions | [web/work-demo.html#capacity](web/work-demo.html#capacity) | Çakışan tek bir hatırlatıcının saatini taslakta değiştir. / Try a different time for one conflicting reminder. |
 | Çalışma günleri / Working days | [web/work-demo.html#workdays](web/work-demo.html#workdays) | Bir haftada iki kapanışı atlayıp beş tarih planla. / Preview five dates after skipping two closures. |
 | Tekrarlayan görev / Recurring task | [web/work-demo.html#repeat](web/work-demo.html#repeat) | Haftanın günlerini seç, tarihleri incele. / Pick weekdays and preview the dates. |
 | Çalışma alanları / Workspaces | [web/spaces-demo.html](web/spaces-demo.html) | İki ayrı görev listesi arasında geçiş yap. / Switch between independent task lists. |
@@ -232,6 +232,15 @@ Notlar bu tarayıcıda ve İş yedeklerinde şifresizdir. Görev geçmişine, ra
 
 [Örnekte](web/work-demo.html#capacity) **Taslak oluştur → Önizle** seç. Yarının eşiği aşılır ve iki gün sonrasında bir hatırlatıcı çakışır. Eşiği 4 yapınca sadece çakışma kalır.
 
+#### Yalnızca çakışan tarihte saati değiştir
+
+[Örnekte](web/work-demo.html#capacity) **Taslak oluştur → Önizle** seç. **İlk uyarıya git** ile doğrudan çakışmayı bulmak için eşiği 4 yap. İki gün sonrasındaki 10:00 hatırlatıcısı için **10:15**, **09:45** ve **10:30** önerilir. 10:15'i seç. O satır **10:00 → 10:15** olarak değişir. Diğer tarihler, görevler ve mevcut hatırlatıcılar korunur.
+
+- Öneriler yalnızca bu çalışma alanındaki kayıtlı hatırlatıcıların dakikalarına bakar. Harici takvimler, toplantı süreleri ve kişinin müsaitliği kontrol edilmez.
+- Aynı yerel günde ilk saatin iki saat öncesine ve sonrasına kadar 15 dakikalık adımlarla en yakın üç seçenek aranır. Eşit uzaklıkta geç olan önce gelir. Geçmiş veya dolu dakikalar ve saat değişiminde bulunmayan saatler atlanır. Boş seçenek yoksa ilk saati koruyabilir veya planı düzenleyebilirsin.
+- Birden fazla tarihe farklı saatler seçebilirsin. **İlk saate dön** yalnız o satırı geri alır. Günlük eşiği değiştirmek seçimleri korur. **Düzenle** tarih bazlı seçimleri sıfırlar ve tüm planın ortak saatine döner.
+- **İptal** hiçbir şey yazmaz. **Onayla ve ekle** son önizlemeyi kaydeder. Başka bir sekme kayıtları değiştirirse veya bir hatırlatıcı saati geçerse yeniden önizle ve saatlerini tekrar kontrol et. Geri alma, seçilip kaydedilen saatlerle çalışır.
+
 ### İş yükü ve teslim planlama
 
 **İş paneli → İş yükü** ekranı bugünden itibaren yedi günlük açık teslimleri gösterir. Oklarla önceki veya sonraki yedi güne geç. Bir çubuğu seçerek o günün görevlerini incele. Proje filtresi ve günlük eşik sayfa yenilenince sıfırlanır. Eşik başlangıçta 3’tür ve 1–20 arasında değiştirilebilir. Tam eşikteki gün normaldir. Her açık ana görev bir kez sayılır. Çalışma süresi, kişi kapasitesi ve alt görev sayıları hesaba katılmaz.
@@ -376,7 +385,7 @@ Yedek Community görevlerini, varsa görev notlarını ve hatırlatıcıları i�
 
 ## Üç adımda mikrofon testi
 
-**v0.34.0** sürümünde komut kutusunun üstündeki **Mikrofon testi** düğmesini aç. Mikrofon izni isteğe bağlıdır. Tarayıcı sesi kendi hizmetine gönderebilir. Her adım için düğmeye basıp ekranda vurgulanan cümleyi söyle. Test görevlerini değiştirmez. Başarı durumunda **3/3** görünür. Sorun yaşarsan [hata kodlarına bak](VOICE-CHECK.md).
+**v0.35.0** sürümünde komut kutusunun üstündeki **Mikrofon testi** düğmesini aç. Mikrofon izni isteğe bağlıdır. Tarayıcı sesi kendi hizmetine gönderebilir. Her adım için düğmeye basıp ekranda vurgulanan cümleyi söyle. Test görevlerini değiştirmez. Başarı durumunda **3/3** görünür. Sorun yaşarsan [hata kodlarına bak](VOICE-CHECK.md).
 
 Ayrı deneme için ayıkladığın klasörde [web/voice.html](web/voice.html) dosyasını aç. **Sonuç raporunu incele** bölümünde her adımın kaçıncı denemede geçtiğini ve son hata kodunu görebilirsin. **Raporu indir (.txt)** ile yalnızca bu özeti kaydedersin. Söylediklerin, görevlerin ve cihaz bilgilerin özete eklenmez. Dosyadan izin alamazsan yerel paneli kullan.
 
@@ -591,6 +600,15 @@ When you preview a one-off or recurring Work plan, **Daily workload** shows the 
 - Warnings never move or skip tasks. Edit the time and preview again, cancel or choose **Confirm and add**. A change in another tab requires a fresh review.
 
 In the [example](web/work-demo.html#en-capacity), choose **Create draft → Preview**. Tomorrow crosses the threshold. Two days from now a reminder conflicts. At threshold 4 only the reminder warning remains.
+
+#### Change one conflicting reminder in the draft
+
+In the [example](web/work-demo.html#en-capacity) choose **Create draft → Preview**. Raise the threshold to 4 and choose **Go to first warning**. Two days from now, 10:00 conflicts. Pick **10:15**. That row changes to **10:00 → 10:15**. Other dates, tasks and existing reminders stay put.
+
+- Suggestions check occupied reminder minutes in this workspace only. They do not check external calendars, meeting durations or personal availability.
+- Search up to two hours either side of the original time, in 15-minute steps on that local date. The nearest three options appear, later first on ties. Occupied minutes, elapsed times and missing local times during clock changes are skipped. You can keep the original even if there are no alternatives.
+- Pick separate times for multiple dates. **Restore original time** resets one row. Changing the threshold keeps choices. **Edit** clears all per-date choices and returns to the shared time.
+- **Cancel** writes nothing. **Confirm and add** saves the reviewed times. If another tab changes the data or an alarm expires, preview again and review the choices. Batch undo tracks the times that were actually saved.
 
 ### Workload and due date review
 

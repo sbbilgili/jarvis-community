@@ -31,6 +31,8 @@ Hazır cümleyi değiştirebilirsin. Yanlış komutta **Örneği getir** seçene
 
 [Plan yükü örneğini](web/work-demo.html#capacity) aç. Hazır cümleyle **Taslak oluştur → Önizle** seç. Yarın **3 → 4**, iki gün sonrası **2 → 3** olmalı. İlkinde günlük eşik, ikincisinde aynı dakikadaki hatırlatıcı uyarısı var. Eşiği 4 yap. **İlk uyarıya git** ikinci tarihe odaklanmalı. **İptal** sonrası dokuz görev kalmalı. Onaylarsan 16 görev görürsün. F5 ile dokuz örnek göreve dön. Örnek hatırlatıcı göndermez.
 
+**Saat önerilerini dene.** Eşik 4 iken çakışan tarihte **10:15** seç. Çakışma sıfıra düşmeli. Diğer günlerdeki saatler korunmalı. **İlk saate dön** ile çakışmayı geri getir ve bu kez **09:45** seç. **Onayla ve ekle** öncesinde hiçbir seçim kaydedilmez.
+
 ### Geri bildirim
 
 - Bir adımda sorun çıkarsa sayfayı yenilemeden **Geri bildirim hazırla** düğmesine bas. Konu seç, metni incele ve istersen **TXT indir** seç. Dosyaya sürüm, dil, tamamlanan adım sayısı, aşama, işlem durumu ve konu yazılır.
@@ -64,6 +66,8 @@ Open the [working days example](web/work-demo.html#en-workdays). Choose **Create
 ### Check the impact of a plan
 
 Open the [workload preview](web/work-demo.html#en-capacity). Choose **Create draft → Preview**. Tomorrow shows **3 → 4** and the following day shows **2 → 3**. Raise the threshold to 4. **Go to first warning** should now focus the same-minute reminder on the second date. Cancel to keep nine tasks or approve to see 16. Reload to reset to nine. The example delivers no reminders.
+
+**Try time suggestions.** With the threshold at 4 pick **10:15** on the conflicting date. The conflict count should fall to zero. All other times stay unchanged. Choose **Restore original time**, then **09:45**. The choices are pending until you select **Confirm and add**.
 
 If you get stuck, choose **Prepare feedback** before refreshing. Select a topic, review the report, then optionally download it. It contains only version, language, completion count, stage, status and topic. Nothing is sent automatically.
 

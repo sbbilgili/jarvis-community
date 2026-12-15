@@ -60,7 +60,7 @@ export async function checkRepeat(browser,origin,folder){
       await preview('Review <em>sample</em>');
       assert.equal(await p.locator('#repeatApprove').count(),0);await click('#repeatCancel');
       await preview('Stale');
-      const other=await ctx.newPage();await other.goto(origin+'/work.html');
+      const other=await ctx.newPage();await other.goto(origin+'/work.html');await p.bringToFront();
       const changed={...s,revision:s.revision+1};
       await other.evaluate(([k,v])=>localStorage.setItem(k,JSON.stringify(v)),[key,changed]);
       await click('#repeatApprove');await p.waitForSelector('#repeatError:not(:empty)');
