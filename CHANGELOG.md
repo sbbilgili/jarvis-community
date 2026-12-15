@@ -1,5 +1,12 @@
 # Sürüm notları / Changelog
 
+## 0.46.0
+
+- [Üç turlu provada](web/talk.html) ikinci veya üçüncü giriş kesildiğinde ilk yanıtları koruyarak aynı ders içinde yazıyla devam et. İkinci turda izin kaybı örneği çevrimdışı ve mikrofonsuz çalışır.
+- Yerel örnek dışındaki ifadeler turu ilerletmez. Yazıdan mikrofona dönüş için tarayıcı izni ve kullanıcı onayı ayrı kontrol edilir. İlk 60 saniye değişmez. [Deneme adımları](VOICE-CHECK.md).
+- Added a keyboard path for interrupted voice input. Ignore unfinished recognition, stale permission checks and repeated submissions. Optional timings exclude typed text. Stopping clears the pending field.
+- Added session, browser and two-tab regression checks. No new device, network service, package or storage access. Screen guidance is planned separately. Windows microphone, sleep and audio checks remain manual.
+
 ## 0.45.0
 
 - [Üç turlu prova](web/talk.html) ikinci veya üçüncü turda tanıma yarıda kalırsa ilk 60 saniye içinde bir kez devam edebilir. Örnek yanıtlar korunur. Mikrofon için yeniden onay istenir.

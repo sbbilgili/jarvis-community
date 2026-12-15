@@ -39,6 +39,14 @@ Türkçe ve İngilizce görev komutlarını tarayıcıda veya Node.js içinde i�
 | Giriş seviyesi / Input level | `web/level.html` | Sesi cihazda ölçer. / Measures the input locally. |
 | Sesli komut / Speech | `web/voice.html` | Üç komutu sınar. Tarayıcı sesi bir hizmete gönderebilir. / Checks three phrases. The browser may send audio to a speech provider. |
 
+## v0.46.0 · Mikrofon kesilince yazıyla devam et
+
+[Sesli sohbet](web/talk.html) içinde **3 turlu prova → 2. turda izin kaybını dene · Mikrofonsuz** seç. İlk yanıtı bekle. **Yazıyla devam et** seçip “Örnek ver” yaz ve Enter’a bas. Sonra “Özetle” yaz ve Enter’a bas. İlk yanıt korunur. Bu örnek mikrofonu veya tarayıcının izin sorgusunu kullanmaz.
+
+Gerçek bir denemede ilk yanıt tamamlandıktan sonra ikinci veya üçüncü giriş kesilirse **Yazıyla devam et** seçeneğini kullanabilirsin. Geç kalan ses sonucu atılır. Yazı ekrandaki yerel örneklerle sınırlıdır. Görevler değişmez. İlk 60 saniye devam eder.
+
+Sesle dönmek istersen yazı kutusu boşken **Mikrofonla sürdür** seç. Tarayıcı mevcut izni doğrularsa **Onayla ve sürdür** ile yalnızca kalan tur veya turlara dönersin. Tarayıcı sesi bir tanıma hizmetine gönderebilir. İzin doğrulanamazsa yazabilirsin. Durdurma, sekmeyi gizleme veya zaman aşımı sonrasında devam edilemez. [Windows denemesi](VOICE-CHECK.md).
+
 ## v0.45.0 · Yarım kalan turu yeniden dene
 
 [Sesli sohbet](web/talk.html) içinde **3 turlu prova → 3. turda kesintiyi dene · Mikrofonsuz** seç. İki yanıtın ardından **Simülasyonu 3. turdan sürdür** ile son yanıtı ekle. Mikrofon izni gerekmez.
@@ -457,7 +465,7 @@ Yedek Community görevlerini, varsa görev notlarını ve hatırlatıcıları i�
 
 ## Üç adımda mikrofon testi
 
-**v0.45.0** sürümünde komut kutusunun üstündeki **Mikrofon testi** düğmesini aç. Mikrofon izni isteğe bağlıdır. Tarayıcı sesi kendi hizmetine gönderebilir. Her adım için düğmeye basıp ekranda vurgulanan cümleyi söyle. Test görevlerini değiştirmez. Başarı durumunda **3/3** görünür. Sorun yaşarsan [hata kodlarına bak](VOICE-CHECK.md).
+**v0.46.0** sürümünde komut kutusunun üstündeki **Mikrofon testi** düğmesini aç. Mikrofon izni isteğe bağlıdır. Tarayıcı sesi kendi hizmetine gönderebilir. Her adım için düğmeye basıp ekranda vurgulanan cümleyi söyle. Test görevlerini değiştirmez. Başarı durumunda **3/3** görünür. Sorun yaşarsan [hata kodlarına bak](VOICE-CHECK.md).
 
 Ayrı deneme için ayıkladığın klasörde [web/voice.html](web/voice.html) dosyasını aç. **Sonuç raporunu incele** bölümünde her adımın kaçıncı denemede geçtiğini ve son hata kodunu görebilirsin. **Raporu indir (.txt)** ile yalnızca bu özeti kaydedersin. Söylediklerin, görevlerin ve cihaz bilgilerin özete eklenmez. Dosyadan izin alamazsan yerel paneli kullan.
 
@@ -494,7 +502,7 @@ Ayrı deneme için ayıkladığın klasörde [web/voice.html](web/voice.html) do
 
 Mikrofonu denemek istersen **Mikrofonla dene** seç. Tarayıcı sesi bir tanıma hizmetine gönderebilir. İstersen yerel okuma kutusunu işaretle. **Onayla ve başlat** ile en fazla üç tur ve toplam 60 saniye için izin ver. Yalnızca **Dinliyorum** yazısı çıktığında sırasıyla “Güneş enerjisi”, “Örnek ver” ve “Özetle” de. Tanıma oturumu kapanınca yerel örnek yanıt görünür. Seçtiysen okuma da tamamlandıktan sonra sıradaki dinleme başlar. Tek dinleme için bekleme sınırı 18 saniyedir.
 
-**Durdur**, Esc, mod veya dil değişimi, sekmenin gizlenmesi, beklenmeyen ifade ve tanıma hatası provayı bitirir. Uygulama otomatik tekrar denemez. Tarayıcı ikinci mikrofon açılışını reddedebilir. Bu durumda tek komut veya mikrofonsuz prova ile devam et. Eşzamanlı konuşma ve uyandırma sözcüğü yoktur.
+**Durdur**, Esc, mod veya dil değişimi, sekmenin gizlenmesi, beklenmeyen ifade ve tanıma hatası ses girişini bitirir. Uygulama otomatik tekrar denemez. Tarayıcı ikinci mikrofon açılışını reddedebilir. İlk yanıt bittiyse sunulan yazılı devam seçeneğini kullan. Aksi halde tek komut veya mikrofonsuz prova seç. Eşzamanlı konuşma ve uyandırma sözcüğü yoktur.
 
 Bu yol yalnızca üç örnek niyeti yerel olarak işler. Görev çalıştırmaz, mesaj göndermez ve ücretli sohbete bağlanmaz. Tek komut taslağı mod değiştirirken korunur. Dil değişimi ve F5 örneği temizler. [Gerçek cihaz testi](VOICE-CHECK.md)
 
@@ -553,6 +561,12 @@ console.log(draft); // Liste henüz boş
 `node examples/demo.cjs` ile çalıştır. `web/extensions.js` salt okunur bir yanıt örneği sağlar. [Geliştirme ve gizlilik notları](CONTRIBUTING.md).
 
 ## English
+
+### v0.46.0 · Type the rest of an interrupted exercise
+
+In [Voice chat](web/talk.html) choose **EN → 3-turn practice → Simulate lost permission on turn 2 · No mic**. After the first reply select **Continue by typing**. Type “Give an example” and press Enter. Type “Summarize” and press Enter again. The simulation never checks permissions or opens a device.
+
+In mic practice, a supported interruption during the second or third input can leave the remaining prompts available for typing. Only the local lesson is accepted. The original 60-second deadline still applies. **Resume with mic** checks browser permission when the field is empty. If access is confirmed, **Agree and resume** starts a new voice segment at the unfinished turn. Recognition may use a browser speech service. You can keep typing if permission cannot be verified. A cancelled exercise cannot resume. [Test steps](VOICE-CHECK.md).
 
 ### v0.45.0 · Retry an interrupted turn
 

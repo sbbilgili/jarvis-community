@@ -341,3 +341,76 @@ test('Revocation, an invalid clock or loss of eligibility prevents reopening',()
   const x=interrupted(),next=x.session.retry().create(x.options);
   x.block();next.start();a.equal(x.last(),'stopped');a.equal(x.inputs.length,3);
 });
+
+test('A revoked input drops the pending transcript and offers only keyboard continuation',()=>{
+  const x=rig({diagnostics:true});
+  x.session.start();x.inputs[0].heard('ok');x.outputs[0].done();x.advance(600);
+  const old=x.inputs[1];old.ready();old.pending();x.session.stop('permission-lost');
+  a.ok(old.cancelled);a.equal(x.session.retry(),null);
+  const typing=x.session.keyboard().create(x.options);
+  typing.start();old.heard('ok');old.fail('network');
+  a.equal(x.last(),'typing');a.equal(x.inputs.length,2);a.equal(x.outputs.length,1);
+  a.equal(typing.submit(1,'PRIVATE'),false);a.equal(typing.submit(2,'ok'),false);
+  a.equal(typing.submit(1,'ok'),true);a.equal(typing.submit(1,'ok'),false);
+  a.equal(typing.submit(2,'ok'),true);a.equal(typing.submit(2,'ok'),false);
+  a.equal(typing.requestVoice(2),null);a.equal(x.timers.size,0);
+  a.deepEqual(x.states.filter(([s])=>s==='written').map(([,n])=>n),[1,2]);
+  const r=typing.report();a.equal(r.completed,3);a.equal(r.from,1);
+  a.deepEqual(r.steps.map(s=>s.phase),['typing','written','typing','written']);
+  a.doesNotMatch(JSON.stringify(r),/PRIVATE|answer|ok/);
+  a.equal(x.inputs.length,2);a.equal(x.outputs.length,1);
+});
+test('A keyboard segment and mic retry consume the same choice and never fork',()=>{
+  for(const mode of ['keyboard','retry']){
+    const x=interrupted(2),other=mode==='retry'?'keyboard':'retry';
+    const chosen=x.session[mode]().create(x.options);
+    a.equal(x.session[other]().create(x.options),null);chosen.start();
+    chosen.stop();a.equal(chosen.submit(2,'ok'),false);a.equal(chosen.requestVoice(2),null);
+    a.equal(x.timers.size,0);
+  }
+});
+test('Only the next unfinished turn can return to voice with the original deadline',()=>{
+  const x=interrupted(1,'not-allowed'),typing=x.session.keyboard().create(x.options);
+  typing.start();x.advance(5000);
+  a.ok(typing.submit(1,'ok'));a.equal(typing.requestVoice(1),null);
+  const ticket=typing.requestVoice(2);
+  a.equal(ticket.turn,2);a.equal(ticket.remaining(),54400);
+  a.equal(x.inputs.length,2);a.equal(typing.report().completed,2);
+  a.equal(typing.requestVoice(2),null);a.equal(typing.submit(2,'ok'),false);
+  x.advance(5000);
+  const resumed=ticket.create(x.options);a.equal(ticket.create(x.options),null);
+  resumed.start();x.inputs[1].heard('ok');a.equal(x.outputs.length,1);
+  x.inputs[2].heard('ok');x.outputs[1].done();
+  a.deepEqual(x.outputs.map(o=>o.text),['answer 0','answer 2']);
+  a.equal(resumed.report().completed,3);a.equal(resumed.retry(),null);
+  a.equal(x.timers.size,0);
+});
+test('Closure and expiry invalidate text, delayed handoffs and a pending voice decision',()=>{
+  for(const reason of ['stopped','hidden','timeout','late','revoke']){
+    const x=interrupted(1,'network'),next=x.session.keyboard().create(x.options);
+    next.start();
+    if(reason==='late'||reason==='timeout')x.advance(59400,reason==='timeout');
+    else if(reason==='revoke'){
+      const grant=next.requestVoice(1);next.stop();a.equal(grant.create(x.options),null);
+    }else next.stop(reason);
+    a.equal(next.submit(1,'ok'),false);a.equal(next.requestVoice(1),null);
+    a.equal(x.inputs.length,2);a.equal(x.outputs.length,1);a.equal(x.timers.size,0);
+  }
+});
+test('Permission loss between turns advances from the finished reply without replaying it',()=>{
+  const x=rig();x.session.start();x.inputs[0].heard('ok');x.outputs[0].done();
+  x.session.stop('permission-lost');x.advance(700);
+  a.equal(x.session.retry(),null);a.equal(x.session.keyboard().turn,1);
+  a.equal(x.inputs.length,1);a.equal(x.outputs.length,1);
+  const next=x.session.keyboard().create(x.options);next.start();a.ok(next.submit(1,'ok'));
+  next.stop();a.equal(x.timers.size,0);
+});
+test('A stop, first-turn denial, hidden page, readout error or expired practice cannot start typing',()=>{
+  for(const code of ['stop','unknown','playback'])a.equal(interrupted(1,code).session.keyboard(),null);
+  for(const code of ['not-allowed','audio-capture','network'])a.equal(interrupted(0,code).session.keyboard(),null);
+  for(const reason of ['hidden','stopped','timeout']){
+    const x=rig();x.session.start();x.inputs[0].heard('ok');x.outputs[0].done();x.advance(600);
+    if(reason==='timeout')x.advance(59400);else x.session.stop(reason);
+    a.equal(x.session.keyboard(),null);
+  }
+});

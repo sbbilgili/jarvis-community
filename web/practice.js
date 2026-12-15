@@ -11,8 +11,12 @@
     const timing=get('practiceTiming'),choice=get('timingChoice'),panel=get('timingReport');
     const preview=get('timingText'),notice=get('timingNotice');
     const retryBox=get('retryBox'),retryButton=get('retryTurn');
+    const typeInstead=get('typeInstead'),writing=get('writing'),words=get('typedWords');
+    const voiceButton=get('resumeVoice'),hintText=get('writingHint');
+    const typingHint=t('Enter ile gönder. Yalnızca bu örneğin ifadesi kabul edilir.',
+      'Press Enter to submit. Only the current example is accepted.');
     let retry=null;
-    const version='0.45.0';
+    const version='0.46.0';
     const meter=Array.from(get('practiceMeter').children);
     const ordinaryIntro=get('intro').textContent;
     let active=null,disposed=false,permission=null;
@@ -23,6 +27,10 @@
         'Up to 60 seconds. Watch a silent rehearsal or say the prompts in order.'],
       simulate:['Mikrofonsuz dene','Simulate without mic'],withMic:['Mikrofonla dene','Try with mic'],
       simulateBreak:['3. turda kesintiyi dene · Mikrofonsuz','Simulate a turn 3 interruption · No mic'],
+      simulateLoss:['2. turda izin kaybını dene · Mikrofonsuz','Simulate lost permission on turn 2 · No mic'],
+      typeInstead:['Yazıyla devam et','Continue by typing'],
+      sendWords:['Yanıtı göster','Show reply'],
+      resumeVoice:['Mikrofonla sürdür','Resume with mic'],
       practiceWarning:['Tarayıcın sesi bir tanıma hizmetine gönderebilir. Özel bilgi söyleme. Ekrandaki ifadeler otomatik işlenir. Her yanıttan sonra mikrofon tekrar açılır. En fazla üç tur. Durdur veya Esc ile bitir.',
         'Your browser may send audio to a speech service. Avoid private information. The exercise processes the prompts automatically and reopens the mic after a reply. Up to three turns. Stop or press Esc to end.'],
       practiceReadLabel:['Yanıtları cihazdaki sesle oku','Read replies with a local voice'],
@@ -66,8 +74,9 @@
       const result=run.session.report();
       if(!result)return;
       const {turn,phase,reason,steps,completed,ms}=result;
-      const kind=run.simulated?t('Simülasyon','Simulation'):t('Mikrofon denemesi','Mic practice');
+      const kind=run.typing?t('Yazılı prova','Typed practice'):run.simulated?t('Simülasyon','Simulation'):t('Mikrofon denemesi','Mic practice');
       const phases={
+        typing:t('Yazılı giriş','Typing'),written:t('Yazılı yanıt','Written reply'),
         opening:run.simulated?t('Örnek hazırlanıyor','Preparing example'):t('Mikrofon açılışı','Mic startup'),
         listening:t('Dinleme','Listening'),closing:t('Tanımanın kapanışı','Recognition shutdown'),
         speaking:run.spoken?t('Yerel seslendirme','Local readout'):t('Ekranda yanıt','On-screen reply'),
@@ -81,7 +90,9 @@
         (resumed?t(' sn devam süresi',' s in retry'):t(' sn toplam',' s total'));
       let hint=t('Bu rapor yalnızca bu sayfada. Yeni deneme başlatınca silinir.',
         'This report stays on this page until you start another run.');
-      if(run.simulated)hint=t('Yapay süreler kullanıldı. Mikrofon ve hoparlör denenmedi.',
+      if(run.typing)hint=t('Yazılan ifade rapora eklenmedi. Mikrofon kullanılmadı.',
+        'Typed input is excluded. No mic was used.');
+      else if(run.simulated)hint=t('Yapay süreler kullanıldı. Mikrofon ve hoparlör denenmedi.',
         'Timing is simulated. No microphone or speaker was tested.');
       else if(reason==='input-timeout'&&phase==='closing')hint=t(
         'Sonuç geldi ancak tarayıcı kapanış bildirmedi. Yanıt başlamadı.',
@@ -97,7 +108,7 @@
       get('timingHint').textContent=hint;
       exportText=[
         'Jarvis Community v'+version+' | voice practice',
-        'mode='+(run.simulated?'simulation':'microphone')+' | language='+t('tr','en')+' | readout='+(run.spoken?'local':'off'),
+        'mode='+(run.typing?'keyboard':run.simulated?'simulation':'microphone')+' | language='+t('tr','en')+' | readout='+(run.spoken?'local':'off'),
         ...(resumed?['retry_from='+(result.from+1)+' | completed_before='+result.from+' | timing=segment']:[]),
         'completed='+completed+'/3 | turn='+turn+' | phase='+phase,
         'result='+reason+' | elapsed_ms='+ms,
@@ -130,8 +141,8 @@
         clearTimeout(retry.timer);
         retry=null;
       }
-      if(document.activeElement===retryButton&&!document.hidden&&!actions.hidden)get('simulate').focus();
-      retryBox.hidden=true;
+      if((document.activeElement===retryButton||document.activeElement===typeInstead)&&!document.hidden&&!actions.hidden)get('simulate').focus();
+      retryBox.hidden=typeInstead.hidden=retryButton.hidden=true;
       get('retryInfo').textContent=retryButton.textContent='';
       clean();
     }
@@ -141,9 +152,12 @@
       finish(reasons.timeout+t(' Mikrofon kapalı.',' Mic off.'));
     }
     function offerRetry(run){
-      const ticket=run.session.retry();
+      const voice=run.session.retry(),keyboard=run.session.keyboard();
+      const ticket=voice||keyboard;
       if(!ticket||disposed||document.hidden||!ticket.remaining())return;
-      const offer={ticket,simulated:run.simulated};
+      const offer={ticket,voice,keyboard,simulated:run.simulated};
+      retryButton.hidden=!voice;
+      typeInstead.hidden=!keyboard;
       retry=offer;
       offer.timer=setTimeout(()=>expire(offer),ticket.remaining());
       const n=ticket.turn+1;
@@ -151,18 +165,26 @@
         t(n+'. turu yeniden dene','Retry turn '+n);
       get('retryInfo').textContent=t('Sıradaki ifade “','Next prompt “')+lesson[ticket.turn].prompt+
         t('”. İlk 60 saniye içinde bir kez devam edebilirsin.','”. One retry within the original 60 seconds.')+
-        (run.simulated?t(' Mikrofon kullanılmaz.',' No mic.') :
+        (run.simulated||!voice?t(' Yazarken mikrofon kapalı.',' Mic off while typing.') :
           t(' Mikrofon için yeniden onay gerekir.',' Fresh mic consent required.'));
       meter.forEach((el,i)=>{el.className=i<ticket.turn?'filled':''});
       retryBox.hidden=false;
     }
+    function closeWriter(){
+      writing.hidden=true;
+      words.value=hintText.textContent='';
+      voiceButton.disabled=false;
+      voiceButton.onclick=get('sendWords').onclick=words.onkeydown=words.oninput=null;
+    }
     function finish(message){
-      const moveFocus=document.activeElement===stopButton||consent.contains(document.activeElement);
-      active=null;if(!retry)clean();
+      const moveFocus=document.activeElement===stopButton||consent.contains(document.activeElement)||
+        writing.contains(document.activeElement);
+      closeWriter();
+      active=null;if(!retry?.voice)clean();
       stopButton.hidden=consent.hidden=true;actions.hidden=false;
       read.checked=timing.checked=false;choice.hidden=false;
       status.textContent=message;
-      if(moveFocus&&!document.hidden)(retry?retryButton:get('simulate')).focus();
+      if(moveFocus&&!document.hidden)(retry?(retry.voice?retryButton:typeInstead):get('simulate')).focus();
     }
     function stop(reason){
       if(active)active.session.stop(reason);
@@ -172,7 +194,7 @@
       }
     }
     function clear(){
-      stop();dropRetry();clearReport();timing.checked=false;choice.hidden=false;
+      stop();dropRetry();closeWriter();clearReport();timing.checked=false;choice.hidden=false;
       log.replaceChildren();log.hidden=true;
       status.textContent=idle;
       for(const bar of meter)bar.className='';
@@ -203,24 +225,82 @@
       let timer;
       return {start(){timer=setTimeout(fn,ms)},stop(){clearTimeout(timer)}};
     }
-    function start(simulated,offer=null,interrupt=false){
+    function showWriter(run,index){
+      writing.hidden=false;
+      words.value='';
+      get('writingLabel').textContent=t('Şunu yaz → ','Type this → ')+lesson[index].prompt;
+      hintText.textContent=typingHint;
+      voiceButton.hidden=run.simulated||!speech.supported;
+      voiceButton.disabled=false;
+      // Bind each action to the displayed turn. A stale permission result must
+      // not replace a correction, a later prompt or a different user decision.
+      let check=0;
+      const current=()=>active===run&&run.index===index&&!disposed&&!document.hidden;
+      function submit(){
+        if(!current())return;
+        check++;voiceButton.disabled=false;
+        if(!run.session.submit(index,words.value)&&current()){
+          hintText.textContent=t('İfade eşleşmedi. Yukarıdaki ifadeyi yaz.',
+            'No match. Type the phrase shown above.');
+          words.focus();
+        }
+      }
+      words.oninput=()=>{check++;voiceButton.disabled=false;hintText.textContent=typingHint};
+      words.onkeydown=event=>{
+        if(event.key==='Enter'&&!event.isComposing&&!event.repeat){event.preventDefault();submit()}
+      };
+      get('sendWords').onclick=submit;
+      voiceButton.onclick=async()=>{
+        if(!current()||run.simulated||voiceButton.disabled)return;
+        if(words.value){
+          hintText.textContent=t('Önce yazdığını gönder veya temizle.','Submit or clear your text first.');
+          words.focus();return;
+        }
+        const id=++check;
+        voiceButton.disabled=true;
+        let grant;
+        try{grant=await navigator.permissions.query({name:'microphone'})}catch{/* Keep typing. */}
+        if(!current()||id!==check)return;
+        voiceButton.disabled=false;
+        if(words.value)return;
+        if(grant?.state!=='granted'||typeof grant.addEventListener!=='function'||typeof grant.removeEventListener!=='function'){
+          hintText.textContent=t('İzin doğrulanamadı. Yazıyla devam edebilirsin.',
+            'Access could not be verified. You can keep typing.');
+          return;
+        }
+        const ticket=run.session.requestVoice(index);
+        if(!ticket)return;
+        const offer={ticket,voice:ticket,simulated:false,grant};
+        retry=offer;
+        offer.timer=setTimeout(()=>expire(offer),ticket.remaining());
+        permission=grant;permission.addEventListener('change',permissionChanged);
+        window.addEventListener('offline',offline);
+        requestMic(offer);
+      };
+      words.focus();
+    }
+    function start({simulated=false,offer=null,interrupt=null,typing=false}={}){
       if(disposed||active||document.hidden||get('practice').hidden)return;
-      if(simulated&&!consent.hidden)return;
-      if(!simulated&&(consent.hidden||!speech.supported))return;
+      if(typing&&(!offer?.keyboard||retryBox.hidden))return;
+      if((simulated||typing)&&!consent.hidden)return;
+      if(!simulated&&!typing&&(consent.hidden||!speech.supported))return;
+      if(offer&&!typing&&!offer.voice)return;
       if(offer&&(retry!==offer||offer.simulated!==simulated))return;
+      if(offer?.grant&&offer.grant.state!=='granted'){stop('permission-lost');return}
       if(offer&&!offer.ticket.remaining()){expire(offer);return}
-      const spoken=!simulated&&read.checked;
+      const spoken=!typing&&!simulated&&read.checked;
       clearReport();choice.hidden=consent.hidden=actions.hidden=true;stopButton.hidden=false;
       if(!offer){log.replaceChildren();log.hidden=true}
-      const run={simulated,spoken};
+      const run={simulated,spoken,typing};
       let index=0;
-      const create=offer?offer.ticket.create:globalThis.JarvisVoiceSession.create;
+      const create=typing?offer.keyboard.create:offer?offer.voice.create:globalThis.JarvisVoiceSession.create;
       run.session=create({
         diagnostics:timing.checked,
         enabled:()=>active===run&&!disposed&&!document.hidden&&!get('practice').hidden,
         listen({ready,heard,fail,pending}){
           if(simulated)return timed(1000,()=>{
-            if(interrupt&&index===2)fail('no-speech');
+            if(interrupt==='loss'&&index===1)run.session.stop('permission-lost');
+            else if(interrupt==='miss'&&index===2)fail('no-speech');
             else heard(lesson[index].prompt);
           });
           return speech.session(t('tr-TR','en-US'),ready,choices=>heard(choices[0]),fail,{waitForEnd:true,onPending:pending});
@@ -232,9 +312,12 @@
         },
         change(state,n,text){
           if(active!==run)return;
-          index=n;
+          index=run.index=n;
+          if(state==='switch'){finish(idle);return}
           const prompt=lesson[n].prompt;
           const messages={
+            typing:t('Yazıyla devam · Mikrofon kapalı','Typing · Mic off'),
+            written:t('Örnek yanıt','Sample reply'),
             opening:simulated?t('Mikrofonsuz · ','Simulation · ')+prompt:t('Mikrofon açılıyor…','Opening mic…'),
             listening:t('Dinliyorum · ','Listening · ')+prompt,
             closing:t('Sonuç geldi · Tanıma kapanıyor…','Result received · Waiting for recognition to end…'),
@@ -244,7 +327,9 @@
           if(!Object.hasOwn(messages,state)){
             const reason=Object.hasOwn(reasons,state)?reasons[state]:speech.explain(state,language);
             offerRetry(run);
-            const summary=simulated&&interrupt&&state==='no-speech'?
+            const summary=interrupt==='loss'&&state==='permission-lost'?
+              t('Örnek izin kaybı · İlk tur tamamlandı.','Simulated permission loss · First turn complete.'):
+              simulated&&interrupt&&state==='no-speech'?
               t('Örnek kesinti · İki tur tamamlandı.','Simulated interruption · Two turns complete.'):reason;
             finish(summary+t(' Mikrofon kapalı.',' Mic off.'));
             showReport(run);
@@ -252,7 +337,8 @@
           }
           status.textContent=(n+1)+' / 3 · '+messages[state];
           meter.forEach((el,i)=>{el.className=i<=n?'filled':''});
-          if(state==='speaking'){
+          if(state==='typing')showWriter(run,n);
+          if(state==='speaking'||state==='written'){
             const entry=document.createElement('div'),label=document.createElement('strong');
             label.textContent=(n+1)+' · '+prompt;
             entry.append(label,document.createTextNode(text));
@@ -263,17 +349,21 @@
       if(!run.session){expire(offer);return}
       dropRetry();
       active=run;stopButton.focus();
-      if(!simulated){window.addEventListener('offline',offline);watchPermission(run)}
+      if(!typing&&!simulated){window.addEventListener('offline',offline);watchPermission(run)}
       run.session.start();
     }
     get('single').onclick=()=>mode(false);
     get('guided').onclick=()=>mode(true);
-    get('simulate').onclick=()=>start(true);
-    get('simulateBreak').onclick=()=>start(true,null,true);
+    get('simulate').onclick=()=>start({simulated:true});
+    get('simulateBreak').onclick=()=>start({simulated:true,interrupt:'miss'});
+    get('simulateLoss').onclick=()=>start({simulated:true,interrupt:'loss'});
+    typeInstead.onclick=()=>{
+      if(retry?.keyboard&&!retryBox.hidden)start({simulated:retry.simulated,offer:retry,typing:true});
+    };
     function requestMic(offer=null){
       if(disposed||active||document.hidden||get('practice').hidden||!speech.supported||!consent.hidden)return;
       if(offer){
-        if(offer!==retry||offer.simulated)return;
+        if(offer!==retry||!offer.voice||offer.simulated)return;
         if(!offer.ticket.remaining()){expire(offer);return}
         retryBox.hidden=true;
       }else dropRetry();
@@ -286,13 +376,13 @@
       get('cancelPractice').focus();
     }
     retryButton.onclick=()=>{
-      if(!retry||retryBox.hidden)return;
-      if(retry.simulated)start(true,retry);
+      if(!retry?.voice||retryBox.hidden)return;
+      if(retry.simulated)start({simulated:true,offer:retry});
       else requestMic(retry);
     };
     get('withMic').onclick=()=>requestMic();
     get('cancelPractice').onclick=()=>stop();
-    get('startPractice').onclick=()=>start(false,retry);
+    get('startPractice').onclick=()=>start({offer:retry});
     stopButton.onclick=stop;
     clear();
     return {stop,clear,dispose(){clear();mode(false);disposed=true}};

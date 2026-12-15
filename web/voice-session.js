@@ -8,6 +8,8 @@
     'network','language-not-supported','ambiguous','unknown','no-voice','playback','stopped']);
   const interruptions=new Set(['offline','permission-lost','hidden']);
   const retryable=new Set(['no-speech','mismatch','ambiguous','input-timeout']);
+  const unavailable=new Set(['permission-lost','not-allowed','service-not-allowed','audio-capture',
+    'language-not-supported','offline','network']);
   // Only turn position and the original time window carry over. Never retain a
   // recognizer, transcript, readout choice or diagnostics setting in the offer.
   function offer(turn,begin,now){
@@ -20,15 +22,19 @@
       }
       return 60000-(time-begin);
     }
-    return Object.freeze({turn,remaining,cancel(){used=true},create(options){
-      if(!remaining())return null;
-      used=true;
-      return open({...options,now},turn,begin,issued);
-    }});
+    // The voice and typing alternatives share one decision and one clock.
+    function choice(typing){
+      return Object.freeze({turn,remaining,cancel(){used=true},create(options){
+        if(!remaining())return null;
+        used=true;
+        return open({...options,now},turn,begin,issued,typing);
+      }});
+    }
+    return {voice:choice(false),keyboard:choice(true)};
   }
   function open({listen,answer,speak,enabled,change,diagnostics=false,now=Date.now,delay=setTimeout,cancel=clearTimeout},
-                from=0,original,issued){
-    let retry=null,phaseName;
+                from=0,original,issued,typing=false){
+    let retry=null,keyboard=null,returnTicket=null,phaseName;
     let started=false,closed=false,begin,deadline,pause,turn=from,current=null;
     // Timing is opt-in. Only internal phase names and relative times enter the report.
     const steps=diagnostics===true?[]:null;
@@ -45,13 +51,22 @@
     function end(reason){
       if(closed)return;
       closed=true;
-      if(!from&&turn>0&&retryable.has(reason)&&['opening','listening','closing'].includes(phaseName)){
-        retry=offer(turn,begin,now);
-        if(!retry.remaining())retry=null;
+      if(!from){
+        const input=['opening','listening','closing'].includes(phaseName);
+        const available=input&&retryable.has(reason);
+        const lost=(input||phaseName==='pause')&&unavailable.has(reason);
+        const index=phaseName==='pause'?turn+1:turn;
+        if(index>0&&(available||lost)){
+          const choices=offer(index,begin,now);
+          if(choices.keyboard.remaining()){
+            keyboard=choices.keyboard;
+            if(available)retry=choices.voice;
+          }
+        }
       }
       if(steps?.length){
         report=Object.freeze({reason,turn:turn+1,phase:steps.at(-1).phase,ms:elapsed(),
-          from,completed:reason==='complete'?3:from+steps.filter(step=>step.phase==='pause').length,
+          from,completed:reason==='complete'?3:from+steps.filter(step=>step.phase==='pause'||step.phase==='written').length,
           steps:Object.freeze(steps)});
       }
       const device=current;
@@ -102,6 +117,7 @@
     }
     function next(){
       if(!valid())return;
+      if(typing){enter('typing');return}
       enter('opening');
       run('opening',listen,words=>{
         const text=answer(turn,words);
@@ -115,6 +131,25 @@
         });
       });
     }
+    // No input or output device is constructed for a keyboard segment.
+    function submit(index,words){
+      if(!typing||phaseName!=='typing'||index!==turn||!valid())return false;
+      let text;
+      try{text=answer(turn,words)}catch{end('error');return false}
+      if(!text||!valid())return false;
+      enter('written',text);
+      if(!closed){
+        if(turn===2)end('complete');
+        else {turn++;next()}
+      }
+      return true;
+    }
+    function requestVoice(index){
+      if(!typing||phaseName!=='typing'||index!==turn||!valid())return null;
+      returnTicket=offer(turn,original,now).voice;
+      end('switch');
+      return returnTicket.remaining()?returnTicket:null;
+    }
     function start(){
       if(started||closed)return;
       started=true;begin=now();
@@ -125,11 +160,11 @@
       next();
     }
     function stop(reason){
-      if(closed)retry?.cancel();
+      if(closed){keyboard?.cancel();returnTicket?.cancel()}
       else end(interruptions.has(reason)?reason:'stopped');
     }
     return Object.freeze({start,stop,
-      report:()=>report,retry:()=>retry});
+      submit,requestVoice,report:()=>report,retry:()=>retry,keyboard:()=>keyboard});
   }
   return Object.freeze({create:options=>open(options)});
 });

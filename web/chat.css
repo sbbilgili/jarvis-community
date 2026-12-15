@@ -135,7 +135,17 @@
 #practiceActions,#practiceConsent>div{flex-wrap:wrap}
 #practiceActions button,#practiceConsent button{flex-basis:140px}
 #practice #simulate,#practice #startPractice{background:var(--a);color:#062622;border-color:transparent}
-#practice #simulateBreak{flex-basis:100%;color:#c8dbf6}
+#practice #simulateBreak,#practice #simulateLoss{flex-basis:100%;color:#c8dbf6}
+#practice #typeInstead{width:100%;font-weight:650;border-color:var(--a);color:var(--a)}
+#practice #retryTurn:not([hidden])+#typeInstead{margin-top:9px}
+#writing{background:#102c34;border:1px solid #457e7b;padding:14px;border-radius:14px;margin-bottom:12px}
+#writingLabel{display:block;font-weight:600;font-size:15px;line-height:1.5}
+#chatDemo #typedWords{width:100%;min-width:0;background:#071622;color:#fff;font-size:17px;border:1px solid #7794a9;border-radius:9px;padding:12px;margin-top:9px}
+#practice #writingHint{font-size:14px;color:#d3e8ed;margin:9px 0 12px}
+#writing>div{display:flex;gap:8px;flex-wrap:wrap}
+#practice #writing button{flex-basis:135px}
+#practice #sendWords{background:var(--a);color:#062622;font-weight:650}
+#chatDemo #typedWords:focus-visible{outline:3px solid var(--a);outline-offset:2px}
 #retryBox{background:#102c34;border:1px solid #457e7b;padding:12px 14px;border-radius:14px;margin:0 0 14px}
 #practice #retryInfo{color:#d3e8ed;margin:0 0 10px;font-size:14px}
 #practice #retryTurn{width:100%;background:var(--a);color:#062622;border-color:transparent;font-weight:650}
