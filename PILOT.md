@@ -1,5 +1,17 @@
 # Jarvis Community · Deneme ve geri bildirim / Practice and feedback
 
+## v0.55.0 · Okumayı bırak ve yaz / Stop reading and type
+
+1. [Sesli sohbet](web/talk.html) sayfasında **3 turlu prova → Bu prova için süreleri göster → Ses beklemesini dene · Mikrofonsuz → Bitiş bildirimi yok** seç. İlk yanıt görünene kadar bekle.
+2. **Okumayı bırak ve yaz** seç. Yazı alanı odaklanmalı ve **Örnek ver** istemi görünmeli. Mikrofon izni ve ses çıkışı olmamalı.
+3. Önce “Özetle” yaz ve Enter’a bas. İlk yanıt yerinde kalmalı, üçüncü tura atlanmamalı. Metni **Örnek ver** ile değiştirip gönder. Sonra **Özetle** yaz ve Enter’a bas.
+4. Üç farklı yanıt bekle. **Teknik raporu incele** bölümünde `readout_skipped=1 | keyboard_from=2`, `completed=3/3` ve `result=complete` olmalı. Kalan turlarda sesle devam seçeneği bulunmaz.
+5. **Başlangıç bildirimi yok** örneğiyle tekrarla. Bu kez geçişten sonra yarım bir ifade yazıp Esc tuşuna bas. Alan temizlenmeli ve yeni tur başlamamalı. Ayrı bir denemede ilk başlatmadan itibaren 60 saniyeyi geçir. Yeni süre tanınmamalı.
+
+Bu seçim, ilk denemenin ilk iki görünür yanıtında, yerel okuma veya iki okuma bekleme örneği etkinse sunulur. **Durdur** ve Esc tam çıkıştır. Tarayıcının okuma hatasından sonraki **Yazıyla devam et** seçeneği ayrı bir akıştır. [İsteğe bağlı gerçek ses kontrolü](VOICE-CHECK.md)
+
+In [Voice chat](web/talk.html), select **EN → 3-turn practice → Show timings for this run → Test readout delays · No mic → No end event**. After the first reply appears, choose **Stop reading and type**. Try **Summarize** too early. The prompt should still ask for **Give an example**. Submit that phrase, then **Summarize**. Expect three replies, no mic access and one report with `readout_skipped=1 | keyboard_from=2`. Repeat with **No start event** and press Esc while typing. Repeat with the original 60-second limit. No new input should start.
+
 ## v0.54.0 · Ses beklemesi / Readout delay
 
 1. [Sesli sohbet](web/talk.html) sayfasında **3 turlu prova** seç. **Bu prova için süreleri göster** kutusunu işaretle.

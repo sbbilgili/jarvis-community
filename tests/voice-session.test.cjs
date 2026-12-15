@@ -597,3 +597,106 @@ test('Readout signal from a finished chunk or cancelled reader never fires',()=>
   const {lines,events,reader}=readoutRig();lines[0].onend();lines[0].onstart();
   reader.stop();lines[1].onstart();lines[1].onend();a.deepEqual(events,[]);
 });
+
+test('Readout handoff accepts the displayed reply once and finishes only in writing',()=>{
+  for(const n of [0,1])for(const started of [false,true]){
+    const x=outputAt(n);
+    if(started)x.line.started();
+    a.equal(x.session.writeInstead(n),true);a.ok(x.line.cancelled);
+    a.equal(x.session.writeInstead(n),false);
+    a.equal(x.session.requestVoice(n+1),null);
+    a.equal(x.session.submit(n,'ok'),false);a.equal(x.session.submit(n+1,'PRIVATE'),false);
+    for(let i=n+1;i<3;i++){
+      a.equal(x.session.requestVoice(i),null);
+      a.equal(x.session.submit(i,'ok'),true);
+    }
+    const report=x.session.report();
+    a.equal(report.skippedReadout,n+1);a.equal(report.completed,3);a.equal(report.reason,'complete');
+    a.deepEqual(report.steps.filter(s=>s.phase==='typing').map(s=>s.turn),n?[3]:[2,3]);
+    a.doesNotMatch(JSON.stringify(report),/PRIVATE|answer|ok/);
+    a.equal(x.inputs.length,n+1);a.equal(x.outputs.length,n+1);a.equal(x.timers.size,0);
+  }
+});
+test('Readout handoff requires the exact visible turn and a remaining prompt',()=>{
+  for(const shown of [false,1,'true',null]){
+    const x=outputAt(0,{shown});a.equal(x.session.writeInstead(0),false);a.ok(!x.line.cancelled);
+  }
+  const x=outputAt(1);
+  for(const value of [0,2,undefined,'1'])a.equal(x.session.writeInstead(value),false);
+  x.line.done();a.equal(x.session.writeInstead(1),false);
+  x.advance(600);a.equal(x.session.writeInstead(2),false);
+  x.inputs[2].heard('ok');a.equal(x.session.writeInstead(2),false);x.outputs[2].done();
+  a.equal(x.session.report().reason,'complete');a.equal(x.session.report().skippedReadout,undefined);
+});
+test('Readout handoff invalidates synchronous cancellation and late device callbacks',()=>{
+  const x=outputAt(0);let cancellations=0;
+  x.line.stop=()=>{
+    cancellations++;x.line.started();x.line.done();x.line.fail('playback');
+    a.equal(x.session.writeInstead(0),false);
+  };
+  a.equal(x.session.writeInstead(0),true);x.inputs[0].heard('ok');x.line.done();x.line.fail('no-voice');
+  x.advance(800);x.session.submit(1,'ok');x.session.stop();x.line.started();x.advance(60000);
+  const r=x.session.report();
+  a.equal(r.reason,'stopped');a.equal(r.completed,2);a.equal(r.turn,3);a.equal(r.phase,'typing');
+  a.equal(cancellations,1);a.equal(x.outputs.length,1);a.equal(x.inputs.length,1);
+  a.equal(x.session.retry(),null);a.equal(x.session.keyboard(),null);
+});
+test('Readout handoff shares the original deadline even when the timer is delayed',()=>{
+  for(const ms of [59999,60000,61000]){
+    const x=outputAt(0);x.advance(ms,false);
+    a.equal(x.session.writeInstead(0),ms<60000);
+    x.advance(1,false);a.equal(x.session.submit(1,'ok'),false);
+    const r=x.session.report();
+    a.equal(r.reason,'timeout');a.equal(r.completed,ms<60000?1:0);
+    a.equal(x.session.keyboard(),null);a.equal(x.timers.size,0);
+  }
+});
+test('Readout handoff cannot revive stopped, hidden, expired or failed output',()=>{
+  for(const reason of ['stopped','hidden','permission-lost','offline','timeout','failed','disabled']){
+    const x=outputAt(0);
+    if(reason==='timeout')x.advance(60000);
+    else if(reason==='disabled')x.block();
+    else if(reason==='failed')x.line.fail('playback');
+    else x.session.stop(reason);
+    a.equal(x.session.writeInstead(0),false);a.equal(x.session.submit(1,'ok'),false);
+    a.equal(x.session.report().skippedReadout,undefined);
+    a.equal(x.inputs.length,1);a.equal(x.outputs.length,1);
+  }
+});
+test('Readout handoff keeps full stop and expiry authoritative during cancellation',()=>{
+  for(const reason of ['hidden','timeout','stopped']){
+    const x=outputAt(0);
+    x.line.stop=()=>{if(reason==='timeout')x.advance(60000,false);else x.session.stop(reason)};
+    a.equal(x.session.writeInstead(0),false);a.equal(x.session.report().reason,reason);
+    a.equal(x.session.submit(1,'ok'),false);a.equal(x.timers.size,0);
+  }
+});
+test('Readout handoff cannot chain another continuation from a retry',()=>{
+  const x=interrupted(1,'no-speech');
+  const retry=x.session.retry().create({...x.options,change:state=>state==='speaking'});
+  retry.start();x.inputs.at(-1).heard('ok');
+  a.equal(retry.writeInstead(1),false);a.ok(!x.outputs.at(-1).cancelled);
+  retry.stop();a.equal(retry.keyboard(),null);
+});
+test('Readout handoff without timings generates no report and opens no mic',()=>{
+  const x=outputAt(0,{diagnostics:false});
+  a.ok(x.session.writeInstead(0));a.ok(x.session.submit(1,'ok'));a.ok(x.session.submit(2,'ok'));
+  a.equal(x.session.report(),null);a.equal(x.inputs.length,1);a.equal(x.outputs.length,1);
+});
+test('Readout handoff fails closed when the output adapter cannot request cancellation',()=>{
+  for(const stop of [()=>false,()=>{throw Error('PRIVATE')}]){
+    const x=outputAt(0);x.line.stop=stop;
+    a.equal(x.session.writeInstead(0),false);x.line.done();x.advance(600);
+    a.equal(x.session.report().reason,'cancel-failed');a.equal(x.session.keyboard(),null);
+    a.equal(x.session.submit(1,'ok'),false);a.equal(x.inputs.length,1);a.equal(x.timers.size,0);
+    a.doesNotMatch(JSON.stringify(x.session.report()),/PRIVATE/);
+  }
+});
+test('Readout handoff detects local cancel failure and blocks the remaining chunks',()=>{
+  const lines=[],ctx={document:{hidden:false},SpeechSynthesisUtterance:class{},
+    speechSynthesis:{getVoices:()=>[{localService:true,lang:'tr'}],speak:line=>lines.push(line),
+      cancel(){throw Error('unavailable')}}};
+  ctx.window=ctx;vm.runInNewContext(read('chat-voice'),ctx);
+  const reader=ctx.JarvisChatVoice.reader('tr','a'.repeat(340),{done:()=>a.fail(),fail:()=>a.fail()});
+  reader.start();a.equal(reader.stop(),false);lines[0].onend();lines[0].onerror();a.equal(lines.length,1);
+});
