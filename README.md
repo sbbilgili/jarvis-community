@@ -12,6 +12,7 @@ Türkçe ve İngilizce görev komutlarını tarayıcıda veya Node.js içinde i�
 
 | Başlangıç / Start | Dosya / File | Ne yapar? / Purpose |
 | --- | --- | --- |
+| Alt görev geçmişi / Subtask history | [web/work-demo.html#step-history](web/work-demo.html#step-history) | Kaldırılan listeyi geri getir. / Restore a removed checklist. |
 | Alt görevler / Subtasks | [web/work-demo.html#steps](web/work-demo.html#steps) | Bir adımı işaretle ve sıralamayı değiştir. / Check and reorder steps. |
 | Yedek karşılaştırma / Compare backups | [web/backup-demo.html](web/backup-demo.html) | Çakışan zinciri koru, iki bağımsız görevi dene. / Recover two independent tasks. |
 | Görev notları / Task notes | [web/work-demo.html#notes](web/work-demo.html#notes) | Öncelik ve önceki görev seç. / Add a priority and a predecessor. |
@@ -149,7 +150,7 @@ Proje adı isteğe bağlıdır ve en çok 60 karakterdir. İlk görevle birlikte
 
 - Kalıcı kullanım için **İş → Düzenleme → İş paneli** yolunu izle. Kartta **Alt görev ekle** veya **Alt görevler** düğmesini seç. Son satırda Enter ile adım ekle. Her görevde en fazla 30 farklı adım olabilir. Başlık sınırı 100 UTF-16 birimidir. Bazı emojiler iki birim kullanır.
 - Adımlar tek seviyelidir. Tüm adımları bitirsen bile ana görevin durumuna sen karar verirsin. İptal veya Esc taslağı kapatır. Başka bir sekme veriyi değiştirmişse listeyi yeniden aç. Salt okunur görünümde listeyi inceleyebilirsin.
-- Liste varken görev tek başına silinemez. Listeyi kaldırmak için tüm satırları × ile çıkar, önizle ve **Kaldırmayı onayla** düğmesini kullan. Liste değişiklikleri geçmişten geri alınamaz. Alanı veya tüm listeyi temizlemek alt görevleri de siler. Önce yedek al.
+- Liste varken görev tek başına silinemez. Listeyi kaldırmak için tüm satırları × ile çıkar, önizle ve **Kaldırmayı onayla** düğmesini kullan. Geri alma için değişiklikten önce alt görev geçmişini ayrıca aç. Alanı veya tüm listeyi temizlemek alt görevleri de siler. Önce yedek al.
 - Adımlar bu tarayıcıda ve İş yedeğinde şifresiz tutulur. Adım başlıkları CSV’ye veya yapay zekâya gönderilmez. Bu yerel alanlar kurumsal kullanıcı doğrulaması sağlamaz. Gizli bilgi girme.
 
 **v6 İş yedeği** yalnızca alt görev varsa oluşturulur. Ana alan ve adlandırılmış alanlar için v0.27.0 veya üstünü kullan. Varsa notlar, öncelikler ve bağlantılar da korunur. Yedek karşılaştırması başlıkları göstermeden adım sayısını, tamamlananları ve değişen listeyi belirtir. Sıra farkı bile çakışma sayılır. Aynı görevdeki çakışan liste ve bağlantılı zincir üzerine yazılmaz. Eski yedekler yerel alt görevleri silmez. Güncelleme öncesi her alanı ayrı yedekle. Eski sürüme dönmek için ayrı bir tarayıcı profili ve güncelleme öncesi yedek kullan.
@@ -232,6 +233,19 @@ Uyarılar açık İş sayfasıyla sınırlıdır. Panel, takvim ve rapor arasın
 
 **Kapsam ve gizlilik.** Bu tarayıcıda son 50 tekil görev değişikliği saklanır. Eski adlar ve silinmiş görevler dâhil tüm kayıtlar şifresizdir. Erişimi olan herkes görebilir. Gerçek müşteri bilgileri kullanma. F5 sonrasında geçmiş korunur. Denemede F5 örnekleri sıfırlar. **Geçmişi sil ve kapat** geçmişi geri alınamaz şekilde temizler, görevleri ve hatırlatıcıları korur. Ana ekrandaki toplu silme işlemi geçmişi de siler ve kapatır. Hatırlatıcı, toplu silme ve yedek birleştirme işlemleri geri alınamaz. Geçmiş ve açma tercihi JSON yedeğine eklenmez. Güncel görevlerini ayrıca yedekle. Birden fazla sürümü aynı anda açık tutma.
 
+### Alt görev geçmişi ve geri alma
+
+[Geçici örneği aç](web/work-demo.html#step-history). “Mobil menüyü test et” görevinden kaldırılan listeyi **Geri almayı önizle → Geri almayı onayla** ile geri getir. Kartta 2 / 3 görünür. **Görev geçmişi → Alt görev geçmişi** üzerinden bir önceki işaretlemeyi de geri alırsan 1 / 3 görünür. Örneği yenilemek başlangıç durumuna döndürür.
+
+1. Kalıcı kullanımda **İş → Düzenleme → İş paneli → Görev geçmişi** yolunu izle. Ana geçmiş kapalıysa **Geçmişi aç** seçeneğini onayla. Sonra **Görev geçmişi → Alt görev geçmişini aç** seçeneğini ayrıca onayla. Önceden görev geçmişi açık olan alanlarda da bu ikinci tercih kapalı başlar.
+2. Bir adım ekle, sırala, işaretle veya listeyi kaldır. Önizleyip onayladığın her liste değişikliği tek kayıt oluşturur. İlk kayıtta o anki liste de saklanır. Daha önce silinmiş adımlar bulunamaz.
+3. **Görev geçmişi → Alt görev geçmişi** içinde ilgili görevi seç. **Geri almayı önizle** ekranında şimdiki liste ile geri gelecek listeyi karşılaştır. **İptal** veri yazmaz. Başka sekme kayıtları değiştirdiyse yeniden incele.
+4. Onay yalnız o görevin son liste değişikliğini geri alır. Ana görev durumu, notlar ve hatırlatıcılar değişmez. Aynı görevde daha geriye dönmek için sırayla ilerle. Geri alınan kayıt silinir. Yeniden yapma yoktur. Salt okunur modda alt görev geçmişi açılmaz.
+
+**Saklama ve gizlilik.** Her çalışma alanında en fazla 20 alt görev değişikliği, 50 ana görev kaydından ayrı tutulur. Sınır dolunca yeni kayıt en eskisini çıkarır. Önceki ve yeni adım başlıkları bu tarayıcıda şifresiz saklanır. Eski veya silinmiş adımlar da kalabilir. Gizli bilgi girme. JSON yedeği güncel listeyi içerir. Geçmiş ve tercih yedeğe girmez. CSV geçmişi veya adım başlıklarını içermez.
+
+**Temizleme.** Alt görev geçmişini silip kapatmak güncel adımları ve ana görev geçmişini korur. Ana geçmişi kapatmak iki geçmişi de siler. Bir görevi silmek veya eklenmesini geri almak onun alt görev geçmişini kalıcı olarak kaldırır. Ana görevi geri yüklemek bu kayıtları geri getirmez. Yalnız alt görev geçmişi bozuksa onu ayrı temizleyebilirsin. Önce güncel kayıtlarını yedekle. Eski sürümü ayrı bir tarayıcı profilinde ve güncelleme öncesi yedekle çalıştır.
+
 ### Proje ilerlemesi ve CSV raporu
 
 İş panelinde **Proje raporu** düğmesine bas. [Örnek rapor](web/work-demo.html#report) altı görevle açılır. Gerçek listen için yerel sunucuyu çalıştırıp [rapora geç](http://127.0.0.1:48321/work.html#report). F5 rapor ekranında kalır. Örnek veriler yenilemede sıfırlanır.
@@ -296,7 +310,7 @@ Yedek Community görevlerini, varsa görev notlarını ve hatırlatıcıları i�
 
 ## Üç adımda mikrofon testi
 
-**v0.28.0** sürümünde komut kutusunun üstündeki **Mikrofon testi** düğmesini aç. Mikrofon izni isteğe bağlıdır. Tarayıcı sesi kendi hizmetine gönderebilir. Her adım için düğmeye basıp ekranda vurgulanan cümleyi söyle. Test görevlerini değiştirmez. Başarı durumunda **3/3** görünür. Sorun yaşarsan [hata kodlarına bak](VOICE-CHECK.md).
+**v0.29.0** sürümünde komut kutusunun üstündeki **Mikrofon testi** düğmesini aç. Mikrofon izni isteğe bağlıdır. Tarayıcı sesi kendi hizmetine gönderebilir. Her adım için düğmeye basıp ekranda vurgulanan cümleyi söyle. Test görevlerini değiştirmez. Başarı durumunda **3/3** görünür. Sorun yaşarsan [hata kodlarına bak](VOICE-CHECK.md).
 
 Ayrı deneme için ayıkladığın klasörde [web/voice.html](web/voice.html) dosyasını aç. **Sonuç raporunu incele** bölümünde her adımın kaçıncı denemede geçtiğini ve son hata kodunu görebilirsin. **Raporu indir (.txt)** ile yalnızca bu özeti kaydedersin. Söylediklerin, görevlerin ve cihaz bilgilerin özete eklenmez. Dosyadan izin alamazsan yerel paneli kullan.
 
@@ -454,7 +468,7 @@ Use **New task** or **Edit** to assign a project, a calendar due date and a stat
 
 - For persistent use choose **Work → Edit → Work board**, then **Add subtask** or **Subtasks** on a card. Press Enter on the last populated row to add a step. Each task supports up to 30 distinct steps of up to 100 UTF-16 units each. Some emoji use two units.
 - Steps have one level. Completing all steps leaves the parent status in your hands. Cancel or press Escape to discard a draft. Reopen it if another tab changed the data. Viewers can inspect saved steps.
-- A checklist protects its parent from individual deletion and creation undo. Remove every row, preview and confirm removal to clear the checklist. Step edits have no undo history. Clearing all tasks or deleting the workspace removes the steps too. Back up first.
+- A checklist protects its parent from individual deletion and creation undo. Remove every row, preview and confirm removal to clear the checklist. To undo step changes, enable subtask history separately before editing. Clearing all tasks or deleting the workspace removes the steps too. Back up first.
 - Steps are stored unencrypted in this browser and in Work backups. Titles stay out of CSV and AI requests. Local views provide no enterprise authentication. Keep secrets out.
 
 **Work backup v6** is emitted only when a checklist exists. Open it with v0.27.0 or later in the matching Work scope. Optional annotations and links travel with it. Comparison displays progress and flags differences without revealing step titles. Even a different order on a matching task protects that list and its connected chain from replacement. Older backups cannot erase local steps. Before upgrading, export each area separately. Use a separate browser profile and pre-upgrade backup for a downgrade.
@@ -508,6 +522,19 @@ Open **Work board → Task history → Enable history** and confirm. Recording i
 Choose a task in history, compare Before and After, then preview **Undo**. Confirm to reverse the latest outstanding change for that task alone. Reversing an addition removes that task. Reversing a deletion restores its original ID, metadata and status. Resolve any title collision first. Reload the review if another tab updates the list. Read-only mode allows viewing only.
 
 The last 50 individual changes include old names and deleted tasks. They are unencrypted in this browser and visible to other users with access. Do not enter sensitive data. Use **Erase and turn off history** to remove only the history. Bulk clear erases history as well as tasks and reminders. Neither reminders, bulk clear nor backup merges are undoable. JSON backups omit the history and opt-in. Back up current tasks separately and avoid mixing application versions in open tabs.
+
+### Subtask history and undo
+
+[Try the example](web/work-demo.html#en-step-history). Preview and confirm undo of the removed checklist on “Test the mobile menu”. Its card shows 2 / 3. Reopen **Task history → Subtask history** and undo the earlier check to see 1 / 3. Reload to reset the example.
+
+1. In **Work → Edit → Work board → Task history**, enable task history if needed. Then separately confirm **Enable subtask history** in that workspace. Even existing task history users start with this second option off.
+2. Each confirmed checklist edit records the saved and new list as one change. This includes creating, reordering, checking and removing lists. The first change captures the list as it stands. Previously deleted steps cannot be recovered.
+3. Open **Task history → Subtask history → Preview undo**. Compare both versions. Cancel to leave everything intact. If another tab changes the data, reopen the review.
+4. Confirming undoes only the latest retained edit for that parent. Its status, notes and reminders stay intact. Continue in reverse order for that task. Undo consumes the entry. There is no redo. The read-only view does not expose subtask history.
+
+Each workspace retains up to 20 checklist changes separately from its 50 parent entries. The next change evicts the oldest entry when full. Both versions can include deleted step titles and stay unencrypted in this browser. Keep sensitive details out. JSON backups include live steps only. Neither step history nor its opt-in travels with backups. CSV excludes step titles and history.
+
+Erasing subtask history preserves current lists and parent history. Turning off parent history erases both histories. Removing a task, including undo of its creation, permanently clears its checklist history even if that task is later restored. If only subtask history is damaged, erase that log separately. Back up current records first. Use a separate browser profile and a pre-upgrade backup when testing older versions.
 
 ### Project report
 

@@ -96,8 +96,8 @@
     return Object.freeze({rows:Object.freeze(rows.map(r=>Object.freeze(r))),alarmCount:removing.size,
       apply(latest,now=Date.now()){
         if(!validTime(now)||!C.valid(latest)||JSON.stringify(latest)!==base)throw Error('stale');
-        const next={...latest,revision:latest.revision+1,
-          tasks:latest.tasks.filter(t=>!chosen.has(t.id)),reminders:latest.reminders.filter(r=>!removing.has(r.id))};
+        const next=C.pruneStepHistory({...latest,revision:latest.revision+1,
+          tasks:latest.tasks.filter(t=>!chosen.has(t.id)),reminders:latest.reminders.filter(r=>!removing.has(r.id))},chosen);
         if(latest.workHistory)next.workHistory=latest.workHistory.map(e=>revisions.has(e.revision)?{...e,undoneAt:now}:e);
         if(!C.valid(next)||H.inspect(next)==='damaged'||latest.tasks.length-next.tasks.length!==chosen.size||
           latest.reminders.length-next.reminders.length!==removing.size)throw Error('invalid');

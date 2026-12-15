@@ -119,6 +119,8 @@ globalThis.JarvisBatchPanel=function(options){
       body.replaceChildren(element('h3',summary),element('p',plan.rows[0].project||labels.none,'hint'),
         element('p',t('Bu işlem geri çevrilemez. Listelenmeyen kayıtlar korunur.',
           'This action is permanent. Unlisted records stay in place.'),'warning'),list,actions);
+      if(base.workStepHistory?.some(e=>plan.rows.some(r=>r.id===e.id)))body.insertBefore(element('p',
+        t('Seçili görevlerin alt görev geçmişi kalıcı olarak silinecek.','Subtask history for the selected tasks will be permanently erased.'),'warning'),actions);
       abort.focus({preventScroll:true});dialog.scrollTop=0;
     }
     pick();dialog.showModal();

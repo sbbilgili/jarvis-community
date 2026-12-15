@@ -206,6 +206,11 @@
       (!Object.hasOwn(state,'workNotes')||validNotes(state.tasks,state.workNotes)) &&
       (!Object.hasOwn(state,'workChecklists')||validChecklists(state.tasks,state.workChecklists));
   }
+  // Deleting a parent also discards retained checklist snapshots for that ID.
+  function pruneStepHistory(state,removed){
+    if(!Array.isArray(state.workStepHistory))return state;
+    return {...state,workStepHistory:state.workStepHistory.filter(entry=>!removed.has(entry?.id))};
+  }
   // Two-phase changes. A preview never writes to the caller's state.
   function preview(state,cmd) {
     if (!valid(state)) return failure('invalid');
@@ -238,17 +243,20 @@
     const verified=preview(state,{...draft,kind:draft.action});
     if (verified.kind!=='draft' || draft.before!==verified.before || draft.title!==verified.title) return failure('stale');
     const {action,id,title,seconds}=verified;
-    const next={...state,revision:state.revision+1};
+    let next={...state,revision:state.revision+1};
     switch(action) {
       case 'add': next.tasks=[...state.tasks,{id:next.nextId++,title,done:false}];break;
       case 'remind': next.reminders=[...state.reminders,{id:next.nextId++,title,at:now+1000*seconds}];break;
       case 'dismiss': next.reminders=state.reminders.filter(r=>r.id!==id);break;
-      case 'remove': next.tasks=state.tasks.filter(t=>t.id!==id);break;
+      case 'remove':
+        next.tasks=state.tasks.filter(t=>t.id!==id);
+        next=pruneStepHistory(next,new Set([id]));
+        break;
       case 'rename': next.tasks=state.tasks.map(t=>t.id===id?{...t,title}:t);break;
       case 'done': case 'reopen': next.tasks=state.tasks.map(t=>t.id===id?{...t,done:action==='done'}:t);break;
-      case 'clear': next.tasks=[]; next.reminders=[]; delete next.workNotes; delete next.workChecklists;break;
+      case 'clear': next.tasks=[]; next.reminders=[]; delete next.workNotes; delete next.workChecklists; delete next.workStepHistory;break;
     }
     return valid(next)?{kind:'saved',state:next}:failure('invalid');
   }
-  return Object.freeze({parse,resolveSpeech,initial,valid,validDate,validWork,validNotes,linked,noteLimit,checklistError,checklistLimit,preview,apply,titleKey:norm,commandKey});
+  return Object.freeze({parse,resolveSpeech,initial,valid,validDate,validWork,validNotes,linked,noteLimit,pruneStepHistory,checklistError,checklistLimit,preview,apply,titleKey:norm,commandKey});
 });

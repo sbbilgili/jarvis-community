@@ -106,7 +106,7 @@ globalThis.JarvisWorkPanel=function(options){
   popup.setAttribute('aria-labelledby','dialogTitle');
   popup.onclose=()=>{if(!popup.open)popup.replaceChildren()};
   const foot=element('footer');
-  foot.append(element('span','Jarvis Community  /  v0.28.0'),element('span',demo?
+  foot.append(element('span','Jarvis Community  /  v0.29.0'),element('span',demo?
     t('Geçici örnek veriler','Temporary sample data'):t('Yerel kayıt · Şifresiz','Local storage · Unencrypted')));
   const area=element('div'),reportHost=element('div');
   area.id='workTasks';reportHost.id='projectReport';reportHost.hidden=true;
@@ -124,11 +124,11 @@ globalThis.JarvisWorkPanel=function(options){
       location.hash=route('board');
     }});
 
-  const updateHistory=globalThis.JarvisHistoryPanel({root,trigger:history,editable,demo,save,t,element,button,field,labels,dateText,
+  const lists=globalThis.JarvisChecklistPanel({root,t,element,button,labels,editable,space:options.space,demo,save,refresh});
+  const updateHistory=globalThis.JarvisHistoryPanel({root,trigger:history,space:options.space,stepSummary:lists.snapshot,editable,demo,save,t,element,button,field,labels,dateText,
     refresh:message=>{when='all';selected=null;refresh(message)}});
   const notes=globalThis.JarvisNotesPanel({root,t,element,button,field,labels,trigger:openNotes,
     editable,space:options.space,demo,save,refresh});
-  const lists=globalThis.JarvisChecklistPanel({root,t,element,button,labels,editable,space:options.space,demo,save,refresh});
   let clearPhrase,batches;
   if(editable){
     const shared={root,t,element,field,button,labels,lang,read,save,space:options.space,demo,
@@ -311,6 +311,8 @@ globalThis.JarvisWorkPanel=function(options){
         t('Geçmiş kapalı. Silme işlemi geri alınamaz.','History is off. Deletion cannot be undone.')):
         t('Kaydetmeden önce kontrol et','Review before saving');
       review.replaceChildren(element('p',message+' · #'+task.id),details,buttons);
+      if(deleting&&base.workStepHistory?.some(e=>e.id===task.id))review.insertBefore(element('p',
+        t('Bu görevin alt görev geçmişi kalıcı olarak silinecek.','This task’s subtask history will be permanently erased.'),'warning'),buttons);
       form.hidden=true;review.hidden=false;abort.focus();
     }
   }

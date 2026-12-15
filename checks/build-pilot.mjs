@@ -10,6 +10,7 @@ export const buildComparison=()=>bundle('backup-demo',['commands.js','spaces.js'
 export const buildSpaces=()=>bundle('spaces-demo',['commands.js','task-history.js','work.js','modules.js','spaces.js','profiles.js','space-panel.js','spaces-demo.js'],['app','spaces']);
 export const buildModules=()=>bundle('modules-demo',['modules.js','module-panel.js','modules-demo.js'],['app','modules','modules-demo']);
 export const buildWork=()=>bundle('work-demo',['commands.js','spaces.js','task-history.js','work.js','history-panel.js','project-report.js','report-panel.js','calendar.js','calendar-panel.js','backup.js','batches.js','batch-panel.js','recurrence.js','repeat-panel.js','schedule.js','schedule-panel.js','task-notes.js','notes-panel.js','checklists.js','checklist-panel.js','work-panel.js','work-demo.js'],['work','report','calendar','repeat','schedule','batch','notes','checklist']);
+export const buildStepHistory=async()=>(await buildWork()).replace('<body>','<body data-demo="step-history">');
 export const buildSteps=async()=>(await buildWork()).replace('<body>','<body data-demo="steps">');
 export const buildNotes=async()=>(await buildWork()).replace('<body>','<body data-demo="notes">');
 export const buildBatch=async()=>(await buildWork()).replace('<body>','<body data-demo="batch">');
@@ -45,7 +46,7 @@ async function bundle(page,files,styles=[page]){
 if(process.argv[1] && resolve(process.argv[1])===fileURLToPath(import.meta.url)){
   const {version}=JSON.parse(await read('package.json'));
   await mkdir(join(root,'dist'),{recursive:true});
-  for(const [label,generate] of [['Deneme',buildPilot],['Mikrofon',buildLevel],['SesTesti',buildVoice],['Sohbet',buildChat],['SesliSohbet',buildTalk],['Hafiza',buildMemory],['Komut',buildBuilder],['IsPaneli',buildWork],['ProjeRaporu',buildReport],['Takvim',buildCalendar],['Moduller',buildModules],['Alanlar',buildSpaces],['Tekrar',buildRepeat],['Planla',buildSchedule],['Planlar',buildBatch],['Notlar',buildNotes],['Yedek',buildComparison],['AltGorevler',buildSteps]]){
+  for(const [label,generate] of [['Deneme',buildPilot],['Mikrofon',buildLevel],['SesTesti',buildVoice],['Sohbet',buildChat],['SesliSohbet',buildTalk],['Hafiza',buildMemory],['Komut',buildBuilder],['IsPaneli',buildWork],['ProjeRaporu',buildReport],['Takvim',buildCalendar],['Moduller',buildModules],['Alanlar',buildSpaces],['Tekrar',buildRepeat],['Planla',buildSchedule],['Planlar',buildBatch],['Notlar',buildNotes],['Yedek',buildComparison],['AltGorevler',buildSteps],['AdimGecmisi',buildStepHistory]]){
     const output=join(root,'dist','Jarvis-Community-v'+version+'-'+label+'.html');
     await writeFile(output,await generate(),'utf8');
     console.log(output);

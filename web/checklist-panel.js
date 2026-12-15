@@ -31,6 +31,22 @@ globalThis.JarvisChecklistPanel=function(options){
     trigger.setAttribute('aria-label',text+(items?' · '+count(items):'')+' · '+task.title);
     return trigger;
   }
+  function snapshot(label,items){
+    const block=element('div','','steps-summary');
+    if(!items){
+      block.append(element('strong',label),element('p',t('Liste yok','No checklist'),'hint'));
+      return block;
+    }
+    block.append(element('strong',label+' · '+count(items)));
+    const list=element('ol');
+    for(const item of items){
+      const row=element('li');
+      row.append(element('span',item.done?t('Tamam','Done'):t('Açık','Open'),item.done?'step-done':'step-open'),
+        element('span',item.title));
+      list.append(row);
+    }
+    block.append(list);return block;
+  }
   function open(task){
     if(disabled||!state||dialog?.open)return;
     const base=state,id=task.id,original=byTask.get(id)||[];
@@ -47,18 +63,6 @@ globalThis.JarvisChecklistPanel=function(options){
     box.append(head,info,content,warning);root.append(box);
     box.onclose=()=>box.remove();
     const cancel=()=>button(labels.cancel,close);
-    function snapshot(label,items){
-      const block=element('div','','steps-summary');
-      block.append(element('strong',label+' · '+count(items)));
-      const list=element('ol');
-      for(const item of items){
-        const row=element('li');
-        row.append(element('span',item.done?t('Tamam','Done'):t('Açık','Open'),item.done?'step-done':'step-open'),
-          element('span',item.title));
-        list.append(row);
-      }
-      block.append(list);return block;
-    }
     function edit(){
       warning.textContent='';
       const meter=element('div','','steps-meter'),bar=element('progress'),score=element('strong');
@@ -146,10 +150,15 @@ globalThis.JarvisChecklistPanel=function(options){
         const compare=element('div','','steps-review'),buttons=element('div','','actions');
         if(plan.before)compare.append(snapshot(t('Kayıtlı','Saved'),plan.before));
         if(plan.after)compare.append(snapshot(t('Yeni','New'),plan.after));
+        const tracking=!!base.workStepHistory;
         const message=element('p',plan.after?
-          t('Değişiklikler İş yedeğine girer. Alt görev geçmişi tutulmaz.','Included in Work backups. No step history is kept.'):
-          t('Tüm adımlar silinecek. Ana görev korunacak. Geri alınamaz.','All steps will be removed permanently. The parent task stays.'),
+          t('Güncel adımlar İş yedeğine girer.','Current steps are included in Work backups.'):
+          t('Tüm adımlar kaldırılacak. Ana görev korunacak.','All steps will be removed. The parent task stays.'),
           plan.after?'hint':'warning');
+        message.textContent+=' '+(tracking?
+          t('Önceki ve yeni liste yerel geçmişte şifresiz tutulur.','Both versions are kept in unencrypted local history.'):
+          t('Alt görev geçmişi kapalı. Geri alınamaz.','Subtask history is off. This cannot be undone.'));
+        if(plan.evicts)message.textContent+=' '+t('En eski alt görev kaydı silinecek.','The oldest subtask history entry will expire.');
         const abort=cancel(),revise=button(labels.edit,edit);
         abort.id='stepsCancel';
         const confirm=button(plan.after?t('Kaydetmeyi onayla','Confirm save'):t('Kaldırmayı onayla','Confirm removal'),async()=>{
@@ -183,5 +192,5 @@ globalThis.JarvisChecklistPanel=function(options){
     if(editable)edit();
     else content.append(snapshot(t('Salt okunur','Read only'),original));
   }
-  return {update,control};
+  return {update,control,snapshot};
 };
