@@ -28,7 +28,7 @@
   }
 
   // Both forms of practice and manual readout share the local-voice policy.
-  function reader(language,text,{done,fail}){
+  function reader(language,text,{done,fail,started:onStart}){
     const engine=window.speechSynthesis,parts=split(text);
     let started=false,closed=false,voice,line;
     function finish(code){
@@ -43,6 +43,13 @@
       try{
         const part=new SpeechSynthesisUtterance(parts.shift());
         line=part;part.voice=voice;part.lang=voice.lang;
+        // The start belongs to the whole reply, even when split across utterances.
+        part.onstart=()=>{
+          if(closed||line!==part||!onStart)return;
+          const notify=onStart;
+          onStart=null;
+          notify();
+        };
         part.onend=()=>{if(line===part)next()};
         part.onerror=()=>{if(line===part)finish('playback')};
         engine.speak(part);

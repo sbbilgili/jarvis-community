@@ -353,6 +353,61 @@ export async function checkVoicePractice(browser,folder){
       assert.deepEqual(errors,[]);
       console.log('Retained reply counters · '+lang+' · '+JSON.stringify(totals));
       console.log('PASS Chrome · '+name+' · failed readout, fresh mic consent, missing voice and late callbacks');
+
+      await p.reload();if(!tr)await click('en');
+      await click('guided');
+      const waitingReport=async (signal,reason)=>{
+        await expired();assert.ok(await p.isHidden('#typeInstead'));
+        const report=await text();
+        assert.match(report,/phase=speaking/);assert.ok(report.includes('result='+reason));
+        assert.deepEqual(report.match(/readout_start=\w+/g),['readout_start='+signal]);
+        assert.doesNotMatch(report,/Güneş|Solar|Örnek|example|Özet|Summarize|rooftops|çatıyı/i);
+        return report;
+      };
+      const waitExample=async id=>{
+        assert.equal(await p.locator('#readoutExamples').evaluate(el=>el.open),false);
+        await p.focus('#readoutSummary');await p.keyboard.press('Enter');
+        await click(id);await p.clock.runFor(1600);
+        await empty();await expectProgress(1);
+      };
+      await waitExample('simulateNoStart');await click('stopPractice');await empty();
+      await optIn();await waitExample('simulateNoStart');await p.keyboard.press('Escape');
+      const noStart=await waitingReport('unreported','stopped');
+      assert.match(noStart,/mode=simulation.*readout=off/);
+      const hint=await p.textContent('#timingHint');
+      await optIn();await waitExample('simulateNoEnd');await p.clock.runFor(59000);
+      const noEnd=await waitingReport('reported','timeout');
+      assert.match(noEnd,/mode=simulation.*readout=off/);
+      assert.notEqual(await p.textContent('#timingHint'),hint);
+      await expectProgress(1);await audit(p,name+' missing readout end');
+      assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+      assert.deepEqual(await p.evaluate(()=>[inputs.length,outputs.length,window.queries||0]),[0,0,0]);
+      assert.deepEqual(errors,[]);
+      console.log('PASS Chrome · '+name+' · silent readout examples, opt-in, escape, expiry, no devices, axe');
+
+      // The first reply's callbacks must never supply the next reply's start.
+      const beginReadout=async()=>{
+        await optIn();await click('withMic');await p.check('#practiceRead');await click('startPractice');
+        await speak(lines[0]);await p.evaluate(()=>{outputs.at(-1).onstart();outputs.at(-1).onstart()});
+      };
+      await beginReadout();await p.clock.runFor(30000);await empty();assert.equal(await count(),1);
+      await p.evaluate(()=>outputs[0].onend());await p.clock.runFor(650);await speak(lines[1]);
+      await p.evaluate(()=>{outputs[0].onstart();outputs[0].onend();outputs[0].onerror()});
+      await p.clock.runFor(30000);
+      const missing=await waitingReport('unreported','timeout');
+      assert.match(missing,/readout=local[\s\S]+completed=1\/3 \| turn=2/);
+      await expectProgress(2);assert.equal(await count(),2);
+      await beginReadout();await click('stopPractice');
+      const interrupted=await waitingReport('reported','stopped');
+      assert.match(interrupted,/completed=0\/3 \| turn=1/);
+      await p.evaluate(()=>{for(const line of outputs){line.onstart();line.onend();line.onerror()}});
+      await p.clock.runFor(61000);await expectProgress(1);assert.equal(await text(),interrupted);
+      totals.afterStop+=await count()-3;
+      assert.deepEqual(totals,{wrongTurn:0,afterStop:0,duplicates:0});
+      assert.deepEqual(await p.evaluate(()=>[outputs.length,localStorage.length,sessionStorage.length]),[3,0,0]);
+      assert.deepEqual(errors,[]);
+      console.log('Readout wait counters · '+lang+' · '+JSON.stringify(totals));
+      console.log('PASS Chrome · '+name+' · delayed local readout, per-turn start, stop, late callbacks, privacy');
     }finally{await p.close()}
   }
 }
