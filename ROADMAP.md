@@ -18,6 +18,7 @@ Bu sıra bir geliştirme planıdır. Yayınlanmış davranış için [sürüm no
 | Panel · v0.48.0 | Gösterilen hatırlatıcı filtresini ayrı bir yazılı istekle seç. | Tek kullanım, süre, profil, görünür hedef ve güncel liste doğrulanır. Seçim sonrası görünen satırlar kontrol edilir. |
 | Panel · v0.49.0 | İşareti düzelt ve eski seçimi geçersiz kıl. | Yeni hedef yalnızca gösterilir. Eski süre sonu, geç uygulama ve çift gönderim filtreyi değiştirmemeli. |
 | Panel · v0.50.0 | Filtre turunu elle devral, doğrulamadan sonra sürdür veya kapat. | Duraklama, açık devam, süre sonu, elle seçim, izin kaybı, eski olay ve yinelenen işlem sınanır. |
+| A · v0.51.0 | Gecikmiş kayıt yeni uyarıyı susturmasın. | Dönüşte sessiz kal. Normal kontrolde ses için yalnız yeni aralığı kullan. İki sekmede değişen, ertelenen ve kaldırılan kayıtları gecikmiş olaylarla sına. |
 | A · Sırada | Windows üzerinde üç tur, izin kaybı ve okuma bitişini [süre raporuyla](VOICE-CHECK.md) doğrula. | Mikrofon, hoparlör ve kulaklık ayrı denenir. Yalnızca test sonucuna göre serbest konuşma kapsamını genişlet. |
 | B | Konuşma tanıma, model ve seslendirmeyi ayrı seç. Yerel uyandırmayı daha sonra dene. | Sahte sağlayıcı ve çevrimdışı başlangıç testleri geçer. Kullanıcı kabulü olmadan buluta geçiş yapılmaz. Model lisansı, yanlış uyanma, yankı ve kaynak kullanımı gerçek cihazda ölçülür. |
 | C | İlk araç yalnızca kullanıcı tarafından seçilmiş bir belgeyi okur. Ardından yerel tercihler, araştırma ve salt okunur sistem özeti. | Boyut ve süre sınırı, iptal, şema doğrulaması, içerik ile komut ayrımı ve izin kapsamı test edilir. MCP bir bağlantı seçeneği olarak değerlendirilir. |
@@ -110,7 +111,13 @@ v0.49.0 sonrasında planlanan panel adımı, kullanıcı devraldığında durakl
 
 Üç düğmeyi altışar saniye tanıtan yerel tur, bekleyen adımı olan ilk panel deneyidir. Kullanıcı devralınca zamanlayıcı geçersiz olur. Hareketsizlik devam izni sayılmaz. Devam et komutunda yetkiyi, veriyi, seçili görünümü ve düğmeleri yeniden doğrula. Durdur komutu ilerlemeyi bildirir ve kalan adımları iptal eder. Bir dakikalık süre ilk başlangıca bağlıdır. Tur hiçbir filtreyi uygulamaz, cihaz veya masaüstü erişimi açmaz.
 
-[Dört teknik referansın](DEVICES.md) kaynak sürümleri bu incelemede değişmedi. Önce Windows üzerinde filtre turunu ve açık [ses denemelerini](VOICE-CHECK.md) doğrula. Uyku dönüşü, farklı zamanlarda odaklanan iki sekmede sesli tekrar ve izin kaybı açık. Sonraki yazılım deneyi, sekmelerden biri geç uyandığında aynı uyarının tekrar okunup okunmadığını ölçmek. Bulguyu görmeden yeni veri deposu veya arka plan hizmeti ekleme.
+[Dört teknik referansın](DEVICES.md) kaynak sürümleri bu incelemede değişmedi. Önce Windows üzerinde filtre turunu ve açık [ses denemelerini](VOICE-CHECK.md) doğrula. Uyku dönüşü, farklı zamanlarda odaklanan iki sekmede sesli tekrar ve izin kaybı açık. v0.50.0 sonrasında planlanan deney, sekmelerden biri geç uyandığında aynı uyarının tekrar okunup okunmadığını ölçmek. Bulguyu görmeden yeni veri deposu veya arka plan hizmeti ekleme.
+
+### v0.51.0 · Birlikte gelen uyarılar
+
+İki sayfa ve geciktirilmiş depolama bildirimiyle güncel listeyi doğrula. Silinen kaydı okuma. Ertelenen kaydı yalnız yeni zamanında değerlendir. Son kontrol anında veya daha önce zamanı gelmiş kaydı sonraki sesli özete taşıma. Ekran ve okuma aynı sıralı kayıtlardan ayrı özetler üretir. Yeni bir veri deposu, cihaz bağlantısı veya arka plan hizmeti eklenmedi.
+
+[Dört teknik referansın](DEVICES.md) incelenen sürümleri aynı kaldı. Gerçek Windows uykusu, iki sekmede fiziksel ses ve üç turlu konuşma açık. Sonraki yazılım deneyi, yerel ses geç yüklenirse veya okuma başlayamazsa metin ve kullanıcı denetiminin korunmasını sınamak. Gerçek cihaz verileri gelmeden otomatik tekrar ya da bulut hizmetine geçiş ekleme.
 
 ### Contributor priorities
 

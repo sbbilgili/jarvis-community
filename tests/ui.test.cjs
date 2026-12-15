@@ -25,7 +25,7 @@ class Element {
   scrollIntoView(){}
   focus(){this.onfocus?.()}
 }
-function screen(storage=new Map(),voice=false,tab=new Map(),mockFetch=null,clock=Date){
+function screen(storage=new Map(),voice=false,tab=new Map(),mockFetch=null,clock=Date,spoken=null){
   const elements=Object.fromEntries([...html.matchAll(/\bid="([^"]+)"/g)].map(m=>[m[1],new Element()]));
   const events={},timers=[],mics=[];
   const downloads=[];
@@ -52,6 +52,11 @@ function screen(storage=new Map(),voice=false,tab=new Map(),mockFetch=null,clock
   bar.querySelectorAll=q=>bar.children.filter(el=>q==='[data-guide]'&&el.dataset.guide);
   context.document.addEventListener=(name,fn)=>{events[name]=fn};
   if(voice)context.SpeechRecognition=class {start(){mics.push(this)}abort(){}};
+  if(spoken){
+    context.SpeechSynthesisUtterance=class {constructor(text){this.text=text}};
+    context.speechSynthesis={getVoices:()=>['tr-TR','en-US'].map(lang=>({lang,localService:true})),
+      cancel(){},speak(u){spoken.push(u.text)}};
+  }
   context.window=context;
   vm.createContext(context);
   for(const [,file] of html.matchAll(/<script src="(.+?)"><\/script>/g))
@@ -2012,5 +2017,72 @@ test('No tour starts against a missing, empty or ambiguously marked panel',()=>{
     ui.type(startTour);ui.type(resumeTour);a.deepEqual(marked(ui),[]);
     a.match(ui.el.alarmGuide.textContent,/0\/3/);
     ui.timers.at(-1)();a.deepEqual(marked(ui),[]);
+  }
+});
+
+function alertFixture(lang='tr',work=false){
+  let now=1000;
+  const key=work?workKey:storageKey,db=new Map([['jarvis.community.lang',lang]]);
+  const save=(reminders,revision=2)=>db.set(key,JSON.stringify({revision,nextId:10,tasks:[],reminders}));
+  const old={id:1,title:'Old',at:1800},fresh={id:2,title:'New',at:2800};
+  save([fresh],1);
+  function open(){
+    const spoken=[],tab=work?profileTab('work:viewer'):new Map();
+    const ui=screen(db,false,tab,null,class extends Date{static now(){return now}},spoken);
+    ui.document.hasFocus=()=>true;
+    ui.click('sound');spoken.length=0;
+    return {...ui,tick:ui.timers[0],spoken};
+  }
+  return {open,save,key,old,fresh,db,at:value=>{now=value}};
+}
+test('Before or after a storage event, a fresh title survives a mixed batch exactly once',()=>{
+  for(const work of [false,true])for(const lang of ['tr','en'])for(const early of [false,true]){
+    const {open,at,save,old,fresh,key,db}=alertFixture(lang,work),p=open();
+    at(2000);p.tick();save([fresh,old]);const before=[...db];
+    if(early)p.events.storage({key});
+    at(3000);p.tick();p.events.storage({key});p.tick();p.events.focus();
+    a.equal(p.el.info.textContent,'Old · New');a.equal(p.el.reminders.children.length,2);
+    a.deepEqual(p.spoken,[lang==='en'?'Reminder due. New':'Hatırlatma zamanı. New']);
+    a.deepEqual([...db],before);a.equal(p.mics.length,0);
+  }
+});
+test('A mixed batch remains silent on return, suspension, in another tab and with sound off',()=>{
+  for(const mode of ['focus','pageshow','hidden','suspend','unfocused','muted']){
+    const {open,at,save,old,fresh}=alertFixture(),p=open();
+    if(mode==='muted'){p.click('sound');p.spoken.length=0}
+    if(mode==='unfocused')p.document.hasFocus=()=>false;
+    at(2000);p.tick();save([old,fresh]);at(mode==='suspend'?7001:3000);
+    if(mode==='focus')p.events.focus();
+    if(mode==='pageshow')p.events.pageshow({persisted:true});
+    if(mode==='hidden'){
+      p.document.hidden=true;p.tick();p.document.hidden=false;p.events.visibilitychange();
+    }
+    p.tick();p.events.focus();p.tick();
+    a.equal(p.el.info.textContent,'Old · New',mode);a.deepEqual(p.spoken,[],mode);
+  }
+});
+test('Resuming after a pending review only reads reminders due after the last tick',()=>{
+  const {open,save,old,fresh,at,db}=alertFixture('en');
+  save([old,fresh]);const p=open(),before=[...db];
+  p.type('Add task Draft');at(2000);p.tick();a.equal(p.el.draft.hidden,false);
+  p.click('cancel');p.spoken.length=0;at(3000);p.tick();p.tick();
+  a.equal(p.el.info.textContent,'Old · New');a.deepEqual(p.spoken,['Reminder due. New']);
+  a.deepEqual([...db],before);
+});
+test('A late second panel silently catches up after deletion and reads only a rescheduled instant',()=>{
+  for(const lang of ['tr','en']){
+    const {open,at,save,old,fresh,db,key}=alertFixture(lang),aTab=open(),bTab=open();
+    bTab.document.hidden=true;bTab.events.visibilitychange();
+    at(2000);aTab.tick();save([old,fresh]);at(3000);aTab.tick();bTab.tick();
+    const moved={...fresh,at:8000,title:'Moved'};
+    save([moved],3);const before=[...db];
+    at(6500);aTab.document.hasFocus=()=>false;aTab.events.storage({key});
+    bTab.document.hidden=false;bTab.events.visibilitychange();bTab.events.focus();bTab.tick();
+    a.deepEqual(bTab.spoken,[]);a.equal(bTab.el.reminders.children.length,1);
+    a.doesNotMatch(bTab.el.info.textContent,/Old|New/);
+    at(8100);bTab.tick();aTab.tick();bTab.events.storage({key});bTab.tick();
+    const prefix=lang==='en'?'Reminder due. ':'Hatırlatma zamanı. ';
+    a.deepEqual(aTab.spoken,[prefix+'New']);a.deepEqual(bTab.spoken,[prefix+'Moved']);
+    a.equal(bTab.el.info.textContent,'Moved');a.deepEqual([...db],before);
   }
 });

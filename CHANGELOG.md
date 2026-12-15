@@ -1,5 +1,11 @@
 # Sürüm notları / Changelog
 
+## 0.51.0
+
+- Gecikmiş ve yeni hatırlatıcılar aynı özete girince ilk kayıt yenisini de susturabiliyordu. Görünen tüm uyarıların özetini koruyup yerel okuma için yalnızca yeni zamanı gelenleri ayırdık. [Deneme adımları](PILOT.md).
+- Fixed mixed reminder batches in the focused panel. Format the readout from the newly due portion of the same ordered batch. Keep the original display summary, silent catch-up and existing storage format.
+- Added bilingual tests for staggered tabs, delayed storage events, removal, rescheduling and the cutoff during review. The browser tests use two pages with a controlled clock, focus and simulated speech. Physical Windows checks remain open.
+
 ## 0.50.0
 
 - **Filtreleri tanıt** ile üç hatırlatıcı düğmesini seçim yapmadan sırayla incele. Fare veya klavye kullanımında tur duraklar. Yalnız **Devam et** ile yeniden doğrulanan adımdan sürer. **Durdur** tek düğme için bekleyen uygulama isteğini de iptal eder. [Deneme adımları](PILOT.md).

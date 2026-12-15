@@ -1,5 +1,17 @@
 # Jarvis Community · Deneme ve geri bildirim / Practice and feedback
 
+## v0.51.0 · İki sekme ve gecikmiş uyarılar / Staggered reminders
+
+1. Boş bir deneme profilinde **BASLAT.cmd** ile yerel paneli aç. Aynı adresi ikinci sekmede aç. İki sekmede aynı çalışma alanını kullan. Yalnızca örnek başlıklar gir. Mikrofon gerekmez.
+2. Yerel okuma destekleniyorsa iki sekmede aç. İlk sekmede **45 saniye sonra su iç** yazıp onayla. İkinci sekmede kayıt görünmeli. Birinci sekmeyi odakta tut.
+3. Uyarıyı gördükten sonra diğer sekmeye geçip geri dön. Kayıt her iki listede görünmeli. Uygun yerel ses varsa yalnızca odaktaki ilk sekmede bir kez duymayı bekle. Yenileme yapma.
+4. İkinci denemede ilk sekmede **60 saniye sonra kısa mola** komutunu onayla. İkinci sekmede süre dolmadan yalnız bu örneği kaldırıp onayla. İlkine dön ve süreyi geçir. Kaldırılan başlık duyulmamalı. İki liste de güncel kalmalı.
+5. İşlem sonunda deneme kayıtlarını kaldır ve sesi kapat. Tarayıcı, dil, sesin açık olduğu sekmeler, görünen kayıt sayısı ve kaç ses duyduğun yeterli. Kişisel kayıt veya ses dosyası paylaşma.
+
+Geciken bir kayıt ile yeni bir kaydın aynı zamanlayıcı kontrolüne denk gelmesi milisaniyelere bağlıdır. Bu durum otomatik testte sabit saatle oluşturulur. Windows saatini değiştirme. Fiziksel uyku denemesi aşağıda ayrı anlatılır.
+
+In a clean test profile, open two tabs in the same workspace. If a local voice is available, enable readout on both. Confirm **Remind me in 45 seconds to drink water** in the first tab. Keep it focused until the alert, then switch twice. Check both lists and count any repeated speech. In a separate run remove a test reminder from the second tab before it is due. Do not change the system clock. Report counts only.
+
 ## Filtre turunu devral / Take over the filter tour
 
 1. Boş bir test profilinde **5 dakika sonra mola ver** yazıp yalnız bu örneği onayla. **Tümü (1)** seçili kalsın.

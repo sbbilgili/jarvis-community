@@ -82,6 +82,8 @@ export async function checkReminderAlerts(browser,origin){
       assert.equal(await p.evaluate(()=>sample.spoken.length),1);
       assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
       assert.deepEqual(await p.evaluate(k=>JSON.parse(localStorage.getItem(k)),key),changed);
+      await ctx.setOffline(false);
+      await checkStaggered(p,q,key,lang,width);
       assert.deepEqual(errors,[]);
       console.log('PASS Chrome · '+name);
     }finally{await ctx.close()}
@@ -431,5 +433,71 @@ async function checkTour(p,lang,width,before){
   await p.evaluate(()=>sample.step());await check('alarmUpcoming','running');
   await p.evaluate(()=>sample.step());await check(null,null);
   assert.match(await p.textContent('#alarmGuide'),/3\/3/);
+  console.log('PASS Chrome · '+name);
+}
+
+// Two live pages share storage. Hold storage notifications until after the timer
+// to exercise the reread path, then replay the event against the latest state.
+async function checkStaggered(p,q,key,lang,width){
+  const name='staggered reminder alerts · '+width+'px · '+lang;
+  const postponed={id:1,title:'Moved',at:8300},fresh={id:3,title:'New',at:3200};
+  const delayed={id:5,title:'Earlier',at:1300},removed={id:4,title:'Removed later',at:6000};
+  const state=(revision,reminders)=>({revision,nextId:6,tasks:[],reminders});
+  const save=(tab,items)=>tab.evaluate(({key,items})=>localStorage.setItem(key,JSON.stringify(items)),{key,items});
+  const tick=(tab,time)=>tab.evaluate(t=>{sample.time=t;sample.tick();sample.tick()},time);
+  const deliver=tab=>tab.evaluate(key=>{
+    sample.delay=false;
+    window.dispatchEvent(new StorageEvent('storage',{key}));
+    sample.delay=true;
+  },key);
+  const speech=tab=>tab.evaluate(()=>sample.spoken);
+  const label=lang==='en'?'Reminder due. ':'Hatırlatma zamanı. ';
+  await save(p,state(1,[{...postponed,title:'Original',at:3000},{id:2,title:'Removed',at:3500},fresh,removed]));
+  await p.reload();await q.reload();
+  for(const tab of [p,q]){
+    await tab.click('#sound');
+    await tab.evaluate(focus=>{
+      sample.focus=focus;sample.delay=true;sample.spoken=[];sample.time=2000;sample.tick();
+    },tab===p);
+  }
+  await q.evaluate(()=>{sample.hidden=true;document.dispatchEvent(new Event('visibilitychange'))});
+  await save(q,state(2,[fresh,postponed,removed,delayed]));
+  await tick(p,3600);await deliver(p);
+  assert.equal(await p.textContent('#info'),'Earlier · New');
+  assert.deepEqual(await speech(p),[label+'New']);
+  assert.equal(await p.locator('#reminders .due').count(),2);
+  assert.equal(await p.locator('#reminder-2-dismiss').count(),0);
+  await audit(p,name);
+  await tick(p,5500);
+  const latest=state(3,[fresh,postponed,delayed]);
+  await save(q,latest);
+  await tick(p,6300);await tick(q,6500);
+  assert.equal(await p.locator('#reminder-4-dismiss').count(),0);
+  await p.evaluate(()=>{sample.focus=false});
+  await q.evaluate(()=>{
+    sample.time=7400;sample.hidden=false;sample.focus=true;
+    document.dispatchEvent(new Event('visibilitychange'));
+    window.dispatchEvent(new Event('focus'));
+  });
+  await deliver(q);
+  assert.equal(await q.textContent('#info'),'Earlier · New');
+  assert.deepEqual(await speech(q),[]);
+  await tick(q,8400);await tick(p,9100);
+  await q.evaluate(()=>{sample.focus=false});
+  await p.evaluate(()=>{sample.focus=true;window.dispatchEvent(new Event('focus'))});
+  for(const tab of [p,q]){
+    await deliver(tab);await tick(tab,9500);
+    assert.equal(await tab.textContent('#info'),'Moved');
+    assert.equal(await tab.locator('#reminders .due').count(),3);
+    assert.deepEqual(await tab.evaluate(k=>JSON.parse(localStorage.getItem(k)),key),latest);
+  }
+  const first=await speech(p),second=await speech(q);
+  assert.deepEqual(first,[label+'New']);assert.deepEqual(second,[label+'Moved']);
+  const heard=[...first,...second];
+  const counts={
+    spoken:heard.length,duplicates:heard.length-new Set(heard).size,
+    stale:heard.filter(s=>/Original|Removed|Earlier/.test(s)).length
+  };
+  console.log('Staggered counters · '+lang+' · '+JSON.stringify(counts));
   console.log('PASS Chrome · '+name);
 }
