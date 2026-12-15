@@ -411,13 +411,19 @@ Geri yükleme yalnızca eksik kayıtları ekler. Aynı adlı görevlerde hedefte
 
 **v5 İş yedeği** alt görev yokken görev notu, öncelik veya görev bağlantısı varsa oluşturulur. Ana alanda ve adlandırılmış alanlarda v0.25.0 ve üzeriyle açılır. Bağlantılar dosyadaki görev sırasından yeni numaralara çevrilir. Notlu görev veya bağlantının bir ucu yerel kayıtlarla çakışırsa tam yükleme durur. Tüm dosyayı açmak için ayrı, temiz bir tarayıcı profili kullan. Aynı yedeği değişiklik yapmadan tekrar seçmek kopya oluşturmaz.
 
+**Eski hatırlatıcıyı eklemeden önce (v0.41.0)**
+
+[Hatırlatıcı örneğini aç](web/backup-demo.html#tr-times). Prova 10.00’dan 11.00’e taşınmış. Eski yedeği seçince **Sen seç** grubunda iki saati görürsün. 11.00 korunur. **Kayıtları ekle** ile yalnızca yeni Kargo kaydı eklenir. 10.00 için de ayrı uyarı istiyorsan önce **Bu hatırlatıcıyı da ekle** kutusunu işaretle. Tek başına işaretlemek kayıt yapmaz.
+
+Yedekte kalıcı kimlik yoktur. Başlık ve zaman birebir eşleşirse kayıtlar adet bazında karşılanır. Cihazda aynı veya normalleştirilmiş başlık varsa kalan kopyalar ve farklı saatler seçim bekler. Birden fazla yerel eşleşmede bir örnek ve diğerlerinin sayısı görünür. Başlığı tamamen değişen bir kaydı sistem tanıyamaz. Boş hedefte yedekteki tekrarlar korunur. Filtreler seçimi korur. İptal, dosyayı tekrar seçme ve güncelliğini yitiren onay seçimi sıfırlar.
+
 **Karşılaştırma ve kısmi geri yükleme (v0.26.0).** [Çevrimdışı örneği aç](web/backup-demo.html). Örnek cihazda üç görev, yedekte altı görev var. İki görevin bağlı olduğu zincir çakışır. Bağımsız iki görevi önizleyip onayladığında cihazdaki görev sayısı beş olur. F5 örneği sıfırlar.
 
-- Bir dosya seçtiğinde her yedek kaydı **Yeni**, **Aynı**, **Atlanacak** veya **Çakışma** grubunda gösterilir. Yalnızca cihazda olan kayıtlar korunur. Karşılaştırma, cihaz ve yedekteki durumları ve farklı alanları gösterir. Not metinleri ekrana yazılmaz. Filtreler ve 20 satırlık sayfalar eklenecek kayıtları değiştirmez.
+- Bir dosya seçtiğinde her yedek kaydı **Yeni**, **Sen seç**, **Aynı**, **Atlanacak** veya **Çakışma** grubunda gösterilir. Yalnızca cihazda olan kayıtlar korunur. Karşılaştırma, cihaz ve yedekteki durumları ve farklı alanları gösterir. Not metinleri ekrana yazılmaz. Filtreler ve 20 satırlık sayfalar eklenecek kayıtları değiştirmez.
 - **Çakışma** varsa bağlı görev zincirinin tamamı korunur. Bağımsız yeni görevler varsa **Bağımsız görevleri önizle** ile listeyi incele. **Görevleri ekle** ile ikinci kez seçim yapana kadar veri yazılmaz. Tamamen yeni bir zincir kendi bağlantılarıyla eklenebilir. Kısmi yükleme tüm hatırlatıcıları atlar, çünkü bunlar bağımsızdır ve doğrulanabilir bir görev bağlantısı taşımaz.
 - Başka sekme listeyi değiştirdiğinde dosyayı tekrar seç. İptal, hatalı dosya ve alan uyuşmazlığı yazma işlemini engeller. Geçersiz bir yedeğin sağlam görünen satırları da yüklenmez. Kısmi ekleme öncesi güncel listeyi ayrı yedekle. Kaydı onayladıktan sonra toplu geri alma yoktur.
 
-Yedek Community görevlerini, varsa görev notlarını ve hatırlatıcıları içerir. Ses, dil ayarları, API anahtarı ve onaylanmamış taslaklar dosyaya eklenmez. Yalnızca kendi oluşturduğun Community yedeklerini seç. Dosya sınırı 2 MiB, birleştirilmiş liste sınırı 5.000 kayıttır. Not içeren bir alanı geri yüklerken yeniden oluşturulacak yedek de 2 MiB sınırına uymalıdır.
+Yedek Community görevlerini, varsa görev notlarını ve hatırlatıcıları içerir. Ses, dil ayarları, API anahtarı ve onaylanmamış taslaklar dosyaya eklenmez. Yalnızca kendi oluşturduğun Community yedeklerini seç. Dosya sınırı 2 MiB, birleştirilmiş liste sınırı 5.000 kayıttır. Ekleme veya alan kurtarma sonrası oluşturulabilecek yedek de 2 MiB sınırına uymalıdır.
 
 **Silmeden dene.** Bir örnek görev ekle, yedek indir ve aynı dosyayı hemen seç. Yeni kayıt olmadığını görmelisin. Geri yüklemeyi baştan sona denemek için aynı paneli boş bir tarayıcı profilinde aç.
 
@@ -427,7 +433,7 @@ Yedek Community görevlerini, varsa görev notlarını ve hatırlatıcıları i�
 
 ## Üç adımda mikrofon testi
 
-**v0.40.0** sürümünde komut kutusunun üstündeki **Mikrofon testi** düğmesini aç. Mikrofon izni isteğe bağlıdır. Tarayıcı sesi kendi hizmetine gönderebilir. Her adım için düğmeye basıp ekranda vurgulanan cümleyi söyle. Test görevlerini değiştirmez. Başarı durumunda **3/3** görünür. Sorun yaşarsan [hata kodlarına bak](VOICE-CHECK.md).
+**v0.41.0** sürümünde komut kutusunun üstündeki **Mikrofon testi** düğmesini aç. Mikrofon izni isteğe bağlıdır. Tarayıcı sesi kendi hizmetine gönderebilir. Her adım için düğmeye basıp ekranda vurgulanan cümleyi söyle. Test görevlerini değiştirmez. Başarı durumunda **3/3** görünür. Sorun yaşarsan [hata kodlarına bak](VOICE-CHECK.md).
 
 Ayrı deneme için ayıkladığın klasörde [web/voice.html](web/voice.html) dosyasını aç. **Sonuç raporunu incele** bölümünde her adımın kaçıncı denemede geçtiğini ve son hata kodunu görebilirsin. **Raporu indir (.txt)** ile yalnızca bu özeti kaydedersin. Söylediklerin, görevlerin ve cihaz bilgilerin özete eklenmez. Dosyadan izin alamazsan yerel paneli kullan.
 
@@ -808,15 +814,27 @@ To test updates, save [the first version](examples/day-review.json), reload and 
 
 Personal retains v1 compatibility, including all previous backups. The default Work area reads v2 and v3. Named workspaces read matching v4 files. Both Work scopes use v5 when notes, priorities or links exist without checklists. Use v0.25.0 or later for these files. Restore remaps one-based task positions to new IDs. An exact replay is safe. Conflicting annotations or partially matching links stop full import. Use a clean browser profile to restore everything. Default Work exports with project details use v3 and require v0.16.0 or newer. Matching task titles keep all local fields, even across projects. A mismatched file is refused before preview. Backups can be edited externally, so only open files you trust.
 
+**Review reminder times (v0.41.0)**
+
+[Try the reminder example](web/backup-demo.html#en-times). Rehearsal moved from 10 to 11. The **Choose** group shows both times. Confirming keeps 11 and adds the new Delivery reminder. To also add 10 as a separate entry, check **Add this reminder too** before confirmation.
+
+Backups carry no stable reminder IDs. Exact title and timestamp matches consume one occurrence each. Remaining reminders with a matching normalized title on this device require a choice, including extra copies. When several match, the panel shows one example and the number of others. A renamed reminder may appear new. An empty target preserves repeats. File changes, cancellation and stale approvals discard the selection.
+
 **Compare before restoring (v0.26.0).** [Try the offline example](web/backup-demo.html#en). Inspect the conflicting chain and preview two independent tasks. Confirm to go from three to five sample tasks. Reload to reset.
 
-- The preview groups records in the file as **New**, **Identical**, **Skipped** or **Conflict**. Local-only records remain untouched. Changed fields and the two versions are shown without note bodies. Filters and pages of 20 rows change only the view.
+- The preview groups records in the file as **New**, **Choose**, **Identical**, **Skipped** or **Conflict**. Local-only records remain untouched. Changed fields and the two versions are shown without note bodies. Filters and pages of 20 rows change only the view.
 - A conflict protects the entire connected chain. If other new tasks remain, choose **Preview independent tasks**. Review all pages and choose **Add tasks** to confirm. Wholly new chains keep their links. Partial recovery excludes all reminders because they have no verifiable task references.
 - Cancel to keep the list. If another tab edits it, select the file again. Invalid data and mismatched workspaces never offer partial recovery. Back up the current list first. There is no bulk undo for a confirmed import.
 
 In Edit mode at the bottom of the panel, select **Backup and restore → Download JSON backup**. The unencrypted file contains task titles, completion flags, any annotations and reminders with their original timestamps. Keep it private. Never attach a real backup to an issue.
 
-Use **Choose backup file**, review the additions and skipped count and press **Add items** to confirm. The browser reads the file locally. Existing tasks keep their status when their normalized titles match. Matching reminders keep their original time. Imported items get new local IDs. Importing the same file again adds nothing. Limits are 2 MiB and 5,000 combined entries. An annotated workspace must still fit the 2 MiB export limit after restore. In session-only mode, closing the tab loses the imported items.
+Use **Choose backup file**, review the additions and skipped count and press **Add items** to confirm. The browser reads the file locally. Existing tasks keep their status when their normalized titles match. Matching reminders keep their original time. Imported items get new local IDs. Previously declined reminders can be offered again. Limits are 2 MiB and 5,000 combined entries. The resulting list must also fit a new 2 MiB export. In session-only mode, closing the tab loses the imported items.
+
+### Developer notes
+
+Use `compare(...).reviewSelected(rows)` for interactive recovery. Pass only optional row objects from the same comparison. Omitting the array skips all optional entries. The original `preview()` and `review()` APIs retain exact matching and include every unmatched occurrence, even at a different time. Use plan counts for approvals. A conflicting chain only allows `reviewIndependent()`, which omits all reminders.
+
+[Security and privacy / Güvenlik ve gizlilik](SECURITY.md)
 
 ## Lisans / License
 

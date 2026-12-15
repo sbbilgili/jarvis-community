@@ -135,3 +135,10 @@ test('The comparison example is an isolated bundle using the shared implementati
   const {Script}=require('node:vm');
   for(const [,source] of html.matchAll(/<script>([\s\S]*?)<\/script>/g))new Script(source);
 });
+test('No reminder can bypass an unresolved task chain through a manual selection',()=>{
+  const r=B.compare(seed(),file(fixture()),'work');
+  a.equal(r.optionalCount,0);
+  a.throws(()=>r.reviewSelected(),/collision/);
+  a.throws(()=>r.reviewSelected([r.rows.at(-1)]),/selection/);
+  a.equal(r.reviewIndependent().counts.reminders,0);
+});

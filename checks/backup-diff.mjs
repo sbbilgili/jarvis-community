@@ -74,6 +74,46 @@ export async function checkComparison(browser,origin,folder){
       await p.reload();assert.equal(await p.textContent('#localCount'),'3');
       assert.deepEqual(errors,[]);
       console.log('PASS Chrome · '+name+' · conflict, paging, privacy, cancel, independent restore, reload, offline');
+      await click('#scenario');await p.waitForSelector('.diff-check');
+      await fits();await audit(p,name+' reminder demo');
+      assert.match(await p.textContent('#demoConfirm'),/· 1$/);
+      await click('#demoConfirm');assert.equal(await p.textContent('#localCount'),'2');
+      await click('#demoReset');await click('.diff-check');
+      assert.match(await p.textContent('#demoConfirm'),/· 2$/);
+      await click('#demoConfirm');assert.equal(await p.textContent('#localCount'),'3');
+      await click('#demoReset');assert.equal(await p.isChecked('.diff-check'),false);
+
+      const title='<i>Prova</i>',at=1900000000000;
+      const current={...initial,reminders:[{id:5,title,at}]};
+      const old=Array.from({length:21},(_,i)=>({id:i+1,title,at:at-i-1}));
+      const alarmBuffer=Buffer.from(B.encode({revision:0,nextId:22,tasks:[],reminders:old},1800000000000,'work'));
+      await p.goto(origin+'/');
+      await p.evaluate(({key,current,base})=>{
+        localStorage.setItem(key,JSON.stringify(current));sessionStorage.setItem(base+'context','work:editor');
+      },{key,current,base});
+      await p.reload();
+      async function reviewTimes(){
+        await click('#backups');
+        await p.setInputFiles('.backup-file',{name:'times.json',mimeType:'application/json',buffer:alarmBuffer});
+        await p.waitForSelector('[data-filter="choice"][aria-pressed="true"]');
+        assert.ok(await p.isDisabled('.backup-merge'));
+        assert.equal(await p.locator('.backup-rows i').count(),0);
+      }
+      await reviewTimes();await fits();await audit(p,name+' reminder choice');
+      const box=p.locator('.diff-check').first();
+      await box.focus();await p.keyboard.press('Space');await p.waitForSelector('.backup-merge:enabled');
+      await click('.diff-pager button:last-child');await box.check();
+      assert.match(await p.textContent('.diff-summary'),/2 \/ 21$/);
+      await click('[data-filter="all"]');assert.ok(await box.isChecked());
+      await click('[data-filter="choice"]');assert.ok(await box.isChecked());
+      await click('.backup-actions .secondary');assert.deepEqual(await saved(),current);
+      await reviewTimes();await box.check();
+      await click('.backup-merge');await p.waitForSelector('#dialog',{state:'hidden'});
+      await p.reload();const restored=await saved();
+      assert.deepEqual(restored.reminders,[...current.reminders,{...old[0],id:7}]);
+      assert.deepEqual(restored.tasks,current.tasks);
+      assert.deepEqual(errors,[]);
+      console.log('PASS Chrome · '+name+' · reminder times, keyboard, selection, cancel, restore, reload, offline');
     }finally{await ctx.close()}
   }
 }

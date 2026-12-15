@@ -1,5 +1,9 @@
 # Katkı rehberi / Contributing
 
+[Güvenlik bildirimi / Security reports](SECURITY.md) · [Örnek yedek / Sample backup](PILOT.md)
+
+For restore changes run `node --test tests/reminder-recovery.test.cjs tests/backup-diff.test.cjs tests/ui.test.cjs`. Use only synthetic files. Include opt-in, cancellation, stale data, scope mismatch and the ability to export again.
+
 ## Türkçe
 
 - Kurulum gerektirmeyen komut örneğini `node examples/demo.cjs` ile çalıştır.

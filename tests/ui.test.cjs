@@ -1346,3 +1346,44 @@ test('Replayed storage events use the latest reminder time and stay inside the W
   }
   a.equal(db.has(storageKey),false);
 });
+
+function reminderPanel(){
+  const now=1900000000000;
+  const local={revision:2,nextId:2,tasks:[],reminders:[{id:1,title:'Prova',at:now}]};
+  const blob=new Blob([require('../web/backup').encode({...local,reminders:[{...local.reminders[0],at:now-3600000}]})]);
+  const ui=screen(new Map([[storageKey,JSON.stringify(local)]])),p=backupPanel(ui);
+  function get(node){
+    if(node.className==='diff-check')return node;
+    return node.children.map(get).find(Boolean);
+  }
+  function toggle(input=get(p.preview)){
+    input.checked=!input.checked;input.onchange();
+    return input;
+  }
+  return {ui,p,local,blob,toggle};
+}
+test('An optional-only import starts disabled and a reselected file forgets the pending choices',async()=>{
+  const {ui,p,local,blob,toggle}=reminderPanel();
+  await p.select(blob);a.ok(p.go.disabled);a.equal(p.actions.hidden,false);
+  const first=toggle();a.equal(p.go.disabled,false);
+  a.deepEqual(ui.state(),local);
+  await p.select(blob);toggle(first);toggle(first);p.go.click();
+  a.ok(p.go.disabled);a.deepEqual(ui.state(),local);
+  toggle();toggle();p.go.click();a.deepEqual(ui.state(),local);
+  toggle();p.go.click();p.go.click();
+  a.equal(ui.state().reminders.length,2);a.equal(ui.state().revision,3);
+  a.deepEqual(ui.state().reminders[0],local.reminders[0]);
+});
+test('Cancel, concurrent edits and quota errors never commit a selected reminder',async()=>{
+  for(const mode of ['cancel','stale','quota']){
+    const {ui,p,local,blob,toggle}=reminderPanel();
+    await p.select(blob);toggle();
+    if(mode==='cancel')p.cancel.click();
+    if(mode==='quota')ui.storage.set=()=>{throw Error('quota')};
+    if(mode==='stale'){
+      local.reminders[0].at++;
+      ui.storage.set(storageKey,JSON.stringify(local));
+    }
+    p.go.click();a.ok(p.go.disabled);a.deepEqual(ui.state(),local);
+  }
+});

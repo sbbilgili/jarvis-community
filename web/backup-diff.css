@@ -18,6 +18,11 @@ dialog:has(.backup-diff){width:min(680px,94%);overflow:auto}
 .diff-change{color:#b8adff;font-size:.84rem}
 .diff-reason{color:#ffdcab;font-size:.84rem}
 .backup-inspect{font-size:.91rem;line-height:1.45;padding:12px;color:var(--a);border:1px solid #4b917e;border-radius:12px}
+[data-result=choice] .diff-badge{color:#ffdf9d;background:#422e18}
+.diff-summary{font-size:.9rem;font-weight:600;color:var(--ink)}
+#body label.diff-pick,.diff-pick{display:flex;align-items:center;gap:10px;min-height:44px;color:var(--ink);font-size:.9rem;cursor:pointer}
+#body input.diff-check,.diff-check{width:20px;height:20px;flex:none;accent-color:var(--a);margin:3px}
+.diff-check:focus-visible{outline:2px solid var(--a);outline-offset:3px}
 @media(max-width:510px){
   .diff-pair{grid-template-columns:minmax(0,1fr)}
   .diff-filters button{flex:1 1 auto;padding:7px 9px}
