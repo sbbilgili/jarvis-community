@@ -1,5 +1,19 @@
 # Mikrofon testi / Microphone test
 
+## Bağlantı giderse / Losing the connection
+
+Önce [mikrofonsuz örneği](PILOT.md) çalıştır. Bu örnek ağ ayarlarını değiştirmez. Aşağıdaki isteğe bağlı kontrol için diğer işleri etkilemeyen, boş bir test profilinde [yerel sohbeti](http://127.0.0.1:48321/talk.html) aç. Tarayıcı konuşmayı dış hizmete gönderebilir. Yalnızca bunu kabul ediyorsan örnek cümlelerle dene.
+
+1. **3 turlu prova → Mikrofonla dene → Onayla ve başlat** seç. Okumayı kapalı bırak. İlk turda “Güneş enerjisi”, ikinci dinlemede “Merhaba” de. İkinci ifade bu örneğe uymadığı için prova durmalı.
+2. **Yazıyla devam et** seç. “Örnek” yaz ve göndermeden bekle. İstersen yalnız bu sekmede geliştirici araçlarının Ağ bölümündeki çevrimdışı seçeneğini kullan. Bilgisayarın ağ ayarını değiştirme. Bildirim geldiyse yazı korunmalı ve mikrofona dönüş beklemeli.
+3. Aynı ayarı önceki durumuna getir. Kendiliğinden onay ekranı, dinleme veya yanıt oluşmamalı. “Örnek ver” şeklinde tamamlayıp Enter’a bas. Sonra “Özetle” gönder. Süre ilk başlatmadan itibaren 60 saniye. Geç kalırsan deneme kapanır.
+4. Ayrı denemede yazı alanı boşken **Mikrofonla sürdür** seç. Tarayıcı izin durumunu doğrularsa bağımsız onay ekranı beklenir. **Vazgeç** seç. Mikrofon açılmamalı. İzin kontrolü sırasında kesintiyi yakalayamadıysan bu durumu gerçek cihazda doğrulanmış sayma.
+5. Önceki ağ ayarına döndüğünü kontrol et. Tarayıcı, dil, tur, sonuç kodu, tekrarlanan yanıt ve beklenmeyen dinleme sayıları yeterli. Taslağı veya ses kaydını paylaşma.
+
+Ağ bildirimi ses hizmetinin erişilebilirliğini kanıtlamaz. Yazı alanı açıkken gelen kesinti, bekleyen izin kontrolünü geçersiz kılar. Kullanıcı sese dönmek isterse yeniden seçer ve onaylar. **Okumayı bırak ve yaz** ile başlayan geçişte kalan bölüm yalnızca yazılıdır. Okuma devam ederken geçişten önceki bağlantı kaybı provayı sonlandırır.
+
+Try the [silent example](PILOT.md) first. If you accept browser speech processing, use the local page in a separate test profile. Say “Solar energy”, then deliberately say “Hello” at the next prompt. Choose **Continue by typing**, enter part of **Give an example** and keep the text unsent. Optionally emulate offline in this tab only. Restore the tab's network setting. The draft should remain with no automatic mic, consent or reply. Finish typing within the original minute. A fresh mic choice requires permission and confirmation. Log missed timing windows as untested. No transcript is needed.
+
 ## Okumadan yazıya geçiş / Readout to typing
 
 Önce [sessiz denemeyi](PILOT.md) yap. Gerçek Windows denemesi isteğe bağlıdır. Tarayıcı sesini harici bir tanıma hizmetine gönderebilir. Yalnızca bu koşulu kabul ediyorsan örnek ifadeleri kullan.
@@ -64,7 +78,7 @@ Tek dosyalık **SesTesti** sayfasını tarayıcıda aç. ZIP kullandıysan tamam
 
 ### Ardından komutları kontrol et
 
-1. Önceki Community sürümü açıksa yalnızca onun terminalinde **Ctrl+C** ile durdur. Yeni paketi ayrı bir klasöre ayıkla. **BASLAT.cmd** dosyasını aç ve terminali açık tut. Node.js 20 veya üstüyle [yerel panel](http://127.0.0.1:48321/) açılır. Sağ altta **v0.55.0** yazdığını kontrol et.
+1. Önceki Community sürümü açıksa yalnızca onun terminalinde **Ctrl+C** ile durdur. Yeni paketi ayrı bir klasöre ayıkla. **BASLAT.cmd** dosyasını aç ve terminali açık tut. Node.js 20 veya üstüyle [yerel panel](http://127.0.0.1:48321/) açılır. Sağ altta **v0.56.0** yazdığını kontrol et.
 2. **TR** seç. Onay bekleyen bir değişiklik varsa önce sonuçlandır. Komut kutusunun üstündeki **Mikrofon testi** düğmesine bas. Sadece bu pencereyi açmak mikrofonu çalıştırmaz.
 3. Tarayıcın sesi bir tanıma hizmetine gönderebilir. Özel bilgi söyleme. Bunu kabul ediyorsan **Mikrofonu başlat** düğmesine bas ve istenirse izin ver. Test için API anahtarı gerekmez.
 4. **Şimdi konuşabilirsin** yazısını bekle ve vurgulanan komutu söyle. Her yeni adımda düğmeye tekrar bas. Arada F5 yapma.
@@ -200,7 +214,7 @@ Open [the voice chat exercise](web/talk.html) and switch to **EN**. Your browser
 
 ### Check speech recognition separately
 
-Extract to a new folder and stop any older Community server on the same port. Run **BASLAT.cmd** with Node 20+, keep the terminal open and check **v0.55.0** at [the local panel](http://127.0.0.1:48321/). Choose **EN** and finish any pending edit. Select **Microphone test** above the command box.
+Extract to a new folder and stop any older Community server on the same port. Run **BASLAT.cmd** with Node 20+, keep the terminal open and check **v0.56.0** at [the local panel](http://127.0.0.1:48321/). Choose **EN** and finish any pending edit. Select **Microphone test** above the command box.
 
 Your browser may send audio to its speech provider. Avoid sensitive details. To opt in, choose **Start microphone**. Wait for **Speak now.** and say the highlighted phrase. Press the button for each step without refreshing.
 

@@ -1,5 +1,11 @@
 # Sürüm notları / Changelog
 
+## 0.56.0
+
+- İkinci girişin tamamlanmasını beklerken bağlantı kaybını [mikrofonsuz dene](PILOT.md). Önceki yanıt korunur. Bekleyen girdi atılır. Yazıyla devam için açık seçim gerekir.
+- Fix a stale microphone permission check that could display a confirmation after a disconnect and reconnect. Preserve typed input and the initial deadline. Returning online never starts recognition or submits text.
+- Add controller tests and bilingual Chrome scenarios for offline events, incomplete speech, reconnect, cancellation, consent and draft expiry. Physical Windows networking, recognition, audio and sleep still need [device checks](VOICE-CHECK.md).
+
 ## 0.55.0
 
 - [Üç turlu provada](PILOT.md) ilk iki yanıttan biri okunurken veya okuma beklenirken **Okumayı bırak ve yaz** seçilebilir. Görünen yanıt korunur. Kalan ifadeler klavyeyle girilir. Ses iptali isteği hata verirse prova kapanır.
