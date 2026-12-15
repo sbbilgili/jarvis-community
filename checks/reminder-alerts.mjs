@@ -160,6 +160,7 @@ async function checkGuide(p,ctx,key,lang,width){
   assert.equal(await p.evaluate(()=>JSON.stringify(localStorage)),before);
   console.log('PASS Chrome · '+name);
   await checkApply(p,lang,width,send,unchanged,before);
+  await checkCorrection(p,lang,width,send,before);
   await ctx.setOffline(false);
 }
 
@@ -239,6 +240,66 @@ async function checkApply(p,lang,width,show,unchanged,before){
   await p.evaluate(()=>{sample.time=3000;sample.tick()});
   assert.equal(await p.textContent('#info'),'Beta');
   assert.ok(await p.isVisible('#alarmEmpty'));
+  console.log('PASS Chrome · '+name);
+}
+
+async function checkCorrection(p,lang,width,show,before){
+  const name='correct reminder guide · '+width+'px · '+lang;
+  const send=async text=>{await p.fill('#text',text);await p.press('#text','Enter')};
+  const correction=lang==='tr'?'Vazgeç, sadece Zamanı gelen düğmesini göster':
+    'Cancel, just show the due reminders button';
+  const apply=lang==='tr'?'Şimdi uygula':'Apply now';
+  const mark=p.locator('[data-guide]');
+  await p.click('#alarmAll');
+  const info=await p.textContent('#info');
+  await show();
+  assert.equal(await mark.getAttribute('id'),'alarmUpcoming');
+  await p.evaluate(()=>{
+    sample.previous=sample.expire;
+    sample.marks=[];sample.applied=[];sample.clicks=[];sample.stopped=false;
+  });
+  await send(correction);
+  const unchanged=async()=>{
+    assert.equal(await p.getAttribute('#alarmAll','aria-pressed'),'true');
+    assert.equal(await p.locator('#reminders .row:not([hidden])').count(),2);
+    assert.equal(await p.evaluate(()=>document.activeElement.id),'text');
+    assert.equal(await p.textContent('#info'),info);
+    assert.equal(await p.evaluate(()=>JSON.stringify(localStorage)),before);
+    assert.deepEqual(await p.evaluate(()=>sample.spoken),[]);
+  };
+  const check=async()=>{
+    await unchanged();
+    assert.equal(await mark.count(),1);
+    assert.equal(await mark.getAttribute('id'),'alarmDue');
+    assert.match(await p.textContent('#alarmGuide'),lang==='tr'?/Zamanı gelen.*Yalnızca/:/Due.*Guide only/);
+    assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+  };
+  await check();await audit(p,name);
+  await p.evaluate(()=>sample.previous());
+  await send(correction);await send(apply);await check();
+  await p.keyboard.press('Escape');
+  assert.equal(await mark.count(),0);
+  await p.evaluate(()=>{sample.stopped=true;sample.previous();sample.expire();sample.tick()});
+  await send(apply);await unchanged();
+  const counts=await p.evaluate(()=>{
+    const marks=sample.marks,actions=[...marks,...sample.applied,...sample.clicks];
+    return {
+      wrongTarget:actions.filter(e=>e.id!=='alarmDue').length,afterStop:actions.filter(e=>e.stopped).length,
+      duplicates:marks.length-new Set(marks.map(e=>e.id)).size,clicks:sample.clicks.length,
+      selections:sample.applied.length,marks:marks.length
+    };
+  });
+  console.log('Correction counters · '+lang+' · '+JSON.stringify(counts));
+  assert.deepEqual(counts,{wrongTarget:0,afterStop:0,duplicates:0,clicks:0,selections:0,marks:1});
+  await show();
+  await p.evaluate(()=>{document.getElementById('alarmDue').style.display='none'});
+  await send(correction);await unchanged();assert.equal(await mark.count(),0);
+  await p.evaluate(()=>document.getElementById('alarmDue').style.removeProperty('display'));
+  await send(apply);await unchanged();
+  await show();await send(correction);await p.click('#alarmDue');
+  assert.equal(await mark.count(),0);assert.equal(await p.getAttribute('#alarmDue','aria-pressed'),'true');
+  assert.equal(await p.evaluate(()=>sample.clicks.length),1);
+  assert.equal(await p.evaluate(()=>JSON.stringify(localStorage)),before);
   console.log('PASS Chrome · '+name);
 }
 
