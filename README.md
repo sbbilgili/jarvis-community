@@ -433,7 +433,7 @@ Yedek Community görevlerini, varsa görev notlarını ve hatırlatıcıları i�
 
 ## Üç adımda mikrofon testi
 
-**v0.41.0** sürümünde komut kutusunun üstündeki **Mikrofon testi** düğmesini aç. Mikrofon izni isteğe bağlıdır. Tarayıcı sesi kendi hizmetine gönderebilir. Her adım için düğmeye basıp ekranda vurgulanan cümleyi söyle. Test görevlerini değiştirmez. Başarı durumunda **3/3** görünür. Sorun yaşarsan [hata kodlarına bak](VOICE-CHECK.md).
+**v0.42.0** sürümünde komut kutusunun üstündeki **Mikrofon testi** düğmesini aç. Mikrofon izni isteğe bağlıdır. Tarayıcı sesi kendi hizmetine gönderebilir. Her adım için düğmeye basıp ekranda vurgulanan cümleyi söyle. Test görevlerini değiştirmez. Başarı durumunda **3/3** görünür. Sorun yaşarsan [hata kodlarına bak](VOICE-CHECK.md).
 
 Ayrı deneme için ayıkladığın klasörde [web/voice.html](web/voice.html) dosyasını aç. **Sonuç raporunu incele** bölümünde her adımın kaçıncı denemede geçtiğini ve son hata kodunu görebilirsin. **Raporu indir (.txt)** ile yalnızca bu özeti kaydedersin. Söylediklerin, görevlerin ve cihaz bilgilerin özete eklenmez. Dosyadan izin alamazsan yerel paneli kullan.
 
@@ -473,6 +473,10 @@ Mikrofonu denemek istersen **Mikrofonla dene** seç. Tarayıcı sesi bir tanıma
 **Durdur**, Esc, mod veya dil değişimi, sekmenin gizlenmesi, beklenmeyen ifade ve tanıma hatası provayı bitirir. Uygulama otomatik tekrar denemez. Tarayıcı ikinci mikrofon açılışını reddedebilir. Bu durumda tek komut veya mikrofonsuz prova ile devam et. Eşzamanlı konuşma ve uyandırma sözcüğü yoktur.
 
 Bu yol yalnızca üç örnek niyeti yerel olarak işler. Görev çalıştırmaz, mesaj göndermez ve ücretli sohbete bağlanmaz. Tek komut taslağı mod değiştirirken korunur. Dil değişimi ve F5 örneği temizler. [Gerçek cihaz testi](VOICE-CHECK.md)
+
+**Prova hangi aşamada durdu?** v0.42.0 ile başlamadan önce **Bu prova için süreleri göster** kutusunu işaretle. İzin ve seslendirme kararları ayrıdır. Prova bitince tamamlanan tur sayısı, son aşama ve toplam süre görünür. **Teknik raporu incele** ile göreli süreleri ve sonuç kodunu gör. İstersen **Raporu indir (.txt)** seç. Mikrofonsuz örneğin süreleri yapaydır.
+
+Rapor ses, metin, görev, aygıt adı ve kesin tarih içermez. Yalnızca bu deneme için açıktır. **Raporu temizle**, sonraki deneme, mod veya dil değişimi ve F5 sayfadaki raporu siler. Daha önce indirdiğin dosyalar cihazında kalır. [Kodları yorumla ve Windows’ta dene](VOICE-CHECK.md).
 
 ## İsteğe bağlı cihaz hafızası
 
@@ -542,6 +546,8 @@ Jarvis Community is a local, bilingual task assistant with a reusable, dependenc
 **Practice voice chat.** Open [web/talk.html](web/talk.html) and switch to **EN**. If file permissions prevent recognition, use [the local exercise](http://127.0.0.1:48321/talk.html) with the server running. Choose **Speak → Start listening**, say “Solar energy”, review the draft and select **Create outline**. Press **Speak** again for “Give an example” and “Summarize”, choosing **Show section** after each. Use **Play reply** or enable **Read replies aloud**. Only matching local voices are used. You can type if audio is unavailable. This page uses templates without an API key. Your browser may send audio to its speech service. Avoid private information.
 
 **Three-turn practice.** In [Voice chat](web/talk.html), choose **3-turn practice → Simulate without mic**. This offline path needs no audio device. For real recognition, choose **Try with mic**, review the disclosure and select **Agree and start**. The browser may send audio to its speech service. Say “Solar energy”, “Give an example” and “Summarize” in order, only when listening. The exercise uses local templates, accepts three specific intents and ends after three turns or 60 seconds. Each recognition attempt times out after 18 seconds. Optional readout uses a matching local voice. Stop, Esc, hiding the tab or an error ends the run. Recognition can require a fresh gesture in some browsers. Single-turn dictation stays the default. No tasks or paid chat are connected to this exercise.
+
+**Where did practice stop?** Before starting, check **Show timings for this run**. After the run, **Review technical report** shows relative times, completed turns, the last stage and the result. Simulation uses synthetic timings. Recognition and optional readout have separate controls. You may download the report as plain text. It excludes speech, prompts, answers, device names, tasks and wall-clock timestamps. **Clear report**, a new attempt, switching mode or language, and reloading clear the page copy. Downloaded files remain on your device. See the [Windows checks and result codes](VOICE-CHECK.md).
 
 **Optional device memory.** Open [the practice page](web/memory.html) or [the local exercise](http://127.0.0.1:48321/memory.html) and choose **EN**. Enter “Solar energy”, choose **Create outline → 2. Example → Memory** and review the selected text. Enter a new, unique passphrase twice and choose **Encrypt and save**. Refresh, choose **EN** again and use **Memory → Open save**. Continue with **Summarize**. Clear chat leaves the encrypted copy in place. Delete it in **Memory → Delete save…** and confirm. See [storage and privacy limits](MEMORY.md#english).
 

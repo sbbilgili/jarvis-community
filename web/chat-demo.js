@@ -50,7 +50,7 @@
   show('tr');
   if(memory)document.addEventListener('keydown',e=>{if(e.key==='Escape')view.back()});
   if(voice){
-    document.addEventListener('visibilitychange',()=>{if(document.hidden){practice?.stop();view.stopAudio()}});
+    document.addEventListener('visibilitychange',()=>{if(document.hidden){practice?.stop('hidden');view.stopAudio()}});
     document.addEventListener('keydown',event=>{if(event.key==='Escape'){practice?.stop();view.stopAudio()}});
   }
   window.addEventListener('pagehide',()=>{practice?.clear();view.clear()});

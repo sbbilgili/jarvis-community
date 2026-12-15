@@ -21,12 +21,13 @@
   }
 
   // Mark a session finished before calling abort(), which can trigger further events.
-  function session(lang, onStart, onResult, onFailure, {waitForEnd=false}={}) {
+  function session(lang, onStart, onResult, onFailure, {waitForEnd=false,onPending}={}) {
     let mic, timer, pending, finished = false;
     function finish(abort) {
       if (finished) return false;
       finished = true;
       clearTimeout(timer);
+      if (abort) pending = undefined;
       if (abort && mic) {
         try { mic.abort(); } catch { /* The browser may already have closed the input. */ }
       }
@@ -45,7 +46,7 @@
         mic.continuous = false;
         // Engines can still return a single candidate or lack this setting.
         try { mic.maxAlternatives = 3; } catch { /* Keep the engine default. */ }
-        mic.onstart = () => { if (!finished) onStart(); };
+        mic.onstart = () => { if (!finished && !pending) onStart(); };
         mic.onresult = event => {
           if (finished) return;
           const results = Array.from(event?.results || []);
@@ -62,13 +63,16 @@
           if (waitForEnd) {
             if (pending) return fail('ambiguous');
             pending = texts;
+            onPending?.();
           } else if (finish(false)) onResult(texts);
         };
         mic.onerror = event => fail(event?.error);
         mic.onnomatch = () => fail('no-speech');
         mic.onend = () => {
           if (!pending) return fail('no-speech');
-          if (finish(false)) onResult(pending);
+          const texts = pending;
+          pending = undefined;
+          if (finish(false)) onResult(texts);
         };
         timer = setTimeout(() => fail('timeout'), 18000);
         mic.start();

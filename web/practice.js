@@ -8,6 +8,9 @@
     const speech=globalThis.JarvisSpeech;
     const log=get('practiceLog'),status=get('practiceStatus'),actions=get('practiceActions');
     const consent=get('practiceConsent'),read=get('practiceRead'),stopButton=get('stopPractice');
+    const timing=get('practiceTiming'),choice=get('timingChoice'),panel=get('timingReport');
+    const preview=get('timingText'),notice=get('timingNotice');
+    const version='0.42.0';
     const meter=Array.from(get('practiceMeter').children);
     const ordinaryIntro=get('intro').textContent;
     let active=null,disposed=false,permission=null;
@@ -21,6 +24,12 @@
         'Your browser may send audio to a speech service. Avoid private information. The exercise processes the prompts automatically and reopens the mic after a reply. Up to three turns. Stop or press Esc to end.'],
       practiceReadLabel:['Yanıtları cihazdaki sesle oku','Read replies with a local voice'],
       cancelPractice:['Vazgeç','Cancel'],startPractice:['Onayla ve başlat','Agree and start'],
+      timingLabel:['Bu prova için süreleri göster','Show timings for this run'],
+      timingInfo:['Yalnızca aşamalar, süreler ve sonuç. Ses ve konuşma metni rapora girmez.',
+        'Only stages, timings and outcome. No audio or transcript in the report.'],
+      timingSummary:['Teknik raporu incele','Review technical report'],
+      timingSave:['Raporu indir (.txt)','Download report (.txt)'],
+      timingClear:['Raporu temizle','Clear report'],
       stopPractice:['Durdur · Esc','Stop · Esc']
     };
     for(const [id,labels] of Object.entries(copy))get(id).textContent=t(...labels);
@@ -32,12 +41,75 @@
       t('Ses tanıma yok. Mikrofonsuz deneyebilirsin.','Recognition unavailable. Try the simulation.');
     const reasons={
       complete:t('3 / 3 · Prova tamamlandı.','3 / 3 · Practice complete.'),
-      timeout:t('Süre doldu.','Time is up.'),
+      timeout:t('60 saniyelik prova sınırına ulaşıldı.','The 60-second practice limit was reached.'),
+      'input-timeout':t('Tanıma 18 saniyede tamamlanmadı.','Recognition did not finish in 18 seconds.'),
+      'permission-lost':t('Mikrofon izni artık geçerli değil.','Microphone access is no longer granted.'),
+      offline:t('Bağlantı kesildi. Tek komut modunda yazabilirsin.','Connection lost. You can type in single-turn mode.'),
+      hidden:t('Sekme gizlendiği için prova durdu.','Practice stopped because the tab was hidden.'),
       stopped:t('Prova durdu.','Practice stopped.'),
       mismatch:t('Beklenen ifade duyulmadı. Prova durdu.','Unexpected phrase. Practice stopped.'),
       playback:t('Seslendirme kesildi.','Readout interrupted.'),
       'no-voice':t('Uygun yerel ses yok. Okumayı kapatıp tekrar dene.','No matching local voice. Try again without readout.'),
       error:t('Prova sonlandırıldı.','Practice ended.')
+    };
+    // The private export string never comes from the editable DOM or a recognition result.
+    let exportText='';
+    function clearReport(){
+      exportText=preview.value=notice.textContent='';
+      for(const id of ['timingTitle','timingResult','timingHint'])get(id).textContent='';
+      panel.hidden=true;get('timingDetails').open=false;
+    }
+    function showReport(run){
+      const result=run.session.report();
+      if(!result)return;
+      const {turn,phase,reason,steps,completed,ms}=result;
+      const kind=run.simulated?t('Simülasyon','Simulation'):t('Mikrofon denemesi','Mic practice');
+      const phases={
+        opening:run.simulated?t('Örnek hazırlanıyor','Preparing example'):t('Mikrofon açılışı','Mic startup'),
+        listening:t('Dinleme','Listening'),closing:t('Tanımanın kapanışı','Recognition shutdown'),
+        speaking:run.spoken?t('Yerel seslendirme','Local readout'):t('Ekranda yanıt','On-screen reply'),
+        pause:t('Tur arası','Between turns')
+      };
+      get('timingTitle').textContent=kind+' · '+completed+'/3 '+t('tur tamamlandı','turns finished');
+      const last=t('Son aşama','Last stage')+' · '+turn+' / 3 · '+phases[phase];
+      const seconds=(ms/1000).toLocaleString(t('tr-TR','en-US'),{maximumFractionDigits:1});
+      get('timingResult').textContent=last+' · '+seconds+t(' sn toplam',' s total');
+      let hint=t('Bu rapor yalnızca bu sayfada. Yeni deneme başlatınca silinir.',
+        'This report stays on this page until you start another run.');
+      if(run.simulated)hint=t('Yapay süreler kullanıldı. Mikrofon ve hoparlör denenmedi.',
+        'Timing is simulated. No microphone or speaker was tested.');
+      else if(reason==='input-timeout'&&phase==='closing')hint=t(
+        'Sonuç geldi ancak tarayıcı kapanış bildirmedi. Yanıt başlamadı. Tek komutla tekrar deneyebilirsin.',
+        'A result arrived but the browser did not signal the end. No reply started. Try single-turn mode.');
+      else if(reason==='input-timeout'&&phase==='opening')hint=t(
+        'Dinleme başlangıcı bildirilmedi. Site iznini kontrol et veya tek komut moduna dön.',
+        'No listening start was reported. Check site permissions or switch to single-turn mode.');
+      else if(reason==='timeout'&&phase==='speaking'&&run.spoken)hint=t(
+        'Süre bittiğinde okuma tamamlanmamıştı. Okumayı kapatarak karşılaştırabilirsin.',
+        'Readout was unfinished at the deadline. Compare with readout off.');
+      get('timingHint').textContent=hint;
+      exportText=[
+        'Jarvis Community v'+version+' | voice practice',
+        'mode='+(run.simulated?'simulation':'microphone')+' | language='+t('tr','en')+' | readout='+(run.spoken?'local':'off'),
+        'completed='+completed+'/3 | turn='+turn+' | phase='+phase,
+        'result='+reason+' | elapsed_ms='+ms,
+        ...steps.map(step=>'turn='+step.turn+' | ms='+step.ms+' | '+step.phase)
+      ].join('\n');
+      preview.value=exportText;panel.hidden=false;
+    }
+    get('timingClear').onclick=()=>{clearReport();timing.focus()};
+    get('timingSave').onclick=()=>{
+      if(disposed||active||panel.hidden||!exportText||document.hidden)return;
+      try{
+        const link=document.createElement('a');
+        link.download='Jarvis-Community-Practice-v'+version+'.txt';
+        const url=URL.createObjectURL(new Blob([exportText],{type:'text/plain;charset=utf-8'}));
+        try{link.href=url;link.click()}finally{setTimeout(()=>URL.revokeObjectURL(url),30000)}
+        notice.textContent=t('İndirme istendi. Rapor paylaşılmadı.','Download requested. Nothing sent.');
+      }catch{
+        notice.textContent=t('İndirme başlatılamadı. Metni seçip kopyalayabilirsin.',
+          'Download unavailable. Select and copy the text.');
+      }
     };
     function clean(){
       if(permission)permission.removeEventListener('change',permissionChanged);
@@ -48,16 +120,17 @@
       const moveFocus=document.activeElement===stopButton||consent.contains(document.activeElement);
       active=null;clean();
       stopButton.hidden=consent.hidden=true;actions.hidden=false;
-      read.checked=false;
+      read.checked=timing.checked=false;choice.hidden=false;
       status.textContent=message;
       if(moveFocus&&!document.hidden)get('simulate').focus();
     }
-    function stop(){
-      if(active)active.session.stop();
+    function stop(reason){
+      if(active)active.session.stop(reason);
       else if(!consent.hidden)finish(idle);
     }
     function clear(){
-      stop();log.replaceChildren();log.hidden=true;
+      stop();clearReport();timing.checked=false;choice.hidden=false;
+      log.replaceChildren();log.hidden=true;
       status.textContent=idle;
       for(const bar of meter)bar.className='';
     }
@@ -70,9 +143,9 @@
       get('intro').textContent=guided?t('Güneş enerjisi hakkında kısa bir sunum. Örnek yanıtlar cihazda hazırlanır.',
         'A short talk about solar energy. Sample replies are prepared on this device.'):ordinaryIntro;
     }
-    function offline(){active?.session.stop()}
+    function offline(){active?.session.stop('offline')}
     function permissionChanged(){
-      if(permission&&permission.state!=='granted')active?.session.stop();
+      if(permission&&permission.state!=='granted')active?.session.stop('permission-lost');
     }
     async function watchPermission(run){
       try{
@@ -92,15 +165,16 @@
       if(simulated&&!consent.hidden)return;
       if(!simulated&&(consent.hidden||!speech.supported))return;
       const spoken=!simulated&&read.checked;
-      consent.hidden=actions.hidden=true;stopButton.hidden=false;
+      clearReport();choice.hidden=consent.hidden=actions.hidden=true;stopButton.hidden=false;
       log.replaceChildren();log.hidden=true;
-      const run={};
+      const run={simulated,spoken};
       let index=0;
       run.session=globalThis.JarvisVoiceSession.create({
+        diagnostics:timing.checked,
         enabled:()=>active===run&&!disposed&&!document.hidden&&!get('practice').hidden,
-        listen({ready,heard,fail}){
+        listen({ready,heard,fail,pending}){
           if(simulated)return timed(1000,()=>heard(lesson[index].prompt));
-          return speech.session(t('tr-TR','en-US'),ready,choices=>heard(choices[0]),fail,{waitForEnd:true});
+          return speech.session(t('tr-TR','en-US'),ready,choices=>heard(choices[0]),fail,{waitForEnd:true,onPending:pending});
         },
         answer(n,words){return lesson[n].matches(words)?lesson[n].reply:null},
         speak(text,events){
@@ -114,12 +188,14 @@
           const messages={
             opening:simulated?t('Mikrofonsuz · ','Simulation · ')+prompt:t('Mikrofon açılıyor…','Opening mic…'),
             listening:t('Dinliyorum · ','Listening · ')+prompt,
+            closing:t('Sonuç geldi · Tanıma kapanıyor…','Result received · Waiting for recognition to end…'),
             speaking:spoken?t('Yanıt okunuyor','Reading reply'):t('Örnek yanıt · Mikrofon kapalı','Sample reply · Mic off'),
             pause:simulated?t('Sıradaki örnek','Next example'):t('Mikrofon yeniden açılacak','Mic will reopen')
           };
           if(!Object.hasOwn(messages,state)){
             const reason=Object.hasOwn(reasons,state)?reasons[state]:speech.explain(state,language);
             finish(reason+t(' Mikrofon kapalı.',' Mic off.'));
+            showReport(run);
             return;
           }
           status.textContent=(n+1)+' / 3 · '+messages[state];
@@ -141,7 +217,7 @@
     get('simulate').onclick=()=>start(true);
     get('withMic').onclick=()=>{
       if(disposed||active||document.hidden||get('practice').hidden||!speech.supported)return;
-      actions.hidden=true;consent.hidden=false;
+      clearReport();choice.hidden=actions.hidden=true;consent.hidden=false;
       status.textContent=t('Onay bekleniyor · Mikrofon kapalı','Awaiting consent · Mic off');
       get('cancelPractice').focus();
     };
