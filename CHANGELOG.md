@@ -1,5 +1,10 @@
 # Sürüm notları / Changelog
 
+## 0.54.0
+
+- [Üç turlu prova](PILOT.md) okuma başlangıcı ve bitişi beklenirken farklı durumlar gösterir. Durdurma veya süre sonunda isteğe bağlı rapor, son yanıtta başlangıç bildirimi alınıp alınmadığını gösterir. İki sessiz örnek eklendi.
+- Track the first start event for the current reply only. Preserve the phase, outcome and original deadline. Ignore duplicate, stale and cancelled speech events. Add bilingual Chrome checks with simulated devices. Real Windows audio remains a manual check.
+
 ## 0.53.0
 
 - Üç turlu provada bir yanıt ekrana geldikten sonra yerel ses kesilirse sonraki ifadeyi yazabilirsin. [Mikrofonsuz denemede](PILOT.md) ikinci yanıtın okuması kesilir. “Özetle” ile üçüncü turu tamamla.

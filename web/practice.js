@@ -16,7 +16,7 @@
     const typingHint=t('Enter ile gönder. Yalnızca bu örneğin ifadesi kabul edilir.',
       'Press Enter to submit. Only the current example is accepted.');
     let retry=null;
-    const version='0.53.0';
+    const version='0.54.0';
     const meter=Array.from(get('practiceMeter').children);
     const ordinaryIntro=get('intro').textContent;
     let active=null,disposed=false,permission=null;
@@ -29,6 +29,12 @@
       simulateBreak:['3. turda kesintiyi dene · Mikrofonsuz','Simulate a turn 3 interruption · No mic'],
       simulateLoss:['2. turda izin kaybını dene · Mikrofonsuz','Simulate lost permission on turn 2 · No mic'],
       simulateOutput:['2. yanıtta ses kesintisini dene · Mikrofonsuz','Simulate readout loss on reply 2 · No mic'],
+      readoutSummary:['Ses beklemesini dene · Mikrofonsuz','Test readout delays · No mic'],
+      readoutInstructions:[
+        'Süreleri açıp bir örnek seç. İlk yanıt göründükten iki saniye sonra Durdur’a bas. Ses çalınmaz.',
+        'Enable timings and choose a silent example. Press Stop two seconds after the first reply appears.'],
+      simulateNoStart:['Başlangıç bildirimi yok','No start event'],
+      simulateNoEnd:['Bitiş bildirimi yok','No end event'],
       typeInstead:['Yazıyla devam et','Continue by typing'],
       sendWords:['Yanıtı göster','Show reply'],
       resumeVoice:['Mikrofonla sürdür','Resume with mic'],
@@ -75,12 +81,14 @@
       const result=run.session.report();
       if(!result)return;
       const {turn,phase,reason,steps,completed,ms}=result;
+      const waiting=(run.spoken||run.readoutExample)&&Object.hasOwn(result,'readoutStart');
+      const reported=result.readoutStart!=null;
       const kind=run.typing?t('Yazılı prova','Typed practice'):run.simulated?t('Simülasyon','Simulation'):t('Mikrofon denemesi','Mic practice');
       const phases={
         typing:t('Yazılı giriş','Typing'),written:t('Yazılı yanıt','Written reply'),
         opening:run.simulated?t('Örnek hazırlanıyor','Preparing example'):t('Mikrofon açılışı','Mic startup'),
         listening:t('Dinleme','Listening'),closing:t('Tanımanın kapanışı','Recognition shutdown'),
-        speaking:run.spoken?t('Yerel seslendirme','Local readout'):t('Ekranda yanıt','On-screen reply'),
+        speaking:run.readoutExample?t('Örnek seslendirme','Simulated readout'):run.spoken?t('Yerel seslendirme','Local readout'):t('Ekranda yanıt','On-screen reply'),
         pause:t('Tur arası','Between turns')
       };
       const resumed=result.from>0;
@@ -101,9 +109,14 @@
       else if(reason==='input-timeout'&&phase==='opening')hint=t(
         'Dinleme başlangıcı bildirilmedi. Site iznini kontrol et veya tek komut moduna dön.',
         'No listening start was reported. Check site permissions or switch to single-turn mode.');
-      else if(reason==='timeout'&&phase==='speaking'&&run.spoken)hint=t(
-        'Süre bittiğinde okuma tamamlanmamıştı. Okumayı kapatarak karşılaştırabilirsin.',
-        'Readout was unfinished at the deadline. Compare with readout off.');
+      if(waiting){
+        const signal=reported?t('Okuma başlangıcı bildirildi, bitişi bildirilmedi.',
+          'A readout start was reported but no end was received.'):
+          t('Okuma başlangıcı bildirilmedi.','No readout start was reported.');
+        hint=signal+(run.simulated?t(' Bu sessiz bir örnek.',' This is a silent example.'):
+          t(' Bu bilgi sesin duyulduğunu göstermez. Okuma kapalıyken tekrar deneyebilirsin.',
+            'This does not establish audibility. Try again with readout off.'));
+      }
       if(result.retained)hint=t('Ekranda kalan yanıt sayısı ','Replies kept on screen ')+result.retained+
         t('. Kesilen okuma tamamlanmış sayılmadı.','. Interrupted readout was not counted as finished.')+
         (run.simulated?t(' Mikrofon ve hoparlör kullanılmadı.',' No microphone or speaker was used.'):'');
@@ -116,6 +129,8 @@
         ...(resumed?['retry_from='+(result.from+1)+' | completed_before='+result.from+' | timing=segment']:[]),
         'completed='+completed+'/3 | turn='+turn+' | phase='+phase,
         'result='+reason+' | elapsed_ms='+ms,
+        ...(waiting?['readout_start='+(reported?'reported':'unreported')+
+          (reported?' | start_elapsed_ms='+result.readoutStart:'')]:[]),
         ...(result.retained?['retained_text='+result.retained+'/3']:[]),
         ...steps.map(step=>'turn='+step.turn+' | ms='+step.ms+' | '+step.phase)
       ].join('\n');
@@ -296,7 +311,9 @@
       const spoken=!typing&&!simulated&&read.checked;
       clearReport();choice.hidden=consent.hidden=actions.hidden=true;stopButton.hidden=false;
       if(!offer){log.replaceChildren();log.hidden=true}
-      const run={simulated,spoken,typing};
+      get('readoutExamples').open=false;
+      const readoutExample=simulated&&(interrupt==='no-start'||interrupt==='no-end');
+      const run={simulated,spoken,typing,readoutExample};
       let index=0;
       const create=typing?offer.keyboard.create:offer?offer.voice.create:globalThis.JarvisVoiceSession.create;
       run.session=create({
@@ -313,6 +330,8 @@
         answer(n,words){return lesson[n].matches(words)?lesson[n].reply:null},
         speak(text,events){
           if(spoken)return globalThis.JarvisChatVoice.reader(language,text,events);
+          // Reuse the original deadline. Neither example opens an audio device.
+          if(readoutExample)return interrupt==='no-end'?timed(200,events.started):{start(){},stop(){}};
           if(simulated&&interrupt==='output'&&index===1)return timed(800,()=>events.fail('playback'));
           return timed(simulated?2600:1800,events.done);
         },
@@ -327,7 +346,10 @@
             opening:simulated?t('Mikrofonsuz · ','Simulation · ')+prompt:t('Mikrofon açılıyor…','Opening mic…'),
             listening:t('Dinliyorum · ','Listening · ')+prompt,
             closing:t('Sonuç geldi · Tanıma kapanıyor…','Result received · Waiting for recognition to end…'),
-            speaking:spoken?t('Yanıt okunuyor','Reading reply'):t('Örnek yanıt · Mikrofon kapalı','Sample reply · Mic off'),
+            speaking:readoutExample?t('Örnek · Başlangıç bekleniyor','Simulation · Waiting for start'):
+              spoken?t('Okuma başlangıcı bekleniyor','Waiting for readout to start'):t('Örnek yanıt · Mikrofon kapalı','Sample reply · Mic off'),
+            reading:readoutExample?t('Örnek · Bitiş bekleniyor','Simulation · Waiting for end'):
+              t('Yanıt okunuyor','Reading reply'),
             pause:simulated?t('Sıradaki örnek','Next example'):t('Mikrofon yeniden açılacak','Mic will reopen')
           };
           if(!Object.hasOwn(messages,state)){
@@ -369,6 +391,8 @@
     get('simulateBreak').onclick=()=>start({simulated:true,interrupt:'miss'});
     get('simulateLoss').onclick=()=>start({simulated:true,interrupt:'loss'});
     get('simulateOutput').onclick=()=>start({simulated:true,interrupt:'output'});
+    get('simulateNoStart').onclick=()=>start({simulated:true,interrupt:'no-start'});
+    get('simulateNoEnd').onclick=()=>start({simulated:true,interrupt:'no-end'});
     typeInstead.onclick=()=>{
       if(retry?.keyboard&&!retryBox.hidden)start({simulated:retry.simulated,offer:retry,typing:true});
     };

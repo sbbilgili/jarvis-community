@@ -522,3 +522,78 @@ test('Readout loss cannot chain another continuation after a prior retry',()=>{
   a.equal(retry.report().retained,2);a.equal(retry.retry(),null);a.equal(retry.keyboard(),null);
   a.equal(x.timers.size,0);
 });
+
+test('Readout signal distinguishes a missing start from a missing end at the same deadline',()=>{
+  for(const signal of [false,true]){
+    const x=rig({diagnostics:true});x.session.start();x.advance(50);x.inputs[0].heard('ok');
+    x.advance(150);if(signal)x.outputs[0].started();
+    x.advance(59799);a.equal(x.session.report(),null);a.equal(x.inputs.length,1);
+    x.advance(1);
+    const r=x.session.report();
+    a.equal(r.phase,'speaking');a.equal(r.reason,'timeout');a.equal(r.completed,0);
+    a.equal(r.readoutStart,signal?200:null);a.equal(r.ms,60000);
+    a.ok(x.outputs[0].cancelled);a.equal(x.timers.size,0);a.equal(x.session.keyboard(),null);
+  }
+});
+test('Readout signal preserves the first relative time and never copies event data',()=>{
+  const x=rig({diagnostics:true});x.advance(1700000000000);x.session.start();x.inputs[0].heard('ok');
+  const line=x.outputs[0];line.started('SECRET');x.advance(120);line.started();x.session.stop();
+  const r=x.session.report();
+  a.equal(r.readoutStart,0);a.equal(r.reason,'stopped');a.ok(Object.isFrozen(r));
+  a.equal(x.states.filter(([s])=>s==='reading').length,1);
+  a.doesNotMatch(JSON.stringify(r),/SECRET|170000000|answer/);
+  line.started();line.done();line.fail('playback');x.advance(61000);
+  a.equal(x.session.report(),r);a.equal(x.last(),'stopped');a.equal(x.inputs.length,1);
+});
+test('Readout signal cannot leak between turns or finish a reply',()=>{
+  const x=rig({diagnostics:true});x.session.start();x.inputs[0].heard('ok');
+  x.outputs[0].started();x.outputs[0].done();x.advance(600);x.inputs[1].heard('ok');
+  x.outputs[0].started();x.inputs[1].started();x.outputs[0].done();x.advance(59400);
+  const r=x.session.report();
+  a.equal(r.turn,2);a.equal(r.readoutStart,null);a.equal(r.completed,1);
+  a.equal(x.inputs.length,2);a.equal(x.outputs.length,2);
+});
+test('Readout signal at the deadline or after loss of visibility is ignored',()=>{
+  for(const late of [false,true]){
+    const x=rig({diagnostics:true});x.session.start();x.inputs[0].heard('ok');
+    if(late)x.advance(60000,false);else x.block();
+    x.outputs[0].started();x.outputs[0].done();x.advance(800);
+    a.equal(x.last(),late?'timeout':'stopped');a.equal(x.session.report().readoutStart,null);
+    a.equal(x.inputs.length,1);a.equal(x.states.some(([s])=>s==='reading'),false);
+  }
+});
+test('Readout signal is optional and does not require timings or allow a second start',()=>{
+  const x=rig();x.session.start();x.inputs[0].heard('ok');x.outputs[0].started();x.outputs[0].started();
+  a.equal(x.last(),'reading');a.equal(x.states.filter(([s])=>s==='reading').length,1);
+  x.outputs[0].done();x.advance(600);x.inputs[1].heard('ok');x.outputs[1].done();x.advance(600);
+  x.inputs[2].heard('ok');x.outputs[2].done();
+  a.equal(x.last(),'complete');a.equal(x.session.report(),null);a.equal(x.inputs.length,3);
+});
+test('Readout signal does not displace a playback error or the next written turn',()=>{
+  const x=rig({diagnostics:true,change:state=>state==='speaking'});
+  x.session.start();x.inputs[0].heard('ok');x.outputs[0].started();x.outputs[0].fail('playback');
+  const r=x.session.report();
+  a.equal(r.reason,'playback');a.equal(r.retained,1);a.equal(r.readoutStart,undefined);
+  a.equal(x.session.retry(),null);a.equal(x.session.keyboard().turn,1);
+});
+function readoutRig(){
+  const lines=[],events=[];
+  const ctx={document:{hidden:false},SpeechSynthesisUtterance:class{},
+    speechSynthesis:{getVoices:()=>[{localService:true,lang:'tr-TR'}],
+      speak:line=>lines.push(line),cancel(){lines.at(-1).onerror()}}};
+  ctx.window=ctx;vm.runInNewContext(read('chat-voice'),ctx);
+  const reader=ctx.JarvisChatVoice.reader('tr','a'.repeat(330),{
+    started:(...args)=>events.push(['start',args.length]),done:()=>events.push('end'),fail:code=>events.push(code)
+  });
+  reader.start();return {lines,events,reader};
+}
+test('Readout signal is emitted once across chunks with no utterance payload',()=>{
+  const {lines,events}=readoutRig();
+  lines[0].onstart({utterance:'private'});lines[0].onstart();lines[0].onend();
+  lines[1].onstart();lines[0].onerror();lines[1].onend();lines[1].onstart();
+  a.deepEqual(events,[['start',0],'end']);
+});
+test('Readout signal from a finished chunk or cancelled reader never fires',()=>{
+  const {lines,events,reader}=readoutRig();lines[0].onend();lines[0].onstart();
+  reader.stop();lines[1].onstart();lines[1].onend();a.deepEqual(events,[]);
+});

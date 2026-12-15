@@ -1,5 +1,15 @@
 # Jarvis Community · Deneme ve geri bildirim / Practice and feedback
 
+## v0.54.0 · Ses beklemesi / Readout delay
+
+1. [Sesli sohbet](web/talk.html) sayfasında **3 turlu prova** seç. **Bu prova için süreleri göster** kutusunu işaretle.
+2. **Ses beklemesini dene · Mikrofonsuz → Başlangıç bildirimi yok** seç. İlk yanıtı gördükten iki saniye sonra **Durdur** seç. Raporda “Okuma başlangıcı bildirilmedi” ve **Teknik raporu incele** altında `readout_start=unreported` bekle.
+3. Süre kutusunu yeniden işaretle. Aynı bölümü açıp **Bitiş bildirimi yok** seç. İlk yanıtın ardından iki saniye bekle. Ekranda “Bitiş bekleniyor” görünürken Esc tuşuna bas. `readout_start=reported` ve `result=stopped` bekle.
+4. Her iki örnek de sessizdir. Mikrofon, hoparlör ve izin sorgusu kullanılmaz. Ekranda tek yanıt kalır. Okuma bitmediği için raporda `completed=0/3` görünür. Yazılı devam veya yeniden dinleme başlamaz.
+5. Ayrı bir denemede durdurmadan 60 saniye bekle. `result=timeout` bekle. Süreleri kapalı tutup tekrar denediğinde önceki rapor temizlenir ve yeni rapor oluşmaz. [Gerçek ses kontrolünü](VOICE-CHECK.md) ayrıca yap.
+
+In [Voice chat](web/talk.html), select **EN → 3-turn practice → Show timings for this run → Test readout delays · No mic**. Choose **No start event** and stop two seconds after the first reply appears. Expect `readout_start=unreported`. Opt in again and use **No end event**. Wait for the simulated start, press Esc and expect `readout_start=reported`. Repeat without stopping for the 60-second deadline. In all cases expect one visible reply, zero finished turns and no mic prompt. A fresh run clears the previous report.
+
 ## v0.53.0 · İkinci yanıt ekranda / Keep the second reply
 
 1. [Sesli sohbet](web/talk.html) sayfasında **3 turlu prova → Bu prova için süreleri göster → 2. yanıtta ses kesintisini dene · Mikrofonsuz** seç.

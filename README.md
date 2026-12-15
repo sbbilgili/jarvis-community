@@ -39,6 +39,10 @@ Türkçe ve İngilizce görev komutlarını tarayıcıda veya Node.js içinde i�
 | Giriş seviyesi / Input level | `web/level.html` | Sesi cihazda ölçer. / Measures the input locally. |
 | Sesli komut / Speech | `web/voice.html` | Üç komutu sınar. Tarayıcı sesi bir hizmete gönderebilir. / Checks three phrases. The browser may send audio to a speech provider. |
 
+## v0.54.0 · Ses beklemesini incele
+
+[Sesli sohbet](web/talk.html) içinde **3 turlu prova → Bu prova için süreleri göster → Ses beklemesini dene · Mikrofonsuz** seç. İki [sessiz örnek](PILOT.md) ile okuma başlangıcı ve bitişi bildirilmediğinde ne göreceğini öğren. İlk yanıt göründükten iki saniye sonra **Durdur** seç. Bu işlem provayı bitirir. Süreleri açmazsan rapor oluşturulmaz.
+
 ## v0.53.0 · Okuma kesilince sonraki ifadeyi yaz
 
 [Sesli sohbet](web/talk.html) içinde **3 turlu prova → 2. yanıtta ses kesintisini dene · Mikrofonsuz** seç. Yaklaşık altı saniye sonra ilk iki yanıt ekranda kalır. **Yazıyla devam et** seçip **Özetle** yaz ve Enter’a bas. Üç farklı yanıt görmelisin. Bu örnek mikrofon izni sormaz ve ses çalmaz.
@@ -520,7 +524,7 @@ Yedek Community görevlerini, varsa görev notlarını ve hatırlatıcıları i�
 
 ## Üç adımda mikrofon testi
 
-**v0.53.0** sürümünde komut kutusunun üstündeki **Mikrofon testi** düğmesini aç. Mikrofon izni isteğe bağlıdır. Tarayıcı sesi kendi hizmetine gönderebilir. Her adım için düğmeye basıp ekranda vurgulanan cümleyi söyle. Test görevlerini değiştirmez. Başarı durumunda **3/3** görünür. Sorun yaşarsan [hata kodlarına bak](VOICE-CHECK.md).
+**v0.54.0** sürümünde komut kutusunun üstündeki **Mikrofon testi** düğmesini aç. Mikrofon izni isteğe bağlıdır. Tarayıcı sesi kendi hizmetine gönderebilir. Her adım için düğmeye basıp ekranda vurgulanan cümleyi söyle. Test görevlerini değiştirmez. Başarı durumunda **3/3** görünür. Sorun yaşarsan [hata kodlarına bak](VOICE-CHECK.md).
 
 Ayrı deneme için ayıkladığın klasörde [web/voice.html](web/voice.html) dosyasını aç. **Sonuç raporunu incele** bölümünde her adımın kaçıncı denemede geçtiğini ve son hata kodunu görebilirsin. **Raporu indir (.txt)** ile yalnızca bu özeti kaydedersin. Söylediklerin, görevlerin ve cihaz bilgilerin özete eklenmez. Dosyadan izin alamazsan yerel paneli kullan.
 
@@ -616,6 +620,10 @@ console.log(draft); // Liste henüz boş
 `node examples/demo.cjs` ile çalıştır. `web/extensions.js` salt okunur bir yanıt örneği sağlar. [Geliştirme ve gizlilik notları](CONTRIBUTING.md).
 
 ## English
+
+### v0.54.0 · Inspect readout delays
+
+In [Voice chat](web/talk.html), choose **EN → 3-turn practice → Show timings for this run → Test readout delays · No mic**. Run either [silent example](PILOT.md). Stop two seconds after the first reply appears. The optional report distinguishes missing start and end events. A browser event cannot confirm that sound was audible.
 
 ### v0.53.0 · Finish the next prompt in writing after readout loss
 

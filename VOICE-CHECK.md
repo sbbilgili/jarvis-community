@@ -1,5 +1,19 @@
 # Mikrofon testi / Microphone test
 
+## Okuma nerede bekledi? / Where did readout wait?
+
+[İki sessiz örneği](PILOT.md) gerçek cihazdan ayrı dene. Windows’ta tanıma hizmetine ses gönderilebileceğini kabul ediyorsan **3 turlu prova → Bu prova için süreleri göster → Mikrofonla dene → Yanıtları cihazdaki sesle oku → Onayla ve başlat** seç. İlk dinlemede “Güneş enerjisi” de. Yanıt ekranda görünürken okuma bitmeden durdur veya doğal bir gecikmede süre sonunu bekle. Durdur ve Esc oturumu tamamen kapatır.
+
+| Teknik rapor | Yorum |
+| --- | --- |
+| `phase=speaking` ve `readout_start=unreported` | Durdurma veya süre sonundan önce o yanıt için başlangıç bildirilmedi. Sesin kesinlikle çıkmadığı söylenemez. |
+| `readout_start=reported` | En az bir parça için başlangıç bildirildi. Yanıtın tamamı için bitiş henüz alınmadı. |
+| `start_elapsed_ms` | O bölümün başından ilk geçerli başlangıç bildirimine kadar geçen süre. Duvar saati veya ses uzunluğu değildir. |
+
+Okuma tamamlanırsa bu kesinti alanlarını bekleme. Dil, tarayıcı, kulaklık veya hoparlör, süre ve ne duyduğunu ayrı kaydet. Sorun görülmezse “tekrarlanmadı” yaz. Ham ses, kişisel bilgi veya ekran görüntüsü gerekmez.
+
+Run the [silent examples](PILOT.md) separately. For an optional Windows test with explicit mic consent, enable timings and local readout. Say “Solar energy”. Stop during readout or wait for a natural timeout. A reported start marks the first observed chunk start in this reply. The relative timestamp is measured from the start of the current segment. A missing signal leaves audibility unknown. Record actual sound separately. Ended replies need no interruption marker.
+
 ## Panelde ses çıkışı / Panel readout
 
 [Sesli yanıtlar kontrolü](PILOT.md) mikrofon kullanmaz. Ses geç hazır olduğunda düğmeye yeniden bas. Metnin ve açık taslağın kaldığını kontrol et. Ses hatası sonrasında eski yanıt kendiliğinden tekrarlanmamalı. Bu kontrolü üç turlu mikrofon provası ve gerçek Windows uykusundan ayrı kaydet.
@@ -37,7 +51,7 @@ Tek dosyalık **SesTesti** sayfasını tarayıcıda aç. ZIP kullandıysan tamam
 
 ### Ardından komutları kontrol et
 
-1. Önceki Community sürümü açıksa yalnızca onun terminalinde **Ctrl+C** ile durdur. Yeni paketi ayrı bir klasöre ayıkla. **BASLAT.cmd** dosyasını aç ve terminali açık tut. Node.js 20 veya üstüyle [yerel panel](http://127.0.0.1:48321/) açılır. Sağ altta **v0.53.0** yazdığını kontrol et.
+1. Önceki Community sürümü açıksa yalnızca onun terminalinde **Ctrl+C** ile durdur. Yeni paketi ayrı bir klasöre ayıkla. **BASLAT.cmd** dosyasını aç ve terminali açık tut. Node.js 20 veya üstüyle [yerel panel](http://127.0.0.1:48321/) açılır. Sağ altta **v0.54.0** yazdığını kontrol et.
 2. **TR** seç. Onay bekleyen bir değişiklik varsa önce sonuçlandır. Komut kutusunun üstündeki **Mikrofon testi** düğmesine bas. Sadece bu pencereyi açmak mikrofonu çalıştırmaz.
 3. Tarayıcın sesi bir tanıma hizmetine gönderebilir. Özel bilgi söyleme. Bunu kabul ediyorsan **Mikrofonu başlat** düğmesine bas ve istenirse izin ver. Test için API anahtarı gerekmez.
 4. **Şimdi konuşabilirsin** yazısını bekle ve vurgulanan komutu söyle. Her yeni adımda düğmeye tekrar bas. Arada F5 yapma.
@@ -173,7 +187,7 @@ Open [the voice chat exercise](web/talk.html) and switch to **EN**. Your browser
 
 ### Check speech recognition separately
 
-Extract to a new folder and stop any older Community server on the same port. Run **BASLAT.cmd** with Node 20+, keep the terminal open and check **v0.53.0** at [the local panel](http://127.0.0.1:48321/). Choose **EN** and finish any pending edit. Select **Microphone test** above the command box.
+Extract to a new folder and stop any older Community server on the same port. Run **BASLAT.cmd** with Node 20+, keep the terminal open and check **v0.54.0** at [the local panel](http://127.0.0.1:48321/). Choose **EN** and finish any pending edit. Select **Microphone test** above the command box.
 
 Your browser may send audio to its speech provider. Avoid sensitive details. To opt in, choose **Start microphone**. Wait for **Speak now.** and say the highlighted phrase. Press the button for each step without refreshing.
 

@@ -38,7 +38,7 @@
     let started=false,closed=false,begin,deadline,pause,turn=from,current=null;
     // Timing is opt-in. Only internal phase names and relative times enter the report.
     const steps=diagnostics===true?[]:null;
-    let report=null;
+    let report=null,readoutStart=null;
     function elapsed(){
       const ms=now()-begin;
       return Number.isFinite(ms)&&ms>=0?Math.min(60000,Math.round(ms)):0;
@@ -70,7 +70,9 @@
       if(steps?.length){
         report=Object.freeze({reason,turn:turn+1,phase:steps.at(-1).phase,ms:elapsed(),
           from,completed:reason==='complete'?3:from+steps.filter(step=>step.phase==='pause'||step.phase==='written').length,
-          ...(kept?{retained:turn+1}:{}),steps:Object.freeze(steps)});
+          ...(kept?{retained:turn+1}:{}),
+          ...(phaseName==='speaking'&&(reason==='timeout'||reason==='stopped')?{readoutStart}:{}),
+          steps:Object.freeze(steps)});
       }
       const device=current;
       current=null;
@@ -102,11 +104,18 @@
         try{receive(value)}catch{end('error')}
       };
       try{
-        let listening=false,closing=false;
+        let listening=false,closing=false,reading=false;
         const device=factory({
           ready(){
             if(phase!=='opening'||listening||closing||!live())return;
             listening=true;enter('listening');
+          },
+          // A start event is evidence about this output only. It never advances a turn.
+          started(){
+            if(phase!=='speaking'||reading||!live())return;
+            reading=true;
+            if(steps)readoutStart=elapsed();
+            change('reading',turn);
           },
           pending(){
             if(phase!=='opening'||closing||!live())return;
@@ -126,6 +135,7 @@
         const text=answer(turn,words);
         if(closed)return;
         if(!text){end('mismatch');return}
+        readoutStart=null;
         displayed=enter('speaking',text)===true;
         run('speaking',events=>speak(text,events),()=>{
           if(turn===2){end('complete');return}
