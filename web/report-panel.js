@@ -79,7 +79,43 @@ globalThis.JarvisReportPanel=function(options){
     hero.append(summary,deadlines);
     return hero;
   }
-  function project(row){
+  function stepProgress(row,key){
+    const s=row.steps,overall=key===null;
+    const scope=overall?t('Tüm projeler','All projects'):row.name||labels.none;
+    const box=element('div','',overall?'step-overview':'project-steps');
+    if(!s.total){
+      box.append(element('span',t('Alt görev yok','No subtasks'),'no-steps'));
+      return box;
+    }
+    const meter=element('div','','step-meter'),top=element('div','','step-caption');
+    const label=t('Alt görevler','Subtasks');
+    const rate=element('strong',R.percentage(s,lang),'step-rate');
+    top.append(element(overall?'h2':'span',label),rate);
+    const progress=element('progress');
+    progress.max=s.total;progress.value=s.done;
+    progress.setAttribute('aria-label',scope+' · '+label);
+    progress.setAttribute('aria-valuetext',s.done+' / '+s.total);
+    const fraction=s.done+' / '+s.total+t(' adım tamamlandı',' steps complete');
+    const detail=element('p',fraction+' · '+t('Kalan ','Left ')+s.remaining,'step-fraction');
+    meter.append(top,progress,detail);box.append(meter);
+    const extra=element('div','','step-details');
+    if(overall)extra.append(element('p',t('Her adım eşit ağırlıktadır. Ana görevlerin oranı ayrı hesaplanır.',
+      'Each step counts equally. Task progress is calculated separately.')));
+    if(s.closedPending){
+      const note=t('Tamamlandı olarak işaretli '+s.closedPending+' görevde açık adım var.',
+        s.closedPending+(s.closedPending===1?' completed task has':' completed tasks have')+' unfinished steps.');
+      extra.append(element('p',note,'step-caution'));
+    }
+    if(s.remaining){
+      const link=button(t('Adımı kalan görevler','Tasks with steps left')+' · '+s.pendingTasks,()=>go(key,'remaining'));
+      link.dataset.jump='remaining';
+      link.setAttribute('aria-label',link.textContent+' · '+scope);
+      extra.append(link);
+    }
+    if(extra.childElementCount)box.append(extra);
+    return box;
+  }
+  function project(row,showSteps){
     const title=row.name||labels.none;
     const box=element('div','','project-card');
     const caption=element('div','','project-caption');
@@ -109,7 +145,9 @@ globalThis.JarvisReportPanel=function(options){
       link.setAttribute('aria-label',text+' · '+title);
       links.append(link);
     }
-    box.append(caption,name,progress,detail,counts,deadline,links);
+    box.append(caption,name,progress,detail,counts,deadline);
+    if(showSteps)box.append(stepProgress(row,row.key));
+    box.append(links);
     return box;
   }
 
@@ -118,15 +156,18 @@ globalThis.JarvisReportPanel=function(options){
     current=null;content.replaceChildren();notice.textContent='';
     download.disabled=true;
     if(!state)return;
-    current=R.build(state,day);
+    current=R.buildWithSteps(state,day);
     const tag=demo?t('DENEME','DEMO'):editable?t('İŞ','WORK'):t('İŞ · SALT OKUNUR','WORK · READ ONLY');
     stamp.textContent=tag+'  /  '+dateText(day);
     if(current.summary.total){
       const rowTitle=element('h2',t('Projelere göre','By project'),'report-projects');
       rowTitle.append(element('span',current.projectCount+t(' proje',current.projectCount===1?' project':' projects')+' · '+current.summary.total+t(' görev',current.summary.total===1?' task':' tasks')));
       const grid=element('div','','project-grid');
-      for(const row of current.rows)grid.append(project(row));
-      content.append(overview(current),rowTitle,grid);
+      const showSteps=current.summary.steps.total>0;
+      for(const row of current.rows)grid.append(project(row,showSteps));
+      content.append(overview(current));
+      if(showSteps)content.append(stepProgress(current.summary,null));
+      content.append(rowTitle,grid);
       download.disabled=false;
     }else{
       content.append(element('p',t('Henüz İş görevi yok. Rapor için İş panelinden bir görev ekle.',
@@ -142,6 +183,10 @@ globalThis.JarvisReportPanel=function(options){
     const note=element('p',t('CSV dosyası proje adlarını, görev sayılarını, ilerlemeyi ve en erken açık teslim tarihlerini içerir. Görev başlıkları, geçmiş ve hatırlatıcılar dışarıda kalır.',
       'The CSV includes project names, task counts, progress and earliest open deadlines. Task titles, history and reminders are excluded.'));
     const count=element('p',dateText(snapshot.day)+' · '+snapshot.rows.length+t(' satır',snapshot.rows.length===1?' row':' rows'),'hint');
+    const option=element('label','','report-step-option'),include=element('input');
+    include.type='checkbox';include.id='includeStepCounts';
+    option.append(include,element('span',t('Alt görev sayılarını ve ilerlemesini ekle. Başlıklar paylaşılmaz.',
+      'Include subtask counts and progress. Step titles stay private.')));
     const buttons=element('div','','actions');
     const cancel=button(labels.cancel,()=>modal.close());
     const confirm=button(t('İndirmeyi onayla','Confirm download'),()=>{
@@ -149,12 +194,13 @@ globalThis.JarvisReportPanel=function(options){
       try{
         if(!canExport())throw Error('disabled');
         const state=read(),day=W.day();
-        if(JSON.stringify(R.build(state,day))!==JSON.stringify(snapshot)){
+        if(JSON.stringify(R.buildWithSteps(state,day))!==JSON.stringify(snapshot)){
           modal.close();render(state,day,true);
           notice.textContent=t('Rapor değişti. İndirmeden önce tekrar incele.','Report changed. Review it before downloading.');
           return;
         }
-        const url=URL.createObjectURL(new Blob([R.csv(snapshot,lang)],{type:'text/csv;charset=utf-8'}));
+        const includeSteps=modal.contains(include)&&include.checked;
+        const url=URL.createObjectURL(new Blob([R.csv(snapshot,lang,{includeSteps})],{type:'text/csv;charset=utf-8'}));
         const a=element('a');
         a.href=url;
         a.download='Jarvis-Community-'+(demo?'Demo-':'')+'Report-'+(options.space?options.space.id.slice(0,8)+'-':'')+day+'.csv';
@@ -167,7 +213,9 @@ globalThis.JarvisReportPanel=function(options){
     },'primary');
     confirm.id='reportConfirm';
     buttons.append(cancel,confirm);
-    modal.replaceChildren(h,note,count,buttons);
+    modal.replaceChildren(h,note,count);
+    if(snapshot.summary.steps.total)modal.append(option);
+    modal.append(buttons);
     modal.showModal();cancel.focus();
   }
   return {render,title};

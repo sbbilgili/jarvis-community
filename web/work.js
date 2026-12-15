@@ -24,16 +24,25 @@
     return result;
   }
   function board(state,{project=null,when='all',today=day()}={}){
-    if(!C.valid(state)||!C.validDate(today)||!['all','late','today','open'].includes(when))throw Error('invalid');
+    if(!C.valid(state)||!C.validDate(today)||!['all','late','today','open','remaining'].includes(when))throw Error('invalid');
     const counts={all:0,open:0,late:0,today:0};
     const lanes={todo:[],doing:[],done:[]};
+    // Pending steps can belong to completed tasks as well as open ones.
+    const pending=new Set();
+    if(when==='remaining'){
+      counts.remaining=0;
+      for(const list of state.workChecklists||[]){
+        if(list.items.some(step=>!step.done))pending.add(list.id);
+      }
+    }
     for(const task of state.tasks){
       if(project!==null&&C.titleKey(task.work?.project||'')!==project)continue;
       const key=timing(task,today);
       counts.all++;
       if(!task.done)counts.open++;
       if(key==='late'||key==='today')counts[key]++;
-      if(when==='all'||(when==='open'&&!task.done)||when===key)lanes[status(task)].push(task);
+      if(pending.has(task.id))counts.remaining++;
+      if(when==='all'||(when==='open'&&!task.done)||when===key||pending.has(task.id))lanes[status(task)].push(task);
     }
     for(const lane of Object.values(lanes))lane.sort((a,b)=>{
       const x=a.work?.due||'~',y=b.work?.due||'~';

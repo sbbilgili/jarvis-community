@@ -93,7 +93,12 @@ globalThis.JarvisWorkPanel=function(options){
   const toolbar=element('div','','toolbar'),project=element('select'),summary=element('p');
   project.onchange=()=>{selected=project.value==='*'?null:project.value.slice(1);draw()};
   summary.setAttribute('role','status');
-  toolbar.append(field(labels.project,project,'filterProject'),summary);
+  const remaining=button(t('Adımı kalan görevler','Tasks with steps left'),()=>{
+    when=when==='remaining'?'all':'remaining';
+    draw();
+  });
+  remaining.id='filterRemaining';
+  toolbar.append(field(labels.project,project,'filterProject'),remaining,summary);
   const notice=element('p','','notice');
   notice.setAttribute('role','status');
   const columns=element('div','','columns'),popup=element('dialog');
@@ -101,7 +106,7 @@ globalThis.JarvisWorkPanel=function(options){
   popup.setAttribute('aria-labelledby','dialogTitle');
   popup.onclose=()=>{if(!popup.open)popup.replaceChildren()};
   const foot=element('footer');
-  foot.append(element('span','Jarvis Community  /  v0.27.0'),element('span',demo?
+  foot.append(element('span','Jarvis Community  /  v0.28.0'),element('span',demo?
     t('Geçici örnek veriler','Temporary sample data'):t('Yerel kayıt · Şifresiz','Local storage · Unencrypted')));
   const area=element('div'),reportHost=element('div');
   area.id='workTasks';reportHost.id='projectReport';reportHost.hidden=true;
@@ -170,11 +175,14 @@ globalThis.JarvisWorkPanel=function(options){
       return;
     }
     const {counts,lanes}=W.board(state,{project:selected,when,today});
+    remaining.hidden=!state.workChecklists&&when!=='remaining';
+    remaining.setAttribute('aria-pressed',String(when==='remaining'));
     for(const [key,b] of filters){
       b.setAttribute('aria-pressed',String(key===when));
       b.lastChild.textContent=counts[key];
     }
     summary.textContent=counts[when]+t(' görev gösteriliyor',' tasks shown')+'  ·  '+dateText(today);
+    if(when==='remaining'&&!counts.remaining)summary.textContent=t('Bu seçimde kalan adım yok.','No remaining steps in this selection.');
     columns.replaceChildren();
     for(const key of W.columns){
       const lane=element('section','',key);
@@ -312,6 +320,7 @@ globalThis.JarvisWorkPanel=function(options){
     if(!state)return;
     if(view()==='calendar')calendar.focus();
     else if(view()==='report')reportHost.querySelector('h1').focus();
+    else if(when==='remaining')remaining.focus();
     else if(selected!==null||when!=='all')project.focus();
     else showReport.focus();
   });
