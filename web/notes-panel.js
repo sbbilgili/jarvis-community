@@ -39,6 +39,11 @@ globalThis.JarvisNotesPanel=function(options){
     box.onclose=()=>box.remove();
     const search=element('input'),filter=element('select');
     search.type='search';search.maxLength=100;search.autocomplete='off';
+    // Chrome consumes Escape to clear a non-empty search. Keep the same
+    // single-key dismissal as the rest of the dialog, except during IME input.
+    search.onkeydown=event=>{
+      if(event.key==='Escape'&&!event.isComposing){event.preventDefault();close()}
+    };
     filter.add(new Option(t('Tüm öncelikler','All priorities'),'all'));
     const addOptions=select=>Object.entries(priority).forEach(([key,name])=>select.add(new Option(name,key)));
     addOptions(filter);

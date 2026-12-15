@@ -43,7 +43,7 @@ export async function checkNotes(browser,origin,folder){
       assert.equal(await p.getAttribute(':focus','id'),'noteCancel');
       assert.equal(await p.locator('#notesDialog em').count(),0);
       await escape();assert.deepEqual(await saved(),initial);
-      const other=await ctx.newPage();await other.goto(origin+'/work.html');
+      const other=await ctx.newPage();await other.goto(origin+'/work.html');await p.bringToFront();
       await draft();
       const newer={...initial,revision:1};
       await other.evaluate(([k,v])=>localStorage.setItem(k,JSON.stringify(v)),[key,newer]);
@@ -56,6 +56,7 @@ export async function checkNotes(browser,origin,folder){
       await draft();await click('#noteConfirm');await click('#noteCancel');await closed();
       await other.evaluate(()=>window.release());
       await p.evaluate(k=>navigator.locks.request(k,()=>{}),key);
+      await other.close();
       assert.deepEqual(await saved(),newer);
       await draft();await click('#noteConfirm');await closed();
       const next=await saved();
@@ -66,6 +67,8 @@ export async function checkNotes(browser,origin,folder){
       await click('#openNotes');await p.fill('#noteQuery','gorusme');await p.selectOption('#noteFilter','high');
       assert.equal(await p.locator('.notes-row').count(),1);await fits();await audit(p,name+' search');
       assert.equal(await p.locator('#notesDialog em').count(),0);
+      await p.focus('#noteQuery');
+      assert.equal(await p.inputValue('#noteQuery'),'gorusme');
       await escape();await click('#openNotes');await click('[data-task="4"]');
       await p.selectOption('#noteRequires','8');await click('#notePreview');
       await p.waitForSelector('#noteError:not(:empty)');await escape();

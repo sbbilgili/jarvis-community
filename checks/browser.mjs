@@ -428,6 +428,7 @@ try {
   server.listen(0,'127.0.0.1');
   await once(server,'listening');
   const origin='http://127.0.0.1:'+server.address().port;
+  await checkNotes(browser,origin,work);
   await checkSavedPacks(chromium,chrome,work,origin);
   await checkProfiles(browser,origin,manifest);
   await checkModules(browser,origin,work);
@@ -435,7 +436,6 @@ try {
   await checkRepeat(browser,origin,work);
   await checkSchedule(browser,origin,work);
   await checkBatch(browser,origin,work);
-  await checkNotes(browser,origin,work);
   await checkWork(browser,origin,work);
   await checkHistory(browser,origin,work);
   await checkReport(browser,origin,work);
