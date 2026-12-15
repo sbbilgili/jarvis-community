@@ -38,7 +38,7 @@
     let started=false,closed=false,begin,deadline,pause,turn=from,current=null;
     // Timing is opt-in. Only internal phase names and relative times enter the report.
     const steps=diagnostics===true?[]:null;
-    let report=null,readoutStart=null;
+    let report=null,readoutStart=null,skippedReadout=0;
     function elapsed(){
       const ms=now()-begin;
       return Number.isFinite(ms)&&ms>=0?Math.min(60000,Math.round(ms)):0;
@@ -69,7 +69,9 @@
       }
       if(steps?.length){
         report=Object.freeze({reason,turn:turn+1,phase:steps.at(-1).phase,ms:elapsed(),
-          from,completed:reason==='complete'?3:from+steps.filter(step=>step.phase==='pause'||step.phase==='written').length,
+          from,completed:reason==='complete'?3:from+(skippedReadout?1:0)+
+            steps.filter(step=>step.phase==='pause'||step.phase==='written').length,
+          ...(skippedReadout?{skippedReadout}:{}),
           ...(kept?{retained:turn+1}:{}),
           ...(phaseName==='speaking'&&(reason==='timeout'||reason==='stopped')?{readoutStart}:{}),
           steps:Object.freeze(steps)});
@@ -144,6 +146,23 @@
         });
       });
     }
+    // Accept the visible reply and keep this session's deadline. Invalidate
+    // the device before cancelling: some engines emit synchronous callbacks.
+    function writeInstead(index){
+      if(from||typing||phaseName!=='speaking'||!displayed||turn!==index||turn>=2||
+         !current?.stop||!valid())return false;
+      const output=current;
+      current=null;
+      let cancelled;
+      try{cancelled=output.stop()!==false}catch{cancelled=false}
+      if(!valid())return false;
+      if(!cancelled){end('cancel-failed');return false}
+      skippedReadout=turn+1;
+      typing=true;
+      turn++;
+      next();
+      return true;
+    }
     // No input or output device is constructed for a keyboard segment.
     function submit(index,words){
       if(!typing||phaseName!=='typing'||index!==turn||!valid())return false;
@@ -158,7 +177,7 @@
       return true;
     }
     function requestVoice(index){
-      if(!typing||phaseName!=='typing'||index!==turn||!valid())return null;
+      if(skippedReadout||!typing||phaseName!=='typing'||index!==turn||!valid())return null;
       returnTicket=offer(turn,original,now).voice;
       end('switch');
       return returnTicket.remaining()?returnTicket:null;
@@ -177,7 +196,7 @@
       else end(interruptions.has(reason)?reason:'stopped');
     }
     return Object.freeze({start,stop,
-      submit,requestVoice,report:()=>report,retry:()=>retry,keyboard:()=>keyboard});
+      writeInstead,submit,requestVoice,report:()=>report,retry:()=>retry,keyboard:()=>keyboard});
   }
   return Object.freeze({create:options=>open(options)});
 });

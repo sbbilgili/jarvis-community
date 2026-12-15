@@ -1,5 +1,11 @@
 # Sürüm notları / Changelog
 
+## 0.55.0
+
+- [Üç turlu provada](PILOT.md) ilk iki yanıttan biri okunurken veya okuma beklenirken **Okumayı bırak ve yaz** seçilebilir. Görünen yanıt korunur. Kalan ifadeler klavyeyle girilir. Ses iptali isteği hata verirse prova kapanır.
+- Allow an explicit switch from an active readout to the next written prompt. Keep the same deadline and opt-in report. Retire stale audio events before requesting cancellation. No microphone return within this path. Stop and Esc still end practice.
+- Cover the handoff with offline tests and bilingual Chrome checks using simulated speech. Actual Windows playback and cancellation still require device testing.
+
 ## 0.54.0
 
 - [Üç turlu prova](PILOT.md) okuma başlangıcı ve bitişi beklenirken farklı durumlar gösterir. Durdurma veya süre sonunda isteğe bağlı rapor, son yanıtta başlangıç bildirimi alınıp alınmadığını gösterir. İki sessiz örnek eklendi.

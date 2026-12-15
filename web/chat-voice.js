@@ -67,7 +67,7 @@
     function stop(){
       if(closed)return;
       closed=true;
-      if(line)try{engine.cancel()}catch{ /* Output already closed. */ }
+      if(line)try{engine.cancel()}catch{return false}
     }
     return {start,stop};
   }

@@ -23,6 +23,8 @@ Bu sıra bir geliştirme planıdır. Yayınlanmış davranış için [sürüm no
 | A · v0.53.0 | Yanıt ekranda kaldıysa okuma hatasından sonra sonraki ifadeyi yaz. | Bir kez devam et. Ses hatası ve ekranda kalmış metni ayrı say. Eski olay, son tur, durdurma, izin ve 60 saniye sınırını sına. |
 | A · v0.54.0 | Ses çıkışı beklenirken başlangıç bildirimini ayırt et. | İki mikrofonsuz örnek, ilk geçerli başlangıç, yinelenen ve geç olay, birkaç parçaya bölünmüş yanıt, kullanıcı durdurması ve süre sonu. |
 
+| A · v0.55.0 | Okumayı bırak ve sonraki ifadeyi yaz. | Yalnız görünür ilk iki yanıt. Aynı süre, tek iptal isteği, geç bildirimlerin reddi, kalan turlarda kapalı mikrofon ve tam çıkış. |
+
 | A · Sırada | Windows üzerinde üç tur, izin kaybı ve okuma bitişini [süre raporuyla](VOICE-CHECK.md) doğrula. | Mikrofon, hoparlör ve kulaklık ayrı denenir. Yalnızca test sonucuna göre serbest konuşma kapsamını genişlet. |
 | B | Konuşma tanıma, model ve seslendirmeyi ayrı seç. Yerel uyandırmayı daha sonra dene. | Sahte sağlayıcı ve çevrimdışı başlangıç testleri geçer. Kullanıcı kabulü olmadan buluta geçiş yapılmaz. Model lisansı, yanlış uyanma, yankı ve kaynak kullanımı gerçek cihazda ölçülür. |
 | C | İlk araç yalnızca kullanıcı tarafından seçilmiş bir belgeyi okur. Ardından yerel tercihler, araştırma ve salt okunur sistem özeti. | Boyut ve süre sınırı, iptal, şema doğrulaması, içerik ile komut ayrımı ve izin kapsamı test edilir. MCP bir bağlantı seçeneği olarak değerlendirilir. |
@@ -140,6 +142,12 @@ Ana panelin çıkış denetimiyle üç turlu provanın zamanlaması ayrıdır. P
 [Ses kontrolü](VOICE-CHECK.md) artık [başlangıç](https://developer.mozilla.org/en-US/docs/Web/API/SpeechSynthesisUtterance/start_event) bildirimini [bitişten](https://developer.mozilla.org/en-US/docs/Web/API/SpeechSynthesisUtterance/end_event) ayrı izler. Tek bir parçanın başlaması, yanıtın tamamlandığını veya duyulduğunu kanıtlamaz. Uzun yanıtı kesen ek bir süre sınırı konmadı. İlk 60 saniyelik oturum ve izin kuralları korunuyor. [Dört referansın](DEVICES.md) kaynak sürümleri değişmedi.
 
 Windows’ta üç tur, kulaklık ve hoparlör, izin kaybı, iki sekme ve uykudan dönüş açık. Sonraki küçük deney, kullanıcı yalnız okumayı sonlandırdığında görünür yanıtı koruyup sonraki ifadeyi yazma seçeneğini değerlendirecek. **Durdur** ve Esc tam çıkış olarak kalmalı. Ses iptali doğrulanmadan mikrofon açılmamalı.
+
+### v0.55.0 · Okumadan yazıya geçiş
+
+[Üç turlu provada](PILOT.md) kullanıcı sürmekte olan okumayı bırakabilir. Bu seçimden sonra aynı provada mikrofon açılmaz. [Ses iptali](VOICE-CHECK.md) bir tarayıcı isteğidir. Fiziksel ses ayrı gözlemlenir. Bir ses kuyruğundaki geç bildirimlerin yeni bir işlem başlatmaması kuralını [cihaz tasarımında](DEVICES.md) da koru. Dört teknik referansın kaynak sürümleri değişmedi.
+
+Gerçek Windows mikrofonu, hoparlörü, kulaklığı, iki sekmede uyarı ve uykudan dönüş hâlâ doğrulama bekliyor. Sonraki küçük deney, bağlantının yazıya geçişten hemen önce veya sonra kesilmesi. Başlamış yerel yazılı devam korunmalı. Giriş izni, çevrimdışı kalma ve sayfanın gizlenmesi birbirinden ayrılmalı. Bağlantı geri gelince otomatik dinleme veya tekrar olmamalı.
 
 ### Contributor priorities
 

@@ -1,5 +1,18 @@
 # Mikrofon testi / Microphone test
 
+## Okumadan yazıya geçiş / Readout to typing
+
+Önce [sessiz denemeyi](PILOT.md) yap. Gerçek Windows denemesi isteğe bağlıdır. Tarayıcı sesini harici bir tanıma hizmetine gönderebilir. Yalnızca bu koşulu kabul ediyorsan örnek ifadeleri kullan.
+
+1. **3 turlu prova → Bu prova için süreleri göster → Mikrofonla dene → Yanıtları cihazdaki sesle oku → Onayla ve başlat** seç.
+2. “Güneş enerjisi” de. İlk yanıt bitince ikinci dinlemede “Örnek ver” de. İkinci yanıt hâlâ okunurken **Okumayı bırak ve yaz** seç. Bitiş önce geldiyse bu düğme kapanır. Eski düğme başka bir tura uygulanmamalı.
+3. İlk iki yanıt korunmalı. Hoparlörde sesin kesilip kesilmediğini ayrıca kaydet. Tarayıcının mikrofon göstergesi kapalı kalmalı. **Özetle** yazıp Enter’a bas. Üç ayrı yanıt ve `readout_skipped=2 | keyboard_from=3` bekle.
+4. Ayrı bir denemede **Durdur** veya Esc kullan. Prova kapanmalı. Ses çıkışı kullanılamıyorsa sonucu “denenmedi” olarak kaydet.
+
+`completed` kullanıcının ekranda kabul ettiği yanıtı da sayar. `readout_skipped` o yanıtın okunmasının bırakıldığını belirtir. `mode` başlangıç biçimini gösterir. Tüm ifadeler ve ses kaydı rapor dışında kalır. Tarayıcıdaki [iptal isteği](https://developer.mozilla.org/en-US/docs/Web/API/SpeechSynthesis/cancel) sentez kuyruğunu temizleyebilir. Test sırasında aynı sayfada başka okuma başlatma. İstek hata verirse `cancel-failed` ile prova kapanır. Bu işaretler fiziksel sesin durduğunu kanıtlamaz.
+
+For the optional Windows test, enable timings and local readout with explicit mic consent. Say “Solar energy”, wait for the second prompt and say “Give an example”. During the second readout choose **Stop reading and type**. Observe actual speaker output and confirm the mic stays off. Enter **Summarize**. Expect three replies, `readout_skipped=2 | keyboard_from=3` and no voice return. If cancellation throws, practice closes with `cancel-failed`. Keep speaker and headset observations separate.
+
 ## Okuma nerede bekledi? / Where did readout wait?
 
 [İki sessiz örneği](PILOT.md) gerçek cihazdan ayrı dene. Windows’ta tanıma hizmetine ses gönderilebileceğini kabul ediyorsan **3 turlu prova → Bu prova için süreleri göster → Mikrofonla dene → Yanıtları cihazdaki sesle oku → Onayla ve başlat** seç. İlk dinlemede “Güneş enerjisi” de. Yanıt ekranda görünürken okuma bitmeden durdur veya doğal bir gecikmede süre sonunu bekle. Durdur ve Esc oturumu tamamen kapatır.
@@ -51,7 +64,7 @@ Tek dosyalık **SesTesti** sayfasını tarayıcıda aç. ZIP kullandıysan tamam
 
 ### Ardından komutları kontrol et
 
-1. Önceki Community sürümü açıksa yalnızca onun terminalinde **Ctrl+C** ile durdur. Yeni paketi ayrı bir klasöre ayıkla. **BASLAT.cmd** dosyasını aç ve terminali açık tut. Node.js 20 veya üstüyle [yerel panel](http://127.0.0.1:48321/) açılır. Sağ altta **v0.54.0** yazdığını kontrol et.
+1. Önceki Community sürümü açıksa yalnızca onun terminalinde **Ctrl+C** ile durdur. Yeni paketi ayrı bir klasöre ayıkla. **BASLAT.cmd** dosyasını aç ve terminali açık tut. Node.js 20 veya üstüyle [yerel panel](http://127.0.0.1:48321/) açılır. Sağ altta **v0.55.0** yazdığını kontrol et.
 2. **TR** seç. Onay bekleyen bir değişiklik varsa önce sonuçlandır. Komut kutusunun üstündeki **Mikrofon testi** düğmesine bas. Sadece bu pencereyi açmak mikrofonu çalıştırmaz.
 3. Tarayıcın sesi bir tanıma hizmetine gönderebilir. Özel bilgi söyleme. Bunu kabul ediyorsan **Mikrofonu başlat** düğmesine bas ve istenirse izin ver. Test için API anahtarı gerekmez.
 4. **Şimdi konuşabilirsin** yazısını bekle ve vurgulanan komutu söyle. Her yeni adımda düğmeye tekrar bas. Arada F5 yapma.
@@ -187,7 +200,7 @@ Open [the voice chat exercise](web/talk.html) and switch to **EN**. Your browser
 
 ### Check speech recognition separately
 
-Extract to a new folder and stop any older Community server on the same port. Run **BASLAT.cmd** with Node 20+, keep the terminal open and check **v0.54.0** at [the local panel](http://127.0.0.1:48321/). Choose **EN** and finish any pending edit. Select **Microphone test** above the command box.
+Extract to a new folder and stop any older Community server on the same port. Run **BASLAT.cmd** with Node 20+, keep the terminal open and check **v0.55.0** at [the local panel](http://127.0.0.1:48321/). Choose **EN** and finish any pending edit. Select **Microphone test** above the command box.
 
 Your browser may send audio to its speech provider. Avoid sensitive details. To opt in, choose **Start microphone**. Wait for **Speak now.** and say the highlighted phrase. Press the button for each step without refreshing.
 
