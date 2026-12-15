@@ -116,6 +116,12 @@
     }
     if(!tokens[pos])throw Error('title');
     let title=text.slice(tokens[pos].at).trim();
+    // Match only a final instruction, slicing the original so accents and case survive.
+    const suffix=title.match(/[.,;]\s*([^\s,.;!?]+\s+[^\s,.;!?]+\s+[^\s,.;!?]+)[.!]?$/u);
+    const skipClosed=!!suffix&&['kapali gunleri atla','skip closed days'].includes(C.titleKey(suffix[1]));
+    if(skipClosed)title=title.slice(0,suffix.index).trim();
+    if(/(?:^|[\s,.;])(?:kapali gunleri atla|skip closed days)(?:$|[\s,.;!?])/.test(C.titleKey(title)))
+      throw Error('ambiguous');
     const tail=title.match(/\s+for\s+(\d+)\s+(days?|weeks?)$/i);
     if(tail){
       if(duration)throw Error('duration');
@@ -131,7 +137,8 @@
       if(!third)throw Error('range');
       end=K.month(third).filter(Boolean).at(-1);
     }else end=offset(start,(duration??(frequency==='weekly'?14:7))-1);
-    return Object.freeze({title,start,end,frequency,weekdays:Object.freeze(weekdays),time});
+    return Object.freeze({title,start,end,frequency,weekdays:Object.freeze(weekdays),time,
+      ...(skipClosed?{skipClosed:true}:{})});
   }
   return Object.freeze({parse});
 });

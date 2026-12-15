@@ -1,5 +1,12 @@
 # Sürüm notları / Changelog
 
+## 0.33.0
+
+- [Tekrarlayan görevlerde](web/work-demo.html#workdays) kapalı tarihleri gerekçeleriyle incele. İstersen bu günleri ve ilgili hatırlatıcıları taslaktan çıkar. Kaydedilmiş işler ve bitiş tarihi korunur.
+- İş panelindeki yazılı planın sonuna “. Kapalı günleri atla.” eklenebilir. Onaydan önce seçim değiştirilebilir. Tüm tarihler elenirse kayıt yapılamaz.
+- [Recurring plans](web/work-demo.html#en-workdays) flag weekly and one-off closures. Opt in per draft via **Skip closed days** or a final “. Skip closed days.” in a Work phrase. Unfiltered plans retain existing behavior.
+- Added coverage for calendar changes during review, reminder gaps, cancellation, backup compatibility, undo, bilingual input and offline use. No new dependencies or stored fields.
+
 ## 0.32.0
 
 - [Çalışma takvimi](web/work-demo.html#workload) ile her alan için çalışma günlerini ve tek seferlik kapanışları önizleyip onayla. Kapalı günler önerilerden çıkarılır. Mevcut teslimler taşınmadan işaretlenir.

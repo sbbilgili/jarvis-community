@@ -2,7 +2,7 @@
 (() => {
   'use strict';
   const W=globalThis.JarvisWork;
-  const lang=['#en','#en-report','#en-calendar','#en-repeat','#en-schedule','#en-batch','#en-notes','#en-steps','#en-step-history','#en-workload'].includes(location.hash)?'en':'tr';
+  const lang=['#en','#en-report','#en-calendar','#en-repeat','#en-schedule','#en-batch','#en-notes','#en-steps','#en-step-history','#en-workload','#en-workdays'].includes(location.hash)?'en':'tr';
   const t=(tr,en)=>lang==='tr'?tr:en;
   let state=globalThis.JarvisCommands.initial();
   state=globalThis.JarvisTaskHistory.configure(state,true).apply(state);
@@ -26,6 +26,12 @@
     for(const [id,requires,priority] of [[8,4,'high'],[4,1,'normal'],[2,6,'low']]){
       state=globalThis.JarvisTaskNotes.plan(state,id,{text:'',priority,requires}).apply(state);
     }
+  }
+  // Seven demo days always contain one Sunday and one special Wednesday closure.
+  if(document.body.dataset.demo==='workdays'||['#workdays','#en-workdays'].includes(location.hash)){
+    const today=W.day(),weekday=new Date(today+'T00:00:00Z').getUTCDay();
+    const wednesday=globalThis.JarvisCalendar.shift(today,(3-weekday+7)%7);
+    state=globalThis.JarvisWorkCalendar.plan(state,{week:[1,2,3,4,5,6],closed:[wednesday]}).apply(state);
   }
   const steps=['#steps','#en-steps'].includes(location.hash)||document.body.dataset.demo==='steps';
   const report=['#report','#en-report'].includes(location.hash)||document.body.dataset.start==='report';

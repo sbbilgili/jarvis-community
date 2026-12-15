@@ -15,6 +15,7 @@ globalThis.JarvisSchedulePanel=function(options){
     [t('Yarın','Tomorrow'),t('Yarın saat 10:00 Sunumu gözden geçir','Tomorrow at 10:00 Review the presentation')],
     [t('Her gün','Daily'),t('Her gün saat 17:30 Günlük notları düzenle','Every day at 17:30 Organize daily notes')],
     [t('Pzt + Cum','Mon + Fri'),t('Her pazartesi ve cuma saat 10:00 Proje kontrolü','Every Monday and Friday at 10:00 Check the project')],
+    [t('Açık günler','Open days'),t('Her gün Proje kontrolü. Kapalı günleri atla.','Every day Check the project. Skip closed days.')],
     [t('Ayda bir','Monthly'),t('Her ay İlerleme raporu hazırla','Every month Prepare a progress report')]
   ];
   const help=element('span',t('Örnekler','Examples'));help.id='scheduleHelp';
@@ -61,7 +62,9 @@ globalThis.JarvisSchedulePanel=function(options){
     }
     open({draft,today,origin:text,source:text.value.trim(),saved:()=>{text.value='';reset()}});
   };
-  if(demo&&(document.body.dataset.demo==='schedule'||['#schedule','#en-schedule'].includes(location.hash)))
+  if(demo&&(document.body.dataset.demo==='workdays'||['#workdays','#en-workdays'].includes(location.hash)))
+    fill(samples[3][1]);
+  else if(demo&&(document.body.dataset.demo==='schedule'||['#schedule','#en-schedule'].includes(location.hash)))
     fill(samples[2][1]);
   return ()=>{text.value='';reset()};
 };

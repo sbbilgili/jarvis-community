@@ -18,6 +18,7 @@ Türkçe ve İngilizce görev komutlarını tarayıcıda veya Node.js içinde i�
 | Görev notları / Task notes | [web/work-demo.html#notes](web/work-demo.html#notes) | Öncelik ve önceki görev seç. / Add a priority and a predecessor. |
 | Planları yönet / Manage plans | [web/work-demo.html#batch](web/work-demo.html#batch) | Bir plandan iki tarihi geri al. / Undo two dates from a plan. |
 | Cümleyle planla / Plan in words | [web/work-demo.html#schedule](web/work-demo.html#schedule) | Türkçe veya İngilizce bir cümleyi düzenlenebilir takvim taslağına dönüştür. / Turn a phrase into a draft. |
+| Çalışma günleri / Working days | [web/work-demo.html#workdays](web/work-demo.html#workdays) | Bir haftada iki kapanışı atlayıp beş tarih planla. / Preview five dates after skipping two closures. |
 | Tekrarlayan görev / Recurring task | [web/work-demo.html#repeat](web/work-demo.html#repeat) | Haftanın günlerini seç, tarihleri incele. / Pick weekdays and preview the dates. |
 | Çalışma alanları / Workspaces | [web/spaces-demo.html](web/spaces-demo.html) | İki ayrı görev listesi arasında geçiş yap. / Switch between independent task lists. |
 | Modül izinleri / Module permissions | [web/modules-demo.html](web/modules-demo.html) | Örnek profilde işlemleri aç ve kapat. / Try optional controls in a sample profile. |
@@ -179,6 +180,7 @@ Notlar bu tarayıcıda ve İş yedeklerinde şifresizdir. Görev geçmişine, ra
 | 29 Şubat 2028 Arazi notlarını düzenle | Belirtilen gün tek görev, saat yok |
 | Her pazartesi ve cuma saat 10:00 Proje kontrolü | Bugünden başlayarak 14 gün içinde dört tarih |
 | 3 hafta boyunca her hafta içi saat 9'da Toplantı | 21 gün içinde 15 iş günü |
+| Her gün Proje kontrolü. Kapalı günleri atla. | Yedi gün içinde yalnızca çalışma takvimindeki açık günler |
 | Her gün Günlük notları düzenle | Bugün dâhil yedi gün |
 | Her ay İlerleme raporu hazırla | Bu ay ve sonraki iki ay, başlangıç günü esas alınır |
 
@@ -209,6 +211,15 @@ Notlar bu tarayıcıda ve İş yedeklerinde şifresizdir. Görev geçmişine, ra
 3. Her tarih **Haftalık kontrol · 2028-01-31** gibi ayrı bir görev olur. İki uç dâhil en çok 366 gün ve tek onayda en çok 50 yeni görev seçebilirsin. Ad için 87 karakter ayrılır. Geçmiş günler atlanır. Aynı alanda tarihli başlık kullanılıyorsa farklı proje veya tamamlanmış görev olsa bile o tarih ve hatırlatıcısı atlanır. Başlığı değiştirirsen yeniden planlama eski adı boşta görebilir.
 4. Hatırlatıcılar bağımsızdır. Bugünün saati geçmişse sadece görev eklenir. Aynı tarihli başlıkla kayıtlı bir hatırlatıcı korunur. Yaz saati geçişinde olmayan saat reddedilir, iki kez yaşanan saatin ilk karşılığı kullanılır. Kayıt sonrasında saat dilimini değiştirirsen hatırlatma anı sabit kalır. Hatırlatma için o alanın **Ana ekran** sekmesini açık tut. Deneme sayfası hatırlatma iletmez.
 5. Görevleri tek tek düzenle veya kaldır. Geçmiş açıksa son 50 görev değişikliğinden seçim yapabilirsin. Görevi silmek, tamamlamak veya geri almak hatırlatıcıyı etkilemez. Gerekirse ana ekrandan ayrıca kaldır. Otomatik uzatma yok. Aynı onayla eklenen görevler için **Planları yönet** bölümünü kullan. Yeni görevler ve hatırlatıcılar mevcut İş yedeğine girer. Geçmişi geri yüklemek için yedek kullanılamaz.
+
+#### Kapalı günleri atlama
+
+**İş yükü → Çalışma takvimi** ile haftalık çalışma günlerini ve özel kapanışları ayarla. Ayar yoksa yedi gün de açıktır. **Tekrarlayan görev** içinde **Kapalı günleri atla** seçimi yalnız bu taslak için geçerlidir. Varsayılan olarak kapalı günler plana dâhil edilir ve önizlemede işaretlenir.
+
+- **Cümleyle planla** kutusunda `Her pazartesi, çarşamba ve cuma saat 10:00 Proje kontrolü. Kapalı günleri atla.` yaz. Komutun sonuna nokta veya virgülden sonra eklenen “Kapalı günleri atla” seçimi işaretler. İstersen önizlemeden önce değiştir. Bu kalıp yalnızca İş panelindeki yazılı planlama kutusunda çalışır.
+- **Önizle → Atlanan kapalı günler** altında tarihleri ve nedenlerini incele. Önce geçmiş tarihler ve mevcut görev adları elenir. İki nedenle kapalı olan gün bir kez, özel kapanış olarak görünür. Bitiş tarihi uzamaz. Atlanan günlere görev veya hatırlatıcı eklenmez.
+- En fazla 50 yeni görev sınırı elemeden sonra uygulanır. Yeni tarih kalmazsa onay düğmesi görünmez. Başka bir sekmede takvim değişirse önizlemeyi yenile. Ayar okunamıyorsa atlama durur. Filtresiz planı kullanırsan kapalı gün denetiminin yapılamadığı belirtilir.
+- [Örnekte](web/work-demo.html#workdays) pazar her hafta kapalıdır. İlk çarşamba için özel kapanış vardır. Hazır cümleyi önizlediğinde yedi günün beşi seçilir. **Düzenle** ile işareti kaldırıp yeniden önizlersen yedi tarih ve iki uyarı görürsün. F5 örneği sıfırlar.
 
 ### İş yükü ve teslim planlama
 
@@ -354,7 +365,7 @@ Yedek Community görevlerini, varsa görev notlarını ve hatırlatıcıları i�
 
 ## Üç adımda mikrofon testi
 
-**v0.32.0** sürümünde komut kutusunun üstündeki **Mikrofon testi** düğmesini aç. Mikrofon izni isteğe bağlıdır. Tarayıcı sesi kendi hizmetine gönderebilir. Her adım için düğmeye basıp ekranda vurgulanan cümleyi söyle. Test görevlerini değiştirmez. Başarı durumunda **3/3** görünür. Sorun yaşarsan [hata kodlarına bak](VOICE-CHECK.md).
+**v0.33.0** sürümünde komut kutusunun üstündeki **Mikrofon testi** düğmesini aç. Mikrofon izni isteğe bağlıdır. Tarayıcı sesi kendi hizmetine gönderebilir. Her adım için düğmeye basıp ekranda vurgulanan cümleyi söyle. Test görevlerini değiştirmez. Başarı durumunda **3/3** görünür. Sorun yaşarsan [hata kodlarına bak](VOICE-CHECK.md).
 
 Ayrı deneme için ayıkladığın klasörde [web/voice.html](web/voice.html) dosyasını aç. **Sonuç raporunu incele** bölümünde her adımın kaçıncı denemede geçtiğini ve son hata kodunu görebilirsin. **Raporu indir (.txt)** ile yalnızca bu özeti kaydedersin. Söylediklerin, görevlerin ve cihaz bilgilerin özete eklenmez. Dosyadan izin alamazsan yerel paneli kullan.
 
@@ -550,6 +561,15 @@ Type one date or rule, an optional local time, then the task name. Keep phrases 
 - Each date becomes an independent task such as **Review · 2028-01-31**. An existing matching title in this workspace skips that date including its reminder, even if completed or in another project. Renaming frees up a title. Plans do not renew automatically.
 - Optional local reminders skip elapsed times and existing reminders with the same dated title. A missing local time is rejected. An ambiguous time uses the earlier instant. Travel leaves saved instants fixed. Keep Home open in the corresponding workspace to see reminders. The demo does not deliver reminders.
 - One approval saves the batch. Each task counts toward the optional 50-entry history. Review any eviction count. Single-task undo, completion and deletion affect only the task. Dismiss reminders separately on Home. Use **Manage plans** to undo multiple additions from one approval. Existing Work backups include tasks and reminders and exclude history.
+
+#### Skip closed days
+
+Set weekly working days and one-off closures in **Workload → Work calendar**. All seven days are open by default. In **Recurring task**, closed dates are marked and included unless you select **Skip closed days**. This setting belongs to one draft.
+
+- In **Plan in words** try `Every Monday, Wednesday and Friday at 10:00 Check the project. Skip closed days.` A final “Skip closed days” after a period or comma checks that option. You can change it before the preview. This is a typed Work board command.
+- Expand **Skipped closed days** for dates and reasons. Past dates and existing titles are counted first. One-off closures take precedence over weekly closures. Skipping leaves the end date in place and creates no tasks or reminders on excluded dates.
+- The 50-task limit applies after filtering. A preview with no new dates cannot be approved. Review again if another tab changes the calendar. Unreadable settings block skipping and trigger a warning for unfiltered plans.
+- In the [offline example](web/work-demo.html#en-workdays), Sunday is closed weekly and the first Wednesday is a one-off closure. Preview the sample phrase for five dates. Choose **Edit**, clear the checkbox and preview all seven dates with two warnings. Reload to reset.
 
 ### Workload and due date review
 

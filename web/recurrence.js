@@ -1,9 +1,9 @@
 /* Expand a finite calendar rule into ordinary Work records. No stored scheduler. */
 (function(root,build){
   if(typeof module==='object'&&module.exports)module.exports=build(require('./commands.js'),
-    require('./work.js'),require('./task-history.js'),require('./backup.js'),require('./batches.js'));
-  else root.JarvisRecurrence=build(root.JarvisCommands,root.JarvisWork,root.JarvisTaskHistory,root.JarvisBackup,root.JarvisBatches);
-})(globalThis,(C,W,H,B,Groups)=>{
+    require('./work.js'),require('./task-history.js'),require('./backup.js'),require('./batches.js'),require('./work-calendar.js'));
+  else root.JarvisRecurrence=build(root.JarvisCommands,root.JarvisWork,root.JarvisTaskHistory,root.JarvisBackup,root.JarvisBatches,root.JarvisWorkCalendar);
+})(globalThis,(C,W,H,B,Groups,Calendar)=>{
   'use strict';
   const limit=50;
   const frequencies=['daily','weekly','monthly'];
@@ -40,19 +40,28 @@
     if(!title||!C.titleKey(title)||title.length>87||/[\u0000-\u001f\u007f]/.test(title))throw Error('title');
     if(!C.validWork({project,due:'',started:false}))throw Error('project');
     const group=W.projects(state.tasks).get(C.titleKey(project))??project;
-    const {time=''}=input;
+    const {time='',skipClosed=false}=input;
+    if(typeof skipClosed!=='boolean')throw Error('policy');
+    const calendar=Calendar.read(state);
+    if(skipClosed&&!calendar)throw Error('calendar');
     if(typeof time!=='string'||(time&&!/^([01]\d|2[0-3]):[0-5]\d$/.test(time)))throw Error('time');
     const today=W.day(new Date(now));
     if(!C.validDate(today))throw Error('invalid');
     const names=new Set(state.tasks.map(t=>C.titleKey(t.title)));
     if(names.size!==state.tasks.length)throw Error('invalid');
     const alarms=new Set(state.reminders.map(r=>C.titleKey(r.title)));
-    const rows=[];
+    const rows=[],closed=[];
     let past=0,existing=0,elapsed=0,retained=0;
     for(const due of dates(input)){
       if(due<today){past++;continue}
       const name=title+' · '+due,key=C.titleKey(name);
       if(names.has(key)){existing++;continue}
+      // Count each date once. Never allocate alarms, IDs or history for an omitted date.
+      const reason=calendar&&Calendar.closure(calendar,due);
+      if(reason){
+        closed.push(Object.freeze({due,reason}));
+        if(skipClosed)continue;
+      }
       if(rows.length>=limit)throw Error('limit');
       let at=null;
       if(time){
@@ -65,7 +74,7 @@
       }
       rows.push(Object.freeze({title:name,due,at}));
     }
-    Object.freeze(rows);
+    Object.freeze(rows);Object.freeze(closed);
     const count=rows.filter(r=>r.at!==null).length;
     const removed=state.workHistory?Math.max(0,state.workHistory.length+rows.length-H.limit):0;
     const base=JSON.stringify(state);
@@ -84,6 +93,7 @@
     }
     if(rows.length)expand(state,now);
     return Object.freeze({rows,project:group,time,count,past,existing,elapsed,retained,removed,
+      closed,skipClosed,calendarAvailable:!!calendar,
       apply(latest,stamp=Date.now()){
         if(!rows.length)throw Error('empty');
         if(!Number.isSafeInteger(stamp)||stamp<now||W.day(new Date(stamp))!==today||

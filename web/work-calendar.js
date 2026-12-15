@@ -28,10 +28,14 @@
     // A damaged preference cannot hide tasks or silently enable suggestions on closed days.
     try{return settings(state.workCalendar)}catch{return null}
   }
-  function isClosed(calendar,date){
+  function closure(calendar,date){
     if(!calendar||!C.validDate(date))throw Error('calendar');
     const weekday=new Date(date+'T00:00:00Z').getUTCDay()||7;
-    return !calendar.week.includes(weekday)||calendar.closed.includes(date);
+    if(calendar.closed.includes(date))return 'date';
+    return calendar.week.includes(weekday)?null:'weekly';
+  }
+  function isClosed(calendar,date){
+    return closure(calendar,date)!==null;
   }
   function conflicts(state,calendar){
     return state.tasks.filter(t=>!t.done&&t.work?.due&&isClosed(calendar,t.work.due)).length;
@@ -75,5 +79,5 @@
     if(bytes.byteLength!==file.size)throw Error('size');
     return decode(new TextDecoder('utf-8',{fatal:true}).decode(bytes),space);
   }
-  return Object.freeze({defaults,maxClosed,maxBytes,read,isClosed,conflicts,plan,encode,decode,fromFile});
+  return Object.freeze({defaults,maxClosed,maxBytes,read,closure,isClosed,conflicts,plan,encode,decode,fromFile});
 });
