@@ -9,7 +9,8 @@ Bu sıra bir geliştirme planıdır. Yayınlanmış davranış için [sürüm no
 | v0.39.0 | İş panelinde mevcut hatırlatıcının saatini düzenle. | Kimlik, görevler ve yedek biçimi korunur. İptal, eski taslak, ikinci sekme, geri alma ve yeni zamanda tekrar uyarı sınanır. |
 | A · v0.40.0 | Önce ücretsiz ses denemesinde sınırlı takip oturumu ve görünür durdurma. | Varsayılan tek tur korunur. Onay beklerken dinleme olmaz. İzin kaybı, sekme değişimi, süre aşımı ve durdurma sonrasında gecikmiş ses olayları yok sayılır. Gerçek Windows mikrofon ve hoparlör sonuçları ayrı kaydedilir. |
 | A · v0.41.0 | Saati değişmiş hatırlatıcıları eski yedekle karşılaştır. | Mevcut saat korunur. İkinci saat açık seçim gerektirir. v1–v6, iptal, yanlış alan, kısmi kurtarma ve yeniden yedekleme sınanır. |
-| A · Sırada | Windows üzerinde üç tur, izin kaybı ve okuma bitişini doğrula. | Mikrofon, hoparlör ve kulaklık ayrı denenir. Yalnızca test sonucuna göre serbest konuşma kapsamını genişlet. |
+| A · v0.42.0 | Provanın hangi turda ve hangi aşamada durduğunu göster. | İsteğe bağlı, cihazda kalan süre raporu. Geç gelen tanıma kapanışı, izin kaybı, ağ kesintisi ve okuma sınırı yapay olaylarla sınanır. |
+| A · Sırada | Windows üzerinde üç tur, izin kaybı ve okuma bitişini [süre raporuyla](VOICE-CHECK.md) doğrula. | Mikrofon, hoparlör ve kulaklık ayrı denenir. Yalnızca test sonucuna göre serbest konuşma kapsamını genişlet. |
 | B | Konuşma tanıma, model ve seslendirmeyi ayrı seç. Yerel uyandırmayı daha sonra dene. | Sahte sağlayıcı ve çevrimdışı başlangıç testleri geçer. Kullanıcı kabulü olmadan buluta geçiş yapılmaz. Model lisansı, yanlış uyanma, yankı ve kaynak kullanımı gerçek cihazda ölçülür. |
 | C | İlk araç yalnızca kullanıcı tarafından seçilmiş bir belgeyi okur. Ardından yerel tercihler, araştırma ve salt okunur sistem özeti. | Boyut ve süre sınırı, iptal, şema doğrulaması, içerik ile komut ayrımı ve izin kapsamı test edilir. MCP bir bağlantı seçeneği olarak değerlendirilir. |
 | D | Tek pencere veya tek kamera karesi için yerel okuma ve OCR. | Kullanıcı her kaynağı seçer. Önizleme iptalinde kaynak bırakılır. Görüntü saklama, harici gönderim ve otomatik tıklama varsayılan olarak kapalıdır. |
@@ -28,6 +29,10 @@ Bu sıra bir geliştirme planıdır. Yayınlanmış davranış için [sürüm no
 Üç referansın [önceki incelemedeki](DEVICES.md) kaynak sürümü değişmedi. XiaoZhi’nin [ES8389 ses değişikliği](https://github.com/78/xiaozhi-esp32/blob/8b51b123bcbc4bd7877f5fcab326fb774bff4f78/main/audio/codecs/es8389_audio_codec.cc) yankı işleme için isteğe bağlı ikinci kanal sunuyor. [Cihaz ayarları](https://github.com/78/xiaozhi-esp32/blob/8b51b123bcbc4bd7877f5fcab326fb774bff4f78/main/boards/common/portal_settings.cc) gruplara ayrılmış. Donanıma özgü işlevi masaüstünde varsayma. Ses, uyku ve güncelleme seçeneklerini bağımsız doğrula.
 
 Önce A aşamasında düşük ve normal seste hoparlör ile kulaklığı karşılaştır. Durdurma sonrası gelen eski yanıt yeni turu açmamalı. B aşamasında uzun bekleme sonrası uyandırmayı ölç. F aşamasında ilk bağlantı yanıtı gelmezse sınırlı yeniden denemeyi ve eski oturum mesajının reddini simüle et. Bunlar referans projenin [#2251](https://github.com/78/xiaozhi-esp32/issues/2251), [#2469](https://github.com/78/xiaozhi-esp32/issues/2469), [#2509](https://github.com/78/xiaozhi-esp32/issues/2509) ve [#2516](https://github.com/78/xiaozhi-esp32/issues/2516) bildirimlerinden türetilen deneme koşullarıdır. Community üzerinde gözlenen bir hata anlamına gelmez.
+
+### v0.42.0 · Ölçüm kararı
+
+Dört referansın incelenen kaynak sürümleri v0.41.0 değerlendirmesinden bu yana değişmedi. Özellikle kaydın durmasından sonra gelen veriyi ele alan [XiaoZhi #2469](https://github.com/78/xiaozhi-esp32/issues/2469) için Community testimizde kesin sonuçtan sonra kapanış olayını geciktiriyoruz. Geç gelen olay yeni oturuma giremez. Bu test tarayıcı olaylarına yöneliktir. Aygıtın ses tamponunu ölçmez. Üçüncü tur açılmıyorsa önce giriş başlangıcı, sonuç, kapanış ve okuma sürelerini ayır. Kullanıcı hareketi gereksinimini otomatik tekrar ile aşmaya çalışma.
 
 ### Contributor priorities
 

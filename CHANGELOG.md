@@ -1,5 +1,12 @@
 # Sürüm notları / Changelog
 
+## 0.42.0
+
+- [Üç turlu provada](web/talk.html) isteğe bağlı yerel süre raporu. Tamamlanan tur, son aşama, sonuç ve geçen süre görünür. Raporu inceleyebilir, silebilir veya kendi cihazına indirebilirsin.
+- Sonuç alındıktan sonra tanımanın kapanışını bekleme adımı görünür. Tek girişin 18 saniyelik sınırı ile oturumun 60 saniyelik sınırı, izin kaybı, bağlantı kaybı ve gizlenen sekme ayrı bildirilir.
+- Added optional per-run timings to the isolated TR/EN exercise. A fixed set of stage and outcome codes keeps transcripts and raw errors out of the report. Delayed events cannot reopen a closed run. No new permissions, dependency, storage or migration.
+- Browser tests use simulated devices. Check [Windows instructions](VOICE-CHECK.md) separately. The default remains single-turn dictation.
+
 ## 0.41.0
 
 - **Yedekle ve geri yükle** ekranında aynı başlıktaki farklı saatler ve fazladan kopyalar artık **Sen seç** grubunda. Mevcut kayıtlar korunur. Seçimi onaylayana kadar veri yazılmaz. [Çevrimdışı örnek](web/backup-demo.html#tr-times).

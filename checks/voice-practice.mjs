@@ -1,6 +1,7 @@
 // The exercise is bundled exactly like the download. Only the test page gets fake devices.
 import assert from 'node:assert/strict';
 import {pathToFileURL} from 'node:url';
+import {readFile} from 'node:fs/promises';
 import {join} from 'node:path';
 import {simulateConversation} from './talk.mjs';
 import {audit} from './keyboard.mjs';
@@ -82,6 +83,70 @@ export async function checkVoicePractice(browser,folder){
       assert.equal(await p.evaluate(()=>localStorage.length+sessionStorage.length),0);
       assert.deepEqual(errors,[]);
       console.log('PASS Chrome · '+name+' · stop, late input, mismatch, revocation, disconnect, timeout, visibility, F5');
+
+      if(!tr)await click('en');
+      await click('guided');
+      const text=()=>p.inputValue('#timingText');
+      const optIn=async()=>{
+        assert.equal(await p.isChecked('#practiceTiming'),false);
+        await p.focus('#practiceTiming');await p.keyboard.press('Space');
+        assert.ok(await p.isChecked('#practiceTiming'));
+      };
+      const empty=async()=>{
+        assert.ok(await p.isHidden('#timingReport'));assert.equal(await text(),'');
+      };
+      await click('simulate');await click('stopPractice');await empty();
+      await optIn();await click('simulate');await empty();
+      await p.clock.runFor(12500);
+      const sample=await text();
+      assert.match(sample,/mode=simulation/);assert.match(sample,/completed=3\/3/);
+      assert.equal(await count(),0);assert.equal(await p.evaluate(()=>window.queries||0),0);
+      assert.equal(await p.evaluate(()=>window.outputs.length),0);
+      await click('timingSummary');await audit(p,name+' local timing report');
+      assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+      const [file]=await Promise.all([p.waitForEvent('download'),click('timingSave')]);
+      assert.match(file.suggestedFilename(),/^Jarvis-Community-Practice-v[\d.]+\.txt$/);
+      assert.equal(await readFile(await file.path(),'utf8'),sample);
+      await click('timingClear');await empty();
+      assert.equal(await p.getAttribute(':focus','id'),'practiceTiming');
+      await optIn();await click('withMic');await click('cancelPractice');await empty();
+      assert.equal(await count(),0);
+      console.log('PASS Chrome · '+name+' · optional timings, offline, keyboard, review, download, clear, axe');
+
+      await optIn();await start();
+      for(const line of lines.slice(0,2)){await speak(line);await p.clock.runFor(2500)}
+      assert.equal(await count(),3);
+      await p.evaluate(()=>{
+        const mic=window.inputs.at(-1);
+        mic.onresult({results:[[{transcript:'PRIVATE FINAL'}]]});mic.onstart();
+      });
+      assert.match(await p.textContent('#practiceStatus'),tr?/Tanıma kapanıyor/:/Waiting for recognition/);
+      await p.clock.runFor(18100);await stopped();
+      const failure=await text();
+      assert.ok(failure.includes('mode=microphone | language='+lang));
+      assert.match(failure,/completed=2\/3 \| turn=3 \| phase=closing/);
+      assert.match(failure,/result=input-timeout/);
+      assert.doesNotMatch(failure,/PRIVATE|Güneş|Solar|Örnek|example|rooftops|çatıyı/i);
+      assert.equal(await p.locator('#practiceLog strong').count(),2);
+      await p.evaluate(()=>window.inputs.at(-1).onend());
+      await p.clock.runFor(65000);assert.equal(await text(),failure);
+      assert.equal(await count(),3);await audit(p,name+' missing end');
+
+      await optIn();await click('withMic');await empty();
+      await p.check('#practiceRead');await click('startPractice');await speak(lines[0]);
+      await p.clock.runFor(60500);await stopped();
+      assert.match(await text(),/readout=local[\s\S]+completed=0\/3[\s\S]+phase=speaking[\s\S]+result=timeout/);
+      await optIn();await start();await p.evaluate(()=>window.dispatchEvent(new Event('offline')));
+      assert.match(await text(),/result=offline/);
+      await optIn();await start();await p.evaluate(()=>{
+        permission.state='denied';permission.dispatchEvent(new Event('change'));
+      });
+      assert.match(await text(),/result=permission-lost/);
+      await click('single');await empty();
+      await p.reload();await empty();
+      assert.equal(await p.evaluate(()=>localStorage.length+sessionStorage.length),0);
+      assert.deepEqual(errors,[]);
+      console.log('PASS Chrome · '+name+' · third turn, missing end, late event, readout limit, offline, permission, privacy');
     }finally{await p.close()}
   }
 }

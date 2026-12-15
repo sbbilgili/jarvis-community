@@ -1,5 +1,11 @@
 # Jarvis Community · Deneme ve geri bildirim / Practice and feedback
 
+## Sesli prova / Voice practice
+
+[Sesli sohbet](web/talk.html) içinde **3 turlu prova → Bu prova için süreleri göster → Mikrofonsuz dene** seç. Üç yanıtı bekle. **Teknik raporu incele** ile simülasyon sonucuna bak. **Raporu temizle** seç. Tekrar süreleri açıp prova ortasında Esc ile durdur. Son aşama ve tamamlanan tur sayısı görünmeli.
+
+Choose **3-turn practice → Show timings for this run → Simulate without mic**. Check all three replies and **Review technical report**. Clear it, opt in again and press Esc mid-run. Check the last stage and number of finished turns. Follow [separate device instructions](VOICE-CHECK.md) for a real microphone.
+
 ## Hatırlatıcı örneği / Reminder exercise
 
 1. [Türkçe örneği](web/backup-demo.html#tr-times) aç veya görev örneğindeki **Hatırlatıcı örneği** düğmesini seç. Kayıtlar yapaydır. Bildirim gönderilmez.
