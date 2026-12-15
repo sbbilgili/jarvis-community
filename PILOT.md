@@ -1,5 +1,15 @@
 # Jarvis Community · Deneme ve geri bildirim / Practice and feedback
 
+## v0.56.0 · Bağlantı kesintisi / Connection loss
+
+1. [Sesli sohbeti](web/talk.html) veya tek dosyalık sohbet örneğini aç. **3 turlu prova → Bu prova için süreleri göster → 2. turda bağlantı kesintisini dene · Mikrofonsuz** seç. İnterneti açık bırak.
+2. Yaklaşık beş saniye bekle. Bir yanıt görmelisin. **Teknik raporu incele** altında `completed=1/3`, `turn=2`, `phase=closing` ve `result=offline` beklenir. İkinci girişin kapanışı beklenirken kesinti canlandırılır. Dinleme, ses çıkışı ve görev işlemi yoktur.
+3. İkinci raporu da istiyorsan süre kutusunu yeniden işaretle. **Yazıyla devam et** seç. Önce **Özetle** yazıp Enter’a bas. Sıra atlanmamalı. Metni **Örnek ver** ile değiştir, Enter’a bas. Sonra **Özetle** yazıp Enter’a bas.
+4. Üç ayrı yanıt ve `result=complete` beklenir. Teknik raporda yazdığın metin bulunmamalı. Simülasyonda **Mikrofonla sürdür** sunulmaz.
+5. Yeni denemede yazı kutusuna bir ifade yazıp Esc ile çık. Bir başka denemede ilk başlatmadan itibaren 60 saniyeyi geçir. Her iki durumda kutu temizlenmeli, mikrofon kapalı kalmalı. [İsteğe bağlı Windows kontrolü](VOICE-CHECK.md)
+
+In [Voice chat](web/talk.html), choose **EN → 3-turn practice → Show timings for this run → Simulate connection loss on turn 2 · No mic**. Leave the connection on. After about five seconds expect one reply and `phase=closing` with `result=offline`. Enable timings again, choose **Continue by typing** and try **Summarize** early. Replace it with **Give an example**, then submit **Summarize**. Expect three distinct replies, no mic prompt, and no transcript in the report. Repeat with Esc or wait for the original minute to end. The field should clear.
+
 ## v0.55.0 · Okumayı bırak ve yaz / Stop reading and type
 
 1. [Sesli sohbet](web/talk.html) sayfasında **3 turlu prova → Bu prova için süreleri göster → Ses beklemesini dene · Mikrofonsuz → Bitiş bildirimi yok** seç. İlk yanıt görünene kadar bekle.

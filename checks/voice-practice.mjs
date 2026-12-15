@@ -492,6 +492,93 @@ export async function checkVoicePractice(browser,folder){
       assert.deepEqual(errors,[]);
       console.log('Readout handoff counters · '+lang+' · '+JSON.stringify(totals));
       console.log('PASS Chrome · '+name+' · cancel active readout once, stale callbacks, no mic return, final turn, axe');
+
+      await p.reload();if(!tr)await click('en');
+      await click('guided');
+      const lostInput=async mode=>{
+        await expired();await expectProgress(1);assert.ok(await p.isVisible('#typeInstead'));
+        const report=await text();
+        assert.ok(report.includes('mode='+mode));
+        assert.match(report,/completed=1\/3 \| turn=2 \| phase=closing/);
+        assert.match(report,/result=offline/);
+        assert.doesNotMatch(report,/PRIVATE|Güneş|Solar|Örnek|example|Özet|Summarize/i);
+      };
+      await optIn();await click('simulateOffline');await p.clock.runFor(5500);
+      await lostInput('simulation');await audit(p,name+' second input offline');
+      assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+      await optIn();await click('typeInstead');await writingAt(1);
+      await type(lines[2]);await expectProgress(1);await type(lines[1]);await writingAt(2);
+      await type(lines[2]);await expired();await expectProgress(3);
+      assert.match(await text(),/mode=keyboard[\s\S]+retry_from=2[\s\S]+result=complete/);
+      assert.deepEqual(await p.evaluate(()=>[inputs.length,outputs.length,window.queries||0]),[0,0,0]);
+      assert.deepEqual(errors,[]);
+      console.log('PASS Chrome · '+name+' · silent connection loss, discard pending input, private keyboard finish, axe');
+
+      // Keep the file isolated even when the browser context reconnects.
+      // Signal each transition explicitly too, as local pages can miss network
+      // events. Repeated notifications must not restart recognition.
+      await p.route(/^https?:/,route=>route.abort());
+      const network=async offline=>{
+        await p.context().setOffline(offline);
+        await p.evaluate(down=>window.dispatchEvent(new Event(down?'offline':'online')),offline);
+      };
+      await network(false);await optIn();await start();await speak(lines[0]);await p.clock.runFor(2500);
+      await p.evaluate(()=>inputs[1].onresult({results:[[{transcript:'PRIVATE PENDING'}]]}));
+      await network(true);await lostInput('microphone');
+      assert.ok(await p.evaluate(()=>inputs[1].cancelled));
+      await network(false);await p.evaluate(()=>inputs[1].onend());await lostInput('microphone');
+      await click('typeInstead');await p.evaluate(value=>sayToChat(value,1),lines[1]);
+      await p.clock.runFor(700);await expectProgress(1);
+      await type(lines[1]);await type(lines[2]);await expired();await expectProgress(3);
+      totals.afterStop+=await count()-2;
+
+      await beginReadout();await write.evaluate(button=>{window.oldWrite=button.onclick.bind(button)});
+      await network(true);await expired();assert.match(await text(),/result=offline/);
+      await network(false);await p.evaluate(()=>{window.oldWrite();outputs[0].onend()});
+      await p.clock.runFor(700);await expired();await expectProgress(1);
+      assert.ok(await field.isHidden());assert.ok(await p.isHidden('#typeInstead'));
+      totals.afterStop+=await count()-3;
+      await beginReadout();await write.click();await writingAt(1);await field.fill('PRIVATE DRAFT');
+      const beforeReconnect=await p.evaluate(()=>window.queries);
+      await network(true);assert.equal(await field.inputValue(),'PRIVATE DRAFT');
+      await network(false);await p.evaluate(()=>outputs[1].onend());await p.clock.runFor(700);
+      await writingAt(1);assert.equal(await field.inputValue(),'PRIVATE DRAFT');
+      await type(lines[1]);await type(lines[2]);await handoffReport('microphone',1);
+      assert.deepEqual(await p.evaluate(()=>[inputs.length,outputs.length,window.queries]),[4,2,beforeReconnect]);
+      assert.deepEqual(errors,[]);
+      console.log('PASS Chrome · '+name+' · pending recognition, reconnect before and after keyboard handoff, stale click');
+
+      // Keep the field empty until the delayed grant arrives. Typing during
+      // the query would invalidate it independently of the offline event.
+      await loseSecond();await changePermission('granted');
+      await p.evaluate(()=>{
+        const query=navigator.permissions.query;
+        navigator.permissions.query=()=>new Promise(resolve=>{
+          navigator.permissions.query=query;
+          window.lateGrant=()=>resolve(window.permission);
+        });
+      });
+      const prior=await count(),checks=await p.evaluate(()=>window.queries);
+      await click('resumeVoice');await network(true);await network(false);
+      await p.evaluate(()=>window.lateGrant());await p.clock.runFor(700);
+      assert.ok(await field.isVisible());assert.ok(await p.isHidden('#startPractice'));
+      assert.equal(await count(),prior);assert.equal(await p.evaluate(()=>window.queries),checks);
+      await click('resumeVoice');await p.waitForSelector('#startPractice');
+      assert.equal(await p.evaluate(()=>window.queries),checks+1);assert.equal(await count(),prior);
+      await click('startPractice');assert.equal(await count(),prior+1);
+      await speak(lines[1]);await p.clock.runFor(2500);await speak(lines[2]);await p.clock.runFor(2000);
+      await expired();await expectProgress(3);
+      await loseSecond();await field.fill('PRIVATE DRAFT');await p.clock.runFor(30000);
+      const beforeExpiry=await count();
+      await network(true);await network(false);assert.equal(await field.inputValue(),'PRIVATE DRAFT');
+      await p.clock.runFor(28000);await expired();await expectProgress(1);
+      assert.equal(await field.inputValue(),'');assert.ok(await field.isHidden());
+      totals.afterStop+=await count()-beforeExpiry;
+      assert.deepEqual(totals,{wrongTurn:0,afterStop:0,duplicates:0});
+      assert.equal(await p.evaluate(()=>localStorage.length+sessionStorage.length),0);
+      assert.deepEqual(errors,[]);
+      console.log('Offline counters · '+lang+' · '+JSON.stringify(totals));
+      console.log('PASS Chrome · '+name+' · stale grant after reconnect, fresh consent, draft, original deadline');
     }finally{await p.close()}
   }
 }

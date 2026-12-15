@@ -1,6 +1,6 @@
 # Jarvis Community · Yol haritası / Roadmap
 
-15 Aralık 2026 · [Başlangıç / Baseline v0.39.0](https://github.com/sbbilgili/jarvis-community/tree/7327132aff500846777fb63465ade4165780061b)
+16 Aralık 2026 · [Başlangıç / Baseline v0.39.0](https://github.com/sbbilgili/jarvis-community/tree/7327132aff500846777fb63465ade4165780061b)
 
 Bu sıra bir geliştirme planıdır. Yayınlanmış davranış için [sürüm notlarını](CHANGELOG.md) ve [cihaz testlerini](VOICE-CHECK.md) kontrol et. Her aşamayı ayrı, doğrulanabilir değişiklikler halinde ele alıyoruz. Windows ilk hedef. Komutlar ve onay kuralları işletim sistemi sürücülerinden ayrı kalacak.
 
@@ -22,9 +22,8 @@ Bu sıra bir geliştirme planıdır. Yayınlanmış davranış için [sürüm no
 | A · v0.52.0 | Yerel ses geciktiğinde metni koru. | Ses listesinin geç gelmesi, uyarının tekrarlanmaması, kayıt sonrası okuma hatası, başlangıç süresi ve eski olaylar sınanır. |
 | A · v0.53.0 | Yanıt ekranda kaldıysa okuma hatasından sonra sonraki ifadeyi yaz. | Bir kez devam et. Ses hatası ve ekranda kalmış metni ayrı say. Eski olay, son tur, durdurma, izin ve 60 saniye sınırını sına. |
 | A · v0.54.0 | Ses çıkışı beklenirken başlangıç bildirimini ayırt et. | İki mikrofonsuz örnek, ilk geçerli başlangıç, yinelenen ve geç olay, birkaç parçaya bölünmüş yanıt, kullanıcı durdurması ve süre sonu. |
-
 | A · v0.55.0 | Okumayı bırak ve sonraki ifadeyi yaz. | Yalnız görünür ilk iki yanıt. Aynı süre, tek iptal isteği, geç bildirimlerin reddi, kalan turlarda kapalı mikrofon ve tam çıkış. |
-
+| A · v0.56.0 | Bağlantı kaybında yazıyı koru. | Bekleyen tanımayı ve eski izin yanıtını at. Tekrar bağlanınca otomatik işlem başlatma. Geçişten önce ve sonra kesintiyi ayır. |
 | A · Sırada | Windows üzerinde üç tur, izin kaybı ve okuma bitişini [süre raporuyla](VOICE-CHECK.md) doğrula. | Mikrofon, hoparlör ve kulaklık ayrı denenir. Yalnızca test sonucuna göre serbest konuşma kapsamını genişlet. |
 | B | Konuşma tanıma, model ve seslendirmeyi ayrı seç. Yerel uyandırmayı daha sonra dene. | Sahte sağlayıcı ve çevrimdışı başlangıç testleri geçer. Kullanıcı kabulü olmadan buluta geçiş yapılmaz. Model lisansı, yanlış uyanma, yankı ve kaynak kullanımı gerçek cihazda ölçülür. |
 | C | İlk araç yalnızca kullanıcı tarafından seçilmiş bir belgeyi okur. Ardından yerel tercihler, araştırma ve salt okunur sistem özeti. | Boyut ve süre sınırı, iptal, şema doğrulaması, içerik ile komut ayrımı ve izin kapsamı test edilir. MCP bir bağlantı seçeneği olarak değerlendirilir. |
@@ -148,6 +147,14 @@ Windows’ta üç tur, kulaklık ve hoparlör, izin kaybı, iki sekme ve uykudan
 [Üç turlu provada](PILOT.md) kullanıcı sürmekte olan okumayı bırakabilir. Bu seçimden sonra aynı provada mikrofon açılmaz. [Ses iptali](VOICE-CHECK.md) bir tarayıcı isteğidir. Fiziksel ses ayrı gözlemlenir. Bir ses kuyruğundaki geç bildirimlerin yeni bir işlem başlatmaması kuralını [cihaz tasarımında](DEVICES.md) da koru. Dört teknik referansın kaynak sürümleri değişmedi.
 
 Gerçek Windows mikrofonu, hoparlörü, kulaklığı, iki sekmede uyarı ve uykudan dönüş hâlâ doğrulama bekliyor. Sonraki küçük deney, bağlantının yazıya geçişten hemen önce veya sonra kesilmesi. Başlamış yerel yazılı devam korunmalı. Giriş izni, çevrimdışı kalma ve sayfanın gizlenmesi birbirinden ayrılmalı. Bağlantı geri gelince otomatik dinleme veya tekrar olmamalı.
+
+### v0.56.0 · Kesinti sırasında yazıya devam
+
+[İkinci tur örneği](PILOT.md) bekleyen tanıma sonucu ile kullanıcının kendi yazdığı taslağı ayrı ele alır. Yazıda bekleyen bir mikrofon izin kontrolü bağlantı kesildiğinde geçersiz olur. Yeni bir ağ olayı tek başına onay veya işlem başlatmaz. [Tarayıcının bağlantı göstergesi](https://developer.mozilla.org/en-US/docs/Web/API/Navigator/onLine) ve [çevrimiçi bildirimi](https://developer.mozilla.org/en-US/docs/Web/API/Window/online_event) belirli bir sağlayıcıya erişimi doğrulamaz.
+
+[Dört teknik referansın](DEVICES.md) kaynak sürümleri değişmedi. XiaoZhi’deki [geç ses bildirimi](https://github.com/78/xiaozhi-esp32/issues/2469) için benimsediğimiz eski olayları reddetme kuralını izin kontrolünde de sınadık. [Windows cihaz denemesinde](VOICE-CHECK.md) mikrofona geçiş, hoparlör ve kulaklık, iki sekmede uyarı ile uyku dönüşü açık kalıyor.
+
+Sıradaki küçük deney, mikrofona dönüş onayı ekrandayken bağlantı veya izin kaybolursa eski onayı reddetmek ve kullanıcı isterse güvenli yazılı devam olanağını değerlendirmek. İptal, gizlenme ve süre sonu kesin çıkış olarak korunmalı. Onay anından sonra sayfa yenilenirse yarım metin geri yüklenmemeli.
 
 ### Contributor priorities
 

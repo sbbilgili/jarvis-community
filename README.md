@@ -39,6 +39,12 @@ Türkçe ve İngilizce görev komutlarını tarayıcıda veya Node.js içinde i�
 | Giriş seviyesi / Input level | `web/level.html` | Sesi cihazda ölçer. / Measures the input locally. |
 | Sesli komut / Speech | `web/voice.html` | Üç komutu sınar. Tarayıcı sesi bir hizmete gönderebilir. / Checks three phrases. The browser may send audio to a speech provider. |
 
+## v0.56.0 · Bağlantı kesilince yazıyla devam
+
+[Sesli sohbeti](web/talk.html) aç. **3 turlu prova → 2. turda bağlantı kesintisini dene · Mikrofonsuz** seç. Yaklaşık beş saniye sonra **Yazıyla devam et** düğmesine bas. **Örnek ver** ve **Özetle** ifadelerini sırayla gönder. İnternetini kesmen gerekmez. [Deneme ve sonuçlar](PILOT.md)
+
+Mikrofonla yapılan provada yazıdan sese dönmek için izin kontrolü sürerken bağlantı kesilirse eski kontrol geçersiz kalır. Tekrar çevrimiçi olmak dinleme başlatmaz. Yazdığın ifade ve ilk 60 saniyelik sınır korunur. [Gerçek cihaz kontrolü](VOICE-CHECK.md)
+
 ## v0.55.0 · Okumayı bırak ve yaz
 
 [Sesli sohbet](web/talk.html) içinde **3 turlu prova → Ses beklemesini dene · Mikrofonsuz → Bitiş bildirimi yok** seç. İlk yanıtı gördüğünde **Okumayı bırak ve yaz** düğmesine bas. Sırayla **Örnek ver** ve **Özetle** yazıp Enter’a bas. Kalan turlar klavyeyle tamamlanır. İlk 60 saniyelik süre korunur. **Durdur** ve Esc tüm provayı bitirir. [Deneme adımları](PILOT.md)
@@ -528,7 +534,7 @@ Yedek Community görevlerini, varsa görev notlarını ve hatırlatıcıları i�
 
 ## Üç adımda mikrofon testi
 
-**v0.55.0** sürümünde komut kutusunun üstündeki **Mikrofon testi** düğmesini aç. Mikrofon izni isteğe bağlıdır. Tarayıcı sesi kendi hizmetine gönderebilir. Her adım için düğmeye basıp ekranda vurgulanan cümleyi söyle. Test görevlerini değiştirmez. Başarı durumunda **3/3** görünür. Sorun yaşarsan [hata kodlarına bak](VOICE-CHECK.md).
+**v0.56.0** sürümünde komut kutusunun üstündeki **Mikrofon testi** düğmesini aç. Mikrofon izni isteğe bağlıdır. Tarayıcı sesi kendi hizmetine gönderebilir. Her adım için düğmeye basıp ekranda vurgulanan cümleyi söyle. Test görevlerini değiştirmez. Başarı durumunda **3/3** görünür. Sorun yaşarsan [hata kodlarına bak](VOICE-CHECK.md).
 
 Ayrı deneme için ayıkladığın klasörde [web/voice.html](web/voice.html) dosyasını aç. **Sonuç raporunu incele** bölümünde her adımın kaçıncı denemede geçtiğini ve son hata kodunu görebilirsin. **Raporu indir (.txt)** ile yalnızca bu özeti kaydedersin. Söylediklerin, görevlerin ve cihaz bilgilerin özete eklenmez. Dosyadan izin alamazsan yerel paneli kullan.
 
@@ -624,6 +630,12 @@ console.log(draft); // Liste henüz boş
 `node examples/demo.cjs` ile çalıştır. `web/extensions.js` salt okunur bir yanıt örneği sağlar. [Geliştirme ve gizlilik notları](CONTRIBUTING.md).
 
 ## English
+
+### v0.56.0 · Keep typing through a disconnect
+
+In [Voice chat](web/talk.html), choose **EN → 3-turn practice → Simulate connection loss on turn 2 · No mic**. Wait about five seconds, select **Continue by typing**, then submit **Give an example** and **Summarize**. Leave your connection on. [Try it](PILOT.md)
+
+During a mic exercise, a disconnect invalidates a pending permission check when switching back from typing. Reconnection keeps the keyboard open. Returning to voice requires a fresh choice, a new check and confirmation within the original minute.
 
 ### v0.55.0 · Stop reading and type
 
