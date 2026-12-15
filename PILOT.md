@@ -1,5 +1,15 @@
 # Jarvis Community · Deneme ve geri bildirim / Practice and feedback
 
+## v0.53.0 · İkinci yanıt ekranda / Keep the second reply
+
+1. [Sesli sohbet](web/talk.html) sayfasında **3 turlu prova → Bu prova için süreleri göster → 2. yanıtta ses kesintisini dene · Mikrofonsuz** seç.
+2. Yaklaşık altı saniye bekle. Ekranda iki yanıt, **Yazıyla devam et** ve sıradaki ifade “Özetle” olmalı. Ses veya mikrofon izni beklenmez.
+3. **Teknik raporu incele** bölümünde `result=playback`, `completed=1/3` ve `retained_text=2/3` bekle. İkinci yanıtın metni görünür. Kesilen okuma tamamlanmış sayılmaz.
+4. Süreleri tekrar işaretle ve **Yazıyla devam et** seç. Önce “Örnek ver” yazıp Enter’a bas. Yanıt sayısı ikide kalmalı. Metni “Özetle” ile değiştirip yeniden gönder. Üç ayrı yanıt ve `mode=keyboard`, `retry_from=3`, `completed=3/3` bekle.
+5. Ayrı bir denemede kesintiden sonra Esc kullan. Devam seçeneği kapanmalı. Başka bir denemede başlangıçtan itibaren 60 saniye bekle. Eski olaylar yeni bir dinleme başlatmamalı.
+
+In [Voice chat](web/talk.html), choose **EN → 3-turn practice → Show timings for this run → Simulate readout loss on reply 2 · No mic**. Check that the first two replies remain. Select timings again, choose **Continue by typing**, try **Give an example** and then **Summarize**. Only the latter adds a third reply. Repeat with Esc and with the original deadline. Keep real device observations separate.
+
 ## v0.52.0 · Yerel ses ve yazılı yanıt / Local voice and text
 
 1. Boş bir deneme profilinde **BASLAT.cmd** ile paneli aç. Bu adımlarda mikrofonu açma. **Saat kaç** yazıp Enter’a bas. Saat ve tarih ekranda kalsın.

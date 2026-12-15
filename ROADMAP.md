@@ -20,6 +20,7 @@ Bu sıra bir geliştirme planıdır. Yayınlanmış davranış için [sürüm no
 | Panel · v0.50.0 | Filtre turunu elle devral, doğrulamadan sonra sürdür veya kapat. | Duraklama, açık devam, süre sonu, elle seçim, izin kaybı, eski olay ve yinelenen işlem sınanır. |
 | A · v0.51.0 | Gecikmiş kayıt yeni uyarıyı susturmasın. | Dönüşte sessiz kal. Normal kontrolde ses için yalnız yeni aralığı kullan. İki sekmede değişen, ertelenen ve kaldırılan kayıtları gecikmiş olaylarla sına. |
 | A · v0.52.0 | Yerel ses geciktiğinde metni koru. | Ses listesinin geç gelmesi, uyarının tekrarlanmaması, kayıt sonrası okuma hatası, başlangıç süresi ve eski olaylar sınanır. |
+| A · v0.53.0 | Yanıt ekranda kaldıysa okuma hatasından sonra sonraki ifadeyi yaz. | Bir kez devam et. Ses hatası ve ekranda kalmış metni ayrı say. Eski olay, son tur, durdurma, izin ve 60 saniye sınırını sına. |
 | A · Sırada | Windows üzerinde üç tur, izin kaybı ve okuma bitişini [süre raporuyla](VOICE-CHECK.md) doğrula. | Mikrofon, hoparlör ve kulaklık ayrı denenir. Yalnızca test sonucuna göre serbest konuşma kapsamını genişlet. |
 | B | Konuşma tanıma, model ve seslendirmeyi ayrı seç. Yerel uyandırmayı daha sonra dene. | Sahte sağlayıcı ve çevrimdışı başlangıç testleri geçer. Kullanıcı kabulü olmadan buluta geçiş yapılmaz. Model lisansı, yanlış uyanma, yankı ve kaynak kullanımı gerçek cihazda ölçülür. |
 | C | İlk araç yalnızca kullanıcı tarafından seçilmiş bir belgeyi okur. Ardından yerel tercihler, araştırma ve salt okunur sistem özeti. | Boyut ve süre sınırı, iptal, şema doğrulaması, içerik ile komut ayrımı ve izin kapsamı test edilir. MCP bir bağlantı seçeneği olarak değerlendirilir. |
@@ -125,6 +126,12 @@ v0.49.0 sonrasında planlanan panel adımı, kullanıcı devraldığında durakl
 Ana panel bir görev kaydını tamamladıktan sonra oluşan okuma hatasını kaydetme hatası olarak göstermemeli. Yerel ses seçimi sohbetle aynı dil kuralını kullanır. Ses geç yüklenince önceki mesajı saklayıp sonradan okumaz. Kullanıcı yeniden seçer. Beş saniyelik sınır yalnızca başlama sinyalini bekler. Aktif konuşmayı beşinci saniyede kesmez.
 
 [Dört referansın](DEVICES.md) kaynak sürümleri değişmedi. Windows’ta [sesli yanıtlar](PILOT.md), üç tur, izin kaybı, iki sekme ve uykudan dönüş henüz doğrulanmadı. Sıradaki yazılım deneyi, konuşma provasında ikinci turda yerel çıkış kesilince son yazılı yanıtın ve durdurma kararının korunmasını ölçmek. Önce mevcut senaryoları karşılaştır. Geç bitiş olayı, kendiliğinden mikrofon açılması ve tekrar sayısını izle. Kullanıcı istemeden otomatik yeniden deneme veya servis değişimi ekleme.
+
+### v0.53.0 · Okuma kesintisi ve sonraki tur
+
+Ana panelin çıkış denetimiyle üç turlu provanın zamanlaması ayrıdır. Prova önce yazılı yanıtı gösterir. Sayfa metni tuttuğunu doğruladığında okuma hatasından sonra yalnızca bir sonraki ifade için yazılı devam sunulur. Aynı anda yeni mikrofon oturumu başlatılmaz. [Mikrofonsuz deneme](PILOT.md) ikinci çıkışın kesilmesini canlandırır.
+
+[Dört referansın](DEVICES.md) kaynak sürümleri değişmedi. Windows’ta gerçek üç tur, yerel ses, iki sekme ve uyku dönüşü bekliyor. Sıradaki yazılım deneyi, konuşma motoru hiçbir hata veya bitiş sinyali vermediğinde hangi aşamada beklenildiğini ayırt etmek. Bugünkü 60 saniye sınırı ve geç olayların reddi korunmalı. Gerçek gecikme ölçülmeden etkin okumayı kısa bir süreyle kesme veya otomatik mikrofon açma.
 
 ### Contributor priorities
 

@@ -16,7 +16,7 @@
     const typingHint=t('Enter ile gönder. Yalnızca bu örneğin ifadesi kabul edilir.',
       'Press Enter to submit. Only the current example is accepted.');
     let retry=null;
-    const version='0.52.0';
+    const version='0.53.0';
     const meter=Array.from(get('practiceMeter').children);
     const ordinaryIntro=get('intro').textContent;
     let active=null,disposed=false,permission=null;
@@ -28,6 +28,7 @@
       simulate:['Mikrofonsuz dene','Simulate without mic'],withMic:['Mikrofonla dene','Try with mic'],
       simulateBreak:['3. turda kesintiyi dene · Mikrofonsuz','Simulate a turn 3 interruption · No mic'],
       simulateLoss:['2. turda izin kaybını dene · Mikrofonsuz','Simulate lost permission on turn 2 · No mic'],
+      simulateOutput:['2. yanıtta ses kesintisini dene · Mikrofonsuz','Simulate readout loss on reply 2 · No mic'],
       typeInstead:['Yazıyla devam et','Continue by typing'],
       sendWords:['Yanıtı göster','Show reply'],
       resumeVoice:['Mikrofonla sürdür','Resume with mic'],
@@ -60,7 +61,7 @@
       stopped:t('Prova durdu.','Practice stopped.'),
       mismatch:t('Beklenen ifade duyulmadı. Prova durdu.','Unexpected phrase. Practice stopped.'),
       playback:t('Seslendirme kesildi.','Readout interrupted.'),
-      'no-voice':t('Uygun yerel ses yok. Okumayı kapatıp tekrar dene.','No matching local voice. Try again without readout.'),
+      'no-voice':t('Uygun yerel ses yok.','No matching local voice.'),
       error:t('Prova sonlandırıldı.','Practice ended.')
     };
     // The private export string never comes from the editable DOM or a recognition result.
@@ -103,6 +104,9 @@
       else if(reason==='timeout'&&phase==='speaking'&&run.spoken)hint=t(
         'Süre bittiğinde okuma tamamlanmamıştı. Okumayı kapatarak karşılaştırabilirsin.',
         'Readout was unfinished at the deadline. Compare with readout off.');
+      if(result.retained)hint=t('Ekranda kalan yanıt sayısı ','Replies kept on screen ')+result.retained+
+        t('. Kesilen okuma tamamlanmış sayılmadı.','. Interrupted readout was not counted as finished.')+
+        (run.simulated?t(' Mikrofon ve hoparlör kullanılmadı.',' No microphone or speaker was used.'):'');
       if(resumed)hint=t('Süreler yalnızca devam bölümüne ait. Önceden biten tur sayısı ',
         'Times cover the retry only. Previously finished turns ')+result.from+'. '+hint;
       get('timingHint').textContent=hint;
@@ -112,6 +116,7 @@
         ...(resumed?['retry_from='+(result.from+1)+' | completed_before='+result.from+' | timing=segment']:[]),
         'completed='+completed+'/3 | turn='+turn+' | phase='+phase,
         'result='+reason+' | elapsed_ms='+ms,
+        ...(result.retained?['retained_text='+result.retained+'/3']:[]),
         ...steps.map(step=>'turn='+step.turn+' | ms='+step.ms+' | '+step.phase)
       ].join('\n');
       preview.value=exportText;panel.hidden=false;
@@ -308,6 +313,7 @@
         answer(n,words){return lesson[n].matches(words)?lesson[n].reply:null},
         speak(text,events){
           if(spoken)return globalThis.JarvisChatVoice.reader(language,text,events);
+          if(simulated&&interrupt==='output'&&index===1)return timed(800,()=>events.fail('playback'));
           return timed(simulated?2600:1800,events.done);
         },
         change(state,n,text){
@@ -325,7 +331,11 @@
             pause:simulated?t('Sıradaki örnek','Next example'):t('Mikrofon yeniden açılacak','Mic will reopen')
           };
           if(!Object.hasOwn(messages,state)){
-            const reason=Object.hasOwn(reasons,state)?reasons[state]:speech.explain(state,language);
+            let reason=Object.hasOwn(reasons,state)?reasons[state]:speech.explain(state,language);
+            if((state==='playback'||state==='no-voice')&&log.children.length===n+1){
+              if(interrupt==='output')reason=t('Örnek ses kesintisi.','Simulated readout loss.');
+              reason+=t(' Yanıt ekranda kaldı.',' Reply kept on screen.');
+            }
             offerRetry(run);
             const summary=interrupt==='loss'&&state==='permission-lost'?
               t('Örnek izin kaybı · İlk tur tamamlandı.','Simulated permission loss · First turn complete.'):
@@ -343,6 +353,7 @@
             label.textContent=(n+1)+' · '+prompt;
             entry.append(label,document.createTextNode(text));
             log.prepend(entry);log.hidden=false;
+            return true; // The reply is visible even if its local readout fails.
           }
         }
       });
@@ -357,6 +368,7 @@
     get('simulate').onclick=()=>start({simulated:true});
     get('simulateBreak').onclick=()=>start({simulated:true,interrupt:'miss'});
     get('simulateLoss').onclick=()=>start({simulated:true,interrupt:'loss'});
+    get('simulateOutput').onclick=()=>start({simulated:true,interrupt:'output'});
     typeInstead.onclick=()=>{
       if(retry?.keyboard&&!retryBox.hidden)start({simulated:retry.simulated,offer:retry,typing:true});
     };

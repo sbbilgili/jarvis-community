@@ -290,6 +290,69 @@ export async function checkVoicePractice(browser,folder){
       assert.equal(await p.evaluate(()=>localStorage.length+sessionStorage.length),0);
       assert.deepEqual(errors,[]);
       console.log('PASS Chrome · '+name+' · edit during permission check, stop, late grant, deadline, no replay');
+
+      // No audio device, provider or permission query in the public rehearsal.
+      await p.reload();if(!tr)await click('en');
+      await click('guided');await optIn();
+      const outputLoss=async()=>{
+        await click('simulateOutput');await p.clock.runFor(6400);await stopped();
+        await expectProgress(2);
+        assert.ok(await p.isHidden('#retryTurn'));
+        assert.equal(await p.getAttribute(':focus','id'),'typeInstead');
+      };
+      await outputLoss();
+      assert.match(await text(),/mode=simulation[\s\S]+completed=1\/3[\s\S]+result=playback[\s\S]+retained_text=2\/3/);
+      assert.doesNotMatch(await text(),/Güneş|Solar|Örnek|example|Özet|Summarize/i);
+      const kept=await p.locator('#practiceLog > div').allTextContents();
+      await audit(p,name+' retained reply');
+      assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+      await optIn();await click('typeInstead');await empty();
+      assert.ok(await p.isHidden('#resumeVoice'));
+      assert.equal(await p.getAttribute(':focus','id'),'typedWords');
+      await type(lines[1]);await expectProgress(2);
+      await type(lines[2]);await expectProgress(3);await expired();
+      assert.deepEqual((await p.locator('#practiceLog > div').allTextContents()).slice(1),kept);
+      assert.match(await text(),/mode=keyboard[\s\S]+retry_from=3[\s\S]+completed=3\/3[\s\S]+result=complete/);
+      await outputLoss();await p.keyboard.press('Escape');await p.clock.runFor(800);
+      assert.ok(await p.isHidden('#typeInstead'));await expectProgress(2);
+      await outputLoss();await p.clock.runFor(54000);
+      assert.ok(await p.isHidden('#typeInstead'));await expectProgress(2);
+      assert.deepEqual(await p.evaluate(()=>[inputs.length,outputs.length,window.queries||0]),[0,0,0]);
+      console.log('PASS Chrome · '+name+' · written finish after simulated readout loss, escape, expiry, axe');
+
+      // Real DOM with fake recognition and synthesis. The old completion must
+      // not open another mic while the user considers the next written prompt.
+      const failSecond=async missing=>{
+        await optIn();await click('withMic');await p.check('#practiceRead');await click('startPractice');
+        await speak(lines[0]);await p.evaluate(()=>outputs.at(-1).onend());
+        await p.clock.runFor(650);
+        if(missing)await p.evaluate(()=>{speechSynthesis.getVoices=()=>[]});
+        await speak(lines[1]);
+        if(!missing)await p.evaluate(()=>outputs.at(-1).onerror());
+        await stopped();await expectProgress(2);
+        assert.match(await text(),missing?/result=no-voice/:/result=playback/);
+        assert.match(await text(),/retained_text=2\/3/);
+        assert.ok(await p.isVisible('#typeInstead'));assert.ok(await p.isHidden('#retryTurn'));
+        await p.evaluate(()=>{outputs.at(-1).onend();outputs.at(-1).onerror()});
+        await p.clock.runFor(700);
+      };
+      await failSecond(false);
+      assert.equal(await count(),2);await click('typeInstead');
+      await click('resumeVoice');await p.waitForSelector('#startPractice');
+      assert.equal(await p.getAttribute(':focus','id'),'cancelPractice');
+      assert.equal(await count(),2);assert.equal(await p.isChecked('#practiceRead'),false);
+      await click('startPractice');assert.equal(await count(),3);
+      await speak(lines[2]);await p.clock.runFor(2000);await expectProgress(3);
+      await failSecond(true);assert.equal(await count(),5);
+      await click('typeInstead');await click('stopPractice');
+      await p.evaluate(()=>{outputs.at(-1).onend();outputs.at(-1).onerror()});
+      await p.clock.runFor(61000);await expectProgress(2);await expired();
+      totals.afterStop+=await count()-5;
+      assert.deepEqual(totals,{wrongTurn:0,afterStop:0,duplicates:0});
+      assert.equal(await p.evaluate(()=>localStorage.length+sessionStorage.length),0);
+      assert.deepEqual(errors,[]);
+      console.log('Retained reply counters · '+lang+' · '+JSON.stringify(totals));
+      console.log('PASS Chrome · '+name+' · failed readout, fresh mic consent, missing voice and late callbacks');
     }finally{await p.close()}
   }
 }
