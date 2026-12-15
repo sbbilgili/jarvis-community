@@ -93,3 +93,10 @@ The browser suite uses a Web Audio oscillator and a silent stream in isolated pa
 - Keep the operation list in `web/modules.js` fixed in source. Give new actions the narrowest profile scope. An unrecognized action must stay disabled. Review first-visit behavior and migration of saved preferences before adding a default.
 - Check the current session at the action boundary as well as in the UI. Include cancellation, stale approval, read-only and denied-storage cases. Never store credentials, task content or customer identifiers with preferences. The local controls do not enforce server access.
 - Run the Chrome suite for both languages. `checks/modules.mjs` covers retained editing, a cancelled CSV export, the offline example, keyboard input and accessibility. Use disposable records and a fresh tab.
+
+### Çalışma alanlarını doğrula / Verify workspace boundaries
+
+- `node --test tests/spaces.test.cjs tests/ui.test.cjs tests/profiles.test.cjs tests/backup.test.cjs` çalıştır. İki ayrı alan oluştur. A alanında örnek proje ve görev ekle. B alanında aynı adı kullan ve farklı teslim tarihi ver. İki sekmenin takvim ve raporlarını karşılaştır. A yedeğini B alanında denediğinde kayıtlar korunmalı.
+- Keep the original Personal and default Work keys stable. Directory entries are the named task keys themselves. The first write creates the area and its complete task list together. Never adopt an existing ID, even if only a pack or memory key remains.
+- Write through the current profile adapter and scope new storage slots, lock names and change events to the same workspace. Serialize creation with Web Locks where available. Without Web Locks concurrent tabs cannot be fully serialized. Use one tab for changes on those browsers.
+- Test v4 recovery in a fresh browser profile. Exercise cancellation, collisions, storage limits, a stale tab, the viewer and an interrupted write. Ensure a failed selection after a successful write can be recovered by reopening the list. Use synthetic data only.

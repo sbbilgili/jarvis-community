@@ -1,8 +1,8 @@
 /* Device-local workspaces and accidental edit prevention. No account authentication. */
 (function(root,build){
-  if(typeof module==='object'&&module.exports)module.exports=build(require('./modules.js'));
-  else root.JarvisProfiles=build(root.JarvisModules);
-})(globalThis,Modules=>{
+  if(typeof module==='object'&&module.exports)module.exports=build(require('./modules.js'),require('./spaces.js'));
+  else root.JarvisProfiles=build(root.JarvisModules,root.JarvisSpaces);
+})(globalThis,(Modules,Spaces)=>{
   'use strict';
   const key='jarvis.community.v1.context';
   const base='jarvis.community.v1.';
@@ -12,14 +12,20 @@
     let raw,problem='',retired=false;
     try{raw=tab.getItem(key)}catch{problem='unavailable'}
     const choice=raw===null?'personal:editor':raw;
-    const valid=ids.some(id=>modes.some(mode=>choice===id+':'+mode));
-    if(!valid&&!problem)problem='invalid';
-    const [id,mode]=valid?choice.split(':'):['',''];
+    const parts=typeof choice==='string'?choice.split(':'):[];
+    let space=null;
+    if(parts.length===3&&parts[0]==='work'&&modes.includes(parts[1])){
+      try{space=Spaces.find(local,parts[2])}catch{problem='invalid'}
+    }else if(parts.length!==2||!ids.includes(parts[0])||!modes.includes(parts[1])){
+      if(!problem)problem='invalid';
+    }
+    const [id,mode]=problem?['','']:parts;
+    const scope=space?Spaces.scope(space):id==='work'?base+'work.':base;
     function current(){
       if(retired||problem==='unavailable')return false;
-      try{return tab.getItem(key)===raw}catch{return false}
+      try{return tab.getItem(key)===raw&&(!space||local.getItem(scope+'tasks')!==null)}catch{return false}
     }
-    const modules=Modules.open(tab,id,mode,()=>!problem&&current());
+    const modules=Modules.open(tab,id,mode,()=>!problem&&current(),space?.id);
     function can(operation){
       if(problem||!current())return false;
       if(operation==='read')return true;
@@ -29,7 +35,7 @@
     function keyFor(name){
       if(name==='jarvis.community.lang')return name;
       if(typeof name!=='string'||!name.startsWith(base)||!suffixes.includes(name.slice(base.length)))throw Error('scope');
-      return id==='work'?base+'work.'+name.slice(base.length):name;
+      return scope+name.slice(base.length);
     }
     function authorize(name,write){
       const slot=keyFor(name);
@@ -43,12 +49,26 @@
       keyFor,
       getItem:name=>local.getItem(authorize(name,false)),
       setItem:(name,value)=>local.setItem(authorize(name,true),value),
-      removeItem:name=>local.removeItem(authorize(name,true))
+      removeItem:name=>{
+        if(space&&name===base+'tasks')throw Error('scope');
+        local.removeItem(authorize(name,true));
+      }
     });
-    function choose(nextId,nextMode,approved){
+    function areas(){
+      if(!can('read')||id!=='work')throw Error('scope');
+      return Spaces.list(local);
+    }
+    function prepareSpace(info,state){
+      return Spaces.prepare(local,info,state,()=>id==='work'&&can('edit'));
+    }
+    function choose(nextId,nextMode,approved,area=nextId==='work'&&space?space.id:''){
       if(!ids.includes(nextId)||!modes.includes(nextMode)||approved!==true)throw Error('selection');
       if(!current())throw Error('stale');
-      const next=nextId+':'+nextMode;
+      if(area!==''){
+        if(nextId!=='work')throw Error('selection');
+        Spaces.find(local,area);
+      }
+      const next=nextId+':'+nextMode+(area?':'+area:'');
       try{
         tab.setItem(key,next);
         if(tab.getItem(key)!==next)throw Error();
@@ -66,7 +86,7 @@
       try{return locks.request(keyFor(base+'tasks'),fn).finally(release)}
       catch(err){release();throw err}
     }
-    return Object.freeze({id,mode,problem,storage,current,can,modules,choose,withTaskLock});
+    return Object.freeze({id,mode,problem,storage,current,can,modules,space,areas,prepareSpace,choose,withTaskLock});
   }
   return Object.freeze({open,key});
 });

@@ -25,7 +25,7 @@ globalThis.JarvisModulePanel=function({host,session,lang,visible,close,saved,dem
   const locked=!editor||m.problem==='unavailable'||temporary;
   const context=el('div','module-context');
   const count=el('span','module-count');
-  context.append(el('strong','',id==='work'?t('İş','Work'):t('Kişisel','Personal')),count);
+  context.append(el('strong','',session.space?.name||(id==='work'?t('İş','Work'):t('Kişisel','Personal'))),count);
   const summary=el('p','module-summary',!editor?
     t('Salt okunur modda tüm modül işlemleri kapalı. Önceki düzenleme tercihlerin korunur.',
       'Read-only mode blocks all module actions. Your editing preferences are preserved.'):

@@ -57,7 +57,9 @@ globalThis.JarvisWorkPanel=function(options){
     back.href=route(view(),lang==='tr');
     back.onclick=e=>{e.preventDefault();location.hash=back.hash;location.reload()};
   }else back.href='./';
-  bar.append(brand,back);
+  bar.append(brand);
+  if(options.space)bar.append(element('strong',t('Alan · ','Workspace · ')+options.space.name,'space-tag'));
+  bar.append(back);
   const heading=element('div','','heading'),intro=element('div');
   const badge=demo?t('DENEME','DEMO'):editable?t('İŞ  /  DÜZENLEME','WORK  /  EDIT'):t('İŞ  /  SALT OKUNUR','WORK  /  READ ONLY');
   intro.append(element('span',badge,'badge'),element('h1',title));
@@ -73,7 +75,7 @@ globalThis.JarvisWorkPanel=function(options){
   controls.append(showCalendar,showReport,history,add);
   heading.append(intro,controls);
   const hint=element('p',demo?t('Örnek görevlerle çalışıyorsun. F5 denemeyi sıfırlar.','These are sample tasks. Reload to reset this demo.'):
-    t('Görevler bu tarayıcıdaki İş profiliyle paylaşılır.','Tasks are shared with the Work profile in this browser.'),'hint');
+    t('Görevler bu tarayıcıdaki etkin çalışma alanına kaydedilir.','Tasks are saved in the active workspace in this browser.'),'hint');
   const stats=element('div','','stats'),filters=new Map();
   for(const key of ['all','open','today','late']){
     const b=button('',()=>{when=key;draw()});
@@ -92,7 +94,7 @@ globalThis.JarvisWorkPanel=function(options){
   popup.setAttribute('aria-labelledby','dialogTitle');
   popup.onclose=()=>{if(!popup.open)popup.replaceChildren()};
   const foot=element('footer');
-  foot.append(element('span','Jarvis Community  /  v0.20.0'),element('span',demo?
+  foot.append(element('span','Jarvis Community  /  v0.21.0'),element('span',demo?
     t('Geçici örnek veriler','Temporary sample data'):t('Yerel kayıt · Şifresiz','Local storage · Unencrypted')));
   const area=element('div'),reportHost=element('div');
   area.id='workTasks';reportHost.id='projectReport';reportHost.hidden=true;
@@ -102,7 +104,7 @@ globalThis.JarvisWorkPanel=function(options){
   root.replaceChildren(bar,area,reportHost,calendarHost,foot,popup);
   const calendar=globalThis.JarvisCalendarPanel({host:calendarHost,lang,demo,editable,alerts,edit,element,button,field,t,dateText,labels,
     go:()=>{location.hash=route('board')}});
-  const report=globalThis.JarvisReportPanel({host:reportHost,lang,demo,read,editable,canExport:demo?()=>editable:options.canExport,element,button,t,dateText,labels,
+  const report=globalThis.JarvisReportPanel({host:reportHost,lang,demo,read,editable,space:options.space,canExport:demo?()=>editable:options.canExport,element,button,t,dateText,labels,
     go:(key,filter)=>{
       if(key!==undefined){selected=key;when=filter}
       location.hash=route('board');

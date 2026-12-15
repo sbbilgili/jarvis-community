@@ -6,6 +6,9 @@ import {resolve} from 'node:path';
 import {spawn} from 'node:child_process';
 
 const routes = new Map([
+  ['/spaces.js',['spaces.js','text/javascript']], ['/spaces.css',['spaces.css','text/css']],
+  ['/space-panel.js',['space-panel.js','text/javascript']],
+  ['/spaces-demo.html',['spaces-demo.html','text/html']], ['/spaces-demo.js',['spaces-demo.js','text/javascript']],
   ['/modules.js',['modules.js','text/javascript']], ['/modules.css',['modules.css','text/css']],
   ['/module-panel.js',['module-panel.js','text/javascript']],
   ['/modules-demo.css',['modules-demo.css','text/css']],
@@ -51,7 +54,7 @@ export function makeServer({key='',request=fetch,now=Date.now}={}) {
   let busy=false, last=-Infinity;
   return createServer(async (req,res)=>{
     const origin='http://127.0.0.1:'+req.socket.localPort;
-    const practice=req.url==='/modules-demo.html' || req.url==='/work.html' || req.url==='/work-demo.html' || req.url==='/pilot.html' || req.url==='/chat.html' || req.url==='/memory.html' || req.url==='/builder.html';
+    const practice=req.url==='/spaces-demo.html' || req.url==='/modules-demo.html' || req.url==='/work.html' || req.url==='/work-demo.html' || req.url==='/pilot.html' || req.url==='/chat.html' || req.url==='/memory.html' || req.url==='/builder.html';
     const isolated=practice || req.url==='/talk.html' || req.url==='/level.html' || req.url==='/voice.html';
     res.setHeader('Content-Security-Policy',isolated?csp.replace("connect-src 'self'","connect-src 'none'"):csp);
     res.setHeader('Referrer-Policy','no-referrer');

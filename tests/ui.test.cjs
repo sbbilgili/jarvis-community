@@ -27,10 +27,10 @@ function screen(storage=new Map(),voice=false,tab=new Map(),mockFetch=null){
   const events={},timers=[],mics=[];
   const downloads=[];
   const context={
-    AbortController,AbortSignal,fetch:mockFetch,TextDecoder,TextEncoder,Blob,URL:{createObjectURL:blob=>{downloads.push(blob);return 'blob:local'},revokeObjectURL(){}},
+    crypto:require('node:crypto').webcrypto,AbortController,AbortSignal,fetch:mockFetch,TextDecoder,TextEncoder,Blob,URL:{createObjectURL:blob=>{downloads.push(blob);return 'blob:local'},revokeObjectURL(){}},
     location:{origin:mockFetch?'http://127.0.0.1:48321':'null',reload(){events.reloaded=true}},innerHeight:900,
     sessionStorage:{getItem:k=>tab.get(k)??null,setItem:(k,v)=>tab.set(k,v)},
-    localStorage:{getItem:key=>storage.get(key)??null,setItem:(key,val)=>storage.set(key,val),removeItem:key=>storage.delete(key)},
+    localStorage:{get length(){return storage.size},key:i=>[...storage.keys()][i]??null,getItem:key=>storage.get(key)??null,setItem:(key,val)=>storage.set(key,val),removeItem:key=>storage.delete(key)},
     document:{hidden:true,documentElement:{},getElementById:id=>elements[id],
       querySelector:()=>new Element(),querySelectorAll:()=>[],createElement:()=>new Element(),
       addEventListener(){},createElementNS:()=>new Element()},
@@ -1154,4 +1154,87 @@ test('Disabled chat avoids even the status request. A changed permission blocks 
   off.click('ask');a.ok(!off.el.dialog.open);
   await new Promise(resolve=>setImmediate(resolve));
   a.deepEqual(calls,['/api/status','/api/ask']);
+});
+
+function workspacePanel(ui){
+  ui.click('spaces');
+  function find(root,id){
+    if(root.id===id||root.className===id)return root;
+    for(const child of root.children||[]){
+      const found=find(child,id);if(found)return found;
+    }
+  }
+  return id=>find(ui.el.body,id);
+}
+test('Create only after review, cancel safely and keep the original list and pending text intact',async()=>{
+  const tab=profileTab(),db=new Map(),ui=screen(db,false,tab);
+  ui.type('Görev ekle Örnek');ui.click('spaces');a.ok(!ui.el.dialog.open);
+  ui.click('confirm');
+  const before=db.get(workKey);
+  ui.el.text.value='unfinished';ui.click('spaces');a.ok(!ui.el.dialog.open);
+  ui.el.text.value='';
+  const pick=workspacePanel(ui);
+  pick('spaceTitle').value='Atölye';pick('spacePreview').click();
+  const stale=pick('spaceConfirm');a.equal(db.size,1);
+  pick('spaceBack').click();await stale.onclick();a.equal(db.size,1);
+  pick('spacePreview').click();
+  const cancel=pick('spaceConfirm');pick('spaceCancel').click();await cancel.onclick();
+  a.ok(!ui.events.reloaded);a.equal(db.size,1);
+  const retry=workspacePanel(ui);
+  retry('spaceTitle').value='Atölye';retry('spacePreview').click();
+  await retry('spaceConfirm').onclick();a.ok(ui.events.reloaded);a.equal(db.size,2);
+  const loaded=screen(db,false,tab);a.equal(loaded.el.spaceName.textContent,'Atölye');
+  a.ok(loaded.el.ask.disabled);a.ok(!loaded.el.backups.disabled);
+  loaded.type('Görev ekle Sunum');loaded.click('confirm');a.equal(db.get(workKey),before);
+  const menu=workspacePanel(loaded);
+  menu('spacePick').value='';menu('spacePick').onchange();menu('spaceOpen').click();
+  a.equal(tab.get(profileKey),'work:editor');
+  const main=screen(db,false,tab);main.type('Görevlerimi göster');
+  a.match(main.el.info.textContent,/Örnek/);a.doesNotMatch(main.el.info.textContent,/Sunum/);
+});
+test('Workspace backup UI rejects the wrong target and restores only into a new area after confirmation',async()=>{
+  const sourceTab=profileTab(),sourceDisk=new Map();
+  const pick=workspacePanel(screen(sourceDisk,false,sourceTab));
+  pick('spaceTitle').value='Stüdyo';pick('spacePreview').click();await pick('spaceConfirm').onclick();
+  const source=screen(sourceDisk,false,sourceTab);
+  source.type('Add task Edit');source.click('confirm');
+  backupPanel(source).download.click();
+  const file=source.downloads[0],obj=JSON.parse(await file.text());
+  a.equal(obj.version,4);a.equal(obj.space.name,'Stüdyo');
+  const tab=profileTab(),db=new Map(),ui=screen(db,false,tab);
+  ui.type('Add task Keep');ui.click('confirm');
+  const before=db.get(workKey);
+  const merge=backupPanel(ui);await merge.select(file);
+  a.match(merge.notice.textContent,/çalışma alanına/);a.ok(merge.go.disabled);
+  ui.click('close');
+  const target=workspacePanel(ui);
+  target('spaceFile').files=[file];await target('spaceFile').onchange();
+  a.equal(db.size,1);a.ok(!ui.events.reloaded);
+  await target('spaceConfirm').onclick();
+  a.equal(db.get(workKey),before);a.equal(db.size,2);
+  const recovered=screen(db,false,tab);
+  recovered.type('List tasks');a.match(recovered.el.info.textContent,/Edit/);
+  a.doesNotMatch(recovered.el.info.textContent,/Keep/);
+  const existing=workspacePanel(recovered);
+  existing('spaceFile').files=[file];await existing('spaceFile').onchange();
+  a.match(existing('space-note').textContent,/zaten var/);
+  a.ok(!existing('spaceConfirm'));a.equal(db.size,2);
+});
+test('Invalid and late recovery files cannot create workspaces. Viewer and personal tabs never show creation',async()=>{
+  const db=new Map(),ui=screen(db,false,profileTab()),pick=workspacePanel(ui);
+  const input=pick('spaceFile');
+  input.files=[makeBackup()];await input.onchange();
+  a.match(pick('space-note').textContent,/v4/);
+  const B=require('../web/backup.js'),S=require('../web/spaces.js');
+  const raw=B.encode(ui.state()||{revision:0,nextId:1,tasks:[],reminders:[]},1000,'work',S.create('Space'));
+  let finish;
+  input.files=[{size:raw.length,arrayBuffer:()=>new Promise(resolve=>{finish=resolve})}];
+  const pending=input.onchange();
+  pick('spaceCancel').click();
+  finish(new TextEncoder().encode(raw).buffer);await pending;
+  a.ok(!ui.events.reloaded);a.equal(db.size,0);
+  const viewer=workspacePanel(screen(db,false,profileTab('work:viewer')));
+  a.ok(viewer('spacePick'));a.ok(!viewer('spaceFile'));a.ok(!viewer('spacePreview'));
+  const personal=screen(db);personal.click('spaces');
+  a.ok(personal.el.spaceBar.hidden);a.ok(!personal.el.dialog.open);
 });

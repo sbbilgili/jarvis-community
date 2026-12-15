@@ -10,6 +10,7 @@ import {checkHistory} from './history.mjs';
 import {checkReport} from './report.mjs';
 import {checkCalendar} from './calendar.mjs';
 import {checkModules} from './modules.mjs';
+import {checkSpaces} from './spaces.mjs';
 import {chromium} from 'playwright-core';
 import {once} from 'node:events';
 import {makeServer} from '../server.mjs';
@@ -426,6 +427,7 @@ try {
   await checkSavedPacks(chromium,chrome,work,origin);
   await checkProfiles(browser,origin,manifest);
   await checkModules(browser,origin,work);
+  await checkSpaces(browser,origin,work);
   await checkWork(browser,origin,work);
   await checkHistory(browser,origin,work);
   await checkReport(browser,origin,work);

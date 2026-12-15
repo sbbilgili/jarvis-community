@@ -1,8 +1,8 @@
 /* A local, versioned data format. Nothing here can issue or execute a command. */
 (function (root, build) {
-  if (typeof module === 'object' && module.exports) module.exports = build(require('./commands.js'));
-  else root.JarvisBackup = build(root.JarvisCommands);
-})(globalThis, C => {
+  if (typeof module === 'object' && module.exports) module.exports = build(require('./commands.js'),require('./spaces.js'));
+  else root.JarvisBackup = build(root.JarvisCommands,root.JarvisSpaces);
+})(globalThis, (C,Spaces) => {
   'use strict';
   const format='jarvis-community-backup';
   const maxBytes=2*1024*1024, maxItems=5000;
@@ -15,12 +15,13 @@
     assert(typeof text==='string');
     assert(text.length<=maxBytes && new TextEncoder().encode(text).length<=maxBytes,'large');
   }
-  function encode(state,now=Date.now(),profile='personal') {
+  function encode(state,now=Date.now(),profile='personal',space=null) {
     assert(profile==='personal'||profile==='work','profile');
     assert(C.valid(state));
     const detailed=state.tasks.some(t=>Object.hasOwn(t,'work'));
     assert(!detailed||profile==='work','profile');
-    const header=profile==='work'?{version:detailed?3:2,profile}:{version:1};
+    assert(space===null||profile==='work'&&Spaces.valid(space),'workspace');
+    const header=space?{version:4,profile,space}:profile==='work'?{version:detailed?3:2,profile}:{version:1};
     assert(state.tasks.length+state.reminders.length<=maxItems,'large');
     const text=JSON.stringify({
       format,...header,createdAt:new Date(now).toISOString(),
@@ -38,33 +39,44 @@
       return new TextDecoder('utf-8',{fatal:true}).decode(buffer);
     } catch { throw Error('invalid'); }
   }
-  function decode(text,profile) {
+  function decode(text,profile,space,recover=false) {
     size(text);
     let obj;
     try {obj=JSON.parse(text)} catch {throw Error('invalid')}
     const fields=['format','version','createdAt','tasks','reminders'];
-    const work=obj?.version===2||obj?.version===3;
+    const scoped=obj?.version===4;
+    const work=obj?.version===2||obj?.version===3||scoped;
+    if(scoped)fields.push('space');
     if(work)fields.push('profile');
     assert(shape(obj,fields)&&obj.format===format);
     assert(work?obj.profile==='work':obj.version===1);
     assert(profile===(work?'work':'personal'),'profile');
+    if(scoped)assert(Spaces.valid(obj.space));
+    if(recover)assert(scoped,'workspace');
+    else if(scoped||space!==null)assert(scoped&&Spaces.valid(space)&&
+      space.id===obj.space.id&&space.name===obj.space.name,'workspace');
     assert(typeof obj.createdAt==='string' && Number.isFinite(Date.parse(obj.createdAt)) &&
       new Date(obj.createdAt).toISOString()===obj.createdAt);
     assert(Array.isArray(obj.tasks) && Array.isArray(obj.reminders));
     assert(obj.tasks.length+obj.reminders.length<=maxItems,'large');
     assert(obj.tasks.every(x=>shape(x,['title','done'])||
-      (obj.version===3 && shape(x,['title','done','work']))) &&
+      ((obj.version===3||scoped) && shape(x,['title','done','work']))) &&
       obj.reminders.every(x=>shape(x,['title','at'])));
     // Share all title, type and timestamp constraints with the main application.
     const temp=C.initial();
     temp.tasks=obj.tasks.map(t=>({...t,id:temp.nextId++}));
     temp.reminders=obj.reminders.map(r=>({...r,id:temp.nextId++}));
     assert(C.valid(temp));
-    return obj;
+    if(scoped)assert(new Set(temp.tasks.map(t=>C.titleKey(t.title))).size===temp.tasks.length);
+    return {obj,state:temp};
   }
-  function preview(current,text,profile='personal') {
+  function recover(text) {
+    const {obj,state}=decode(text,'work',null,true);
+    return {space:obj.space,state,createdAt:obj.createdAt};
+  }
+  function preview(current,text,profile='personal',space=null) {
     assert(C.valid(current));
-    const base=JSON.stringify(current), src=decode(text,profile);
+    const base=JSON.stringify(current), src=decode(text,profile,space).obj;
     const titles=new Set(current.tasks.map(t=>C.titleKey(t.title)));
     const tasks=src.tasks.filter(t=>{
       const key=C.titleKey(t.title);
@@ -103,5 +115,5 @@
       }
     };
   }
-  return Object.freeze({encode,readFile,preview,maxBytes});
+  return Object.freeze({encode,readFile,preview,recover,maxBytes});
 });

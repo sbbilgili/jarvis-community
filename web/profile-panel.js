@@ -41,7 +41,7 @@ globalThis.JarvisProfilePanel=function({body,session,lang,node,button,trialCount
   }
   function refresh(){
     for(const [value,el] of controls)el.setAttribute('aria-pressed',String(value===id||value===mode));
-    summary.textContent=names[id]+' · '+names[mode]+'\n'+(mode==='viewer'?
+    summary.textContent=names[id]+(id==='work'&&session.space?' · '+session.space.name:'')+' · '+names[mode]+'\n'+(mode==='viewer'?
       local('Listeleri ve özetleri görüntüle. Değişiklik, yedek, eklenti yönetimi ve sohbet kapalı.',
         'View lists and summaries. Changes, backups, pack management and chat are disabled.'):
       local('Görevleri, hatırlatıcıları, kayıtlı paketleri ve sohbet hafızasını bu profilde yönet.',

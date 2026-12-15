@@ -4,7 +4,7 @@
   const ctx=globalThis.JarvisProfiles.open({
     getItem:k=>sessionStorage.getItem(k),setItem:(k,v)=>sessionStorage.setItem(k,v)
   },{
-    getItem:k=>localStorage.getItem(k),setItem:(k,v)=>localStorage.setItem(k,v)
+    keys:()=>Array.from({length:localStorage.length},(_,i)=>localStorage.key(i)).filter(k=>k!==null),getItem:k=>localStorage.getItem(k),setItem:(k,v)=>localStorage.setItem(k,v)
   });
   const key='jarvis.community.v1.tasks', db=ctx.storage;
   let lang='tr';
@@ -58,7 +58,7 @@
   const alerts=ctx.can('alerts')?globalThis.JarvisDeadlineAlerts.create({
     provider,read,lang,allowed:()=>ctx.can('alerts'),onChange:()=>ui?.updateAlerts()
   }):null;
-  ui=globalThis.JarvisWorkPanel({root,lang,read,save,alerts,canExport:()=>ctx.can('csv'),editable:ctx.can('edit')});
+  ui=globalThis.JarvisWorkPanel({root,lang,read,save,alerts,space:ctx.space,canExport:()=>ctx.can('csv'),editable:ctx.can('edit')});
   window.addEventListener('pagehide',()=>alerts?.stop());
   window.addEventListener('storage',e=>{
     if(e.key===db.keyFor(key)||e.key===null)ui.refresh();

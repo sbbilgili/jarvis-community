@@ -9,6 +9,7 @@
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="app.css">
   <link rel="stylesheet" href="modules.css">
+  <link rel="stylesheet" href="spaces.css">
   <link rel="stylesheet" href="chat.css">
   <link rel="stylesheet" href="voice-check.css">
 </head>
@@ -51,6 +52,10 @@
   <div class="lang"><button id="tr" lang="tr">TR</button><button id="en" lang="en">EN</button></div>
   <button id="help" class="icon" aria-haspopup="dialog"><svg><use href="#i-help"/></svg></button></nav>
 </header>
+<div id="spaceBar" class="space-bar" hidden>
+  <div><small data-t="spaceNow"></small><strong id="spaceName"></strong></div>
+  <button id="spaces" class="small" aria-haspopup="dialog" data-t="spaces"></button>
+</div>
 <main>
 <section class="console box">
   <div class="topline"><span class="status"><i></i><span id="mode"></span></span><button class="small" aria-haspopup="dialog" id="ask"><svg><use href="#i-star"/></svg><span data-t="ask"></span></button></div>
@@ -100,10 +105,11 @@
     <span data-t="backups"></span>
   </button>
   </div>
-  <span>BilgiliMedia <em>·</em> v0.20.0</span></footer>
+  <span>BilgiliMedia <em>·</em> v0.21.0</span></footer>
 </div>
 <dialog id="dialog" aria-labelledby="dlgTitle"><div class="sectionhead"><h2 id="dlgTitle"></h2><button class="icon" id="close"><svg><use href="#i-close"/></svg></button></div><div id="body"></div></dialog>
 <script src="commands.js"></script>
+<script src="spaces.js"></script>
 <script src="task-history.js"></script>
 <script src="backup.js"></script>
 <script src="extensions.js"></script>
@@ -119,6 +125,7 @@
 <script src="modules.js"></script>
 <script src="profiles.js"></script>
 <script src="module-panel.js"></script>
+<script src="space-panel.js"></script>
 <script src="profile-panel.js"></script>
 <script src="app.js"></script>
 </body></html>

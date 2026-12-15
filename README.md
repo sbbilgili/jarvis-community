@@ -12,6 +12,7 @@ Türkçe ve İngilizce görev komutlarını tarayıcıda veya Node.js içinde i�
 
 | Başlangıç / Start | Dosya / File | Ne yapar? / Purpose |
 | --- | --- | --- |
+| Çalışma alanları / Workspaces | [web/spaces-demo.html](web/spaces-demo.html) | İki ayrı görev listesi arasında geçiş yap. / Switch between independent task lists. |
 | Modül izinleri / Module permissions | [web/modules-demo.html](web/modules-demo.html) | Örnek profilde işlemleri aç ve kapat. / Try optional controls in a sample profile. |
 | Takvim / Calendar | [web/work-demo.html#calendar](web/work-demo.html#calendar) | Teslimleri gör, bir güne görev ekle. / Review deadlines and add a task to a day. |
 | Proje raporu / Project report | [web/work-demo.html#report](web/work-demo.html#report) | İlerleme, teslim ve CSV örneği. / Try progress, deadlines and a CSV export. |
@@ -88,11 +89,29 @@ Görev numaraları ve hatırlatma süreleri için 1–99 arasındaki sayıları 
 
 **Geçişten önce** bekleyen komutu tamamla veya iptal et. Geçici eklentiler kapanır. Kaydedilen eklentiler ve önceki sürümleri ilgili profilde kalır. Her profilin hatırlatıcıları yalnızca o profilin açık olduğu panelde görünür. İki listenin de hatırlatıcılarını görmek için profilleri iki ayrı sekmede açık tut. Tarayıcı sekme verilerine izin vermediğinde ayarları kontrol et ve sayfayı yenile.
 
+### Çalışma alanları
+
+[İki örnek alanı dene](web/spaces-demo.html). Stüdyo alanına örnek görev ekle. Ofis alanını aç, sonra Stüdyoya dön. Örnek sayfa tarayıcının kalıcı kayıtlarını okumaz. F5 örneği sıfırlar.
+
+1. Gerçek liste için **BASLAT.cmd** ile [yerel paneli](http://127.0.0.1:48321/) aç. **İş → Düzenleme → Seçimi uygula** yolunu izle. Önceki İş kayıtların **Ana alan** içinde kalır. Kişisel kayıtlar ve Ana alan taşınmaz.
+2. **Çalışma alanları** bölümünde örneğin **Atölye** yaz. **Yeni alanı önizle → Onayla ve aç** seç. Alan adları en çok 32 karakterdir. Bir harf veya rakamla başla. Boşluk, tire ve alt çizgi kullanabilirsin. Ana alan ve Default workspace adları ayrılmıştır.
+3. Üstte etkin alanı kontrol et. Bir görev ekle, onayla ve F5 ile güncelle. **Çalışma alanları → Ana alan → Alanı aç** ile önceki listeye dön. Aynı tarayıcıda iki sekmede iki farklı alan açabilirsin. Salt okunur modda mevcut alanlara geçebilirsin.
+4. Görevler, hatırlatıcılar, proje özetleri, takvim, görev geçmişi, kayıtlı paketler ve şifreli sohbet hafızası her alanda ayrıdır. Dil ortaktır. Her yeni alanda isteğe bağlı modüller başlangıçta kapalıdır. Gerekli işlemleri **Modül izinleri** bölümünden o sekme ve alan için aç. Ana alanın tercihleri değişmez.
+5. İş içindeki mod değişiminde alan korunur. Kişisel profilden İş profiline geçtiğinde Ana alan açılır. Alan değiştirirken kaydedilmemiş metni tamamla veya temizle. Geçici komut paketleri kapanır.
+
+**Yedek ve geri dönüş.** Her adlandırılmış alan için **Yedekle ve geri yükle → JSON yedeğini indir** ile ayrı v4 dosyası oluştur. Dosya alanın adını ve benzersiz kimliğini, görevlerini, proje ayrıntılarını ve hatırlatıcılarını içerir. Geçmiş, paketler, izinler ve sohbet hafızası dahil edilmez. Yedek şifresizdir.
+
+- Mevcut alana eksik kayıtları eklemek için o alanı aç ve eşleşen dosyayı **Yedek dosyası seç** ile önizle. Aynı ada sahip farklı kimlikler eşleşmez.
+- Alan tarayıcıda yoksa **İş → Düzenleme → Çalışma alanları → Yedekten eksik alanı aç** yoluyla v4 yedeğini seç. Adı, kimliğin ilk sekiz hanesini, zamanı ve kayıt sayılarını kontrol edip onayla. Kurtarma mevcut alanların üzerine yazmaz. Aynı ad başka bir alanda kullanılıyorsa yedeği ayrı ve temiz bir tarayıcı profilinde dene.
+- Site verilerini silmek yerel alanları da siler. Önce her alanı yedekle. Eski sürüme geçmeden önce Ana alanı seç ve diğer sekmeleri kapat. v0.20 ve öncesi adlandırılmış alanları ve v4 dosyalarını açamaz. Aynı tarayıcı profili ve adreste v0.21 veya üstüne dön.
+
+**Gizlilik.** Adlar ve görevler bu tarayıcıda şifresizdir. Erişimi olan kişiler yerel alanlar arasında geçebilir. Alan kimliği yanlış dosya seçimini önlemeye yardımcı olur. Dosyaya güvenilirlik kazandırmaz. Bu sürümde işletmeler için sunucuda kimlik doğrulama veya yetki denetimi yoktur. Gerçek müşteri verileri kullanma.
+
 ### Modül izinleri
 
 [Deneme ekranında](web/modules-demo.html) gerçek kayıtlara dokunmadan İş profilinde **CSV indirme** seçimini kaldır. **Önizle → Onayla** ile değişikliği uygula. Raporu görüntüleme açık kalır. Profili veya modu değiştir ve geri dön. F5 ile örnek sıfırlanır.
 
-Ana ekranda önce profili seç. Sayfanın altındaki **Modül izinleri** düğmesini aç. Düzenleme modunda işlemleri seç, önizle ve onayla. Ana ekran yenilenir. Seçimler yalnızca o sekmedeki o profil için geçerlidir ve F5 sonrasında korunur. Daha önce ayar yapılmamışsa eski davranış korunur. Bir sekmeyi çoğaltırsan tarayıcı başlangıç ayarlarını kopyalayabilir.
+Ana ekranda önce profili seç. Sayfanın altındaki **Modül izinleri** düğmesini aç. Düzenleme modunda işlemleri seç, önizle ve onayla. Ana ekran yenilenir. Seçimler yalnızca o sekmedeki o profil için geçerlidir ve F5 sonrasında korunur. Kişisel ve Ana alan için mevcut ayarlar korunur. Adlandırılmış alanlarda işlemler ilk açılışta kapalıdır. Bir sekmeyi çoğaltırsan tarayıcı başlangıç ayarlarını kopyalayabilir.
 
 | Seçim | Kapattığında ne olur? |
 | --- | --- |
@@ -116,7 +135,7 @@ Bu tercihler tarayıcıdaki yanlış işlemleri azaltır. Aynı cihazı kullanan
 3. Projeyi seçip **Bugün** filtresini dene. **Ana ekran** ile dön ve görevi tamamla. İş panelini açtığında **Tamamlandı** sütununa taşınmış olmalı. Ana ekrandan yeniden açınca önceki açık durumuna döner.
 4. **Salt okunur** modda filtreler çalışır, düzenleme kapalıdır. Bu yerel ayarı tarayıcıyı kullanan herkes değiştirebilir.
 
-Proje adı isteğe bağlıdır ve en çok 60 karakterdir. İlk görevle birlikte proje adı önerilere eklenir. Son görev kaldırıldığında öneri kaybolur. Görev adları İş profilinin tamamında benzersizdir. Teslim günü cihazın yerel takvimine göredir. Tamamlanmış görevler gecikmez. Teslim tarihi otomatik hatırlatıcı oluşturmaz. Açık hatırlatmaları görmek için ana ekranı kullan. Aynı kayıt başka sekmede değişirse düzenlemeyi kapatıp yeni değerleri kontrol et.
+Proje adı isteğe bağlıdır ve en çok 60 karakterdir. İlk görevle birlikte proje adı önerilere eklenir. Son görev kaldırıldığında öneri kaybolur. Görev adları etkin çalışma alanında benzersizdir. Teslim günü cihazın yerel takvimine göredir. Tamamlanmış görevler gecikmez. Teslim tarihi otomatik hatırlatıcı oluşturmaz. Açık hatırlatmaları görmek için ana ekranı kullan. Aynı kayıt başka sekmede değişirse düzenlemeyi kapatıp yeni değerleri kontrol et.
 
 ### Teslim takvimi ve uyarılar
 
@@ -127,7 +146,7 @@ Proje adı isteğe bağlıdır ve en çok 60 karakterdir. İlk görevle birlikte
 3. Bir gün seçip **Yeni görev** düğmesine bas. Gün ve seçili proje hazır gelir. **Önizle → Onayla** ile ana ekrandaki aynı İş listesine kaydet. Bir görevi düzenlemek ve silmek için de aynı onay adımları geçerlidir. Takvim ikinci bir kayıt veya saatli hatırlatıcı oluşturmaz.
 4. Tarihler cihazın yerel gününe göre hesaplanır. Salt okunur modda görevleri inceleyebilir ve filtreleyebilirsin. Takvimdeki ay ve filtre seçimleri geçicidir.
 
-**İsteğe bağlı bildirim.** İş profilinde Düzenleme modunda **Takvim → Tarayıcı uyarıları → Bu sayfada aç** yolunu izle. Tarayıcı gerekirse site izni ister. Geciken veya bugün teslim edilecek açık bir iş varsa sayfa o yerel gün için tek bir genel bildirim ister. Proje filtresinden bağımsız olarak tüm İş görevleri kontrol edilir. Görev adları, proje adları ve sayılar bildirimde yer almaz. Bildirimden önce site izinlerini ve cihazının bildirim ayarlarını kontrol et.
+**İsteğe bağlı bildirim.** İş profilinde Düzenleme modunda **Takvim → Tarayıcı uyarıları → Bu sayfada aç** yolunu izle. Tarayıcı gerekirse site izni ister. Geciken veya bugün teslim edilecek açık bir iş varsa sayfa o yerel gün için tek bir genel bildirim ister. Proje filtresinden bağımsız olarak yalnızca etkin alandaki görevler kontrol edilir. Görev adları, proje adları ve sayılar bildirimde yer almaz. Bildirimden önce site izinlerini ve cihazının bildirim ayarlarını kontrol et.
 
 Uyarılar açık İş sayfasıyla sınırlıdır. Panel, takvim ve rapor arasında geçiş yapabilirsin. F5, Ana ekran veya sekmenin kapanması uyarıyı durdurur. Her sekme bağımsızdır. Birden fazla uyarı almamak için yalnızca bir sekmede aç. Tarayıcı site iznini saklayabilir. Uyarıyı durdurmak için **Uyarıları kapat** seçeneğini kullan. Uyuyan sekmeler, işletim sistemi ve izinler teslimi geciktirebilir veya engelleyebilir. Çevrimdışı örnek ve Salt okunur modu bildirim izni istemez.
 
@@ -146,7 +165,7 @@ Uyarılar açık İş sayfasıyla sınırlıdır. Panel, takvim ve rapor arasın
 
 İş panelinde **Proje raporu** düğmesine bas. [Örnek rapor](web/work-demo.html#report) altı görevle açılır. Gerçek listen için yerel sunucuyu çalıştırıp [rapora geç](http://127.0.0.1:48321/work.html#report). F5 rapor ekranında kalır. Örnek veriler yenilemede sıfırlanır.
 
-- Genel ilerleme, İş profilinde tamamlanan görevlerin toplam görev sayısına oranıdır. Her görevin ağırlığı aynıdır. Ekran en fazla bir ondalık basamak gösterir. Boş listede ilerleme oranı gösterilmez.
+- Genel ilerleme, etkin alanda tamamlanan görevlerin toplam görev sayısına oranıdır. Her görevin ağırlığı aynıdır. Ekran en fazla bir ondalık basamak gösterir. Boş listede ilerleme oranı gösterilmez.
 - Rapor panonun filtrelerinden bağımsızdır. Projesiz görevler genel hesaba katılır ve ayrı grupta gösterilir. Bu grup proje sayısına eklenmez. Teslim hesabında cihazın yerel günü kullanılır. Tamamlanan görevler gecikenler arasında görünmez.
 - Kartlar önce geciken, ardından bugün teslim edilecek görev sayılarına göre sıralanır. Karttaki **Geciken**, **Bugün** veya **Görevleri aç** düğmesi ilgili görevleri panoda gösterir. **İş paneli** düğmesi önceden seçtiğin filtrelere döner.
 - **Düzenleme** modunda **CSV indir** ile kapsamı incele ve onayla. UTF-8 dosyasında her grup bir satırdır. Türkçede noktalı virgül, İngilizcede virgül ayırıcı kullanılır. Dosya proje adlarını, görev sayılarını, ilerlemeyi ve en erken açık teslim tarihini içerir. Özel proje adlarını paylaşmadan önce kontrol et. Görev başlıkları, geçmiş ve hatırlatıcılar eklenmez. Rapor yedek olarak kullanılamaz.
@@ -176,7 +195,7 @@ Panel sayısal alanları yerel olarak doldurur. JSON içeriği kod olarak çalı
 
 ## Yedekle ve geri yükle
 
-Yedek alma ve geri yükleme **Düzenleme** modundadır. Kişisel, eski sürümlerle uyumlu v1 dosyalarını kullanır. İş profili hem v2 hem v3 yedeklerini açar. İş paneli ayrıntıları kaydedildiğinde v3 dosyası proje, teslim tarihi ve başlama bilgisini de içerir. v3 için en az v0.16.0 kullan. Aynı başlığa sahip yerel görevin proje ve durum bilgileri korunur. İçe aktarmadan önce doğru profili seç. Uyumsuz dosyalar önizlemeden önce reddedilir. Bir profil etiketi dosyanın gerçekliğini doğrulamaz.
+Yedek alma ve geri yükleme **Düzenleme** modundadır. Kişisel, eski sürümlerle uyumlu v1 dosyalarını kullanır. İş profilindeki Ana alan v2 ve v3, adlandırılmış alanlar eşleşen v4 yedeklerini açar. İş paneli ayrıntıları kaydedildiğinde v3 dosyası proje, teslim tarihi ve başlama bilgisini de içerir. v3 için en az v0.16.0 kullan. Aynı başlığa sahip yerel görevin proje ve durum bilgileri korunur. İçe aktarmadan önce doğru profili seç. Uyumsuz dosyalar önizlemeden önce reddedilir. Bir profil etiketi dosyanın gerçekliğini doğrulamaz.
 
 1. Panelin altındaki **Yedekle ve geri yükle** düğmesini aç. **JSON yedeğini indir** seçeneğiyle dosyayı özel bir klasöre kaydet. Dosya şifresizdir. GitHub'a yükleme ve hata bildirimine ekleme.
 2. Hedef tarayıcıda **Yedek dosyası seç** düğmesine bas. Dosya yalnızca tarayıcıda okunur. Görev adlarını, durumlarını, hatırlatma zamanlarını ve atlanan kayıt sayısını kontrol et.
@@ -194,7 +213,7 @@ Yedek sadece Community görevlerini ve hatırlatıcılarını içerir. Ses, dil 
 
 ## Üç adımda mikrofon testi
 
-**v0.20.0** sürümünde komut kutusunun üstündeki **Mikrofon testi** düğmesini aç. Mikrofon izni isteğe bağlıdır. Tarayıcı sesi kendi hizmetine gönderebilir. Her adım için düğmeye basıp ekranda vurgulanan cümleyi söyle. Test görevlerini değiştirmez. Başarı durumunda **3/3** görünür. Sorun yaşarsan [hata kodlarına bak](VOICE-CHECK.md).
+**v0.21.0** sürümünde komut kutusunun üstündeki **Mikrofon testi** düğmesini aç. Mikrofon izni isteğe bağlıdır. Tarayıcı sesi kendi hizmetine gönderebilir. Her adım için düğmeye basıp ekranda vurgulanan cümleyi söyle. Test görevlerini değiştirmez. Başarı durumunda **3/3** görünür. Sorun yaşarsan [hata kodlarına bak](VOICE-CHECK.md).
 
 Ayrı deneme için ayıkladığın klasörde [web/voice.html](web/voice.html) dosyasını aç. **Sonuç raporunu incele** bölümünde her adımın kaçıncı denemede geçtiğini ve son hata kodunu görebilirsin. **Raporu indir (.txt)** ile yalnızca bu özeti kaydedersin. Söylediklerin, görevlerin ve cihaz bilgilerin özete eklenmez. Dosyadan izin alamazsan yerel paneli kullan.
 
@@ -310,11 +329,26 @@ The panel keeps this setting per tab across reloads. A fresh independent tab def
 
 Read-only mode allows queries and active pack replies. It disables edits, backup and restore, extension management and chat in the panel. Anyone using the browser can change modes. These profiles provide local organization only. There is no sign-in or server-enforced access control. Keep real customer information out of the demo. Tasks and packs remain unencrypted.
 
+### Workspaces
+
+[Try two sample workspaces offline](web/spaces-demo.html#en). Add a task in Studio, switch to Office and return. Reload resets the example. Its records live in memory.
+
+In the running panel select **Work → Edit → Apply selection**. Existing Work tasks stay in **Default workspace**. Select **Workspaces**, enter a name such as **Workshop**, then **Preview new workspace → Confirm and open**. Start with a letter or digit and use up to 32 characters including spaces, underscores or hyphens. Check the active workspace before editing. Switch via **Workspaces → Open workspace**. Read-only mode allows switching. Changing modes inside Work keeps the current area. Returning from Personal opens the default area.
+
+Each named workspace has its own tasks, reminders, projects, history, calendar, packs and encrypted chat slots. Language is shared. Each tab keeps its selection on reload. Optional actions start off in new workspaces. Enable the required ones for that tab and workspace under **Module permissions**.
+
+- Download a separate JSON backup for every workspace. A v4 file contains the name and unique ID, tasks, project details and reminders. History, packs, permissions and memory are excluded. Backups are plain text.
+- To merge missing records, open the matching workspace and use **Backup and restore**. An identical name with a different ID is rejected.
+- On a clean browser profile, choose **Work → Edit → Workspaces → Recover missing workspace**. Review the name, ID prefix, time and counts before confirming. Existing names and IDs block recovery. If a name conflicts, use a separate clean browser profile.
+- Back up before clearing site data. To use an older version, select the default area first and close other tabs. Named workspaces and v4 require v0.21 or later. Return to the same browser profile and address to reopen them.
+
+Anyone with access to this browser can switch workspaces. Names and tasks are unencrypted. IDs help prevent accidental imports. They do not authenticate files. Use sample records only. Business use requires server-side authorization and tenant separation.
+
 ### Module permissions
 
 Try the [offline example](web/modules-demo.html#en). Disable CSV download, preview and confirm. The report stays readable. Change profiles or modes to compare the available actions. Reload to reset the sample.
 
-On Home, open **Module permissions** at the bottom of the selected profile. In Edit mode, choose actions and preview the changes before confirming. Confirmation reloads the page. Preferences survive reload in this tab and profile. A duplicated tab may inherit a copy. Existing profiles retain their previous behavior until configured. Read-only mode overrides all four choices.
+On Home, open **Module permissions** at the bottom of the selected profile. In Edit mode, choose actions and preview the changes before confirming. Confirmation reloads the page. Preferences survive reload in this tab and profile. A duplicated tab may inherit a copy. Personal and default Work retain their existing behavior. Optional actions start off in named workspaces. Read-only mode overrides all four choices.
 
 - **Chat** controls the Home dialog, chat memory UI, AI status check and question requests from that panel.
 - **Pack management** controls adding and changing packs. Active replies remain available.
@@ -329,7 +363,7 @@ These preferences guard local interactions. Anyone with browser access can chang
 
 Try [six sample tasks](web/work-demo.html#en) without storage. Reload to reset the example. For persistent tasks, use the local server, select **Work → Edit → Apply selection**, then **Work board**. File mode does not provide the shared board. Export existing file-mode data before switching origins.
 
-Use **New task** or **Edit** to assign a project, a calendar due date and a status. Review the preview, then cancel or confirm. Wait for the save confirmation. Reload keeps the board and saved tasks, and resets filters and unsaved edits. Project suggestions come from task labels (up to 60 characters). Titles must be unique across the Work profile. Project filters scope the totals. Due dates use the local day, exclude completed tasks from Today and Overdue, and do not schedule reminders. Use Home to view reminders. Closing a task on the main screen moves the same task to Done. Reopening restores its previous active column. Review conflicting edits again after another tab changes the list.
+Use **New task** or **Edit** to assign a project, a calendar due date and a status. Review the preview, then cancel or confirm. Wait for the save confirmation. Reload keeps the board and saved tasks, and resets filters and unsaved edits. Project suggestions come from task labels (up to 60 characters). Titles must be unique within the active workspace. Project filters scope the totals. Due dates use the local day, exclude completed tasks from Today and Overdue, and do not schedule reminders. Use Home to view reminders. Closing a task on the main screen moves the same task to Done. Reopening restores its previous active column. Review conflicting edits again after another tab changes the list.
 
 ### Deadline calendar and optional alerts
 
@@ -337,7 +371,7 @@ Use **Work board → Calendar**, try [the offline example](web/work-demo.html#en
 
 Counts show open tasks. A check mark means all tasks for that day are complete. Select a date for the full list. **Next 7 days** starts tomorrow and includes day seven. **Overdue** includes earlier months. **No date** includes open legacy tasks. Reload returns to today and resets filters. The example resets its sample tasks on reload.
 
-**Browser alerts → Enable on this page** is optional in the live Work editor. The browser may ask for site permission. If any open Work task is due today or overdue, the page requests one generic notification per local day across all projects, regardless of filters. It contains no task names, project names or counts. Work board, report and calendar share this setting until you turn it off, reload, leave for Home or close the page. Each tab is independent. Enable it in just one tab. The browser may retain site permission. Sleeping tabs, platform settings or a denied permission can delay or prevent delivery. The offline example and read-only mode never request permission.
+**Browser alerts → Enable on this page** is optional in the live Work editor. The browser may ask for site permission. If any open Work task is due today or overdue, the page requests one generic notification per local day across projects in the active workspace, regardless of filters. It contains no task names, project names or counts. Work board, report and calendar share this setting until you turn it off, reload, leave for Home or close the page. Each tab is independent. Enable it in just one tab. The browser may retain site permission. Sleeping tabs, platform settings or a denied permission can delay or prevent delivery. The offline example and read-only mode never request permission.
 
 ### Task history and undo
 
@@ -349,7 +383,7 @@ The last 50 individual changes include old names and deleted tasks. They are une
 
 ### Project report
 
-Use **Work board → Project report** or try [the offline example](web/work-demo.html#en-report). The report covers all Work tasks regardless of board filters. Every task has equal weight. The overall percentage is completed tasks divided by total tasks. Unassigned tasks form a separate group and count towards the overall rate. Completed tasks are excluded from open deadlines. Dates follow the device's local calendar.
+Use **Work board → Project report** or try [the offline example](web/work-demo.html#en-report). The report covers all tasks in the selected workspace regardless of board filters. Every task has equal weight. The overall percentage is completed tasks divided by total tasks. Unassigned tasks form a separate group and count towards the overall rate. Completed tasks are excluded from open deadlines. Dates follow the device's local calendar.
 
 Select a project or an overdue count to open the matching tasks. **Work board** returns to the previous filters. Reload keeps the report open and resets sample data in the offline example. In the sample, completing today's task changes progress from 33.3% to 50%. Undo restores 33.3%.
 
@@ -373,7 +407,7 @@ To test updates, save [the first version](examples/day-review.json), reload and 
 
 ### Backup and restore
 
-Personal retains v1 compatibility, including all previous backups. Work reads v2 and v3 files marked for Work. Exports with project details use v3 and require v0.16.0 or newer. Matching task titles keep all local fields, even across projects. A mismatched file is refused before preview. Backups can be edited externally, so only open files you trust.
+Personal retains v1 compatibility, including all previous backups. The default Work area reads v2 and v3. Named workspaces use matching v4 files. Default Work exports with project details use v3 and require v0.16.0 or newer. Matching task titles keep all local fields, even across projects. A mismatched file is refused before preview. Backups can be edited externally, so only open files you trust.
 
 In Edit mode at the bottom of the panel, select **Backup and restore → Download JSON backup**. The unencrypted file contains task titles, completion flags and reminders with their original timestamps. Keep it private. Never attach a real backup to an issue.
 
