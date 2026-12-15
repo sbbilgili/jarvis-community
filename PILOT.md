@@ -28,7 +28,9 @@ Hazır cümleyi değiştirebilirsin. Yanlış komutta **Örneği getir** seçene
 
 ### Tek dosya oluşturma
 
-Kaynak klasöründe Node.js 20 veya üstüyle `node checks/build-pilot.mjs` çalıştır. `dist` klasörüne yazılan Deneme HTML dosyası tek başına çalışır. Aynı komut altı ayrı sayfa daha üretir. **Komut** çevrimdışı bir JSON komut paketi oluşturur. **Hafiza** isteğe bağlı şifreli kaydı denemeni sağlar. **SesliSohbet** düzenlenebilir dikte ve sesli yanıt denemesidir. Tarayıcı sesi tanıma hizmetine gönderebilir. **Sohbet** çevrimdışı bir sunum planı örneği sunar. **Mikrofon** cihazdaki ses düzeyini ölçer. **SesTesti** konuşma tanımayı dener ve tarayıcı sesi bir tanıma hizmetine gönderebilir. Bu işlem paket kurulumu veya sunucu gerektirmez.
+Kaynak klasöründe Node.js 20 veya üstüyle `node checks/build-pilot.mjs` çalıştır. `dist` klasörüne yazılan Deneme HTML dosyası tek başına çalışır. Diğer örnekler arasında **IsYuku** da bulunur. [İş yükü denemesinde](web/work-demo.html#workload) “Tanıtım sayfasını yayımla” görevinde **Tarihi değiştir → Tarih öner** yolunu izle. İlk seçeneği önizleyip iptal et. Bugün dört görev kalmalı. Önerinin nedenini anladın mı? İptalden sonra ne olmasını bekledin?
+
+**Komut** çevrimdışı bir JSON komut paketi oluşturur. **Hafiza** isteğe bağlı şifreli kaydı denemeni sağlar. **SesliSohbet** düzenlenebilir dikte ve sesli yanıt denemesidir. Tarayıcı sesi tanıma hizmetine gönderebilir. **Sohbet** çevrimdışı bir sunum planı örneği sunar. **Mikrofon** cihazdaki ses düzeyini ölçer. **SesTesti** konuşma tanımayı dener ve tarayıcı sesi bir tanıma hizmetine gönderebilir. Bu işlem paket kurulumu veya sunucu gerektirmez.
 
 ## English
 
@@ -47,4 +49,6 @@ If you get stuck, choose **Prepare feedback** before refreshing. Select a topic,
 
 To report a reproducible issue, check [existing issues](https://github.com/sbbilgili/jarvis-community/issues) first. Summarize the steps and expected and actual results. Issues are public. Never share personal data, task backups or recordings.
 
-Run `node checks/build-pilot.mjs` with Node 20+ to produce a self-contained, offline HTML file in `dist`. The same build generates six more pages. **Komut** builds a bilingual JSON command pack offline. **Hafiza** exercises optional encrypted saves. **SesliSohbet** supports editable dictation and local readout. The browser may send audio to a speech service. **Sohbet** demonstrates follow-up questions with an offline presentation template. **Mikrofon** measures input locally. **SesTesti** checks speech recognition and the browser may send audio to a provider.
+Run `node checks/build-pilot.mjs` with Node 20+ to produce a self-contained, offline HTML file in `dist`. The build also produces **IsYuku**. In the [Workload example](web/work-demo.html#en-workload), find “Publish the landing page” and choose **Change date → Suggest dates**. Preview the first option and cancel. Four tasks should remain due today. Was the reason for the suggestion clear? What did you expect after cancelling?
+
+**Komut** builds a bilingual JSON command pack offline. **Hafiza** exercises optional encrypted saves. **SesliSohbet** supports editable dictation and local readout. The browser may send audio to a speech service. **Sohbet** demonstrates follow-up questions with an offline presentation template. **Mikrofon** measures input locally. **SesTesti** checks speech recognition and the browser may send audio to a provider.

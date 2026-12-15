@@ -44,17 +44,77 @@
     return {today,start,limit,days:[...days.values()],busyDays:[...days.values()].filter(d=>d.excess).length,
       week,busy,late:rows.filter(r=>r.late),waiting:rows.filter(r=>r.previous),undated:rows.filter(r=>!r.due)};
   }
-  // A date-only change must preserve even legacy titles and project spellings verbatim.
-  function plan(state,id,due,{space=null,limit=defaultLimit,today=W.day()}={}){
+  function context(state,id,today,limit){
     if(!C.valid(state)||!Number.isSafeInteger(state.revision+1)||!C.validDate(today))throw Error('invalid');
     validLimit(limit);
-    if(!C.validDate(due))throw Error('date');
     const mode=H.inspect(state);
     if(mode==='damaged')throw Error('history');
     const open=new Map(state.tasks.filter(t=>!t.done).map(t=>[t.id,t]));
     const task=open.get(id);
     if(!task)throw Error('stale');
-    const from=task.work?.due||'';
+    return {open,mode,from:task.work?.due||''};
+  }
+
+  // Pure advice about one deadline. No project filter, storage access or write plan.
+  // We know dates, not times, so suggestions leave linked tasks on different days.
+  const horizon=14;
+  function suggest(state,id,{today=W.day(),limit=defaultLimit,weekdaysOnly=false}={}){
+    if(typeof weekdaysOnly!=='boolean')throw Error('invalid');
+    const {open,from}=context(state,id,today,limit);
+    const counts=new Map();
+    for(const item of open.values()){
+      const date=item.work?.due;
+      if(date)counts.set(date,(counts.get(date)||0)+1);
+    }
+    let after='',before='',missing=0,priority='normal';
+    for(const note of state.workNotes||[]){
+      if(note.id===id){
+        priority=note.priority;
+        const previous=open.get(note.requires);
+        if(previous){
+          after=previous.work?.due||'';
+          if(!after)missing++;
+        }
+      }
+      if(note.requires!==id||!open.has(note.id))continue;
+      const due=open.get(note.id).work?.due;
+      if(!due)missing++;
+      else if(!before||due<before)before=due;
+    }
+    const choices=[];
+    let end=today,inBounds=0,alternatives=0,working=0;
+    for(let offset=0;offset<horizon;offset++){
+      const date=K.shift(today,offset);
+      if(!date)break;
+      end=date;
+      if(missing||date<=after||(before&&date>=before))continue;
+      inBounds++;
+      if(date===from)continue;
+      alternatives++;
+      const day=new Date(date+'T00:00:00Z').getUTCDay();
+      if(weekdaysOnly&&(day===0||day===6))continue;
+      working++;
+      const count=counts.get(date)||0;
+      if(count>=limit)continue;
+      choices.push(Object.freeze({date,count,later:!!from&&date>from}));
+    }
+    // For equal loads, use chronological order regardless of browser locale.
+    choices.sort((a,b)=>{
+      const chronological=a.date<b.date?-1:a.date>b.date?1:0;
+      if(priority==='high')return chronological;
+      if(priority==='normal'&&a.later!==b.later)return a.later?1:-1;
+      return a.count-b.count||chronological;
+    });
+    const reason=choices.length?null:missing?'missing':!inBounds?'links':
+      !alternatives?'current':!working?'weekend':'full';
+    return Object.freeze({today,end,priority,after,before,missing,limit,reason,
+      options:Object.freeze(choices.slice(0,3))});
+  }
+
+  // A date-only change must preserve even legacy titles and project spellings verbatim.
+  function plan(state,id,due,{space=null,limit=defaultLimit,today=W.day()}={}){
+    const {open,from,mode}=context(state,id,today,limit);
+    if(!C.validDate(due))throw Error('date');
     if(from===due)throw Error('same');
     let targetCount=0,sourceCount=0,earlierDependents=0,previous=null;
     for(const item of open.values()){
@@ -80,5 +140,5 @@
         return H.record(latest,change(latest),id,'board',now);
       }});
   }
-  return Object.freeze({defaultLimit,maxLimit,analyze,plan});
+  return Object.freeze({defaultLimit,maxLimit,analyze,suggest,plan});
 });

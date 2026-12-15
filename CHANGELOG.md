@@ -1,5 +1,12 @@
 # Sürüm notları / Changelog
 
+## 0.31.0
+
+- [İş yükü](web/work-demo.html#workload) ekranında **Tarih öner** ile bugünden başlayan 14 gün içinde en fazla üç seçeneği incele. Öncelik, günlük eşik, doğrudan bağlı teslimler ve isteğe bağlı hafta içi filtresi dikkate alınır.
+- Seçim önce önizlenir. Yalnız onaylanan görevin tarihi değişir. Manuel düzenleme, isteğe bağlı geri alma, mevcut hatırlatıcılar ve yedek biçimleri korunur.
+- Added local [date suggestions](web/work-demo.html#en-workload) with priority ordering, projected workspace counts, direct dependency bounds and a weekdays filter. Unavailable options have explanations.
+- A suggestion opens the existing review. No automatic changes, external services, new packages or stored preferences. Added calendar, isolation, keyboard and offline coverage.
+
 ## 0.30.0
 
 - [İş yükü](web/work-demo.html#workload) ekranında yedi günlük açık teslimleri projeye göre incele. Günlük eşiği aşan günleri, geciken, tarihsiz ve önceki görevi açık olan işleri bul.

@@ -123,6 +123,68 @@ globalThis.JarvisWorkloadPanel=function(options){
     pager.hidden=pages===1;pageLabel.textContent=(page+1)+' / '+pages;
     older.disabled=page===0;later.disabled=page===pages-1;
   }
+  function dateChoices(getOptions,onPick){
+    const box=element('div','','date-choices'),panel=element('div'),results=element('div');
+    const toggle=button(t('Tarih öner','Suggest dates'),()=>{
+      panel.hidden=!panel.hidden;
+      toggle.setAttribute('aria-expanded',String(!panel.hidden));
+      if(!panel.hidden)draw();
+    });
+    toggle.id='loadSuggest';toggle.setAttribute('aria-controls','loadOptions');
+    toggle.setAttribute('aria-expanded','false');
+    panel.id='loadOptions';panel.hidden=true;
+    const label=element('label'),weekdays=element('input');
+    weekdays.type='checkbox';weekdays.id='loadWeekdays';weekdays.onchange=draw;
+    label.append(weekdays,element('span',t('Yalnız hafta içi','Weekdays only')));
+    results.setAttribute('aria-live','polite');
+    panel.append(label,results);box.append(toggle,panel);
+    function draw(){
+      results.replaceChildren();
+      const result=getOptions(weekdays.checked);
+      if(!result)return;
+      const {today,end,after,before,priority,reason,options,limit}=result;
+      const rules={
+        high:t('Yüksek öncelik · En erken günler önce.','High priority · Earliest dates first.'),
+        normal:t('Normal öncelik · Önce teslimi geciktirmeyen, sonra daha sakin günler.',
+          'Normal priority · Avoid delays first, then prefer quieter days.'),
+        low:t('Düşük öncelik · En az teslim olan günler önce.','Low priority · Lightest days first.')
+      };
+      const explanations={
+        missing:t('Tarihi olmayan açık bir bağlantı var. Önce bağlı görevin tarihini belirle.',
+          'An open linked task is undated. Set its date first.'),
+        links:t('Bu aralıkta bağlı görevlerin sırasını koruyan ayrı bir gün yok.',
+          'No separate day in this period respects the linked dates.'),
+        current:t('Bu aralıkta yalnızca mevcut tarih uygun.','Only the current date fits the linked dates.'),
+        weekend:t('Kalan günler hafta sonunda. Hafta içi filtresini kapatabilirsin.',
+          'Only weekends remain. Try turning off the weekday filter.'),
+        full:t('Uygun günlerin tümü günlük eşiğe ulaştı.','Every eligible day has reached the threshold.')
+      };
+      const info=element('div','','date-rules');
+      info.append(element('strong',dateText(today)+' – '+dateText(end)),
+        element('span',t('Tüm projeler · Günlük eşik ','All projects · Daily threshold ')+limit));
+      if(after)info.append(element('span',t('Önceki görevden sonra · ','After predecessor · ')+dateText(after)));
+      if(before)info.append(element('span',t('Bağlı görevden önce · ','Before dependent · ')+dateText(before)));
+      results.append(info);
+      if(reason){
+        results.append(element('p',explanations[reason],'load-dependency'));
+        return;
+      }
+      results.append(element('p',rules[priority],'date-order'));
+      for(const option of options){
+        const {date,count,later}=option;
+        const day=weekday.format(new Date(date+'T00:00:00Z'));
+        const pick=button('',()=>{if(results.contains(pick)&&!panel.hidden)onPick(date)},'date-option');
+        pick.dataset.date=date;
+        const details=element('span');
+        details.append(element('strong',day+' · '+dateText(date)),
+          element('span',count+' → '+(count+1)+t(' açık görev',' open tasks')));
+        if(later)details.append(element('span',t('Mevcut tarihten sonra','Later than current date'),'date-later'));
+        pick.append(details,element('span',t('Önizle →','Preview →')));
+        results.append(pick);
+      }
+    }
+    return box;
+  }
   function edit(row){
     if(!canEdit||!state||modal.open)return;
     const base=state,day=today,threshold=data.limit;
@@ -136,6 +198,22 @@ globalThis.JarvisWorkloadPanel=function(options){
       error.textContent=({date:t('Geçerli bir tarih seç.','Choose a valid date.'),same:labels.same,stale:labels.stale,
         large:t('İş yedeği sınırı aşıldı.','Work backup limit exceeded.')})[e.message]||labels.error;
     };
+    function previewDate(value){
+      if(!modal.open||!body.contains(input))return;
+      try{
+        if(day!==W.day())throw Error('stale');
+        const proposal=P.plan(base,row.id,value,{today:day,limit:threshold,space});
+        input.value=value;
+        review(proposal);
+      }catch(err){showError(err)}
+    }
+    const choices=dateChoices(weekdaysOnly=>{
+      error.textContent='';
+      try{
+        if(day!==W.day())throw Error('stale');
+        return P.suggest(base,row.id,{today:day,limit:threshold,weekdaysOnly});
+      }catch(err){showError(err)}
+    },previewDate);
     function form(){
       error.textContent='';
       const form=element('form'),shortcuts=element('div','','load-nav'),actions=element('div','','actions');
@@ -145,11 +223,10 @@ globalThis.JarvisWorkloadPanel=function(options){
       }
       const preview=element('button',t('Önizle','Preview'),'primary');preview.id='loadPreview';preview.type='submit';
       actions.append(cancel(),preview);
-      form.append(field(labels.due,input,'loadDate'),shortcuts,actions);
+      form.append(field(labels.due,input,'loadDate'),shortcuts,choices,actions);
       form.onsubmit=e=>{
         e.preventDefault();
-        if(!modal.open||!body.contains(form))return;
-        try{review(P.plan(base,row.id,input.value,{today:day,limit:threshold,space}))}catch(err){showError(err)}
+        if(body.contains(form))previewDate(input.value);
       };
       body.replaceChildren(form);input.focus();
     }
@@ -166,6 +243,7 @@ globalThis.JarvisWorkloadPanel=function(options){
       body.replaceChildren(compare,element('p',t('Sayılar tüm çalışma alanını kapsar. Hatırlatıcılar ve diğer görevler değişmez.',
         'Counts cover this workspace. Reminders and other tasks stay unchanged.'),'hint'));
       const warn=text=>body.append(element('p',text,'load-dependency'));
+      if(plan.from&&plan.due>plan.from)warn(t('Teslim tarihi ileri alınıyor.','This moves the deadline later.'));
       if(plan.late)warn(t('Yeni tarih geçmişte.','The new date is in the past.'));
       if(plan.overLimit)warn(t('Yeni gündeki görev sayısı eşiği aşıyor.','The new day exceeds the threshold.')+' · '+threshold);
       if(plan.previous)warn(t('Önceki görev hâlâ açık.','Predecessor still open.')+' #'+plan.previous.id+' · '+dateText(plan.previous.due));
