@@ -6,6 +6,7 @@ import {fileURLToPath} from 'node:url';
 const root=dirname(dirname(fileURLToPath(import.meta.url)));
 const read=async name=>(await readFile(join(root,name),'utf8')).replace(/\r\n?/g,'\n');
 const hash=text=>"'sha256-"+createHash('sha256').update(text).digest('base64')+"'";
+export const buildComparison=()=>bundle('backup-demo',['commands.js','spaces.js','backup.js','backup-diff.js','backup-demo.js'],['backup-demo','backup-diff']);
 export const buildSpaces=()=>bundle('spaces-demo',['commands.js','task-history.js','work.js','modules.js','spaces.js','profiles.js','space-panel.js','spaces-demo.js'],['app','spaces']);
 export const buildModules=()=>bundle('modules-demo',['modules.js','module-panel.js','modules-demo.js'],['app','modules','modules-demo']);
 export const buildWork=()=>bundle('work-demo',['commands.js','spaces.js','task-history.js','work.js','history-panel.js','project-report.js','report-panel.js','calendar.js','calendar-panel.js','backup.js','batches.js','batch-panel.js','recurrence.js','repeat-panel.js','schedule.js','schedule-panel.js','task-notes.js','notes-panel.js','work-panel.js','work-demo.js'],['work','report','calendar','repeat','schedule','batch','notes']);
@@ -43,7 +44,7 @@ async function bundle(page,files,styles=[page]){
 if(process.argv[1] && resolve(process.argv[1])===fileURLToPath(import.meta.url)){
   const {version}=JSON.parse(await read('package.json'));
   await mkdir(join(root,'dist'),{recursive:true});
-  for(const [label,generate] of [['Deneme',buildPilot],['Mikrofon',buildLevel],['SesTesti',buildVoice],['Sohbet',buildChat],['SesliSohbet',buildTalk],['Hafiza',buildMemory],['Komut',buildBuilder],['IsPaneli',buildWork],['ProjeRaporu',buildReport],['Takvim',buildCalendar],['Moduller',buildModules],['Alanlar',buildSpaces],['Tekrar',buildRepeat],['Planla',buildSchedule],['Planlar',buildBatch],['Notlar',buildNotes]]){
+  for(const [label,generate] of [['Deneme',buildPilot],['Mikrofon',buildLevel],['SesTesti',buildVoice],['Sohbet',buildChat],['SesliSohbet',buildTalk],['Hafiza',buildMemory],['Komut',buildBuilder],['IsPaneli',buildWork],['ProjeRaporu',buildReport],['Takvim',buildCalendar],['Moduller',buildModules],['Alanlar',buildSpaces],['Tekrar',buildRepeat],['Planla',buildSchedule],['Planlar',buildBatch],['Notlar',buildNotes],['Yedek',buildComparison]]){
     const output=join(root,'dist','Jarvis-Community-v'+version+'-'+label+'.html');
     await writeFile(output,await generate(),'utf8');
     console.log(output);

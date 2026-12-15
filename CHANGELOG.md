@@ -1,5 +1,12 @@
 # Sürüm notları / Changelog
 
+## 0.26.0
+
+- [Yedek karşılaştırma](web/backup-demo.html) eklendi. Türkçe ve İngilizce görünüm, değişen alanları ve korunacak görevleri gösterir. Not metinleri karşılaştırma ekranına yazılmaz.
+- Çakışan görev zinciri korunur. Diğer yeni görevler ayrı önizleme ve onayla eklenebilir. Kısmi yüklemede hatırlatıcılar atlanır. Mevcut v1–v5 biçimleri korunur.
+- Added [local backup comparison](web/backup-demo.html#en) with field differences, filters and paging. The ordinary import still refuses conflicting v5 graphs. A separate reviewed action imports only independent new tasks and complete new chains, without reminders.
+- Added core, UI and browser tests for graph isolation, duplicate reminders, stale reviews, storage errors, keyboard use, accessibility and the offline example.
+
 ## 0.25.0
 
 - İş paneline [Görev notları](web/work-demo.html#notes) eklendi. Not ara, önceliğe göre filtrele ve bir önceki görevi seç. Önizleme ve onay gerekir. Döngüler ve bağlı görevleri kaldıracak işlemler engellenir.

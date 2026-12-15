@@ -50,6 +50,9 @@ const routes = new Map([
   ['/', ['index.html','text/html']], ['/app.css',['app.css','text/css']],
   ['/commands.js',['commands.js','text/javascript']], ['/app.js',['app.js','text/javascript']],
   ['/backup.js',['backup.js','text/javascript']],
+  ['/backup-diff.js',['backup-diff.js','text/javascript']], ['/backup-diff.css',['backup-diff.css','text/css']],
+  ['/backup-demo.html',['backup-demo.html','text/html']], ['/backup-demo.js',['backup-demo.js','text/javascript']],
+  ['/backup-demo.css',['backup-demo.css','text/css']],
   ['/speech.js',['speech.js','text/javascript']],
   ['/profiles.js',['profiles.js','text/javascript']], ['/profile-panel.js',['profile-panel.js','text/javascript']],
   ['/pack-store.js',['pack-store.js','text/javascript']],
@@ -62,7 +65,7 @@ export function makeServer({key='',request=fetch,now=Date.now}={}) {
   let busy=false, last=-Infinity;
   return createServer(async (req,res)=>{
     const origin='http://127.0.0.1:'+req.socket.localPort;
-    const practice=req.url==='/spaces-demo.html' || req.url==='/modules-demo.html' || req.url==='/work.html' || req.url==='/work-demo.html' || req.url==='/pilot.html' || req.url==='/chat.html' || req.url==='/memory.html' || req.url==='/builder.html';
+    const practice=req.url==='/backup-demo.html' || req.url==='/spaces-demo.html' || req.url==='/modules-demo.html' || req.url==='/work.html' || req.url==='/work-demo.html' || req.url==='/pilot.html' || req.url==='/chat.html' || req.url==='/memory.html' || req.url==='/builder.html';
     const isolated=practice || req.url==='/talk.html' || req.url==='/level.html' || req.url==='/voice.html';
     res.setHeader('Content-Security-Policy',isolated?csp.replace("connect-src 'self'","connect-src 'none'"):csp);
     res.setHeader('Referrer-Policy','no-referrer');
