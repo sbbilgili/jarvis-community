@@ -77,8 +77,8 @@ dd{margin:1px 0 12px;font-weight:600}
   .hint{margin-bottom:17px}
 }
 .board-actions,.history-top{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
-#openHistory,.undo{color:var(--mint);background:#122d30;border-color:#34625f}
-#openHistory:hover,.undo:hover{border-color:var(--mint)}
+#openHistory,#undoReminder,.undo{color:var(--mint);background:#122d30;border-color:#34625f}
+#openHistory:hover,#undoReminder:hover,.undo:hover{border-color:var(--mint)}
 .erase{color:var(--red);margin-right:auto}
 .erase:hover{border-color:var(--red)}
 .history{width:min(580px,92vw);max-height:88dvh}

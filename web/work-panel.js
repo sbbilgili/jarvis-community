@@ -84,7 +84,7 @@ globalThis.JarvisWorkPanel=function(options){
   openNotes.id='openNotes';openNotes.type='button';
   const moveAlarm=element('button',t('Hatırlatıcılar','Reminders'));
   moveAlarm.type='button';moveAlarm.id='moveReminder';moveAlarm.hidden=true;
-  const undoAlarm=element('button',t('Saat değişikliğini geri al','Undo time change'),'undo');
+  const undoAlarm=element('button',t('Saat değişikliğini geri al','Undo time change'));
   undoAlarm.type='button';undoAlarm.id='undoReminder';undoAlarm.hidden=true;
   controls.append(showCalendar,showLoad,showReport,openNotes,history,batch,moveAlarm,undoAlarm,repeat,add);
   heading.append(intro,controls);
