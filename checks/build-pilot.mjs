@@ -6,7 +6,7 @@ import {fileURLToPath} from 'node:url';
 const root=dirname(dirname(fileURLToPath(import.meta.url)));
 const read=async name=>(await readFile(join(root,name),'utf8')).replace(/\r\n?/g,'\n');
 const hash=text=>"'sha256-"+createHash('sha256').update(text).digest('base64')+"'";
-export const buildWork=()=>bundle('work-demo',['commands.js','work.js','work-panel.js','work-demo.js'],['work']);
+export const buildWork=()=>bundle('work-demo',['commands.js','task-history.js','work.js','history-panel.js','work-panel.js','work-demo.js'],['work']);
 export const buildPilot=()=>bundle('pilot',['commands.js','extensions.js','pilot.js','pilot-ui.js']);
 export const buildTalk=()=>bundle('talk',['chat.js','speech.js','chat-voice.js','chat-panel.js','chat-demo.js'],['chat']);
 export const buildMemory=()=>bundle('memory',['chat.js','chat-memory.js','memory-panel.js','chat-panel.js','chat-demo.js'],['chat']);

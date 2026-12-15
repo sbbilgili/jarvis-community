@@ -1,5 +1,12 @@
 # Sürüm notları / Changelog
 
+## 0.17.0
+
+- İş panelinde isteğe bağlı görev geçmişi. Ana ekran ve panelden yapılan son 50 tekil değişikliği yerel olarak sakla. Göreve göre filtrele, eski ve yeni değerleri karşılaştır, geri almayı önizle ve onayla.
+- İş panelinde silme önizlemesi eklendi. Geçmiş açıkken silinen görevler saklanır. Geçmişi silip kapatmak mevcut görevleri korur. Toplu silme geçmişi de temizler.
+- Added opt-in Work history shared with the command panel and per-task undo. A single local write saves the task list and its history. Conflicting titles and stale reviews block restoration.
+- Added browser checks for keyboard cancellation, two tabs, read-only access, reload, removal, restoration and offline practice. History is excluded from backups.
+
 ## 0.16.0
 
 - İş profilindeki görevleri projeye, duruma ve teslim gününe göre takip et. Ana ekran ve İş paneli aynı listeyi kullanır. Önizleme, onay, salt okunur mod ve sekmeler arası değişiklik kontrolleri korunur.

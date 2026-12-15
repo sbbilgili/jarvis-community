@@ -97,6 +97,17 @@ Görev numaraları ve hatırlatma süreleri için 1–99 arasındaki sayıları 
 
 Proje adı isteğe bağlıdır ve en çok 60 karakterdir. İlk görevle birlikte proje adı önerilere eklenir. Son görev kaldırıldığında öneri kaybolur. Görev adları İş profilinin tamamında benzersizdir. Teslim günü cihazın yerel takvimine göredir. Tamamlanmış görevler gecikmez. Teslim tarihi otomatik hatırlatıcı oluşturmaz. Açık hatırlatmaları görmek için ana ekranı kullan. Aynı kayıt başka sekmede değişirse düzenlemeyi kapatıp yeni değerleri kontrol et.
 
+### Görev geçmişi ve geri alma
+
+**İş paneli → Görev geçmişi → Geçmişi aç** yolunu izle ve onayla. Özellik başlangıçta kapalıdır. Açtığında önceki değişiklikleri taramaz. İş profilinde ana ekran ve panelden sonraki tekil görev işlemlerini kaydeder. [Denemede](web/work-demo.html) örnek geçmiş hazırdır.
+
+1. Bir görev ekle, projeyi ve teslim tarihini değiştir. **Görev geçmişi** içinde görevi seç. **Önce** ve **Sonra** alanlarını karşılaştır.
+2. **Geri al** ile sonucu incele. **İptal** listeyi korur. **Geri almayı onayla** yalnızca seçtiğin görevi değiştirir. Aynı görevde daha eski bir adıma dönmek için son değişiklikten başla.
+3. **Düzenle → Görevi sil** onay ekranı kayıtlı görevi gösterir. Geçmiş açıkken silinen görev, kaydı geçmişte kaldığı sürece aynı numarayla geri yüklenebilir. Eski ad kullanımdaysa önce ad çakışmasını çöz. Eklemeyi geri almak görevi kaldırır. Numarası başka bir göreve verilmez.
+4. Başka sekmede değişiklik olursa önizlemeyi yeniden aç. **Salt okunur** modda geçmiş incelenebilir. Geri alma ve ayarları değiştirme kapalıdır.
+
+**Kapsam ve gizlilik.** Bu tarayıcıda son 50 tekil görev değişikliği saklanır. Eski adlar ve silinmiş görevler dâhil tüm kayıtlar şifresizdir. Erişimi olan herkes görebilir. Gerçek müşteri bilgileri kullanma. F5 sonrasında geçmiş korunur. Denemede F5 örnekleri sıfırlar. **Geçmişi sil ve kapat** geçmişi geri alınamaz şekilde temizler, görevleri ve hatırlatıcıları korur. Ana ekrandaki toplu silme işlemi geçmişi de siler ve kapatır. Hatırlatıcı, toplu silme ve yedek birleştirme işlemleri geri alınamaz. Geçmiş ve açma tercihi JSON yedeğine eklenmez. Güncel görevlerini ayrıca yedekle. Birden fazla sürümü aynı anda açık tutma.
+
 ## Kendi komutunu ekle
 
 **Görev özeti** yazdığında tamamlanan görevleri, açık görev sayısını ve ilerleme yüzdesini görürsün. **İş yüküm** örneğinde görevlerle birlikte gelecek ve zamanı gelmiş hatırlatıcıları da sayabilirsin.
@@ -137,7 +148,7 @@ Yedek sadece Community görevlerini ve hatırlatıcılarını içerir. Ses, dil 
 
 ## Üç adımda mikrofon testi
 
-**v0.16.0** sürümünde komut kutusunun üstündeki **Mikrofon testi** düğmesini aç. Mikrofon izni isteğe bağlıdır. Tarayıcı sesi kendi hizmetine gönderebilir. Her adım için düğmeye basıp ekranda vurgulanan cümleyi söyle. Test görevlerini değiştirmez. Başarı durumunda **3/3** görünür. Sorun yaşarsan [hata kodlarına bak](VOICE-CHECK.md).
+**v0.17.0** sürümünde komut kutusunun üstündeki **Mikrofon testi** düğmesini aç. Mikrofon izni isteğe bağlıdır. Tarayıcı sesi kendi hizmetine gönderebilir. Her adım için düğmeye basıp ekranda vurgulanan cümleyi söyle. Test görevlerini değiştirmez. Başarı durumunda **3/3** görünür. Sorun yaşarsan [hata kodlarına bak](VOICE-CHECK.md).
 
 Ayrı deneme için ayıkladığın klasörde [web/voice.html](web/voice.html) dosyasını aç. **Sonuç raporunu incele** bölümünde her adımın kaçıncı denemede geçtiğini ve son hata kodunu görebilirsin. **Raporu indir (.txt)** ile yalnızca bu özeti kaydedersin. Söylediklerin, görevlerin ve cihaz bilgilerin özete eklenmez. Dosyadan izin alamazsan yerel paneli kullan.
 
@@ -258,6 +269,14 @@ Read-only mode allows queries and active pack replies. It disables edits, backup
 Try [six sample tasks](web/work-demo.html#en) without storage. Reload to reset the example. For persistent tasks, use the local server, select **Work → Edit → Apply selection**, then **Work board**. File mode does not provide the shared board. Export existing file-mode data before switching origins.
 
 Use **New task** or **Edit** to assign a project, a calendar due date and a status. Review the preview, then cancel or confirm. Wait for the save confirmation. Reload keeps the board and saved tasks, and resets filters and unsaved edits. Project suggestions come from task labels (up to 60 characters). Titles must be unique across the Work profile. Project filters scope the totals. Due dates use the local day, exclude completed tasks from Today and Overdue, and do not schedule reminders. Use Home to view reminders. Closing a task on the main screen moves the same task to Done. Reopening restores its previous active column. Review conflicting edits again after another tab changes the list.
+
+### Task history and undo
+
+Open **Work board → Task history → Enable history** and confirm. Recording is off by default. It starts with your next single-task change on Home or the board. The [offline sample](web/work-demo.html#en) includes six temporary entries and resets on reload.
+
+Choose a task in history, compare Before and After, then preview **Undo**. Confirm to reverse the latest outstanding change for that task alone. Reversing an addition removes that task. Reversing a deletion restores its original ID, metadata and status. Resolve any title collision first. Reload the review if another tab updates the list. Read-only mode allows viewing only.
+
+The last 50 individual changes include old names and deleted tasks. They are unencrypted in this browser and visible to other users with access. Do not enter sensitive data. Use **Erase and turn off history** to remove only the history. Bulk clear erases history as well as tasks and reminders. Neither reminders, bulk clear nor backup merges are undoable. JSON backups omit the history and opt-in. Back up current tasks separately and avoid mixing application versions in open tabs.
 
 ### First task by keyboard
 

@@ -6,6 +6,7 @@ import {checkChat} from './chat.mjs';
 import {checkPacks,checkSavedPacks} from './packs.mjs';
 import {checkProfiles} from './profiles.mjs';
 import {checkWork} from './work.mjs';
+import {checkHistory} from './history.mjs';
 import {chromium} from 'playwright-core';
 import {once} from 'node:events';
 import {makeServer} from '../server.mjs';
@@ -422,6 +423,7 @@ try {
   await checkSavedPacks(chromium,chrome,work,origin);
   await checkProfiles(browser,origin,manifest);
   await checkWork(browser,origin,work);
+  await checkHistory(browser,origin,work);
   const voice=join(work,'voice.html');
   await writeFile(voice,await buildVoice());
   await checkVoice(browser,pathToFileURL(voice).href,360,'tr');

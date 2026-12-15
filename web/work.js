@@ -1,8 +1,8 @@
 /* Work task planning. The command list owns IDs, revision and completion. */
 (function(root,build){
-  if(typeof module==='object'&&module.exports)module.exports=build(require('./commands.js'));
-  else root.JarvisWork=build(root.JarvisCommands);
-})(globalThis,C=>{
+  if(typeof module==='object'&&module.exports)module.exports=build(require('./commands.js'),require('./task-history.js'));
+  else root.JarvisWork=build(root.JarvisCommands,root.JarvisTaskHistory);
+})(globalThis,(C,H)=>{
   'use strict';
   const columns=Object.freeze(['todo','doing','done']);
   const status=t=>t.done?'done':t.work?.started?'doing':'todo';
@@ -64,8 +64,19 @@
       const next={...latest,revision:latest.revision+1,nextId:latest.nextId+Number(adding),
         tasks:adding?[...latest.tasks,item]:latest.tasks.map(t=>t.id===item.id?item:t)};
       if(!C.valid(next))throw Error('invalid');
-      return next;
+      return H.record(latest,next,item.id,'board');
     }});
   }
-  return Object.freeze({columns,status,day,timing,projects,board,plan});
+  function remove(state,id){
+    const draft=C.preview(state,{kind:'remove',id});
+    if(draft.kind!=='draft')throw Error('stale');
+    const base=JSON.stringify(state);
+    return Object.freeze({apply(latest){
+      if(JSON.stringify(latest)!==base)throw Error('stale');
+      const result=H.command(latest,draft,'board');
+      if(result.kind!=='saved')throw Error(result.code);
+      return result.state;
+    }});
+  }
+  return Object.freeze({columns,status,day,timing,projects,board,plan,remove});
 });
