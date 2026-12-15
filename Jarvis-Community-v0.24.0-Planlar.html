@@ -1,0 +1,2726 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'none'; base-uri 'none'; form-action 'none'; img-src data:; script-src 'sha256-d9Fs766VSQvN8I3EpGvpjbV/mb/v4UnCz656XaD6cTA=' 'sha256-yc/IyX00szoqKWPPHso0bRnzKm9RKeUCvBvDkNTX0Gk=' 'sha256-6Bd/T5ZeN3rs9u642NnXHAZyJnioTuU5qQldyPuc+pU=' 'sha256-bnD3LP6Ly6t7T8+L3FGFLVxuHEPNx7EmU5QqUvM1VZI=' 'sha256-TVv86xx+x+ZbOI18TpsZ+tRuRVjUipqe/UHFsP82jX8=' 'sha256-KI5FOBWBVq2JgxXzGDk6UJSIkwhaGMeWS/8N6lVZ7pg=' 'sha256-yYcyQQkjmzrtbItU+YUUab9rQos65x5i4ThBtty7imA=' 'sha256-xZt0xIs2IORmUTAw6Mhsu57jHqsIDIt4MKyktbbSlGA=' 'sha256-l76V0GnJLFDoHKT6jNrU60u/l3uA7FNts/urzaosVO8=' 'sha256-9mifRGlZVPws9ztfN0yBEf3Zvm7qiFXC/6yFB74Ev0w=' 'sha256-A7KCd9IfbIgg0DFNiy8qyMQPJMGpgdsgflkvRqir3qo=' 'sha256-4ha72XjL8IwsgazC7N9+f1jDSPTDe4M3CO3ckEc5fvA=' 'sha256-yoyNosRCxeO2f9wvle3E0HcWSYdWZ2OdstCRH3cyQg4=' 'sha256-z60xSH21hKNwteSxRefLDGIz3chEPkmHpACCfGLDm6U=' 'sha256-henSh+uoOI+KnX6g9VpMDI7e4xslrIlFmSnd8H4gwKM=' 'sha256-KFGhIkWN23k9w6vp1aMxPdIJobXQROJX4EXwaeF6nNI=' 'sha256-oRcWHvQ5qntak5xF/AsraIvYellcyfS82A5T3RjFK/w=' 'sha256-sZHGgyn5KYcL5eAdSXKf1dzGqHhOOZ6KgibLRcy2e4A='; style-src 'sha256-KSPr4X5dfjzYjD9USTYvcgfJgu9Uf2swa9xPO3Tq/R4='">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Deneme · İş paneli · Jarvis Community</title>
+<link rel="icon" href="data:,">
+<style>:root{color-scheme:dark;--bg:#090f18;--box:#111c29;--line:#2b3b50;--text:#f0f5fc;--dim:#afc1d5;--mint:#69efd0;--purple:#c1b3ff;--amber:#ffcd84;--red:#ffacac;font:16px/1.45 "Segoe UI",system-ui,sans-serif}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 14% 4%,#14303770,transparent 46%),var(--bg);color:var(--text)}
+main{width:min(1180px,92vw);margin:auto;padding:26px 0}
+header,.heading,.toolbar,.meta,footer,.actions,.brand,h2{display:flex;align-items:center;justify-content:space-between;gap:10px}
+header,footer{flex-wrap:wrap}
+header{padding-bottom:20px;border-bottom:1px solid var(--line)}
+.brand{font-weight:740;letter-spacing:-.65px;font-size:20px;gap:6px}
+.brand span{color:var(--mint);font-weight:450}
+.brand::before{content:"";width:27px;height:27px;border-radius:9px;margin-right:5px;background:linear-gradient(#0c3733,#0c3733) 26% 50%/3px 7px,linear-gradient(#0c3733,#0c3733) 50% 50%/3px 16px,linear-gradient(#0c3733,#0c3733) 74% 50%/3px 10px,var(--mint);background-repeat:no-repeat}
+a,button,input,select{font:inherit;color:inherit;border:1px solid var(--line);border-radius:11px;padding:10px 14px;min-width:0;min-height:43px;background:var(--box)}
+a,button{font-size:.91rem;cursor:pointer;text-decoration:none;font-weight:600}
+a:hover,button:hover{border-color:var(--mint)}
+button:disabled{cursor:default;opacity:.6}
+:focus-visible{outline:3px solid var(--mint);outline-offset:3px}
+.heading{margin-top:30px;flex-wrap:wrap}
+.badge{color:var(--mint);font-weight:650;font-size:.72rem;letter-spacing:1.6px}
+h1{font-size:clamp(1.8rem,4vw,2.8rem);margin:4px 0;letter-spacing:-1.3px;line-height:1.18}
+.primary{background:var(--mint);color:#092925;border-color:var(--mint);padding:11px 20px}
+.primary:hover{background:#b3ffeb}
+.hint,.toolbar p,.empty,footer,.meta,.field label,dt{color:var(--dim);font-size:.875rem}
+.hint{margin:6px 0 24px}
+.stats,.columns{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.stats button{text-align:left;padding:16px 20px;border-radius:16px;color:var(--dim);font-weight:500}
+.stats button[aria-pressed=true]{background:#123331;border-color:#55b49e;color:var(--mint)}
+.stats strong{display:block;font-size:2rem;line-height:1.2;margin-top:7px;color:var(--text);font-variant-numeric:tabular-nums}
+.stats [data-when=today] strong,.today{color:var(--amber)}
+.stats [data-when=late] strong,.late,.warning{color:var(--red)}
+.toolbar{margin:26px 0 14px;flex-wrap:wrap}
+.toolbar .field{display:flex;align-items:center;gap:10px;max-width:100%}
+.toolbar p{margin:0}
+#filterProject{width:min(250px,65vw)}
+.notice{color:var(--mint);font-size:.92rem}
+.notice:empty,.warning:empty{margin:0}
+.columns{grid-template-columns:repeat(3,minmax(0,1fr));align-items:start}
+section{background:#0c1420;border:1px solid #213044;border-radius:18px;padding:14px;--accent:#adbed8}
+.doing{--accent:var(--purple)}
+.done{--accent:var(--mint)}
+h2{font-size:1rem;margin:4px 3px 14px;font-weight:620}
+section h2::before{content:"";background:var(--accent);width:9px;height:9px;border-radius:50%}
+h2 span{margin-left:auto;border-radius:10px;padding:2px 9px;color:var(--accent);background:#1a2737;font-size:.82rem}
+article{border:1px solid var(--line);margin-top:11px;background:linear-gradient(142deg,#162336,var(--box));border-radius:13px;padding:15px 16px 10px;overflow-wrap:anywhere}
+h3{font-size:1.03rem;font-weight:600;margin:14px 0 12px}
+.meta{font-size:.81rem;min-height:32px}
+.meta:last-child{border-top:1px solid var(--line);padding-top:8px}
+.tag{padding:4px 9px;border-radius:7px;background:#233349;color:#d4e3fa;font-weight:550}
+.change{padding:7px 9px;color:var(--mint);font-size:.82rem;min-height:36px;background:none;border-color:transparent}
+.empty{text-align:center;padding:18px 0;border:1px dashed var(--line);border-radius:13px;margin:0}
+footer{margin-top:28px;padding:17px 0;border-top:1px solid var(--line);font-size:.8rem}
+dialog{width:min(440px,92vw);max-width:100%;max-height:93dvh;overflow:auto;border-radius:19px;border:1px solid #456177;background:var(--box);color:var(--text);padding:24px;overflow-wrap:anywhere}
+dialog::backdrop{background:#04090fd9}
+dialog h2{font-size:1.3rem;margin:0 0 16px}
+form .field{display:grid;grid-template-columns:minmax(0,1fr);gap:5px;margin-bottom:14px}
+input,select{background:var(--bg);width:100%;border-color:#62788e}
+.actions{justify-content:flex-end;margin-top:22px;flex-wrap:wrap}
+dd{margin:1px 0 12px;font-weight:600}
+#chooseWork{margin:8px}
+@media(max-width:880px){
+  .columns{grid-template-columns:minmax(0,1fr)}
+  .stats{gap:9px}
+  .stats button{padding:13px}
+}
+@media(max-width:580px){
+  main{padding:15px 0}
+  header{padding-bottom:12px}
+  .brand{font-size:17px;gap:4px}
+  header a{font-size:.82rem;padding:9px}
+  .heading{margin-top:19px}
+  .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .stats button{display:flex;align-items:center;justify-content:space-between;gap:4px;font-size:.82rem}
+  .stats strong{font-size:1.38rem;margin:0}
+  .toolbar{margin-top:18px}
+  dialog{padding:17px}
+  .actions{gap:6px}
+  .actions button{padding:10px}
+  .hint{margin-bottom:17px}
+}
+.board-actions,.history-top{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+#openHistory,.undo{color:var(--mint);background:#122d30;border-color:#34625f}
+#openHistory:hover,.undo:hover{border-color:var(--mint)}
+.erase{color:var(--red);margin-right:auto}
+.erase:hover{border-color:var(--red)}
+.history{width:min(580px,92vw);max-height:88dvh}
+.history-top h2{margin:0}
+.history .hint{margin:13px 0 16px}
+.history .field{display:grid;gap:5px;grid-template-columns:minmax(0,1fr)}
+.history .empty{margin:15px 0}
+.timeline{padding:0;list-style:none}
+.timeline li{position:relative;margin:0 0 0 6px;padding:2px 0 19px 20px;border-left:1px solid #465c74}
+.timeline li:last-child{padding-bottom:0}
+.timeline li::before{content:"";position:absolute;left:-5px;top:9px;width:9px;height:9px;border-radius:50%;background:var(--purple);box-shadow:0 0 0 4px var(--box)}
+.timeline h3{margin:0;font-size:1rem}
+.timeline .hint{margin:3px 0 9px;font-size:.82rem}
+.comparison{margin:10px 0;padding:13px 16px;background:#0b1421;border:1px solid var(--line);border-radius:12px}
+.comparison dd{font-weight:500;font-size:.93rem}
+.comparison dd:last-child{margin-bottom:0}
+.comparison dt:last-of-type{color:var(--mint)}
+.reverted{font-size:.85rem;color:var(--purple)}
+@media(max-width:580px){
+ .board-actions{width:100%;gap:6px}
+ .board-actions button{font-size:.82rem;padding:10px 9px}
+ .history-top h2{font-size:1.08rem}
+ .timeline li{padding-left:12px}
+ .comparison{padding:11px}
+ #deleteTask{width:100%}
+}
+@media(min-width:620px){
+ .comparison{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:20px}
+ .comparison dt{grid-row:1}
+ .comparison dd{grid-row:2;margin:3px 0 0}
+}
+
+.space-tag{font-size:.9rem;overflow-wrap:anywhere;color:var(--mint);padding:8px 12px;border:1px solid #345962;border-radius:11px}
+
+/* Work board and project report share the same navigation and colour palette. */
+#openReport,.project-links [data-jump=all]{color:var(--mint);background:#112a2c;border-color:#376a65}
+#openReport:hover,.project-links button:hover{border-color:var(--mint)}
+#projectReport{font-variant-numeric:tabular-nums}
+#projectReport h1:focus{outline:none}
+#projectReport h2{font-size:1.12rem;margin:0 0 16px}
+.report-hero,.project-grid{display:grid;gap:16px}
+.report-hero{grid-template-columns:minmax(0,1.05fr) minmax(0,1fr)}
+.report-summary,.report-deadlines,.project-card{border-radius:20px;border:1px solid var(--line);min-width:0}
+.report-summary,.report-deadlines{padding:clamp(18px,2.5vw,30px)}
+.report-summary{display:grid;grid-template-columns:minmax(122px,40%) 1fr;align-items:center;gap:clamp(16px,2.4vw,35px);background:radial-gradient(ellipse at 15% 60%,#16423e77,transparent 70%),#10212a;border-color:#2d4a50}
+.report-ring{display:grid;place-items:center;width:min(100%,183px);aspect-ratio:1;justify-self:center}
+.report-ring>*{grid-area:1/1}
+.report-ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.report-ring div{text-align:center}
+.report-ring strong{font-size:clamp(1.25rem,2.3vw,1.9rem);line-height:1.15;letter-spacing:-.9px;display:block}
+.report-ring span,.report-note{color:var(--dim);font-size:.85rem}
+.arc-done{stroke:var(--mint)}
+.arc-doing{stroke:var(--purple)}
+.arc-todo{stroke:#65819b}
+.report-legend{display:grid;gap:10px;list-style:none;padding:0;margin:0}
+.report-legend li{display:flex;gap:9px;align-items:center;color:#d1ddee;font-size:.94rem}
+.report-legend li::before{content:"";height:9px;width:9px;flex-shrink:0;border-radius:50%;background:#65819b}
+.report-legend .key-done::before{background:var(--mint)}
+.report-legend .key-doing::before{background:var(--purple)}
+.report-legend strong{margin-left:auto;color:var(--text);font-size:1.1rem}
+.report-deadlines{display:flex;flex-direction:column;justify-content:center;background:linear-gradient(125deg,#182538,#101b2b)}
+.report-shortcuts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.report-shortcuts button{background:#0b1421;text-align:left;padding:14px;display:grid;gap:8px;align-content:space-between}
+.report-shortcuts button:not(:disabled):hover{background:#162b35}
+.report-shortcuts button:disabled{opacity:1;color:var(--dim);border-color:var(--line)}
+.report-shortcuts span{font-size:.88rem;font-weight:500}
+.report-shortcuts strong{font-size:1.9rem;line-height:1.1}
+[data-jump=late]{color:var(--red)}
+[data-jump=today]{color:var(--amber)}
+.report-note{margin:16px 0 0}
+#projectReport .report-projects{margin:32px 0 14px;flex-wrap:wrap}
+#projectReport h2 span{font-weight:500;color:var(--dim);background:none;padding:0}
+.project-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+.project-card{background:linear-gradient(170deg,#162338,#101a28);display:flex;flex-direction:column;padding:20px;overflow-wrap:anywhere}
+.project-caption,.project-links{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.project-rate{color:var(--mint);font-size:1.12rem}
+.report-type{color:var(--dim);font-size:.78rem;font-weight:600;letter-spacing:.04em}
+.project-card h3{font-size:1.24rem;line-height:1.28;letter-spacing:-.4px;margin:3px 0 18px}
+.project-card progress{width:100%;height:7px;accent-color:var(--mint);appearance:none;border:0;border-radius:10px;overflow:hidden;background:#314055;margin-top:auto}
+.project-card progress::-webkit-progress-bar{background:#314055}
+.project-card progress::-webkit-progress-value{background:var(--mint);border-radius:10px}
+.project-card progress::-moz-progress-bar{background:var(--mint)}
+.report-fraction{margin:8px 0 18px;color:#c4d6e9;font-size:.86rem}
+.project-counts{display:flex;justify-content:space-between;gap:7px;color:var(--dim);font-size:.78rem}
+.project-counts strong{color:var(--text);display:block;font-size:1.17rem;margin-top:4px}
+.project-links{justify-content:flex-start;border-top:1px solid var(--line);padding-top:13px;margin-top:15px;flex-wrap:wrap}
+.project-links button{min-height:37px;font-size:.8rem;padding:7px 9px}
+.project-links [data-jump=all]{margin-left:auto}
+@media(max-width:1000px){
+ .project-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .report-summary{gap:15px}
+ .report-shortcuts{gap:6px}
+ .report-shortcuts button{padding:13px 10px}
+}
+@media(max-width:820px){
+ .report-hero{grid-template-columns:minmax(0,1fr)}
+ .report-summary{grid-template-columns:40% 1fr;gap:6%}
+ .report-ring{width:min(100%,148px)}
+}
+@media(max-width:660px){
+ .project-grid{grid-template-columns:minmax(0,1fr)}
+ #workTasks .board-actions{justify-content:flex-start}
+ .project-card{padding:17px}
+ .report-deadlines,.report-summary{padding:16px}
+ .report-summary{gap:12px}
+ .report-legend li{font-size:.82rem;gap:5px}
+ .report-legend strong{font-size:.96rem}
+ .report-ring strong{font-size:clamp(.95rem,4.6vw,1.25rem);letter-spacing:-.6px}
+ .report-ring span{font-size:.72rem}
+ .report-shortcuts button{padding:12px 8px}
+ .report-shortcuts span{font-size:.8rem}
+ #projectReport h2{font-size:1rem}
+ #projectReport .report-projects{margin-top:22px}
+ #workTasks .board-actions button{flex:1 1 auto}
+}
+@media(max-width:345px){
+ .report-summary{grid-template-columns:minmax(0,1fr)}
+ .report-ring{width:125px}
+ .report-shortcuts button{padding:10px 5px}
+}
+
+#openCalendar{color:#d9d1ff;border-color:#60548b;background:#292343}
+#openCalendar:hover{border-color:var(--purple)}
+#deadlineCalendar{font-variant-numeric:tabular-nums}
+#deadlineCalendar h1:focus{outline:none}
+.calendar-strip,.calendar-strip .field,.month-nav,.agenda-title,.agenda-line{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.calendar-strip{flex-wrap:wrap;margin-top:22px}
+.calendar-strip .field{max-width:100%}
+#calendarProject{width:min(265px,62vw)}
+#calendarAlerts{color:var(--mint);background:#112a2c;border-color:#376a65}
+.calendar-note{margin:9px 0 19px;color:var(--dim);font-size:.85rem}
+.calendar-stats,.calendar-layout,.weekdays,.month-grid{display:grid}
+.calendar-stats{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:18px}
+.calendar-stats button{font-size:.88rem;font-weight:500;color:#c6d6ea;display:flex;align-items:center;justify-content:space-between;gap:7px;padding:15px 19px;border-radius:15px;background:linear-gradient(120deg,#142031,#101926)}
+.calendar-stats [aria-pressed=true]{background:#113433;border-color:var(--mint);color:var(--mint)}
+.calendar-stats strong{font-size:1.7rem;line-height:1.2;color:var(--text)}
+.calendar-stats [data-bucket=late] strong{color:var(--red)}
+.calendar-stats [data-bucket=today] strong{color:var(--amber)}
+.calendar-stats [data-bucket=soon] strong{color:var(--purple)}
+.calendar-layout{grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:18px;align-items:start}
+.month-panel,.agenda-panel{border:1px solid var(--line);border-radius:19px;padding:22px;min-width:0;background:#101b2a}
+.agenda-panel{background:linear-gradient(145deg,#132537,#101b29);min-height:245px}
+.month-nav,.agenda-title{flex-wrap:wrap;margin-bottom:20px}
+.calendar-layout h2{margin:0;font-size:1.1rem}
+.month-nav{justify-content:flex-start;gap:8px}
+.month-nav h2{margin-right:auto;text-transform:capitalize}
+.month-nav button{padding:0 12px;border-color:#394e66;min-height:39px}
+.month-nav button:not(#goToday){font-size:1.45rem;line-height:1}
+.weekdays,.month-grid{grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.weekdays{font-size:.79rem;font-weight:600;color:var(--dim);margin-bottom:8px;text-align:center}
+.month-grid button{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:64px;color:#e7effa;background:#0a1320;border:1px solid #293b50;padding:4px 1px;border-radius:11px}
+.month-grid button:nth-child(7n),.month-grid button:nth-child(7n-1){background:#162333}
+.month-grid button[aria-current=date]{border-color:var(--mint);color:var(--mint)}
+.month-grid button[aria-pressed=true]{background:#183f3d;border-color:#55b49e;color:#9bffe7}
+.month-grid button:hover{border-color:var(--mint)}
+.month-grid strong{font-size:.74rem;line-height:1.5;background:#27354a;padding:0 7px;border-radius:10px;max-width:100%;overflow-wrap:anywhere}
+.month-grid .scheduled{color:#e1d8ff;background:#382f57}
+.month-grid .expired{color:#ffc2bc;background:#462733}
+.month-grid .finished{color:#8cffe2;background:#143c35}
+.month-panel .calendar-note{margin-bottom:0;margin-top:15px}
+.agenda-title button{font-size:.85rem;padding:9px 12px}
+.agenda-rows{list-style:none;padding:0;margin:0;display:grid;gap:10px;grid-template-columns:minmax(0,1fr)}
+.agenda-task{padding:15px 15px 9px;border:1px solid var(--line);border-radius:14px;background:#0c1521;overflow-wrap:anywhere}
+.agenda-line{color:var(--dim);font-size:.82rem;flex-wrap:wrap}
+.agenda-task h3{font-size:1.05rem;margin:14px 0}
+.agenda-line:last-child{min-height:43px;border-top:1px solid var(--line);padding-top:5px}
+@media(max-width:910px){
+ .calendar-layout{grid-template-columns:minmax(0,1fr)}
+ .calendar-stats button{padding:12px 10px}
+ .agenda-panel{min-height:0}
+ .month-grid button{min-height:53px}
+}
+@media(max-width:660px){
+ .calendar-stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:12px}
+ .calendar-layout{gap:12px}
+ .calendar-stats button{font-size:.8rem;text-align:left}
+ .calendar-stats strong{font-size:1.32rem}
+ .calendar-strip{margin-top:13px}
+ .calendar-note{font-size:.8rem;margin-bottom:13px}
+ .calendar-layout h2{font-size:1rem}
+ .month-nav,.agenda-title{margin-bottom:12px}
+ .month-panel,.agenda-panel{padding:13px}
+ .weekdays,.month-grid{gap:4px}
+ .month-grid button{min-height:44px;border-radius:8px;font-size:.83rem}
+ .month-grid strong{font-size:.68rem;padding:0 3px}
+ .month-nav{gap:6px}
+ .month-nav button{padding:0 9px;min-height:36px;font-size:.8rem}
+ #deadlineCalendar .heading{margin-top:17px}
+ #deadlineCalendar h1{font-size:1.55rem}
+}
+
+#openRepeat{color:var(--purple);border-color:#655b92;background:#211e39}
+#openRepeat:hover{border-color:var(--purple)}
+#repeatDialog{width:min(600px,94vw)}
+#repeatDialog .badge{margin:0 0 7px}
+#repeatDialog .hint{margin:9px 0}
+#repeatDialog .repeat-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 16px}
+#repeatDialog fieldset{border:0;margin:2px 0 16px;padding:0;min-width:0}
+#repeatDialog legend{color:var(--dim);font-size:.875rem;margin-bottom:8px}
+.repeat-days{display:flex;flex-wrap:wrap;gap:6px}
+.repeat-days label{position:relative;flex:1 0 54px;text-align:center;cursor:pointer}
+.repeat-days input{position:absolute;inset:0;width:100%;height:100%;opacity:0;margin:0;cursor:pointer}
+.repeat-days span{display:block;padding:11px 0;border:1px solid #657a94;border-radius:12px;font-size:.875rem}
+.repeat-days input:checked+span{background:#153c3d;color:var(--mint);border-color:var(--mint)}
+.repeat-days input:checked+span::before{content:"✓ ";font-weight:700}
+.repeat-days input:focus-visible+span{outline:3px solid var(--mint);outline-offset:2px}
+#repeatSummary{font-size:1.16rem;color:var(--mint)}
+.repeat-list{list-style:none;padding:0 16px;border-radius:12px;background:var(--bg);font-size:.93rem}
+.repeat-list li{display:flex;justify-content:space-between;gap:12px;padding:11px 0}
+.repeat-list li+li{border-top:1px solid var(--line)}
+.repeat-list strong{color:var(--purple);font-variant-numeric:tabular-nums}
+.repeat-note{font-size:.9rem;color:var(--amber)}
+@media(max-width:520px){
+  #repeatDialog .repeat-grid{grid-template-columns:minmax(0,1fr)}
+  #repeatDialog .actions .primary{flex:1 0 100%}
+}
+
+#scheduleBox{margin:0 0 18px;padding:18px 20px;border-radius:18px;border:1px solid #345365;background:linear-gradient(110deg,#102b32,#101d2e 65%,#1a2137)}
+.phrase-head,.phrase-row,.phrase-samples{display:flex;align-items:center;gap:10px}
+.phrase-head{justify-content:space-between;flex-wrap:wrap;margin-bottom:12px}
+.phrase-head label{font-weight:650;letter-spacing:-.2px}
+.phrase-head span{color:var(--mint);font-size:.8rem}
+.phrase-head span::before{content:"";display:inline-block;height:7px;width:7px;border-radius:50%;background:var(--mint);margin-right:7px}
+.phrase-row input{flex:1 1 auto;line-height:1.5;min-height:48px}
+.phrase-row input::placeholder{color:#a1b4cc}
+.phrase-row input[aria-invalid=true]{border-color:var(--red)}
+.phrase-row button{flex:none;min-height:48px}
+.phrase-samples{margin-top:12px;gap:8px;flex-wrap:wrap}
+.phrase-samples span,.phrase-samples button{font-size:.81rem}
+.phrase-samples span{color:var(--dim);margin-right:4px}
+.phrase-samples button{min-height:33px;padding:6px 12px;background:#192b40;border-radius:20px;color:#e3ecff}
+#scheduleError:not(:empty){margin:13px 0 0;font-size:.92rem}
+.phrase-source{margin:0 0 16px;border-left:3px solid var(--mint);background:#0c1622;padding:10px 14px;border-radius:0 10px 10px 0;font-size:.92rem;color:#d5e8ff}
+@media(max-width:620px){
+  #scheduleBox{padding:14px}
+  .phrase-head{gap:5px}
+  .phrase-head span{font-size:.75rem}
+  .phrase-row{display:grid;grid-template-columns:minmax(0,1fr)}
+  .phrase-row input{padding:9px;font-size:1rem}
+  .phrase-samples span{flex-basis:100%}
+  .phrase-samples button{font-size:.8rem;min-height:38px;flex:auto}
+}
+
+#openBatch{color:var(--mint);background:#103133;border-color:#356768}
+#openBatch:hover{border-color:var(--mint)}
+#batchDialog{width:min(570px,94vw)}
+#batchDialog .badge{margin:0 0 7px}
+#batchDialog .hint{margin:8px 0 14px}
+#batchDialog .field{display:grid;gap:6px;grid-template-columns:minmax(0,1fr)}
+#batchDialog h3{color:var(--mint);margin-top:18px}
+#batchDialog .batch-summary{font-size:.9rem;color:var(--dim);margin:10px 0}
+.batch-choice{display:flex;align-items:center;gap:12px;padding:10px 6px;min-height:46px;cursor:pointer;font-size:.92rem}
+.batch-choice input{flex:none;width:19px;height:19px;min-height:0;margin:0;accent-color:var(--mint)}
+.batch-choice input:disabled+span{color:var(--dim)}
+.batch-list,.batch-review{padding:4px 12px;background:var(--bg);border:1px solid var(--line);border-radius:14px}
+.batch-review{list-style:none}
+.batch-review li{padding:10px 0}
+.batch-list label+label,.batch-review li+li{border-top:1px solid var(--line)}
+#batchDialog .erase{margin:0;border-color:#b97676}
+#batchError{font-size:.9rem}
+@media(max-width:520px){
+ #batchDialog .actions button{flex:auto}
+ .batch-choice{font-size:.865rem;gap:9px}
+ .batch-list{padding:4px 7px}
+}
+</style>
+<!--
+MIT License
+
+Copyright (c) 2026 BilgiliMedia contributors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software and
+associated documentation files (the "Software"), to deal in the Software without restriction, including
+without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the
+following conditions:
+
+The above copyright notice and this permission notice shall be included in all copies or substantial
+portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT
+LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO
+EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER
+IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE
+USE OR OTHER DEALINGS IN THE SOFTWARE.
+-->
+</head>
+<body data-demo="batch">
+<main id="board"></main>
+<script>/* A dependency-free command parser. No network, storage or speech permissions. */
+(function (root, factory) {
+  const api = factory();
+  if (typeof module === 'object' && module.exports) module.exports = api;
+  else root.JarvisCommands = api;
+})(globalThis, () => {
+  'use strict';
+  // Normalized cardinal forms. Task identifiers also accept Turkish case endings.
+  const trUnits = ['','bir','iki','uc','dort','bes','alti','yedi','sekiz','dokuz'];
+  const trTens = ['','on','yirmi','otuz','kirk','elli','altmis','yetmis','seksen','doksan'];
+  const enUnits = ['','one','two','three','four','five','six','seven','eight','nine',
+    'ten','eleven','twelve','thirteen','fourteen','fifteen','sixteen','seventeen','eighteen','nineteen'];
+  const enTens = ['','','twenty','thirty','forty','fifty','sixty','seventy','eighty','ninety'];
+  const trCase = {
+    bir:['biri','birin'], iki:['ikiyi','ikinin'], uc:['ucu','ucun'], dort:['dordu','dordun'],
+    bes:['besi','besin'], alti:['altiyi','altinin'], yedi:['yediyi','yedinin'],
+    sekiz:['sekizi','sekizin'], dokuz:['dokuzu','dokuzun'], on:['onu','onun'],
+    yirmi:['yirmiyi','yirminin'], otuz:['otuzu','otuzun'], kirk:['kirki','kirkin'],
+    elli:['elliyi','ellinin'], altmis:['altmisi','altmisin'], yetmis:['yetmisi','yetmisin'],
+    seksen:['sekseni','seksenin'], doksan:['doksani','doksanin']
+  };
+  const numbers = new Map(), accusative = new Map(), genitive = new Map();
+  for (let i=1; i<100; i++) {
+    const tens = Math.floor(i / 10), ones = i % 10;
+    const tr = [trTens[tens],trUnits[ones]].filter(Boolean);
+    const en = i<20 ? enUnits[i] : [enTens[tens],enUnits[ones]].filter(Boolean).join(' ');
+    numbers.set(en,i);
+    numbers.set(en.replace(' ','-'),i);
+    numbers.set(tr.join(' '),i);
+    const [acc,gen] = trCase[tr.at(-1)];
+    const prefix = tr.length===2 ? tr[0]+' ' : '';
+    accusative.set(prefix+acc,i);
+    genitive.set(prefix+gen,i);
+  }
+  const norm = s => String(s).normalize('NFD').replace(/\p{M}/gu,'')
+    .toLowerCase().replace(/ı/g,'i').replace(/[’‘]/g, "'").replace(/\s+/g,' ').trim();
+  const clean = text => text.normalize('NFC').trim().replace(/\s+/g,' ')
+    .replace(/[?!.]+$/u,'').trim().replace(/^[jc]arv[iİı]s[\s,:]+/iu,'');
+  const commandKey = text => typeof text==='string' && text.length<=300 ? norm(clean(text)) : '';
+  function num(s) {
+    if (!/^\d+$/.test(s)) return numbers.get(s) || 0;
+    const n = Number(s);
+    return Number.isSafeInteger(n) && n>0 ? n : 0;
+  }
+  const failure = code => ({kind:'error', code});
+  function taskId(value, cases) {
+    const s = value.replace(/^#/,'').replace(/\.$/,'');
+    const suffix = cases===genitive ? /^(\d+)'?(?:n?in|n?un)$/ : /^(\d+)'?(?:yi|yu|i|u)$/;
+    return num(s.replace(suffix, '$1')) || cases?.get(s) || 0;
+  }
+  // Match without diacritics, but preserve accents, punctuation and case in the title.
+  function capture(raw, match, part) {
+    const [start, end] = match.indices[part];
+    const index = n => {
+      let i = 0, units = 0;
+      for (const c of raw) {
+        if (units >= n) break;
+        units += c.normalize('NFD').replace(/\p{M}/gu,'').toLowerCase().length;
+        i += c.length;
+      }
+      return i;
+    };
+    return raw.slice(index(start),index(end)).trim();
+  }
+  function parse(text) {
+    if (typeof text !== 'string' || text.length > 300) return failure('input');
+    const raw = clean(text), s = norm(raw);
+    if (/^(onayla|onayliyorum|evet onayliyorum|bu (ad degisikligini|islemi|gorevi) onayliyorum|confirm|i confirm)$/.test(s)) return {kind:'confirm'};
+    if (/^(iptal( et)?|vazgec(tim)?|bu (ad degisikligini|islemi|gorevi) iptal et|cancel|discard)$/.test(s)) return {kind:'cancel'};
+    if (/^(saat kac|saat|su an saat kac|time|what time is it)$/.test(s)) return {kind:'time'};
+    if (/^(bugun gunlerden ne|bugunun tarihi|bugun ayin kaci|tarih|date|what day is it|today's date)$/.test(s)) return {kind:'date'};
+    if (/^(gorevler(im|imi|i)?( goster| listele| oku)?|islerimi goster|(?:(?:show|list)(?: my)? )?tasks|my tasks)$/.test(s)) return {kind:'list'};
+    if (/^(yardim|ne yapabilirsin|help|commands)$/.test(s)) return {kind:'help'};
+    let m = s.match(/^(?:(?:yeni )?gorev (?:ekle|olustur)|(?:add|create)(?: a)? task)(?:\s*[:,\-]\s*|\s+)(.+)$/d);
+    if (m && !/^[:,-]+$/.test(m[1])) return {kind:'add',title:capture(raw,m,1)};
+    // Prefer a one-word ID when the first word of a title repeats a command word.
+    m = s.match(/^(?:gorev (\S+(?: \S+)??) (?:ad(?:i|ini)|ismini)|(\S+(?: \S+)?) gorev(?:i|in|inin) adini|rename task (\S+(?: \S+)??) to)\s*[:,]?\s+(.+?)(?: (?:olarak )?degistir)?$/d);
+    if (m) {
+      const id=taskId(m[1]||m[2]||m[3],m[1] ? genitive : undefined);
+      if (!id || /(?:^| )degistirme(?:yin)?$/.test(m[4])) return failure('unknown');
+      if (/^(?:olarak )?degistir$/.test(m[4])) return failure('title');
+      return {kind:'rename',id,title:capture(raw,m,4)};
+    }
+    m = s.match(/^(?:gorev (\S+(?: \S+)?)|(\S+(?: \S+)?) gorevi) (tamamla|bitir|yeniden ac|geri al|sil)$/);
+    if (m) {
+      const id = taskId(m[1]||m[2],m[1] ? accusative : undefined);
+      const kind = {tamamla:'done',bitir:'done','yeniden ac':'reopen','geri al':'reopen',sil:'remove'}[m[3]];
+      return id ? {kind,id} : failure('unknown');
+    }
+    m = s.match(/^(complete|finish|reopen|delete) task (\S+(?: \S+)?)$/);
+    if (m) {
+      const id = taskId(m[2]);
+      const kind = {complete:'done',finish:'done',reopen:'reopen',delete:'remove'}[m[1]];
+      return id ? {kind,id} : failure('unknown');
+    }
+    m = s.match(/^(?:hatirlat\s*[:,]?\s*|bana |remind me in )?(\d+|[a-z]+(?:[ -][a-z]+)?) (sn|saniye|dk|dakika|saat|seconds?|minutes?|hours?) (?:sonra |to )?(.+?)(?: hatirlat)?$/d);
+    if (m && (/^remind me in |^hatirlat| sonra(?: |$)| hatirlat$/.test(s))) {
+      if (/^(?:hatirlat|sonra|to)$/.test(m[3])) return failure('title');
+      if (/(?:^| )hatirlatma(?:yin)?$/.test(m[3])) return failure('unknown');
+      const amount = num(m[1]);
+      if (!amount) return failure('duration');
+      const factor = /^(sn|saniye|second)/.test(m[2])?1:/^(dk|dakika|minute)/.test(m[2])?60:3600;
+      return {kind:'remind',seconds:amount*factor,title:capture(raw,m,3)};
+    }
+    return failure('unknown');
+  }
+
+  // Only accept a single meaning. Never substitute a lower-ranked interpretation.
+  function resolveSpeech(choices, matchReply = () => undefined) {
+    if (!Array.isArray(choices) || !choices.length ||
+        typeof choices[0] !== 'string' || !choices[0].trim()) return failure('no-speech');
+    const first = choices[0].trim();
+    if (choices.length === 1) return {kind:'accepted',text:first};
+    const meaning = text => {
+      if (typeof text !== 'string' || !text.trim()) return;
+      const command = parse(text);
+      if (command.kind !== 'error') return JSON.stringify(command);
+      const id = command.code === 'unknown' && matchReply(text);
+      return id ? 'reply/'+id : undefined;
+    };
+    const key = meaning(first);
+    if (!key || !choices.every(text => meaning(text) === key)) return failure('ambiguous');
+    return {kind:'accepted',text:first};
+  }
+
+  function initial() { return {revision:0, nextId:1, tasks:[], reminders:[]}; }
+  const validTitle = v => typeof v === 'string' && v.trim().length>0 && v.length<=100 && !/[\u0000-\u001F\u007F]/.test(v);
+  const idOk = n => Number.isSafeInteger(n) && n>0;
+  // A deadline is a calendar date. Never convert a user's local midnight to UTC.
+  function validDate(value){
+    if(typeof value!=='string'||!/^[1-9]\d{3}-\d{2}-\d{2}$/.test(value))return false;
+    const date=new Date(value+'T00:00:00Z');
+    return Number.isFinite(date.valueOf())&&date.toISOString().slice(0,10)===value;
+  }
+  function validWork(w){
+    return !!w && typeof w==='object' && !Array.isArray(w) && Object.keys(w).length===3 &&
+      ['project','due','started'].every(k=>Object.hasOwn(w,k)) &&
+      (w.project===''||(validTitle(w.project)&&w.project.length<=60&&w.project.trim()===w.project&&!!norm(w.project))) &&
+      (w.due===''||validDate(w.due)) && typeof w.started==='boolean';
+  }
+  function valid(state) {
+    if(!state || !idOk(state.nextId) || !Number.isSafeInteger(state.revision) || state.revision<0 ||
+      !Array.isArray(state.tasks) || !Array.isArray(state.reminders)) return false;
+    const items = [...state.tasks,...state.reminders];
+    return items.every(t=>t && idOk(t.id) && t.id<state.nextId && validTitle(t.title)) &&
+      new Set(items.map(t=>t.id)).size===items.length &&
+      state.tasks.every(t=>typeof t.done==='boolean' && (!Object.hasOwn(t,'work')||validWork(t.work))) &&
+      state.reminders.every(r=>idOk(r.at) && r.at<8640000000000000);
+  }
+  // Two-phase changes. A preview never writes to the caller's state.
+  function preview(state,cmd) {
+    if (!valid(state)) return failure('invalid');
+    const {kind,id,seconds} = cmd;
+    const title = typeof cmd.title==='string' ? cmd.title.trim() : '';
+    const draft = {kind:'draft',action:kind,revision:state.revision};
+    if (kind==='clear') return draft;
+    if (['add','rename','remind'].includes(kind) && !validTitle(title)) return failure('title');
+    if (kind==='remind') {
+      if (!idOk(seconds) || seconds>604800) return failure('duration');
+      return {...draft,title,seconds};
+    }
+    if (kind==='dismiss') {
+      const rem=state.reminders.find(r=>r.id===id);
+      return rem ? {...draft,id,title:rem.title} : failure('missing');
+    }
+    if (['add','rename'].includes(kind) &&
+        state.tasks.some(t=>t.id!==id && norm(t.title)===norm(title))) return failure('duplicate');
+    if (kind==='add') return {...draft,title};
+    if (!['rename','done','reopen','remove'].includes(kind)) return failure('unknown');
+    const task=state.tasks.find(t=>t.id===id);
+    if (!task) return failure('missing');
+    if (kind==='rename' && title===task.title) return failure('same');
+    if ((kind==='done' && task.done) || (kind==='reopen' && !task.done)) return failure('same');
+    return {...draft,id,title:kind==='rename'?title:task.title,before:task.title};
+  }
+  function apply(state,draft,now=Date.now()) {
+    if (!valid(state) || !draft || draft.kind!=='draft' || draft.revision!==state.revision) return failure('stale');
+    const verified=preview(state,{...draft,kind:draft.action});
+    if (verified.kind!=='draft' || draft.before!==verified.before || draft.title!==verified.title) return failure('stale');
+    const {action,id,title,seconds}=verified;
+    const next={...state,revision:state.revision+1};
+    switch(action) {
+      case 'add': next.tasks=[...state.tasks,{id:next.nextId++,title,done:false}];break;
+      case 'remind': next.reminders=[...state.reminders,{id:next.nextId++,title,at:now+1000*seconds}];break;
+      case 'dismiss': next.reminders=state.reminders.filter(r=>r.id!==id);break;
+      case 'remove': next.tasks=state.tasks.filter(t=>t.id!==id);break;
+      case 'rename': next.tasks=state.tasks.map(t=>t.id===id?{...t,title}:t);break;
+      case 'done': case 'reopen': next.tasks=state.tasks.map(t=>t.id===id?{...t,done:action==='done'}:t);break;
+      case 'clear': next.tasks=[]; next.reminders=[];break;
+    }
+    return valid(next)?{kind:'saved',state:next}:failure('invalid');
+  }
+  return Object.freeze({parse,resolveSpeech,initial,valid,validDate,validWork,preview,apply,titleKey:norm,commandKey});
+});
+</script>
+<script>/* The task key doubles as the directory entry. One write creates an area,
+   including restored tasks. Listing areas reads key names only. */
+(function(root,build){
+  if(typeof module==='object'&&module.exports)module.exports=build(require('./commands.js'));
+  else root.JarvisSpaces=build(root.JarvisCommands);
+})(globalThis,C=>{
+  'use strict';
+  const prefix='jarvis.community.v1.space.';
+  const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
+  const validId=value=>typeof value==='string'&&uuid.test(value);
+  function valid(space){
+    return !!space&&typeof space==='object'&&!Array.isArray(space)&&
+      Object.keys(space).length===2&&Object.hasOwn(space,'id')&&Object.hasOwn(space,'name')&&
+      validId(space.id)&&typeof space.name==='string'&&space.name.length<=32&&
+      /^[\p{L}\p{N}][\p{L}\p{N} _-]*$/u.test(space.name)&&space.name===space.name.normalize('NFC').trim()&&
+      !space.name.includes('  ');
+  }
+  function create(label){
+    if(typeof label!=='string')throw Error('name');
+    const name=label.normalize('NFC').trim().replace(/ +/g,' ');
+    const space={id:globalThis.crypto.randomUUID(),name};
+    if(!valid(space))throw Error('name');
+    return Object.freeze(space);
+  }
+  function scope(space){
+    if(!valid(space))throw Error('workspace');
+    return prefix+space.id+'.'+space.name+'.';
+  }
+  function list(local){
+    const areas=new Map();
+    for(const key of local.keys()){
+      if(typeof key!=='string'||!key.startsWith(prefix)||!key.endsWith('.tasks'))continue;
+      const [id,name]=key.slice(prefix.length).split('.');
+      const space={id,name};
+      if(!valid(space)||key!==scope(space)+'tasks')continue;
+      if(areas.has(id))throw Error('ambiguous');
+      areas.set(id,Object.freeze(space));
+    }
+    return Object.freeze([...areas.values()].sort((a,b)=>a.name.localeCompare(b.name,'tr')));
+  }
+  function find(local,id){
+    const item=validId(id)&&list(local).find(space=>space.id===id);
+    if(!item)throw Error('workspace');
+    return item;
+  }
+  function prepare(local,space,state,allowed){
+    if(!allowed())throw Error('readonly');
+    const key=scope(space)+'tasks';
+    if(!C.valid(state))throw Error('invalid');
+    const encoded=JSON.stringify(state);
+    const info=Object.freeze({...space});
+    function check(){
+      if(!allowed())throw Error('stale');
+      // Even a leftover pack or memory slot must never be adopted on recovery.
+      if(local.keys().some(k=>k.startsWith(prefix+info.id+'.')))throw Error('exists');
+      if(['ana alan','default workspace'].includes(C.titleKey(info.name))||
+        list(local).some(area=>C.titleKey(area.name)===C.titleKey(info.name)))throw Error('duplicate');
+    }
+    check();
+    let consumed=false;
+    async function apply(approved,visible=()=>true){
+      if(approved!==true)throw Error('approval');
+      if(consumed)throw Error('stale');
+      consumed=true;
+      function commit(){
+        if(!visible())throw Error('stale');
+        check();
+        if(local.getItem(key)!==null)throw Error('exists');
+        local.setItem(key,encoded);
+        if(local.getItem(key)!==encoded)throw Error('storage');
+      }
+      const locks=globalThis.navigator?.locks;
+      return locks?locks.request(prefix+'create',async()=>commit()):commit();
+    }
+    return Object.freeze({space:info,tasks:state.tasks.length,reminders:state.reminders.length,apply});
+  }
+  return Object.freeze({valid,validId,create,scope,list,find,prepare});
+});
+</script>
+<script>/* Optional local undo for single Work tasks. No complete list or reminder snapshots. */
+(function(root,build){
+  if(typeof module==='object'&&module.exports)module.exports=build(require('./commands.js'));
+  else root.JarvisTaskHistory=build(root.JarvisCommands);
+})(globalThis,C=>{
+  'use strict';
+  const limit=50;
+  const exact=(value,keys)=>value!==null&&typeof value==='object'&&!Array.isArray(value)&&
+    Object.keys(value).length===keys.length&&keys.every(k=>Object.hasOwn(value,k));
+  const time=n=>Number.isSafeInteger(n)&&n>=0&&n<8640000000000000;
+  const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+  const find=(state,id)=>state.tasks.find(t=>t.id===id)??null;
+  const taskId=entry=>(entry.after||entry.before).id;
+  function snapshot(value){
+    if(!value)return null;
+    const {id,title,done,work}=value;
+    return work?{id,title,done,work:{project:work.project,due:work.due,started:work.started}}:{id,title,done};
+  }
+  function validTask(task,nextId){
+    if(task===null)return true;
+    return (exact(task,['id','title','done'])||exact(task,['id','title','done','work']))&&
+      C.valid({revision:0,nextId,tasks:[task],reminders:[]});
+  }
+  function inspect(state){
+    if(!Object.hasOwn(state,'workHistory'))return 'off';
+    const list=state.workHistory;
+    if(!Array.isArray(list)||list.length>limit)return 'damaged';
+    let last=0;
+    for(const entry of list){
+      if(!exact(entry,['revision','at','source','before','after','undoneAt']))return 'damaged';
+      const {revision,at,source,before,after,undoneAt}=entry;
+      if(!Number.isSafeInteger(revision)||revision<=last||revision>state.revision||
+        !time(at)||(undoneAt!==null&&!time(undoneAt))||!['board','home'].includes(source)||
+        !validTask(before,state.nextId)||!validTask(after,state.nextId)||
+        (before&&after&&before.id!==after.id)||same(snapshot(before),snapshot(after)))return 'damaged';
+      last=revision;
+    }
+    return 'on';
+  }
+  // State and history are serialized by the existing writer in a single operation.
+  function record(state,next,id,source,now=Date.now()){
+    const mode=inspect(state);
+    if(mode==='off')return next;
+    if(mode!=='on')throw Error('history');
+    const before=snapshot(find(state,id)),after=snapshot(find(next,id));
+    if(same(before,after))return next;
+    const entry={revision:next.revision,at:now,source,before,after,undoneAt:null};
+    const result={...next,workHistory:[...state.workHistory.slice(1-limit),entry]};
+    if(Object.hasOwn(result,'workBatches')){
+      const first=result.workHistory[0].revision;
+      const groups=Array.isArray(result.workBatches)?result.workBatches.filter(g=>g?.first>=first):[];
+      if(groups.length)result.workBatches=groups;
+      else delete result.workBatches;
+    }
+    if(inspect(result)!=='on')throw Error('history');
+    return result;
+  }
+  function command(state,draft,source='home',now=Date.now()){
+    const out=C.apply(state,draft,now);
+    if(out.kind!=='saved'||!Object.hasOwn(state,'workHistory'))return out;
+    if(draft.action==='clear'){
+      // Bulk clearing is irreversible, including any retained titles.
+      delete out.state.workHistory;
+      delete out.state.workBatches;
+    }else if(['add','rename','done','reopen','remove'].includes(draft.action)){
+      const id=draft.action==='add'?state.nextId:draft.id;
+      out.state=record(state,out.state,id,source,now);
+    }
+    return out;
+  }
+  function plan(state,transition){
+    if(!C.valid(state)||!Number.isSafeInteger(state.revision+1))throw Error('invalid');
+    const base=JSON.stringify(state);
+    return Object.freeze({apply(latest,now=Date.now()){
+      if(!C.valid(latest)||JSON.stringify(latest)!==base)throw Error('stale');
+      const result=transition({...latest,revision:latest.revision+1},now);
+      if(!C.valid(result)||inspect(result)==='damaged')throw Error('invalid');
+      return result;
+    }});
+  }
+  function configure(state,enabled){
+    const mode=inspect(state);
+    if(enabled!==true&&enabled!==false)throw Error('invalid');
+    if(enabled&&mode!=='off'||!enabled&&mode==='off')throw Error('same');
+    return plan(state,next=>{
+      delete next.workBatches;
+      if(enabled)next.workHistory=[];
+      else delete next.workHistory;
+      return next;
+    });
+  }
+  // Only the newest non-reverted change for a given task can be reversed.
+  function candidate(state,revision){
+    if(inspect(state)!=='on')throw Error('history');
+    const rows=state.workHistory;
+    const entry=rows.find(e=>e.revision===revision);
+    if(!entry||entry.undoneAt!==null)throw Error('stale');
+    const id=taskId(entry);
+    if(rows.some(e=>e.revision>revision&&e.undoneAt===null&&taskId(e)===id))throw Error('newer');
+    const current=find(state,id);
+    if(!same(snapshot(current),snapshot(entry.after))||
+       (current&&!validTask(current,state.nextId))||
+       state.reminders.some(r=>r.id===id))throw Error('stale');
+    if(entry.before&&state.tasks.some(t=>t.id!==id&&C.titleKey(t.title)===C.titleKey(entry.before.title)))throw Error('duplicate');
+    return entry;
+  }
+  function check(state,revision){candidate(state,revision)}
+  function undo(state,revision){
+    candidate(state,revision);
+    return plan(state,(next,now)=>{
+      const entry=candidate(next,revision),id=taskId(entry);
+      if(!entry.before){
+        next.tasks=next.tasks.filter(t=>t.id!==id);
+      }else if(!entry.after){
+        const pos=next.tasks.findIndex(t=>t.id>id);
+        next.tasks=next.tasks.slice();
+        next.tasks.splice(pos<0?next.tasks.length:pos,0,snapshot(entry.before));
+      }else{
+        next.tasks=next.tasks.map(t=>t.id===id?snapshot(entry.before):t);
+      }
+      next.workHistory=next.workHistory.map(e=>e.revision===revision?{...e,undoneAt:now}:e);
+      return next;
+    });
+  }
+  return Object.freeze({limit,inspect,taskId,command,record,configure,check,undo});
+});
+</script>
+<script>/* Work task planning. The command list owns IDs, revision and completion. */
+(function(root,build){
+  if(typeof module==='object'&&module.exports)module.exports=build(require('./commands.js'),require('./task-history.js'));
+  else root.JarvisWork=build(root.JarvisCommands,root.JarvisTaskHistory);
+})(globalThis,(C,H)=>{
+  'use strict';
+  const columns=Object.freeze(['todo','doing','done']);
+  const status=t=>t.done?'done':t.work?.started?'doing':'todo';
+  function day(now=new Date()){
+    const pad=n=>String(n).padStart(2,'0');
+    return [now.getFullYear(),pad(now.getMonth()+1),pad(now.getDate())].join('-');
+  }
+  function timing(task,today){
+    const due=task.work?.due;
+    if(task.done||!due)return '';
+    return due<today?'late':due===today?'today':'later';
+  }
+  function projects(tasks){
+    const result=new Map();
+    for(const t of tasks){
+      const name=t.work?.project,key=C.titleKey(name||'');
+      if(name&&!result.has(key))result.set(key,name);
+    }
+    return result;
+  }
+  function board(state,{project=null,when='all',today=day()}={}){
+    if(!C.valid(state)||!C.validDate(today)||!['all','late','today','open'].includes(when))throw Error('invalid');
+    const counts={all:0,open:0,late:0,today:0};
+    const lanes={todo:[],doing:[],done:[]};
+    for(const task of state.tasks){
+      if(project!==null&&C.titleKey(task.work?.project||'')!==project)continue;
+      const key=timing(task,today);
+      counts.all++;
+      if(!task.done)counts.open++;
+      if(key==='late'||key==='today')counts[key]++;
+      if(when==='all'||(when==='open'&&!task.done)||when===key)lanes[status(task)].push(task);
+    }
+    for(const lane of Object.values(lanes))lane.sort((a,b)=>{
+      const x=a.work?.due||'~',y=b.work?.due||'~';
+      return x===y?a.id-b.id:x<y?-1:1;
+    });
+    return {counts,lanes};
+  }
+  function plan(state,input){
+    if(!C.valid(state)||!input||!columns.includes(input.status))throw Error('invalid');
+    const adding=input.id===undefined;
+    const old=adding?null:state.tasks.find(t=>t.id===input.id);
+    if(!adding&&!old)throw Error('stale');
+    const command=adding?{kind:'add',title:input.title}:{kind:'rename',title:input.title,id:old.id};
+    const draft=C.preview(state,command);
+    if(draft.kind!=='draft'&&draft.code!=='same')throw Error(draft.code);
+    const title=draft.title??old.title;
+    const project=typeof input.project==='string'?input.project.trim():null;
+    const done=input.status==='done';
+    const work={project,due:input.due,started:done?!!old?.work?.started:input.status==='doing'};
+    if(!C.validWork(work))throw Error('details');
+    work.project=projects(state.tasks).get(C.titleKey(project))??project;
+    if(old&&title===old.title&&input.status===status(old)&&
+       work.project===(old.work?.project||'')&&work.due===(old.work?.due||''))throw Error('same');
+    const item=Object.freeze({...old,id:old?.id??state.nextId,title,done,work:Object.freeze(work)});
+    const base=JSON.stringify(state);
+    return Object.freeze({item,apply(latest){
+      if(!C.valid(latest)||JSON.stringify(latest)!==base)throw Error('stale');
+      const next={...latest,revision:latest.revision+1,nextId:latest.nextId+Number(adding),
+        tasks:adding?[...latest.tasks,item]:latest.tasks.map(t=>t.id===item.id?item:t)};
+      if(!C.valid(next))throw Error('invalid');
+      return H.record(latest,next,item.id,'board');
+    }});
+  }
+  function remove(state,id){
+    const draft=C.preview(state,{kind:'remove',id});
+    if(draft.kind!=='draft')throw Error('stale');
+    const base=JSON.stringify(state);
+    return Object.freeze({apply(latest){
+      if(JSON.stringify(latest)!==base)throw Error('stale');
+      const result=H.command(latest,draft,'board');
+      if(result.kind!=='saved')throw Error(result.code);
+      return result.state;
+    }});
+  }
+  return Object.freeze({columns,status,day,timing,projects,board,plan,remove});
+});
+</script>
+<script>/* Shared by the offline exercise and the Work profile. No storage access here. */
+globalThis.JarvisHistoryPanel=function(options){
+  'use strict';
+  const {root,trigger,editable,demo,save,refresh,t,element,button,field,labels,dateText}=options;
+  const H=globalThis.JarvisTaskHistory,W=globalThis.JarvisWork;
+  const dialog=element('dialog','','history');
+  dialog.id='historyDialog';
+  dialog.setAttribute('aria-labelledby','historyTitle');
+  trigger.setAttribute('aria-haspopup','dialog');
+  root.append(dialog);
+  const caption=t('Görev geçmişi','Task history');
+  const fmt=new Intl.DateTimeFormat(t('tr-TR','en-US'),{dateStyle:'medium',timeStyle:'short'});
+  const privacy=demo?t('Geçmiş örnek verilerle çalışır. F5 ile sıfırlanır.','History uses sample data. Reload to reset the demo.'):
+    t('Son '+H.limit+' değişiklik ve silinen görevler bu tarayıcıda şifresiz tutulur. Geçmiş yedeğe eklenmez.',
+      'The last '+H.limit+' changes, including deleted tasks, stay unencrypted in this browser. Backups omit history.');
+  const scope=t('Görev işlemleri kaydedilir. Yeni planlar için görev numaraları, ekleme sırası ve varsa hatırlatma anları da tutulur.',
+    'History records tasks. New plans also retain task numbers, creation order and any reminder times.');
+  let state,filter='',busy=false;
+  function title(text){
+    const heading=element('h2',text);
+    heading.id='historyTitle';
+    return heading;
+  }
+  function close(){if(!busy)dialog.close()}
+  function describe(task){
+    if(!task)return t('Görev yok','No task');
+    return [task.title,task.work?.project||labels.none,dateText(task.work?.due),labels[W.status(task)]].join(' · ');
+  }
+  function compare(a,b,review=false){
+    const block=element('dl','','comparison');
+    for(const [term,task] of [[review?t('Şimdi','Now'):t('Önce','Before'),a],
+      [review?t('Geri alındığında','After undo'):t('Sonra','After'),b]]){
+      block.append(element('dt',term),element('dd',describe(task)));
+    }
+    return block;
+  }
+  function confirm(plan,heading,body,label,message){
+    const cancel=button(labels.cancel,()=>list(),'history-cancel');
+    const actions=element('div','','actions');
+    const error=element('p','','warning');
+    error.setAttribute('role','alert');
+    const submit=button(label,async()=>{
+      if(busy||submit.disabled||!dialog.open||!dialog.contains(submit)||!editable)return;
+      busy=submit.disabled=cancel.disabled=true;
+      try{
+        await save(plan);
+        busy=false;
+        close();
+        refresh(message);
+        trigger.focus();
+      }catch(e){
+        error.textContent=e.message==='stale'?labels.stale:labels.error;
+        cancel.disabled=false;cancel.focus();
+      }finally{busy=false}
+    },'primary');
+    submit.id='historyApprove';
+    actions.append(cancel,submit);
+    dialog.replaceChildren(title(heading),...body,actions,error);
+    dialog.scrollTop=0;
+    cancel.focus();
+  }
+  function settings(enable){
+    if(!editable)return;
+    const heading=enable?t('Görev geçmişini aç','Turn on task history'):t('Geçmişi sil ve kapat','Erase and turn off history');
+    const body=enable?[element('p',privacy),element('p',scope)]:
+      [element('p',t('Tüm geçmiş ve geri alma bilgileri kalıcı olarak silinir. Mevcut görevler ve hatırlatıcılar korunur.',
+        'All history and undo data will be permanently erased. Existing tasks and reminders will remain.'))];
+    confirm(H.configure(state,enable),heading,body,enable?t('Geçmişi aç','Enable history'):heading,
+      enable?t('Geçmiş açıldı.','History enabled.'):t('Geçmiş silindi ve kapatıldı.','History erased and turned off.'));
+  }
+  function row(entry,canUndo){
+    const id=H.taskId(entry),box=element('li');
+    box.dataset.revision=entry.revision;
+    const action=!entry.before?t('Eklendi','Added'):!entry.after?t('Silindi','Deleted'):t('Düzenlendi','Edited');
+    const origin=entry.source==='board'?t('İş paneli','Work board'):t('Ana ekran','Home');
+    box.append(element('h3','#'+id+' · '+action),element('p',origin+' · '+fmt.format(entry.at),'hint'));
+    box.append(compare(entry.before,entry.after));
+    if(entry.undoneAt!==null){
+      box.append(element('span',t('Geri alındı','Undone')+' · '+fmt.format(entry.undoneAt),'reverted'));
+    }else if(editable&&canUndo){
+      try{
+        H.check(state,entry.revision);
+        const label=t('Geri al','Undo');
+        const undo=button(label,()=>{
+          if(!dialog.open||!dialog.contains(undo))return;
+          const plan=H.undo(state,entry.revision);
+          const copy=!entry.before?t('Bu görev listeden kaldırılacak.','This task will leave the list.'):
+            !entry.after?t('Silinen görev geri yüklenecek.','The deleted task will be restored.'):
+            t('Bu görev önceki hâline dönecek.','This task will return to its former state.');
+          confirm(plan,label+' · #'+id,[element('p',copy),compare(entry.after,entry.before,true)],
+            t('Geri almayı onayla','Confirm undo'),t('Değişiklik geri alındı','Change undone')+' · #'+id);
+        },'undo');
+        undo.setAttribute('aria-label',label+' · #'+id);
+        box.append(undo);
+      }catch(e){
+        box.append(element('p',e.message==='duplicate'?t('Aynı adlı başka bir görev var. Önce bu çakışmayı çöz.',
+          'Another task has that name. Resolve the conflict first.'):t('Güncel görev bu kayıtla eşleşmiyor.','The current task no longer matches this entry.'),'warning'));
+      }
+    }
+    return box;
+  }
+  function list(){
+    const mode=H.inspect(state);
+    const top=element('div','','history-top');
+    const dismiss=button(t('Kapat','Close'),close,'history-close');
+    top.append(title(caption),dismiss);
+    dialog.replaceChildren(top);
+    if(mode==='damaged'){
+      dialog.append(element('p',t('Geçmiş okunamadı. Görevler korunuyor.','History is unreadable. Tasks are preserved.'),'warning'));
+    }else if(mode==='off'){
+      dialog.append(element('p',t('Görev geçmişi kapalı.','Task history is off.')),element('p',privacy),element('p',scope));
+    }else{
+      dialog.append(element('p',privacy,'hint'));
+      const entries=state.workHistory.slice().reverse();
+      if(!entries.length)dialog.append(element('p',t('Henüz değişiklik yok.','No changes yet.'),'empty'));
+      else{
+        const choices=new Map();
+        for(const entry of entries){
+          const id=String(H.taskId(entry));
+          if(!choices.has(id))choices.set(id,(entry.after||entry.before).title);
+        }
+        const select=element('select'),items=element('ol','','timeline');
+        select.add(new Option(t('Tüm görevler','All tasks'),''));
+        for(const [id,name] of choices)select.add(new Option('#'+id+' · '+name,id));
+        select.value=choices.has(filter)?filter:'';
+        const draw=()=>{
+          filter=select.value;
+          items.replaceChildren();
+          const seen=new Set();
+          for(const entry of entries){
+            const id=H.taskId(entry);
+            if(filter&&String(id)!==filter)continue;
+            items.append(row(entry,!seen.has(id)));
+            if(entry.undoneAt===null)seen.add(id);
+          }
+        };
+        select.onchange=draw;
+        dialog.append(field(t('Göreve göre süz','Filter by task'),select,'historyFilter'),items);
+        draw();
+      }
+    }
+    if(editable){
+      const off=mode==='off';
+      const settingsButton=button(off?t('Geçmişi aç','Enable history'):t('Geçmişi sil ve kapat','Erase and turn off history'),()=>settings(off),off?'primary':'erase');
+      settingsButton.id='historyToggle';
+      dialog.append(settingsButton);
+    }else dialog.append(element('p',t('Salt okunur mod','Read-only mode'),'hint'));
+    if(!dialog.open)dialog.showModal();
+    dialog.scrollTop=0;
+    dismiss.focus();
+  }
+  dialog.oncancel=event=>{if(busy)event.preventDefault()};
+  dialog.onclose=()=>{if(!dialog.open)dialog.replaceChildren()};
+  trigger.onclick=()=>{if(state&&!busy){filter='';list()}};
+  return function update(latest){
+    state=latest;
+    trigger.hidden=!state;
+    if(state){
+      const mode=H.inspect(state);
+      const badge=mode==='on'?String(state.workHistory.length):mode==='off'?t('Kapalı','Off'):'!';
+      trigger.textContent=caption+' · '+badge;
+    }
+    if(!state){dialog.close();dialog.replaceChildren();return}
+    if(dialog.open&&!busy){
+      // A stale review must not turn into an approval for a newer version.
+      const dismiss=button(t('Kapat','Close'),close,'history-close');
+      dialog.replaceChildren(title(caption),element('p',labels.stale,'warning'),dismiss);
+      dismiss.focus();
+    }
+  };
+};
+</script>
+<script>/* Derived Work totals. No task titles, change records, reminders or storage in the output. */
+(function(root,build){
+  if(typeof module==='object'&&module.exports)module.exports=build(require('./commands.js'),require('./work.js'));
+  else root.JarvisProjectReport=build(root.JarvisCommands,root.JarvisWork);
+})(globalThis,(C,W)=>{
+  'use strict';
+  function counts(){
+    return {total:0,open:0,todo:0,doing:0,done:0,late:0,today:0,later:0,undated:0,earliest:''};
+  }
+  function include(row,status,timing,due){
+    row.total++;
+    row[status]++;
+    if(status==='done')return;
+    row.open++;
+    row[timing||'undated']++;
+    if(due&&(!row.earliest||due<row.earliest))row.earliest=due;
+  }
+  function build(state,day=W.day()){
+    if(!C.valid(state)||!C.validDate(day))throw Error('invalid');
+    const groups=new Map(),total=counts();
+    for(const task of state.tasks){
+      const name=task.work?.project||'',key=C.titleKey(name);
+      if(!groups.has(key))groups.set(key,{key,name,...counts()});
+      const status=W.status(task),timing=W.timing(task,day),due=task.work?.due;
+      include(groups.get(key),status,timing,due);
+      include(total,status,timing,due);
+    }
+    // Prioritize overdue work, then today's work and the earliest open deadline.
+    const rows=Array.from(groups.values()).sort((a,b)=>b.late-a.late||b.today-a.today||
+      (a.earliest||'~').localeCompare(b.earliest||'~')||b.open-a.open||a.key.localeCompare(b.key,'tr'));
+    return {day,summary:total,rows,projectCount:groups.size-Number(groups.has(''))};
+  }
+  function percentage(row,lang='tr'){
+    if(!row.total)return '—';
+    const ratio=row.done/row.total;
+    const fmt=new Intl.NumberFormat(lang==='en'?'en-US':'tr-TR',{style:'percent',maximumFractionDigits:1});
+    if(ratio>0&&ratio<0.001)return '<'+fmt.format(0.001);
+    if(ratio<1&&ratio>0.999)return '>'+fmt.format(0.999);
+    return fmt.format(ratio);
+  }
+  function csv(report,lang='tr'){
+    if(lang!=='tr'&&lang!=='en')throw Error('language');
+    const tr=lang==='tr',sep=tr?';':',';
+    const header=tr?
+      ['Rapor tarihi','Grup','Proje','Toplam','Bekliyor','Devam ediyor','Tamamlandı','İlerleme (%)','Açık','Geciken','Bugün','İleri tarihli','Tarihsiz','En erken açık teslim']:
+      ['Report date','Group','Project','Total','To do','In progress','Done','Progress (%)','Open','Overdue','Today','Future','Undated','Earliest open due date'];
+    // Quote every cell. Prefix formula-like project names even behind invisible characters.
+    function cell(value){
+      const raw=String(value);
+      const start=raw.normalize('NFKC').replace(/^[\s\p{C}\p{M}]+/u,'');
+      const prefix=/^[=+@-]/.test(start)?"'":'';
+      return '"'+prefix+raw.replace(/"/g,'""')+'"';
+    }
+    const number=new Intl.NumberFormat(tr?'tr-TR':'en-US',{maximumFractionDigits:4,useGrouping:false});
+    const lines=[header];
+    for(const row of report.rows){
+      const type=row.key?(tr?'Proje':'Project'):(tr?'Projesiz':'Unassigned');
+      lines.push([report.day,type,row.name,row.total,row.todo,row.doing,row.done,
+        number.format(100*row.done/row.total),row.open,row.late,row.today,row.later,row.undated,row.earliest]);
+    }
+    return '\uFEFF'+lines.map(row=>row.map(cell).join(sep)).join('\r\n')+'\r\n';
+  }
+  return Object.freeze({build,percentage,csv});
+});
+</script>
+<script>/* A read-only view of the live Work list. The board owns filtering and edits. */
+globalThis.JarvisReportPanel=function(options){
+  'use strict';
+  const {host,lang,demo,read,editable,canExport,go,element,button,t,dateText,labels}=options;
+  const R=globalThis.JarvisProjectReport,W=globalThis.JarvisWork;
+  const title=t('Proje raporu','Project report');
+  const notice=element('p','','notice');
+  notice.setAttribute('role','status');
+  const banner=element('div','','heading report-heading');
+  const intro=element('div'),actions=element('div','','board-actions');
+  const heading=element('h1',title);
+  heading.tabIndex=-1;
+  const stamp=element('span','','badge');
+  intro.append(stamp,heading);
+  const back=button(t('← İş paneli','← Work board'),()=>go());
+  back.id='reportBack';
+  const download=button(t('CSV indir','Download CSV'),review,'primary');
+  download.id='reportCsv';
+  download.setAttribute('aria-haspopup','dialog');
+  actions.append(back);
+  if(canExport())actions.append(download);
+  banner.append(intro,actions);
+  const hint=element('p',t('Bu çalışma alanı · İlerleme, tamamlanan görev sayısının toplam görev sayısına oranıdır.',
+    'Current workspace · Progress is the share of tasks completed. Each task counts equally.'),'hint');
+  if(editable&&!canExport())hint.textContent+=' '+t('CSV indirme kapalı. Ana ekrandaki Modül izinlerini kontrol et.',
+    'CSV download is off. Check Module permissions on the home page.');
+  const content=element('div');
+  const modal=element('dialog');
+  modal.id='reportExport';
+  modal.setAttribute('aria-labelledby','reportExportTitle');
+  modal.onclose=()=>{if(!modal.open)modal.replaceChildren()};
+  host.replaceChildren(banner,hint,notice,content,modal);
+  let current=null;
+
+  function ring(totals){
+    const wrap=element('div','','report-ring'),ns='http://www.w3.org/2000/svg';
+    const svg=document.createElementNS(ns,'svg');
+    svg.setAttribute('aria-hidden','true');svg.setAttribute('viewBox','0 0 120 120');
+    let offset=0;
+    for(const key of ['done','doing','todo']){
+      const portion=100*totals[key]/totals.total;
+      if(!portion)continue;
+      const arc=document.createElementNS(ns,'circle');
+      const attrs={cx:60,cy:60,r:51,fill:'none',class:'arc-'+key,'stroke-width':10,
+        pathLength:100,'stroke-dasharray':portion+' '+(100-portion),'stroke-dashoffset':-offset};
+      for(const [name,value] of Object.entries(attrs))arc.setAttribute(name,String(value));
+      svg.append(arc);offset+=portion;
+    }
+    const caption=element('div');
+    const rate=element('strong',R.percentage(totals,lang));
+    rate.id='overallProgress';
+    caption.append(rate,element('span',t('İlerleme','Progress')));
+    wrap.append(svg,caption);return wrap;
+  }
+  function overview(report){
+    const total=report.summary;
+    const hero=element('div','','report-hero'),summary=element('div','','report-summary');
+    const breakdown=element('div'),list=element('ul','','report-legend');
+    breakdown.append(element('h2',t('Genel ilerleme','Overall progress')));
+    for(const key of ['done','doing','todo']){
+      const line=element('li',labels[key],'key-'+key);
+      line.append(element('strong',total[key]));
+      list.append(line);
+    }
+    breakdown.append(list);
+    summary.append(ring(total),breakdown);
+    const deadlines=element('div','','report-deadlines');
+    deadlines.append(element('h2',t('Açık görevler','Open tasks')));
+    const shortcuts=element('div','','report-shortcuts');
+    for(const key of ['open','late','today']){
+      const b=button('',()=>go(null,key));
+      b.dataset.jump=key;
+      b.append(element('span',key==='open'?t('Tümü','All'):labels[key]),element('strong',total[key]));
+      b.setAttribute('aria-label',t('Açık görevler','Open tasks')+' · '+b.firstChild.textContent+' · '+total[key]);
+      b.disabled=!total[key];shortcuts.append(b);
+    }
+    const footer=t('İleri tarihli','Future')+' '+total.later+'  ·  '+t('Tarihsiz','Undated')+' '+total.undated;
+    deadlines.append(shortcuts,element('p',footer,'report-note'));
+    hero.append(summary,deadlines);
+    return hero;
+  }
+  function project(row){
+    const title=row.name||labels.none;
+    const box=element('div','','project-card');
+    const caption=element('div','','project-caption');
+    caption.append(element('span',row.name?labels.project:t('Grup','Group'),'report-type'));
+    const rate=element('strong',R.percentage(row,lang),'project-rate');
+    caption.append(rate);
+    const name=element('h3',title);
+    const progress=element('progress');
+    progress.max=row.total;progress.value=row.done;
+    progress.setAttribute('aria-label',title+' · '+labels.done);
+    progress.setAttribute('aria-valuetext',row.done+' / '+row.total);
+    const detail=element('p',row.done+' / '+row.total+' '+t('görev tamamlandı','tasks completed'),'report-fraction');
+    const counts=element('div','','project-counts');
+    for(const key of ['todo','doing','done']){
+      const item=element('span',labels[key]);
+      item.append(element('strong',row[key]));counts.append(item);
+    }
+    const due=!row.open?t('Tüm görevler tamamlandı','All tasks completed'):row.earliest?
+      t('En yakın teslim','Earliest open deadline')+' · '+dateText(row.earliest):t('Teslim tarihi yok','No due date');
+    const deadline=element('p',due,'report-note');
+    const links=element('div','','project-links');
+    for(const key of ['late','today','all']){
+      if(key!=='all'&&!row[key])continue;
+      const text=key==='all'?t('Görevleri aç','View tasks'):labels[key]+' · '+row[key];
+      const link=button(text,()=>go(row.key,key));
+      link.dataset.jump=key;
+      link.setAttribute('aria-label',text+' · '+title);
+      links.append(link);
+    }
+    box.append(caption,name,progress,detail,counts,deadline,links);
+    return box;
+  }
+
+  function render(state,day,focus=false){
+    if(modal.open)modal.close();
+    current=null;content.replaceChildren();notice.textContent='';
+    download.disabled=true;
+    if(!state)return;
+    current=R.build(state,day);
+    const tag=demo?t('DENEME','DEMO'):editable?t('İŞ','WORK'):t('İŞ · SALT OKUNUR','WORK · READ ONLY');
+    stamp.textContent=tag+'  /  '+dateText(day);
+    if(current.summary.total){
+      const rowTitle=element('h2',t('Projelere göre','By project'),'report-projects');
+      rowTitle.append(element('span',current.projectCount+t(' proje',current.projectCount===1?' project':' projects')+' · '+current.summary.total+t(' görev',current.summary.total===1?' task':' tasks')));
+      const grid=element('div','','project-grid');
+      for(const row of current.rows)grid.append(project(row));
+      content.append(overview(current),rowTitle,grid);
+      download.disabled=false;
+    }else{
+      content.append(element('p',t('Henüz İş görevi yok. Rapor için İş panelinden bir görev ekle.',
+        'No Work tasks yet. Add a task on the Work board to see progress.'),'empty'));
+    }
+    if(focus)heading.focus();
+  }
+  function review(){
+    if(!canExport()||!current||!current.rows.length||modal.open)return;
+    const snapshot=current;
+    const h=element('h2',t('Raporu indir','Download report'));
+    h.id='reportExportTitle';
+    const note=element('p',t('CSV dosyası proje adlarını, görev sayılarını, ilerlemeyi ve en erken açık teslim tarihlerini içerir. Görev başlıkları, geçmiş ve hatırlatıcılar dışarıda kalır.',
+      'The CSV includes project names, task counts, progress and earliest open deadlines. Task titles, history and reminders are excluded.'));
+    const count=element('p',dateText(snapshot.day)+' · '+snapshot.rows.length+t(' satır',snapshot.rows.length===1?' row':' rows'),'hint');
+    const buttons=element('div','','actions');
+    const cancel=button(labels.cancel,()=>modal.close());
+    const confirm=button(t('İndirmeyi onayla','Confirm download'),()=>{
+      if(!modal.open||current!==snapshot||!modal.contains(confirm))return;
+      try{
+        if(!canExport())throw Error('disabled');
+        const state=read(),day=W.day();
+        if(JSON.stringify(R.build(state,day))!==JSON.stringify(snapshot)){
+          modal.close();render(state,day,true);
+          notice.textContent=t('Rapor değişti. İndirmeden önce tekrar incele.','Report changed. Review it before downloading.');
+          return;
+        }
+        const url=URL.createObjectURL(new Blob([R.csv(snapshot,lang)],{type:'text/csv;charset=utf-8'}));
+        const a=element('a');
+        a.href=url;
+        a.download='Jarvis-Community-'+(demo?'Demo-':'')+'Report-'+(options.space?options.space.id.slice(0,8)+'-':'')+day+'.csv';
+        a.hidden=true;modal.append(a);
+        try{a.click()}finally{a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000)}
+        modal.close();notice.textContent=t('CSV indirme başlatıldı.','CSV download started.');
+      }catch{
+        modal.close();notice.textContent=t('Rapor indirilemedi. Sayfayı yenileyip tekrar dene.','Download failed. Reload and try again.');
+      }
+    },'primary');
+    confirm.id='reportConfirm';
+    buttons.append(cancel,confirm);
+    modal.replaceChildren(h,note,count,buttons);
+    modal.showModal();cancel.focus();
+  }
+  return {render,title};
+};
+</script>
+<script>/* Local calendar days enter as ISO strings. UTC arithmetic on those fields avoids
+   skipping or repeating a day at a daylight-saving transition. */
+(function(root,build){
+  if(typeof module==='object'&&module.exports)module.exports=build(require('./commands.js'),require('./work.js'));
+  else root.JarvisCalendar=build(root.JarvisCommands,root.JarvisWork);
+})(globalThis,(C,W)=>{
+  'use strict';
+  function date(key){
+    if(!C.validDate(key))throw Error('date');
+    return new Date(key+'T00:00:00Z');
+  }
+  function key(d){
+    return d.getUTCFullYear()<1000||d.getUTCFullYear()>9999?null:d.toISOString().slice(0,10);
+  }
+  function shift(day,count){
+    if(!Number.isInteger(count)||Math.abs(count)>31)throw Error('offset');
+    const d=date(day);
+    d.setUTCDate(d.getUTCDate()+count);
+    return key(d);
+  }
+  function changeMonth(day,count){
+    if(count!==1&&count!==-1)throw Error('offset');
+    const d=date(day),wanted=d.getUTCDate();
+    d.setUTCMonth(d.getUTCMonth()+count,1);
+    const last=new Date(Date.UTC(d.getUTCFullYear(),d.getUTCMonth()+1,0)).getUTCDate();
+    d.setUTCDate(Math.min(last,wanted));
+    return key(d);
+  }
+  function month(day){
+    const d=date(day);
+    d.setUTCDate(1);
+    const start=(d.getUTCDay()+6)%7;
+    const length=new Date(Date.UTC(d.getUTCFullYear(),d.getUTCMonth()+1,0)).getUTCDate();
+    const cells=Array(start).fill(null);
+    for(let i=1;i<=length;i++){
+      d.setUTCDate(i);
+      cells.push(key(d));
+    }
+    while(cells.length%7)cells.push(null);
+    return cells;
+  }
+  function agenda(state,today=W.day(),project=null){
+    if(!C.valid(state))throw Error('invalid');
+    const end=shift(today,7)||'9999-12-31';
+    const byDate=new Map(),late=[],due=[],soon=[],undated=[];
+    for(const task of state.tasks){
+      if(project!==null&&C.titleKey(task.work?.project||'')!==project)continue;
+      const date=task.work?.due;
+      if(!date){if(!task.done)undated.push(task);continue}
+      if(!byDate.has(date))byDate.set(date,[]);
+      byDate.get(date).push(task);
+      if(task.done)continue;
+      if(date<today)late.push(task);
+      else if(date===today)due.push(task);
+      else if(date<=end)soon.push(task);
+    }
+    const order=(a,b)=>a.work.due.localeCompare(b.work.due)||a.id-b.id;
+    late.sort(order);soon.sort(order);
+    for(const items of byDate.values())items.sort((a,b)=>Number(a.done)-Number(b.done)||a.id-b.id);
+    return {byDate,late,today:due,soon,undated};
+  }
+  return Object.freeze({shift,changeMonth,month,agenda});
+});
+</script>
+<script>/* Shared calendar. Task writes use the board's existing preview and confirmation. */
+globalThis.JarvisCalendarPanel=function(options){
+  'use strict';
+  const {host,lang,demo,editable,alerts,go,edit,element,button,field,t,dateText,labels}=options;
+  const K=globalThis.JarvisCalendar,W=globalThis.JarvisWork;
+  const title=t('Teslim takvimi','Deadline calendar');
+  const names={late:labels.late,today:labels.today,soon:t('Sonraki 7 gün','Next 7 days'),undated:t('Tarihsiz','No date')};
+  const monthName=new Intl.DateTimeFormat(lang==='tr'?'tr-TR':'en-US',{year:'numeric',month:'long',timeZone:'UTC'});
+  let current=null,today='',day='',filter='date',data=null,canWrite=false;
+  const heading=element('div','','heading'),intro=element('div'),badge=element('span','','badge');
+  const h=element('h1',title);h.tabIndex=-1;
+  intro.append(badge,h);
+  const back=button(t('← İş paneli','← Work board'),go);
+  back.id='calendarBack';heading.append(intro,back);
+  const strip=element('div','','calendar-strip');
+  const project=element('select');
+  const alertButton=button('',alertAction);
+  alertButton.id='calendarAlerts';
+  strip.append(field(labels.project,project,'calendarProject'));
+  if(alerts)strip.append(alertButton);
+  const alertText=element('p','','calendar-note');
+  alertText.setAttribute('role','status');
+  const message=element('p','','notice');
+  message.setAttribute('role','status');
+  const stats=element('div','','calendar-stats');
+  const shortcuts=new Map();
+  for(const key of Object.keys(names)){
+    const b=button('',()=>{
+      filter=key;
+      if(key==='today')day=today;
+      else if(data[key].length&&key!=='undated')day=data[key][0].work.due;
+      draw();
+    });
+    b.dataset.bucket=key;
+    b.append(element('span',names[key]),element('strong'));
+    stats.append(b);shortcuts.set(key,b);
+  }
+  const layout=element('div','','calendar-layout');
+  const left=element('div','','month-panel'),right=element('div','','agenda-panel');
+  const nav=element('div','','month-nav'),month=element('h2');
+  month.id='monthName';
+  const previous=button('‹',()=>select(K.changeMonth(day,-1)));
+  const next=button('›',()=>select(K.changeMonth(day,1)));
+  previous.id='previousMonth';next.id='nextMonth';
+  previous.setAttribute('aria-label',t('Önceki ay','Previous month'));
+  next.setAttribute('aria-label',t('Sonraki ay','Next month'));
+  const reset=button(labels.today,()=>select(today));reset.id='goToday';
+  nav.append(month,previous,reset,next);
+  const weekdays=element('div','','weekdays');
+  weekdays.setAttribute('aria-hidden','true');
+  for(const label of t(['Pzt','Sal','Çar','Per','Cum','Cmt','Paz'],['Mon','Tue','Wed','Thu','Fri','Sat','Sun'])){
+    weekdays.append(element('span',label));
+  }
+  const grid=element('div','','month-grid');
+  grid.setAttribute('role','group');grid.setAttribute('aria-labelledby','monthName');
+  const legend=element('p',t('Sayılar açık görevleri, ✓ tüm görevleri tamamlanan günleri gösterir.',
+    'Numbers show open tasks. ✓ means every task on that day is complete.'),'calendar-note');
+  left.append(nav,weekdays,grid,legend);
+  const listHead=element('div','','agenda-title'),listTitle=element('h2');
+  listTitle.setAttribute('aria-live','polite');
+  const add=button('＋ '+labels.add,()=>edit(null,{due:day,project:project.value==='*'||project.value===':'?'':project.selectedOptions[0].textContent}),'primary');
+  add.id='calendarAdd';
+  listHead.append(listTitle,add);
+  const rows=element('ol','','agenda-rows');right.append(listHead,rows);
+  layout.append(left,right);
+  const dialog=element('dialog');dialog.id='alertReview';
+  dialog.setAttribute('aria-labelledby','alertHeading');
+  host.replaceChildren(heading,strip,alertText,stats,message,layout,dialog);
+  function updateAlerts(){
+    if(!alerts){
+      alertText.textContent=demo?t('Örnek veriler · F5 denemeyi sıfırlar. Tarayıcı bildirimi gönderilmez.',
+        'Sample tasks · Reload resets this demo. Browser notifications are off.'):
+        editable?t('Uyarılar kapalı. Ana ekranda Modül izinleri bölümünü kontrol et.',
+          'Alerts are off. Check Module permissions on the home page.'):
+        t('Salt okunur · Teslim özetleri görüntülenebilir.','Read only · Deadline summaries are available.');
+      return;
+    }
+    const mode=alerts.mode;
+    const messages={
+      off:t('Teslim özetleri burada görünür. Tarayıcı uyarıları kapalı.','Deadline summaries are shown here. Browser alerts are off.'),
+      pending:t('Tarayıcı izni bekleniyor.','Waiting for browser permission.'),
+      on:t('Bu alandaki görevler için günlük uyarı açık. F5 ile kapanır.','Daily alerts for this workspace are on until reload.'),
+      unavailable:t('Tarayıcı uyarıları kullanılamıyor. Takvim çalışmaya devam eder.','Browser alerts are unavailable. The calendar still works.'),
+      blocked:t('Bildirim izni kapalı. Tarayıcının site ayarlarını kontrol et.','Notifications blocked. Check your browser site settings.'),
+      failed:t('Bildirim gösterilemedi. Tarayıcı ayarlarını kontrol et.','Could not show a notification. Check browser settings.')
+    };
+    alertText.textContent=messages[mode];
+    alertButton.textContent=mode==='on'?t('Uyarıları kapat','Turn alerts off'):
+      mode==='pending'?labels.cancel:t('Tarayıcı uyarıları','Browser alerts');
+    alertButton.disabled=mode==='unavailable';
+  }
+  function alertAction(){
+    if(!alerts||!current)return;
+    if(['pending','on'].includes(alerts.mode)){alerts.stop();return}
+    const title=element('h2',t('Günlük teslim uyarısı','Daily deadline alert'));
+    title.id='alertHeading';
+    const info=element('p',t('Bu sayfa açıkken bu çalışma alanında geciken veya bugün teslim edilecek açık görev varsa günde bir kez uyarı iste. Görev ve proje adları bildirimde yer almaz.',
+      'Request one daily alert while this page is open if a task in this workspace is overdue or due today. Task and project names stay out of the notification.'));
+    const limit=element('p',t('F5 veya sayfadan ayrılmak uyarıları durdurur. Tarayıcı izni kalabilir. Uyuyan sekmelerde gecikme olabilir.',
+      'Reloading or leaving stops alerts. Browser permission may remain. Sleeping tabs can delay delivery.'),'hint');
+    const actions=element('div','','actions');
+    const cancel=button(labels.cancel,()=>dialog.close());
+    const ok=button(t('Bu sayfada aç','Enable on this page'),()=>{
+      if(!dialog.open||!dialog.contains(ok)||!current)return;
+      dialog.close();alerts.enable();
+    },'primary');
+    ok.id='confirmAlerts';actions.append(cancel,ok);
+    dialog.replaceChildren(title,info,limit,actions);dialog.showModal();cancel.focus();
+  }
+  function select(value,focus=false){
+    if(!value)return;
+    filter='date';day=value;draw();
+    if(focus)grid.querySelector('[tabindex="0"]').focus();
+  }
+  function keydown(event,index){
+    if(event.altKey||event.metaKey||event.ctrlKey)return;
+    const moves={ArrowLeft:-1,ArrowRight:1,ArrowUp:-7,ArrowDown:7,Home:-(index%7),End:6-index%7};
+    const key=event.key;
+    if(!Object.hasOwn(moves,key)&&key!=='PageUp'&&key!=='PageDown')return;
+    event.preventDefault();
+    select(Object.hasOwn(moves,key)?K.shift(day,moves[key]):K.changeMonth(day,key==='PageUp'?-1:1),true);
+  }
+  function draw(){
+    for(const [key,b] of shortcuts){
+      b.lastChild.textContent=data[key].length;
+      b.setAttribute('aria-pressed',String(key===filter));
+    }
+    month.textContent=monthName.format(new Date(day+'T00:00:00Z'));
+    previous.disabled=!K.changeMonth(day,-1);next.disabled=!K.changeMonth(day,1);
+    grid.replaceChildren();
+    K.month(day).forEach((value,index)=>{
+      if(!value){grid.append(element('span'));return}
+      const tasks=data.byDate.get(value)||[],open=tasks.filter(x=>!x.done).length;
+      const b=button('',()=>select(value,true));
+      b.dataset.day=value;b.tabIndex=value===day?0:-1;
+      b.setAttribute('aria-pressed',String(value===day));
+      if(value===today)b.setAttribute('aria-current','date');
+      const label=[dateText(value),labels.open+' '+open,labels.done+' '+(tasks.length-open)];
+      if(open&&value<today)label.push(labels.late);
+      b.setAttribute('aria-label',label.join(' · '));
+      b.append(element('span',String(Number(value.slice(-2)))));
+      if(tasks.length)b.append(element('strong',open?String(open):'✓',!open?'finished':value<today?'expired':'scheduled'));
+      b.onkeydown=e=>keydown(e,index);
+      grid.append(b);
+    });
+    const items=filter==='date'?data.byDate.get(day)||[]:data[filter];
+    listTitle.textContent=(filter==='date'?dateText(day):names[filter])+' · '+items.length;
+    add.hidden=!canWrite||!['date','today'].includes(filter);
+    rows.replaceChildren();
+    if(!items.length)rows.append(element('li',t('Bu seçimde görev yok.','No tasks in this selection.'),'empty'));
+    for(const task of items){
+      const li=element('li','','agenda-task');
+      const state=labels[W.status(task)],timing=W.timing(task,today);
+      const line=element('div','','agenda-line');
+      line.append(element('span',task.work?.project||labels.none,'tag'),element('span',state));
+      li.append(line,element('h3',task.title));
+      const bottom=element('div','','agenda-line');
+      const when=timing==='late'?labels.late+' · ':timing==='today'?labels.today+' · ':'';
+      bottom.append(element('span',when+dateText(task.work?.due),timing));
+      if(canWrite){
+        const b=button(labels.edit,()=>edit(task),'change');
+        b.setAttribute('aria-label',labels.edit+' · '+task.title);
+        bottom.append(b);
+      }
+      li.append(bottom);rows.append(li);
+    }
+  }
+  function calculate(){
+    data=K.agenda(current,today,project.value==='*'?null:project.value.slice(1));
+    draw();
+  }
+  project.onchange=calculate;
+  function render(state,now,allowEdits,note=''){
+    if(!state){
+      current=data=null;
+      if(dialog.open)dialog.close();
+      rows.replaceChildren();project.replaceChildren();grid.replaceChildren();
+      return;
+    }
+    if(!day||(today!==now&&day===today)||filter==='today')day=now;
+    current=state;today=now;canWrite=allowEdits;
+    badge.textContent=(demo?t('DENEME','DEMO'):editable?t('İŞ','WORK'):t('SALT OKUNUR','READ ONLY'))+'  /  '+dateText(now);
+    message.textContent=note;
+    const choices=W.projects(state.tasks),prior=project.value;
+    project.replaceChildren(new Option(t('Tüm projeler','All projects'),'*'),new Option(labels.none,':'));
+    for(const [key,name] of [...choices].sort((a,b)=>a[1].localeCompare(b[1],lang)))project.add(new Option(name,':'+key));
+    if(prior===':'||choices.has(prior.slice(1)))project.value=prior;
+    updateAlerts();calculate();
+  }
+  function saved(task,removed){
+    if(!removed){
+      project.value='*';filter=task.work?.due?'date':'undated';
+      if(task.work?.due)day=task.work.due;
+    }
+  }
+  return {title,render,updateAlerts,saved,focus:()=>h.focus()};
+};
+</script>
+<script>/* A local, versioned data format. Nothing here can issue or execute a command. */
+(function (root, build) {
+  if (typeof module === 'object' && module.exports) module.exports = build(require('./commands.js'),require('./spaces.js'));
+  else root.JarvisBackup = build(root.JarvisCommands,root.JarvisSpaces);
+})(globalThis, (C,Spaces) => {
+  'use strict';
+  const format='jarvis-community-backup';
+  const maxBytes=2*1024*1024, maxItems=5000;
+  function assert(ok,reason='invalid') { if(!ok)throw Error(reason); }
+  function shape(obj,keys) {
+    return obj!==null && typeof obj==='object' && !Array.isArray(obj) &&
+      Object.keys(obj).length===keys.length && keys.every(k=>Object.hasOwn(obj,k));
+  }
+  function size(text) {
+    assert(typeof text==='string');
+    assert(text.length<=maxBytes && new TextEncoder().encode(text).length<=maxBytes,'large');
+  }
+  function encode(state,now=Date.now(),profile='personal',space=null) {
+    assert(profile==='personal'||profile==='work','profile');
+    assert(C.valid(state));
+    const detailed=state.tasks.some(t=>Object.hasOwn(t,'work'));
+    assert(!detailed||profile==='work','profile');
+    assert(space===null||profile==='work'&&Spaces.valid(space),'workspace');
+    const header=space?{version:4,profile,space}:profile==='work'?{version:detailed?3:2,profile}:{version:1};
+    assert(state.tasks.length+state.reminders.length<=maxItems,'large');
+    const text=JSON.stringify({
+      format,...header,createdAt:new Date(now).toISOString(),
+      tasks:state.tasks.map(({title,done,work})=>({title,done,work})),
+      reminders:state.reminders.map(({title,at})=>({title,at}))
+    },null,2);
+    size(text);
+    return text;
+  }
+  async function readFile(file) {
+    assert(file && file.size>0);
+    assert(file.size<=maxBytes,'large');
+    try {
+      const buffer=await file.arrayBuffer();
+      return new TextDecoder('utf-8',{fatal:true}).decode(buffer);
+    } catch { throw Error('invalid'); }
+  }
+  function decode(text,profile,space,recover=false) {
+    size(text);
+    let obj;
+    try {obj=JSON.parse(text)} catch {throw Error('invalid')}
+    const fields=['format','version','createdAt','tasks','reminders'];
+    const scoped=obj?.version===4;
+    const work=obj?.version===2||obj?.version===3||scoped;
+    if(scoped)fields.push('space');
+    if(work)fields.push('profile');
+    assert(shape(obj,fields)&&obj.format===format);
+    assert(work?obj.profile==='work':obj.version===1);
+    assert(profile===(work?'work':'personal'),'profile');
+    if(scoped)assert(Spaces.valid(obj.space));
+    if(recover)assert(scoped,'workspace');
+    else if(scoped||space!==null)assert(scoped&&Spaces.valid(space)&&
+      space.id===obj.space.id&&space.name===obj.space.name,'workspace');
+    assert(typeof obj.createdAt==='string' && Number.isFinite(Date.parse(obj.createdAt)) &&
+      new Date(obj.createdAt).toISOString()===obj.createdAt);
+    assert(Array.isArray(obj.tasks) && Array.isArray(obj.reminders));
+    assert(obj.tasks.length+obj.reminders.length<=maxItems,'large');
+    assert(obj.tasks.every(x=>shape(x,['title','done'])||
+      ((obj.version===3||scoped) && shape(x,['title','done','work']))) &&
+      obj.reminders.every(x=>shape(x,['title','at'])));
+    // Share all title, type and timestamp constraints with the main application.
+    const temp=C.initial();
+    temp.tasks=obj.tasks.map(t=>({...t,id:temp.nextId++}));
+    temp.reminders=obj.reminders.map(r=>({...r,id:temp.nextId++}));
+    assert(C.valid(temp));
+    if(scoped)assert(new Set(temp.tasks.map(t=>C.titleKey(t.title))).size===temp.tasks.length);
+    return {obj,state:temp};
+  }
+  function recover(text) {
+    const {obj,state}=decode(text,'work',null,true);
+    return {space:obj.space,state,createdAt:obj.createdAt};
+  }
+  function preview(current,text,profile='personal',space=null) {
+    assert(C.valid(current));
+    const base=JSON.stringify(current), src=decode(text,profile,space).obj;
+    const titles=new Set(current.tasks.map(t=>C.titleKey(t.title)));
+    const tasks=src.tasks.filter(t=>{
+      const key=C.titleKey(t.title);
+      if(titles.has(key))return false;
+      titles.add(key);
+      return true;
+    });
+    // Match occurrences one-to-one. Two alarms scheduled for exactly the same time
+    // in the original list survive a round trip, even after repeated imports.
+    const alarmKey=r=>JSON.stringify([r.at,r.title]);
+    const existing=new Map();
+    for(const r of current.reminders){
+      const k=alarmKey(r);
+      existing.set(k,(existing.get(k)||0)+1);
+    }
+    const reminders=src.reminders.filter(r=>{
+      const k=alarmKey(r),left=existing.get(k)||0;
+      if(!left)return true;
+      existing.set(k,left-1);
+      return false;
+    });
+    const total=tasks.length+reminders.length;
+    assert(current.tasks.length+current.reminders.length+total<=maxItems,'large');
+    const next={...current,revision:current.revision+(total?1:0)};
+    next.tasks=current.tasks.concat(tasks.map(t=>({...t,id:next.nextId++})));
+    next.reminders=current.reminders.concat(reminders.map(r=>({...r,id:next.nextId++})));
+    assert(C.valid(next));
+    const counts={tasks:tasks.length,reminders:reminders.length,
+      skipped:src.tasks.length+src.reminders.length-total};
+    return {
+      counts,createdAt:src.createdAt,
+      tasks:tasks.map(t=>t.work?{...t,work:{...t.work}}:{...t}),reminders:reminders.map(r=>({...r})),
+      apply(latest) {
+        assert(C.valid(latest) && JSON.stringify(latest)===base,'stale');
+        return total?next:latest;
+      }
+    };
+  }
+  return Object.freeze({encode,readFile,preview,recover,maxBytes});
+});
+</script>
+<script>/* Group only tasks created by a single approval. Never infer membership from dates or text. */
+(function(root,build){
+  if(typeof module==='object'&&module.exports)module.exports=build(require('./commands.js'),require('./task-history.js'));
+  else root.JarvisBatches=build(root.JarvisCommands,root.JarvisTaskHistory);
+})(globalThis,(C,H)=>{
+  'use strict';
+  const temporary=new WeakSet();
+  const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+  const validTime=n=>Number.isSafeInteger(n)&&n>=0&&n<8640000000000000;
+  // The only persistent metadata is an index into the optional history.
+  // The i-th alarm slot is null unless this approval actually allocated it.
+  function link(before,next,rows,stamp){
+    if(rows.length<2||H.inspect(next)!=='on')return next;
+    const groups=Array.isArray(next.workBatches)?next.workBatches:[];
+    const group={first:before.revision+1,id:before.nextId,stamp,times:rows.map(r=>r.at)};
+    return {...next,workBatches:[...groups,group]};
+  }
+  // Without history, only an immediate undo in this page is available.
+  // Keep just the newly created records until the next change or reload.
+  function recent(next,rows){
+    if(rows.length<2||rows.length>H.limit||H.inspect(next)!=='off')return null;
+    const tasks=next.tasks.slice(-rows.length);
+    const entries=tasks.map((task,i)=>{
+      if(task.title!==rows[i].title||task.work?.due!==rows[i].due||task.done||task.work.started)throw Error('batch');
+      const after=Object.freeze({...task,work:Object.freeze({...task.work})});
+      return Object.freeze({after,at:rows[i].at});
+    });
+    const receipt=Object.freeze({revision:next.revision,nextId:next.nextId,entries:Object.freeze(entries)});
+    temporary.add(receipt);
+    return receipt;
+  }
+  function groupsFor(state,receipt){
+    const mode=H.inspect(state);
+    if(mode==='off'){
+      return temporary.has(receipt)&&receipt.revision===state.revision&&receipt.nextId===state.nextId?
+        [{first:receipt.revision,entries:receipt.entries}]:[];
+    }
+    if(mode!=='on'||!Array.isArray(state.workBatches)||state.workBatches.length>H.limit/2)return [];
+    const changes=new Map(state.workHistory.map(e=>[e.revision,e]));
+    const result=[];
+    let lastRevision=0,lastId=0;
+    for(const item of state.workBatches){
+      if(!item||typeof item!=='object'||Object.keys(item).length!==4)return [];
+      const {first,id,stamp,times}=item;
+      if(!Number.isSafeInteger(first)||first<=lastRevision||!Number.isSafeInteger(id)||id<=lastId||
+        !validTime(stamp)||!Array.isArray(times)||times.length<2||times.length>H.limit)return [];
+      const entries=[];
+      let taskId=id;
+      for(let i=0;i<times.length;i++){
+        const change=changes.get(first+i),task=change?.after,at=times[i];
+        if(!task?.work||task.done||task.work.started||!task.work.due||task.id!==taskId||
+          change.before!==null||change.source!=='board'||change.at!==stamp||
+          (at!==null&&(!validTime(at)||at<=stamp||taskId+1>=state.nextId)))return [];
+        // Verify the saved link against the original generated snapshots only.
+        // The current title is never used to discover other members.
+        const previous=entries.at(-1)?.after;
+        if(!task.title.endsWith(' · '+task.work.due)||
+          (previous&&(previous.work.project!==task.work.project||previous.work.due>=task.work.due||
+            previous.title.slice(0,-13)!==task.title.slice(0,-13))))return [];
+        entries.push({after:task,revision:change.revision,at,undone:change.undoneAt!==null});
+        taskId+=at===null?1:2;
+      }
+      lastRevision=first+times.length-1;lastId=taskId-1;
+      if(entries.some(e=>!e.undone))result.push({first,entries});
+    }
+    return result.reverse();
+  }
+  function list(state,receipt=null){
+    if(!C.valid(state))throw Error('invalid');
+    const tasks=new Map(state.tasks.map(t=>[t.id,t]));
+    const alarms=new Map(state.reminders.map(r=>[r.id,r]));
+    return groupsFor(state,receipt).map(({first,entries})=>{
+      const rows=entries.map(({after,revision,at,undone})=>{
+        const {id,title,work}=after,task=tasks.get(id);
+        let eligible=!undone&&same(task,after);
+        if(eligible&&revision!==undefined){
+          try{H.check(state,revision)}catch{eligible=false}
+        }
+        const alarm=alarms.get(id+1);
+        const paired=at!==null&&alarm?.title===title&&alarm.at===at;
+        return {id,title,due:work.due,project:work.project,eligible,revision,alarm:paired?alarm.id:null};
+      });
+      return {first,rows};
+    });
+  }
+  function plan(state,first,ids,includeAlarms=false,receipt=null){
+    if(!Array.isArray(ids)||!ids.length||ids.length>H.limit||new Set(ids).size!==ids.length||
+      typeof includeAlarms!=='boolean'||!Number.isSafeInteger(state?.revision+1))throw Error('selection');
+    const group=list(state,receipt).find(g=>g.first===first);
+    const chosen=new Set(ids);
+    const rows=group?.rows.filter(r=>chosen.has(r.id)&&r.eligible);
+    if(!rows||rows.length!==ids.length)throw Error('selection');
+    const removing=new Set(includeAlarms?rows.filter(r=>r.alarm!==null).map(r=>r.alarm):[]);
+    const revisions=new Set(rows.map(r=>r.revision));
+    const base=JSON.stringify(state);
+    return Object.freeze({rows:Object.freeze(rows.map(r=>Object.freeze(r))),alarmCount:removing.size,
+      apply(latest,now=Date.now()){
+        if(!validTime(now)||!C.valid(latest)||JSON.stringify(latest)!==base)throw Error('stale');
+        const next={...latest,revision:latest.revision+1,
+          tasks:latest.tasks.filter(t=>!chosen.has(t.id)),reminders:latest.reminders.filter(r=>!removing.has(r.id))};
+        if(latest.workHistory)next.workHistory=latest.workHistory.map(e=>revisions.has(e.revision)?{...e,undoneAt:now}:e);
+        if(!C.valid(next)||H.inspect(next)==='damaged'||latest.tasks.length-next.tasks.length!==chosen.size||
+          latest.reminders.length-next.reminders.length!==removing.size)throw Error('invalid');
+        return next;
+      }});
+  }
+  return Object.freeze({link,recent,list,plan});
+});
+</script>
+<script>/* Selection and final confirmation share one immutable view of the active Work list. */
+globalThis.JarvisBatchPanel=function(options){
+  'use strict';
+  const {root,trigger,read,save,refresh,t,element,button,field,labels,dateText,space,demo}=options;
+  const B=globalThis.JarvisBatches,H=globalThis.JarvisTaskHistory;
+  let recent=null;
+  trigger.setAttribute('aria-haspopup','dialog');
+  const temporary=t('Geçmiş kapalı. Yalnızca bu sayfada, bir sonraki değişiklik veya yenilemeye kadar son planı geri alabilirsin.',
+    'History is off. Undo the latest plan here before another change or reload.');
+  trigger.onclick=()=>{
+    if(trigger.hidden||trigger.disabled||root.querySelector('dialog[open]'))return;
+    let base;
+    try{base=read()}catch{return refresh(labels.error)}
+    const groups=B.list(base,recent);
+    const dialog=element('dialog'),heading=element('h2',trigger.textContent);
+    dialog.id='batchDialog';heading.id='batchHeading';
+    dialog.setAttribute('aria-labelledby',heading.id);
+    const badge=element('p',demo?t('Deneme · F5 sıfırlar','Demo · Reload to reset'):
+      space?.name||t('Ana alan','Default workspace'),'badge');
+    const body=element('div'),error=element('p','','warning');
+    error.id='batchError';error.setAttribute('role','alert');
+    dialog.append(badge,heading,body,error);root.append(dialog);
+    dialog.onclose=()=>{dialog.remove();if(!root.querySelector('dialog[open]'))trigger.focus()};
+    const close=()=>dialog.close();
+    const cancel=()=>button(labels.cancel,close);
+    function check(name,id){
+      const box=element('input'),label=element('label','','batch-choice');
+      box.type='checkbox';box.id=id;
+      label.append(box,element('span',name));
+      return {box,label};
+    }
+    function pick(){
+      const selector=element('select'),content=element('div');
+      const note=H.inspect(base)==='on'?
+        t('Listede yalnızca tüm ekleme kayıtları geçmişte duran planlar görünür. Değiştirilen ve tamamlanan görevler korunur.',
+          'Only plans with all original additions in history appear. Changed and completed tasks are protected.'):temporary;
+      body.replaceChildren(element('p',note,'hint'));
+      if(!groups.length){
+        body.append(element('p',t('Geri alınabilecek çok tarihli plan yok. Eski görevler otomatik gruplandırılmaz.',
+          'No multi-date plan available. Earlier tasks are never grouped automatically.'),'empty'),cancel());
+        return;
+      }
+      for(const {first,rows} of groups){
+        const firstRow=rows[0];
+        selector.add(new Option('#'+first+' · '+(firstRow.project||labels.none)+' / '+firstRow.title,first));
+      }
+      body.append(field(t('Plan','Plan'),selector,'batchSelect'),content);
+      function show(){
+        const group=groups[selector.selectedIndex],list=element('div','','batch-list');
+        const allowed=group.rows.filter(r=>r.eligible);
+        const all=check(t('Uygun tarihlerin tümü','All eligible dates'),'batchAll');
+        const alarms=check(t('Seçilen görevlerle birlikte oluşturulan hatırlatıcıları da kaldır',
+          'Also remove reminders created with the selected tasks'),'batchAlarms');
+        const summary=element('p','','batch-summary');
+        summary.setAttribute('role','status');
+        const picks=[];
+        for(const row of group.rows){
+          const name=dateText(row.due)+' · #'+row.id;
+          const item=check(name+(row.eligible?(row.alarm?t(' · Hatırlatıcı',' · Reminder'):''):t(' · Korundu',' · Protected')),
+            'batchTask'+row.id);
+          item.box.disabled=!row.eligible;item.box.checked=row.eligible;
+          item.box.onchange=update;
+          if(row.eligible)picks.push({row,box:item.box});
+          list.append(item.label);
+        }
+        const selected=()=>picks.filter(x=>x.box.checked).map(x=>x.row);
+        const preview=button(t('Geri almayı önizle','Preview undo'),()=>{
+          try{review(B.plan(base,group.first,selected().map(r=>r.id),alarms.box.checked,recent))}
+          catch{error.textContent=labels.error}
+        },'primary');
+        preview.id='batchPreview';
+        function update(){
+          const chosen=selected(),alarmCount=chosen.filter(r=>r.alarm).length;
+          preview.disabled=!chosen.length;all.box.disabled=!allowed.length;
+          all.box.checked=!!allowed.length&&chosen.length===allowed.length;
+          all.box.indeterminate=!!chosen.length&&chosen.length<allowed.length;
+          alarms.label.hidden=!alarmCount;
+          if(!alarmCount)alarms.box.checked=false;
+          summary.textContent=t(chosen.length+' görev seçildi · '+(group.rows.length-allowed.length)+' korundu',
+            'Selected tasks · '+chosen.length+' / Protected · '+(group.rows.length-allowed.length));
+        }
+        all.box.onchange=()=>{for(const {box} of picks)box.checked=all.box.checked;update()};
+        const actions=element('div','','actions');
+        actions.append(cancel(),preview);
+        content.replaceChildren(element('h3',group.rows[0].title.slice(0,-13)),summary,all.label,list,alarms.label,actions);
+        update();
+      }
+      selector.onchange=show;show();
+    }
+    function review(plan){
+      const list=element('ul','','batch-review');
+      for(const row of plan.rows)list.append(element('li','#'+row.id+' · '+row.title+
+        (plan.alarmCount&&row.alarm?t(' · Hatırlatıcı #',' · Reminder #')+row.alarm:'')));
+      const summary=t(plan.rows.length+' görev ve '+plan.alarmCount+' hatırlatıcı kaldırılacak.',
+        'Tasks to remove · '+plan.rows.length+' / Reminders to remove · '+plan.alarmCount);
+      const actions=element('div','','actions'),abort=cancel();
+      abort.id='batchCancel';
+      const confirm=button(t('Geri almayı onayla','Confirm undo'),async()=>{
+        if(confirm.disabled||!dialog.open||!body.contains(confirm))return;
+        confirm.disabled=true;
+        try{
+          await save({apply(latest){
+            if(!dialog.open||!dialog.isConnected||!body.contains(confirm))throw Error('stale');
+            return plan.apply(latest);
+          }});
+        }catch(err){
+          if(dialog.open){
+            error.textContent=err.message==='stale'?
+              t('Liste değişti. Kapatıp güncel planı kontrol et.','The list changed. Close and review the latest plan.'):labels.error;
+            abort.focus();
+          }
+          return;
+        }
+        recent=null;close();
+        refresh(t('Kaldırılan görev · ','Tasks removed · ')+plan.rows.length+t(' / Hatırlatıcı · ',' / Reminders · ')+plan.alarmCount);
+      },'erase');
+      confirm.id='batchConfirm';
+      actions.append(abort,confirm);
+      body.replaceChildren(element('h3',summary),element('p',plan.rows[0].project||labels.none,'hint'),
+        element('p',t('Bu işlem geri çevrilemez. Listelenmeyen kayıtlar korunur.',
+          'This action is permanent. Unlisted records stay in place.'),'warning'),list,actions);
+      abort.focus({preventScroll:true});dialog.scrollTop=0;
+    }
+    pick();dialog.showModal();
+  };
+  return {
+    remember(receipt){recent=receipt},
+    update(state){
+      if(!state||state.revision!==recent?.revision||state.nextId!==recent?.nextId||H.inspect(state)!=='off')recent=null;
+      if(!state)root.querySelector('#batchDialog[open]')?.close();
+    }
+  };
+};
+</script>
+<script>/* Expand a finite calendar rule into ordinary Work records. No stored scheduler. */
+(function(root,build){
+  if(typeof module==='object'&&module.exports)module.exports=build(require('./commands.js'),
+    require('./work.js'),require('./task-history.js'),require('./backup.js'),require('./batches.js'));
+  else root.JarvisRecurrence=build(root.JarvisCommands,root.JarvisWork,root.JarvisTaskHistory,root.JarvisBackup,root.JarvisBatches);
+})(globalThis,(C,W,H,B,Groups)=>{
+  'use strict';
+  const limit=50;
+  const frequencies=['daily','weekly','monthly'];
+  const dayMs=86400000;
+  function dates({start,end,frequency,weekdays}){
+    if(!C.validDate(start)||!C.validDate(end)||start>end||!frequencies.includes(frequency))throw Error('range');
+    const first=Date.parse(start),last=Date.parse(end);
+    if(last-first>=366*dayMs)throw Error('range');
+    const weekly=frequency==='weekly';
+    if(weekly&&(!Array.isArray(weekdays)||!weekdays.length||weekdays.length>7||
+      !Array.from(weekdays).every(n=>Number.isInteger(n)&&n>=1&&n<=7)))throw Error('days');
+    const anchor=Number(start.slice(-2)),result=[];
+    // Use UTC for date fields only. A short month never changes the anchor.
+    for(let ms=first;ms<=last;ms+=dayMs){
+      const d=new Date(ms);
+      if(weekly&&!weekdays.includes(d.getUTCDay()||7))continue;
+      if(frequency==='monthly'&&d.getUTCDate()!==anchor&&
+        !(d.getUTCDate()<anchor&&new Date(ms+dayMs).getUTCDate()===1))continue;
+      result.push(d.toISOString().slice(0,10));
+    }
+    return result;
+  }
+  function alarm(day,time){
+    const d=new Date(day+'T'+time+':00');
+    // Reject a local time in a DST gap instead of silently rolling it forward.
+    if(W.day(d)!==day||d.getHours()!==Number(time.slice(0,2))||
+      d.getMinutes()!==Number(time.slice(3)))throw Error('gap');
+    return d.getTime();
+  }
+  function plan(state,input,{space=null,now=Date.now()}={}){
+    if(!C.valid(state)||H.inspect(state)==='damaged'||!Number.isSafeInteger(now))throw Error('invalid');
+    const title=typeof input?.title==='string'?input.title.trim():'';
+    const project=typeof input?.project==='string'?input.project.trim():null;
+    if(!title||!C.titleKey(title)||title.length>87||/[\u0000-\u001f\u007f]/.test(title))throw Error('title');
+    if(!C.validWork({project,due:'',started:false}))throw Error('project');
+    const group=W.projects(state.tasks).get(C.titleKey(project))??project;
+    const {time=''}=input;
+    if(typeof time!=='string'||(time&&!/^([01]\d|2[0-3]):[0-5]\d$/.test(time)))throw Error('time');
+    const today=W.day(new Date(now));
+    if(!C.validDate(today))throw Error('invalid');
+    const names=new Set(state.tasks.map(t=>C.titleKey(t.title)));
+    if(names.size!==state.tasks.length)throw Error('invalid');
+    const alarms=new Set(state.reminders.map(r=>C.titleKey(r.title)));
+    const rows=[];
+    let past=0,existing=0,elapsed=0,retained=0;
+    for(const due of dates(input)){
+      if(due<today){past++;continue}
+      const name=title+' · '+due,key=C.titleKey(name);
+      if(names.has(key)){existing++;continue}
+      if(rows.length>=limit)throw Error('limit');
+      let at=null;
+      if(time){
+        if(alarms.has(key))retained++;
+        else{
+          const target=alarm(due,time);
+          if(target<=now)elapsed++;
+          else at=target;
+        }
+      }
+      rows.push(Object.freeze({title:name,due,at}));
+    }
+    Object.freeze(rows);
+    const count=rows.filter(r=>r.at!==null).length;
+    const removed=state.workHistory?Math.max(0,state.workHistory.length+rows.length-H.limit):0;
+    const base=JSON.stringify(state);
+    function expand(latest,stamp){
+      let next=latest;
+      for(const row of rows){
+        const id=next.nextId,work={project:group,due:row.due,started:false};
+        const task={id,title:row.title,done:false,work};
+        const reminder=row.at===null?null:{id:id+1,title:row.title,at:row.at};
+        next=H.record(next,{...next,nextId:id+(reminder?2:1),revision:next.revision+1,
+          tasks:[...next.tasks,task],reminders:reminder?[...next.reminders,reminder]:next.reminders},id,'board',stamp);
+      }
+      // Exercise the actual export limits, including UTF-8 bytes and the workspace header.
+      B.encode(next,stamp,'work',space);
+      return Groups.link(latest,next,rows,stamp);
+    }
+    if(rows.length)expand(state,now);
+    return Object.freeze({rows,project:group,time,count,past,existing,elapsed,retained,removed,
+      apply(latest,stamp=Date.now()){
+        if(!rows.length)throw Error('empty');
+        if(!Number.isSafeInteger(stamp)||stamp<now||W.day(new Date(stamp))!==today||
+          !C.valid(latest)||JSON.stringify(latest)!==base)throw Error('stale');
+        for(const row of rows){
+          if(row.at!==null&&(row.at<=stamp||row.at!==alarm(row.due,time)))throw Error('stale');
+        }
+        return expand(latest,stamp);
+      }
+    });
+  }
+  return Object.freeze({plan,limit});
+});
+</script>
+<script>/* A review belongs to one open dialog. Closing it retires even a queued write. */
+globalThis.JarvisRepeatPanel=function(options){
+  'use strict';
+  const {root,trigger,t,element,field,button,labels,lang,read,save,refresh,space,demo}=options;
+  const W=globalThis.JarvisWork,K=globalThis.JarvisCalendar,R=globalThis.JarvisRecurrence;
+  const weekdays=t(['Pzt','Sal','Çar','Per','Cum','Cmt','Paz'],['Mon','Tue','Wed','Thu','Fri','Sat','Sun']);
+  const format=new Intl.DateTimeFormat(lang==='tr'?'tr-TR':'en-US',{
+    weekday:'short',day:'numeric',month:'short',year:'numeric',timeZone:'UTC'});
+  const errors={
+    title:t('Görev adını kontrol et. En çok 87 karakter kullan.','Check the task name. Use up to 87 characters.'),
+    project:labels.details,
+    range:t('Başlangıç ve bitiş dâhil en çok 366 gün seç.','Choose up to 366 days including both endpoints.'),
+    days:t('En az bir gün seç.','Choose at least one weekday.'),
+    time:t('Geçerli bir saat seç.','Choose a valid time.'),
+    gap:t('Saat değişimi nedeniyle bu saat her tarihte yok. Başka bir saat seç.','That time falls in a clock change gap. Choose another time.'),
+    limit:t('Tek seferde en çok 50 yeni görev eklenebilir. Aralığı kısalt.','Add up to 50 new tasks at once. Shorten the range.'),
+    large:t('Yedek sınırı aşılır. Daha az görev seç.','This would exceed the backup limit. Select fewer tasks.'),
+    expired:t('Gün değişti. İptal edip cümleden yeniden taslak oluştur.','The day changed. Cancel and create a new draft from the phrase.'),
+    stale:t('Liste veya saat değişti. Planı tekrar önizle.','The list or clock changed. Preview again.')
+  };
+  trigger.onclick=()=>open();
+  return open;
+  function open(phrase){
+    const draft=phrase?.draft;
+    if(trigger.hidden||trigger.disabled||root.querySelector('dialog[open]'))return;
+    let base;
+    try{base=read()}catch{return refresh(labels.error)}
+    const dialog=element('dialog'),heading=element('h2',draft?t('Planı düzenle','Edit plan'):trigger.textContent);
+    dialog.id='repeatDialog';heading.id='repeatHeading';
+    dialog.setAttribute('aria-labelledby',heading.id);
+    const form=element('form'),review=element('div'),error=element('p','','warning');
+    error.id='repeatError';error.setAttribute('role','alert');error.tabIndex=-1;
+    review.hidden=true;
+    const subtitle=element('p',(demo?t('Deneme · F5 sıfırlar','Demo · Reload to reset'):
+      space?.name||t('Ana alan','Default workspace'))+' / '+t('İş paneli','Work board'),'badge');
+    const name=element('input'),project=element('input'),choices=element('datalist');
+    name.required=true;name.maxLength=87;project.maxLength=60;
+    choices.id='repeatProjects';project.setAttribute('list',choices.id);
+    const known=W.projects(base.tasks);
+    for(const value of known.values())choices.append(new Option(value,value));
+    project.value=known.get(options.selected())||'';
+    const start=element('input'),end=element('input'),frequency=element('select'),time=element('input');
+    for(const date of [start,end]){
+      date.type='date';date.required=true;date.min='1000-01-01';date.max='9999-12-31';
+    }
+    start.value=W.day();end.value=K.shift(start.value,13)||start.value;
+    time.type='time';
+    frequency.add(new Option(t('Her gün','Daily'),'daily'));
+    frequency.add(new Option(t('Haftalık','Weekly'),'weekly'));
+    frequency.add(new Option(t('Aylık','Monthly'),'monthly'));
+    if(draft)frequency.add(new Option(t('Tek sefer','Once'),'once'));
+    frequency.value=draft?.frequency||'weekly';
+    const days=element('fieldset'),picks=element('div','','repeat-days');
+    days.append(element('legend',t('Haftanın günleri','Weekdays')),picks);
+    const checks=weekdays.map((word,i)=>{
+      const label=element('label'),input=element('input');
+      input.type='checkbox';input.value=i+1;input.checked=i===0||i===4;
+      label.append(input,element('span',word));picks.append(label);
+      return input;
+    });
+    const help=element('p','','hint');
+    const endField=field(t('Bitiş','End'),end,'repeatEnd');
+    frequency.onchange=()=>{
+      const once=frequency.value==='once';
+      endField.hidden=end.disabled=once;
+      days.hidden=frequency.value!=='weekly';
+      if(once){
+        help.textContent=t('Seçilen gün için tek bir tarihli görev oluşturulur.',
+          'Create one dated task for the selected day.');
+        return;
+      }
+      help.textContent=frequency.value==='monthly'?
+        t('Başlangıç günü kısa aylarda ay sonuna alınır.','Short months use the last day if the start day is missing.'):
+        t('İki tarih de dâhil. Geçmiş günler atlanır.','Both dates included. Past days are skipped.');
+    };
+    frequency.onchange();
+    if(draft){
+      name.value=draft.title;time.value=draft.time;start.value=draft.start;end.value=draft.end;
+      for(const input of checks)input.checked=draft.weekdays.includes(Number(input.value));
+      form.append(element('p',phrase.source,'phrase-source'));
+    }else if(demo){
+      name.value=t('Haftalık planı gözden geçir','Review the weekly plan');
+      if(!project.value)project.value=t('Atölye','Workshop');
+    }
+    const grid=element('div','','repeat-grid');
+    grid.append(field(labels.title,name,'repeatTitle'),field(labels.project,project,'repeatProject'),
+      field(t('Başlangıç','Start'),start,'repeatStart'),endField,
+      field(t('Sıklık','Frequency'),frequency,'repeatFrequency'),
+      field(t('Yerel saat (isteğe bağlı)','Local time (optional)'),time,'repeatTime'));
+    const buttons=element('div','','actions'),cancel=()=>dialog.close();
+    const preview=element('button',t('Önizle','Preview'),'primary');
+    preview.type='submit';preview.id='repeatPreview';
+    buttons.append(button(labels.cancel,cancel),preview);
+    form.append(grid,choices,days,help,element('p',t('Saat seçersen her yeni görev için ayrı bir hatırlatıcı planlanır.',
+      'Choose a time for a separate reminder per new task.'),'hint'),buttons);
+    dialog.append(subtitle,heading,form,review,error);root.append(dialog);
+    dialog.onclose=()=>{dialog.remove();if(!root.querySelector('dialog[open]'))(phrase?.origin||trigger).focus()};
+    function edit(reason){
+      review.hidden=true;review.replaceChildren();form.hidden=false;
+      error.textContent=reason?(errors[reason]||labels.error):'';
+      if(reason)error.focus();else name.focus();
+    }
+    form.onsubmit=e=>{
+      e.preventDefault();
+      error.textContent='';
+      let plan,current;
+      try{
+        if(phrase&&phrase.today!==W.day())throw Error('expired');
+        const once=frequency.value==='once';
+        current=read();
+        plan=R.plan(current,{title:name.value,project:project.value,start:start.value,end:once?start.value:end.value,
+          frequency:once?'daily':frequency.value,weekdays:checks.filter(x=>x.checked).map(x=>Number(x.value)),time:time.value},{space});
+      }catch(err){edit(err.message);return}
+      const {rows,count,past,existing,elapsed,retained,removed}=plan;
+      const summary=t(rows.length+' yeni görev · '+count+' hatırlatıcı',
+        'New tasks: '+rows.length+' · Reminders: '+count);
+      const total=element('h3',summary);total.id='repeatSummary';total.tabIndex=-1;
+      const list=element('ul','','repeat-list');
+      for(const row of rows){
+        const line=element('li');
+        line.append(element('span',format.format(new Date(row.due+'T00:00:00Z'))));
+        if(row.at!==null)line.append(element('strong',plan.time));
+        list.append(line);
+      }
+      const details=element('p',(plan.project||labels.none)+' / '+(rows[0]?.title||name.value),'hint');
+      review.append(total,details);
+      if(past||existing||elapsed||retained)review.append(element('p',
+        t('Atlanan günler · geçmiş '+past+' · kayıtlı ad '+existing+'. Atlanan hatırlatıcılar · saati geçmiş '+elapsed+' · kayıtlı '+retained+'.',
+          'Skipped days · past '+past+' · existing title '+existing+'. Skipped reminders · elapsed '+elapsed+' · existing '+retained+'.'),'repeat-note'));
+      if(!rows.length)review.append(element('p',t('Yeni tarih yok. Aralığı ve seçili günleri kontrol et.',
+        'No new dates. Check the date range and weekdays.')));
+      else{
+        review.append(list);
+        if(rows.length>1){
+          const history=globalThis.JarvisTaskHistory.inspect(current)==='on';
+          review.append(element('p',history?
+            t('Planları yönet ile geçmişte kalan planın değişmemiş görevlerini geri alabilirsin.',
+              'Manage plans can undo unchanged tasks while the entire plan remains in history.'):
+            t('Geçmiş kapalı. Planları yönet ile bu sayfada bir sonraki değişiklikten veya F5’ten önce geri alabilirsin.',
+              'History is off. Use Manage plans here before the next change or reload.'),'hint'));
+        }
+        if(removed)review.append(element('p',t('Geçmişte en eski '+removed+' kayıt yerini yeni kayıtlara bırakacak.',
+          'Old history entries that will be replaced: '+removed+'.'),'warning'));
+        if(count)review.append(element('p',demo?t('Denemede hatırlatma çalışmaz.','The demo does not deliver reminders.'):
+          t('Hatırlatma için bu alanın ana ekranını açık tut. Görevi silmek hatırlatıcıyı kaldırmaz.',
+            'Keep Home open in this workspace. Deleting a task leaves its reminder in place.'),'repeat-note'));
+      }
+      const actions=element('div','','actions'),abort=button(labels.cancel,cancel);
+      abort.id='repeatCancel';
+      actions.append(abort,button(t('Düzenle','Edit'),()=>edit()));
+      if(rows.length){
+        const approve=button(t('Onayla ve ekle','Confirm and add'),async()=>{
+          if(approve.disabled||!dialog.open)return;
+          for(const b of actions.children)b.disabled=true;
+          let receipt;
+          try{
+            await save({apply(latest){
+              if(!dialog.open||!dialog.isConnected||!review.contains(approve))throw Error('stale');
+              const next=plan.apply(latest);
+              receipt=globalThis.JarvisBatches.recent(next,plan.rows);
+              return next;
+            }});
+          }catch(err){if(dialog.open)edit(err.message);return}
+          options.remember(receipt);
+          phrase?.saved();dialog.close();refresh(t('Kaydedildi · ','Saved · ')+summary);
+        },'primary');
+        approve.id='repeatApprove';actions.append(approve);
+      }
+      review.append(actions);form.hidden=true;review.hidden=false;total.focus();dialog.scrollTop=0;
+    };
+    dialog.showModal();name.focus();if(demo)name.select();
+  }
+};
+</script>
+<script>/* Convert a bounded calendar phrase into editable fields only. No storage or execution. */
+(function(root,build){
+  if(typeof module==='object'&&module.exports)module.exports=build(require('./commands.js'),require('./work.js'),require('./calendar.js'));
+  else root.JarvisSchedule=build(root.JarvisCommands,root.JarvisWork,root.JarvisCalendar);
+})(globalThis,(C,W,K)=>{
+  'use strict';
+  const names=(tr,en)=>new Map([tr,en].flatMap(list=>list.split(' ').map((name,i)=>[name,i+1])));
+  const days=names('pazartesi sali carsamba persembe cuma cumartesi pazar',
+    'monday tuesday wednesday thursday friday saturday sunday');
+  const months=names('ocak subat mart nisan mayis haziran temmuz agustos eylul ekim kasim aralik',
+    'january february march april may june july august september october november december');
+  const pad=n=>String(n).padStart(2,'0');
+  function offset(day,n){
+    const result=K.shift(day,n);
+    if(!result)throw Error('range');
+    return result;
+  }
+  function clockValue(token,suffix){
+    const match=token.match(/^(\d{1,2})(?:[:.](\d{2}))?(?:(am|pm)|'(?:da|de|ta|te))?$/);
+    if(!match||(suffix&&(match[3]||token.includes("'"))))throw Error('time');
+    let hour=Number(match[1]);
+    const minute=Number(match[2]??0),period=match[3]||suffix;
+    if(period){
+      if(hour<1||hour>12)throw Error('time');
+      hour=hour%12+(period==='pm'?12:0);
+    }
+    if(hour>23||minute>59)throw Error('time');
+    return pad(hour)+':'+pad(minute);
+  }
+  function checkTitle(title){
+    const folded=C.titleKey(title);
+    if(!folded||title.length>87||!/[\p{L}\p{N}]/u.test(folded))throw Error('title');
+    // Unconsumed date/time or range fragments need an explicit correction.
+    const terms=folded.split(/[\s,;]+/);
+    const connectors=['ve','and','or','veya','ile','for','am','pm','at','through','to','from','on','between'];
+    const reserved=['bugun','yarin','tomorrow','today','her','every','saat','until','boyunca','kadar','except','haric'];
+    if(/\bfor\s+\S+\s+(?:days?|weeks?|months?)\b/.test(folded))throw Error('duration');
+    if(connectors.includes(terms[0])||terms.some(x=>days.has(x)||reserved.includes(x))||
+       /^(?:[,;:]|\d{1,2}(?:\s|$))/.test(folded)||
+       /\b(?:at\s+\d|\d{1,2}:\d+|\d{1,2}(?:am|pm)\b|\d{4}-\d\d-\d\d|\d{1,2}\.\d{1,2}\.\d{4}|\d+\s+(?:gun|hafta|days?|weeks?)\b)/.test(folded))
+      throw Error('ambiguous');
+  }
+  function span(count,unit){
+    const n=Number(count)*(['hafta','week','weeks'].includes(unit)?7:1);
+    if(!Number.isInteger(n)||n<1||n>28)throw Error('duration');
+    return n;
+  }
+  function parse(text,today=W.day()){
+    if(!C.validDate(today))throw Error('date');
+    if(typeof text!=='string'||text.length>240||/[\u0000-\u001f\u007f\u2028\u2029\u202a-\u202e\u2066-\u2069]/u.test(text))
+      throw Error('input');
+    // Token offsets point into the original text. Folding "İ" or accents must not
+    // change title boundaries, punctuation or capitalization.
+    const tokens=Array.from(text.matchAll(/[^\s,]+|,/gu),m=>({word:C.titleKey(m[0]),at:m.index}));
+    let pos=0;
+    const word=(n=0)=>tokens[pos+n]?.word??'';
+    const consume=(...options)=>{
+      if(!options.includes(word()))return false;
+      pos++;return true;
+    };
+    if(consume('jarvis'))consume(',');
+    let duration;
+    if(/^\d+$/.test(word())&&['gun','hafta'].includes(word(1))&&word(2)==='boyunca'){
+      duration=span(word(),word(1));pos+=3;
+    }else if(consume('for')){
+      if(!/^\d+$/.test(word())||!['day','days','week','weeks'].includes(word(1)))throw Error('duration');
+      duration=span(word(),word(1));pos+=2;
+    }
+    let frequency='once',start=today,end,time='';
+    const weekdays=[];
+    if(consume('her','every')){
+      if(consume('gun','day'))frequency='daily';
+      else if(consume('ay','month'))frequency='monthly';
+      else{
+        frequency='weekly';
+        if(consume('weekday'))weekdays.push(1,2,3,4,5);
+        else if(consume('weekend'))weekdays.push(6,7);
+        else if(consume('hafta')){
+          if(consume('ici'))weekdays.push(1,2,3,4,5);
+          else if(consume('sonu'))weekdays.push(6,7);
+          else throw Error('days');
+        }else{
+          for(;;){
+            const day=days.get(word());
+            if(!day||weekdays.includes(day))throw Error('days');
+            weekdays.push(day);pos++;
+            if(word()===','&&(days.has(word(1))||['ve','and'].includes(word(1)))){
+              pos++;consume('ve','and');
+            }else if(!consume('ve','and'))break;
+          }
+        }
+      }
+    }else if(consume('bugun','today'))start=today;
+    else if(consume('yarin','tomorrow'))start=offset(today,1);
+    else if(days.has(word())){
+      const weekday=new Date(today+'T00:00:00Z').getUTCDay()||7;
+      start=offset(today,(days.get(word())-weekday+7)%7);
+      pos++;
+    }else{
+      const numeric=word().match(/^(\d{1,2})\.(\d{1,2})\.(\d{4})$/);
+      if(numeric){start=numeric[3]+'-'+pad(numeric[2])+'-'+pad(numeric[1]);pos++}
+      else if(/^\d{1,2}$/.test(word())&&months.has(word(1))&&/^\d{4}$/.test(word(2))){
+        start=word(2)+'-'+pad(months.get(word(1)))+'-'+pad(word());pos+=3;
+      }else if(/^\d{4}-\d{2}-\d{2}$/.test(word())){start=word();pos++}
+      else throw Error('syntax');
+      if(!C.validDate(start)||start<today)throw Error('date');
+    }
+    consume(',');
+    const marker=consume('saat','at');
+    if(marker||/^\d{1,2}(?:[:.]\d|am|pm)/.test(word())){
+      const token=word();pos++;
+      const suffix=['am','pm'].includes(word())?word():'';
+      time=clockValue(token,suffix);
+      if(suffix)pos++;
+      consume(',');
+    }
+    if(!tokens[pos])throw Error('title');
+    let title=text.slice(tokens[pos].at).trim();
+    const tail=title.match(/\s+for\s+(\d+)\s+(days?|weeks?)$/i);
+    if(tail){
+      if(duration)throw Error('duration');
+      duration=span(tail[1],tail[2].toLowerCase());
+      title=title.slice(0,tail.index).trim();
+    }
+    if(duration&&['once','monthly'].includes(frequency))throw Error('duration');
+    checkTitle(title);
+    if(frequency==='once')end=start;
+    else if(frequency==='monthly'){
+      // End at the close of the third calendar month, including short February.
+      const second=K.changeMonth(start,1),third=second&&K.changeMonth(second,1);
+      if(!third)throw Error('range');
+      end=K.month(third).filter(Boolean).at(-1);
+    }else end=offset(start,(duration??(frequency==='weekly'?14:7))-1);
+    return Object.freeze({title,start,end,frequency,weekdays:Object.freeze(weekdays),time});
+  }
+  return Object.freeze({parse});
+});
+</script>
+<script>/* Draft-only entry point for Work editors. The regular planner owns approval. */
+globalThis.JarvisSchedulePanel=function(options){
+  'use strict';
+  const {host,t,element,button,open,demo}=options;
+  const form=element('form'),row=element('div','','phrase-row'),examples=element('div','','phrase-samples');
+  const label=element('label',t('Cümleyle planla','Plan in words'));
+  const text=element('input'),submit=element('button',t('Taslak oluştur','Create draft'),'primary');
+  const error=element('p','','warning');
+  label.htmlFor=text.id='scheduleText';
+  text.type='text';text.required=true;text.autocomplete='off';text.spellcheck=false;
+  text.setAttribute('aria-describedby','scheduleHelp scheduleError');
+  submit.type='submit';submit.id='scheduleDraft';
+  error.setAttribute('role','alert');error.id='scheduleError';
+  const samples=[
+    [t('Yarın','Tomorrow'),t('Yarın saat 10:00 Sunumu gözden geçir','Tomorrow at 10:00 Review the presentation')],
+    [t('Her gün','Daily'),t('Her gün saat 17:30 Günlük notları düzenle','Every day at 17:30 Organize daily notes')],
+    [t('Pzt + Cum','Mon + Fri'),t('Her pazartesi ve cuma saat 10:00 Proje kontrolü','Every Monday and Friday at 10:00 Check the project')],
+    [t('Ayda bir','Monthly'),t('Her ay İlerleme raporu hazırla','Every month Prepare a progress report')]
+  ];
+  const help=element('span',t('Örnekler','Examples'));help.id='scheduleHelp';
+  examples.append(help);
+  function reset(){
+    error.textContent='';text.removeAttribute('aria-invalid');
+  }
+  function fill(value){
+    reset();text.value=value;text.focus();text.select();
+  }
+  text.placeholder=samples[0][1];
+  text.oninput=reset;
+  for(const [name,example] of samples){
+    const choice=button(name,()=>fill(example));
+    choice.title=example;examples.append(choice);
+  }
+  const badge=element('span',t('Yerel · Önce taslak','Local · Review first'));
+  const head=element('div','','phrase-head');
+  head.append(label,badge);row.append(text,submit);
+  form.append(head,row,examples,error);host.append(form);
+  const errors={
+    input:t('Tek satırda en çok 240 karakter yaz.','Use one line of up to 240 characters.'),
+    date:t('Bugünü veya geçerli bir ileri tarihi seç.','Use today or a valid future date.'),
+    days:t('Hafta günlerini kontrol et. Her günü bir kez yaz.','Check the weekdays. List each day once.'),
+    title:t('Tarihten sonra 1–87 karakterlik bir görev adı yaz.','After the date, enter a task name of 1–87 characters.'),
+    time:t('Saati kontrol et. Örneğin “yarın saat 14:30 Sunum” yaz.','Check the time. Try “tomorrow at 14:30 Presentation”.'),
+    duration:t('Günlük veya haftalık plan için 1–28 gün seç. Örneğin “2 hafta boyunca her gün Rapor” yaz.',
+      'Choose 1–28 days for daily or weekly plans. Try “Every day Report for 2 weeks”.'),
+    ambiguous:t('Tek bir tarih veya tekrar kuralı yaz. Ayrı saatler için ayrı taslaklar oluştur.',
+      'Use one date or repeat rule. Make a separate draft for each time.'),
+    range:t('Bu aralık takvim sınırını aşıyor.','This range exceeds the calendar limit.')
+  };
+  form.onsubmit=e=>{
+    e.preventDefault();
+    if(host.hidden)return;
+    reset();
+    let draft;
+    const today=globalThis.JarvisWork.day();
+    try{draft=globalThis.JarvisSchedule.parse(text.value,today)}
+    catch(err){
+      error.textContent=errors[err.message]||t('Gün veya tarihle başla. Örneklerden birini seçip düzenleyebilirsin.',
+        'Start with a day or date. Choose an example and edit it.');
+      text.setAttribute('aria-invalid','true');text.focus();return;
+    }
+    open({draft,today,origin:text,source:text.value.trim(),saved:()=>{text.value='';reset()}});
+  };
+  if(demo&&(document.body.dataset.demo==='schedule'||['#schedule','#en-schedule'].includes(location.hash)))
+    fill(samples[2][1]);
+  return ()=>{text.value='';reset()};
+};
+</script>
+<script>/* The real board and the memory-only example share every editing step. */
+globalThis.JarvisWorkPanel=function(options){
+  'use strict';
+  const {root,lang,read,save,editable,demo=false,alerts=null}=options;
+  const W=globalThis.JarvisWork, H=globalThis.JarvisTaskHistory;
+  const t=(tr,en)=>lang==='tr'?tr:en;
+  const labels={
+    todo:t('Bekliyor','To do'),doing:t('Devam ediyor','In progress'),done:t('Tamamlandı','Done'),
+    all:t('Tüm görevler','All tasks'),open:t('Açık','Open'),today:t('Bugün','Today'),late:t('Geciken','Overdue'),
+    none:t('Projesiz','Unassigned'),noDate:t('Tarih yok','No date'),
+    title:t('Görev adı','Task title'),project:t('Proje','Project'),
+    due:t('Teslim tarihi','Due date'),status:t('Durum','Status'),
+    add:t('Yeni görev','New task'),edit:t('Düzenle','Edit'),cancel:t('İptal','Cancel'),
+    stale:t('Liste değişti. Pencereyi kapatıp güncel görevi incele.','The list changed. Close this window and check the latest task.'),
+    duplicate:t('Bu adla bir görev var. Başka bir ad seç.','This task title already exists. Choose another title.'),
+    same:t('Henüz bir değişiklik yapmadın.','No changes yet.'),
+    details:t('Proje adını ve teslim tarihini kontrol et.','Check the project name and due date.'),
+    error:t('Kayıt doğrulanamadı. Listeyi ve tarayıcı depolamasını kontrol et.','Unable to verify this change. Check the list and browser storage.')
+  };
+  const format=new Intl.DateTimeFormat(t('tr-TR','en-US'),{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'});
+  const dateText=due=>due?format.format(new Date(due+'T00:00:00Z')):labels.noDate;
+  const element=(tag,text='',cls='')=>{
+    const el=document.createElement(tag);
+    if(cls)el.className=cls;
+    el.textContent=text;
+    return el;
+  };
+  function button(name,action,cls=''){
+    const el=element('button',name,cls);
+    el.type='button';el.onclick=action;
+    return el;
+  }
+  function field(name,input,id){
+    const wrap=element('div','','field'),label=element('label',name);
+    label.htmlFor=input.id=id;
+    wrap.append(label,input);
+    return wrap;
+  }
+  let state,when='all',selected=null,today=W.day();
+  document.documentElement.lang=lang;
+  const title=t('İş paneli','Work board');
+  const view=()=>{
+    if(!location.hash)return document.body.dataset.start||'board';
+    if(['#report','#en-report'].includes(location.hash))return 'report';
+    if(['#calendar','#en-calendar'].includes(location.hash))return 'calendar';
+    return 'board';
+  };
+  const route=(target,english=demo&&lang==='en')=>{
+    if(target==='report'||target==='calendar')return (english?'#en-':'#')+target;
+    return demo?(english?'#en':'#tr'):'#board-view';
+  };
+  document.title=(demo?t('Deneme · ','Demo · '):'')+title+' · Jarvis Community';
+  const bar=element('header'),brand=element('div','Jarvis ','brand');
+  brand.append(element('span','Community'));
+  const back=element('a',demo?t('English','Türkçe'):t('← Ana ekran','← Home'));
+  if(demo){
+    back.href=route(view(),lang==='tr');
+    back.onclick=e=>{e.preventDefault();location.hash=back.hash;location.reload()};
+  }else back.href='./';
+  bar.append(brand);
+  if(options.space)bar.append(element('strong',t('Alan · ','Workspace · ')+options.space.name,'space-tag'));
+  bar.append(back);
+  const heading=element('div','','heading'),intro=element('div');
+  const badge=demo?t('DENEME','DEMO'):editable?t('İŞ  /  DÜZENLEME','WORK  /  EDIT'):t('İŞ  /  SALT OKUNUR','WORK  /  READ ONLY');
+  intro.append(element('span',badge,'badge'),element('h1',title));
+  const add=button('＋ '+labels.add,()=>edit(), 'primary');
+  add.id='newTask';add.hidden=!editable;
+  const controls=element('div','','board-actions');
+  const history=element('button');
+  history.type='button';history.id='openHistory';
+  const showReport=button(t('Proje raporu','Project report'),()=>{location.hash=route('report')});
+  showReport.id='openReport';
+  const showCalendar=button(t('Takvim','Calendar'),()=>{location.hash=route('calendar')});
+  showCalendar.id='openCalendar';
+  const repeat=element('button',t('Tekrarlayan görev','Recurring task'));
+  repeat.id='openRepeat';repeat.type='button';
+  const batch=element('button',t('Planları yönet','Manage plans'));
+  batch.id='openBatch';batch.type='button';batch.hidden=!editable;
+  controls.append(showCalendar,showReport,history,batch,repeat,add);
+  heading.append(intro,controls);
+  const hint=element('p',demo?t('Örnek görevlerle çalışıyorsun. F5 denemeyi sıfırlar.','These are sample tasks. Reload to reset this demo.'):
+    t('Görevler bu tarayıcıdaki etkin çalışma alanına kaydedilir.','Tasks are saved in the active workspace in this browser.'),'hint');
+  const stats=element('div','','stats'),filters=new Map();
+  for(const key of ['all','open','today','late']){
+    const b=button('',()=>{when=key;draw()});
+    b.dataset.when=key;
+    b.append(element('span',labels[key]),element('strong'));
+    stats.append(b);filters.set(key,b);
+  }
+  const toolbar=element('div','','toolbar'),project=element('select'),summary=element('p');
+  project.onchange=()=>{selected=project.value==='*'?null:project.value.slice(1);draw()};
+  summary.setAttribute('role','status');
+  toolbar.append(field(labels.project,project,'filterProject'),summary);
+  const notice=element('p','','notice');
+  notice.setAttribute('role','status');
+  const columns=element('div','','columns'),popup=element('dialog');
+  popup.id='taskEditor';
+  popup.setAttribute('aria-labelledby','dialogTitle');
+  popup.onclose=()=>{if(!popup.open)popup.replaceChildren()};
+  const foot=element('footer');
+  foot.append(element('span','Jarvis Community  /  v0.24.0'),element('span',demo?
+    t('Geçici örnek veriler','Temporary sample data'):t('Yerel kayıt · Şifresiz','Local storage · Unencrypted')));
+  const area=element('div'),reportHost=element('div');
+  area.id='workTasks';reportHost.id='projectReport';reportHost.hidden=true;
+  const schedule=element('div');
+  schedule.id='scheduleBox';schedule.hidden=!editable;
+  area.append(heading,hint,schedule,stats,toolbar,notice,columns);
+  const calendarHost=element('div');
+  calendarHost.id='deadlineCalendar';calendarHost.hidden=true;
+  root.replaceChildren(bar,area,reportHost,calendarHost,foot,popup);
+  const calendar=globalThis.JarvisCalendarPanel({host:calendarHost,lang,demo,editable,alerts,edit,element,button,field,t,dateText,labels,
+    go:()=>{location.hash=route('board')}});
+  const report=globalThis.JarvisReportPanel({host:reportHost,lang,demo,read,editable,space:options.space,canExport:demo?()=>editable:options.canExport,element,button,t,dateText,labels,
+    go:(key,filter)=>{
+      if(key!==undefined){selected=key;when=filter}
+      location.hash=route('board');
+    }});
+
+  const updateHistory=globalThis.JarvisHistoryPanel({root,trigger:history,editable,demo,save,t,element,button,field,labels,dateText,
+    refresh:message=>{when='all';selected=null;refresh(message)}});
+  let clearPhrase,batches;
+  if(editable){
+    const shared={root,t,element,field,button,labels,lang,read,save,space:options.space,demo,
+      refresh:message=>{when='all';selected=null;refresh(message)}};
+    batches=globalThis.JarvisBatchPanel({...shared,trigger:batch,dateText});
+    const open=globalThis.JarvisRepeatPanel({...shared,trigger:repeat,selected:()=>selected,remember:batches.remember});
+    clearPhrase=globalThis.JarvisSchedulePanel({host:schedule,t,element,button,open,demo});
+  }
+  function card(task){
+    const tile=element('article'),top=element('div','','meta'),bottom=element('div','','meta');
+    tile.dataset.id=task.id;
+    top.append(element('span',task.work?.project||labels.none,'tag'),element('span','#'+task.id));
+    const timing=W.timing(task,today),due=task.work?.due;
+    const prefix=timing==='late'?labels.late+' · ':timing==='today'?labels.today+' · ':'';
+    bottom.append(element('span',prefix+dateText(due),timing));
+    if(editable){
+      const change=button(labels.edit,()=>edit(task),'change');
+      change.setAttribute('aria-label',labels.edit+' · '+task.title);
+      change.disabled=add.disabled;
+      bottom.append(change);
+    }
+    tile.append(top,element('h3',task.title),bottom);
+    return tile;
+  }
+  function draw(note=''){
+    if(view()==='calendar'){
+      columns.replaceChildren();
+      calendar.render(state,today,editable&&!add.disabled,note);
+      return;
+    }
+    if(view()==='report'){
+      columns.replaceChildren();
+      report.render(state,today);
+      return;
+    }
+    const {counts,lanes}=W.board(state,{project:selected,when,today});
+    for(const [key,b] of filters){
+      b.setAttribute('aria-pressed',String(key===when));
+      b.lastChild.textContent=counts[key];
+    }
+    summary.textContent=counts[when]+t(' görev gösteriliyor',' tasks shown')+'  ·  '+dateText(today);
+    columns.replaceChildren();
+    for(const key of W.columns){
+      const lane=element('section','',key);
+      const h=element('h2',labels[key]);
+      h.append(element('span',lanes[key].length));
+      lane.append(h);
+      if(!lanes[key].length)lane.append(element('p',t('Görev yok','No tasks'),'empty'));
+      for(const task of lanes[key])lane.append(card(task));
+      columns.append(lane);
+    }
+  }
+  function refresh(message=''){
+    try{state=read()}catch{
+      state=null;columns.replaceChildren();project.replaceChildren();
+      summary.textContent='';notice.textContent=labels.error;
+      if(popup.open)popup.close();
+      root.querySelector('#repeatDialog[open]')?.close();
+    }
+    const active=state?view():'board';
+    area.hidden=active!=='board';reportHost.hidden=active!=='report';calendarHost.hidden=active!=='calendar';
+    showReport.hidden=showCalendar.hidden=!state;
+    if(reportHost.hidden)report.render(null);
+    if(calendarHost.hidden)calendar.render(null);
+    if(demo)back.href=route(active,lang==='tr');
+    const titles={board:title,report:report.title,calendar:calendar.title};
+    document.title=(demo?t('Deneme · ','Demo · '):'')+titles[active]+' · Jarvis Community';
+    if(state)alerts?.sync();else alerts?.stop();
+    updateHistory(state);
+    const damaged=state&&H.inspect(state)==='damaged';
+    stats.hidden=toolbar.hidden=!state;repeat.hidden=add.hidden=!editable||!state;
+    if(damaged)message=t('Geçmiş okunamadı. Görev geçmişi bölümünden kontrol et.','History unreadable. Check Task history.');
+    repeat.disabled=add.disabled=!!damaged;
+    batch.disabled=repeat.disabled;batch.hidden=repeat.hidden;
+    batches?.update(state);
+    schedule.hidden=repeat.hidden||repeat.disabled;
+    if(schedule.hidden)clearPhrase?.();
+    if(!state)return;
+    today=W.day();
+    const choices=W.projects(state.tasks);
+    if(selected&&!choices.has(selected))selected=null;
+    project.replaceChildren(new Option(t('Tüm projeler','All projects'),'*'),new Option(labels.none,':'));
+    for(const [key,name] of [...choices].sort((a,b)=>a[1].localeCompare(b[1],lang))){
+      project.add(new Option(name,':'+key));
+    }
+    project.value=selected===null?'*':':'+selected;
+    draw(message);notice.textContent=message;
+  }
+
+  function edit(old,prefill){
+    if(!editable||!state||popup.open||add.disabled)return;
+    const base=state;
+    const h=element('h2',old?t('Görevi düzenle','Edit task'):labels.add);
+    h.id='dialogTitle';
+    const form=element('form'),name=element('input'),group=element('input'),due=element('input');
+    const suggestions=element('datalist'),options=W.projects(base.tasks);
+    name.required=true;name.maxLength=100;name.value=old?.title||'';
+    group.maxLength=60;group.value=old?old.work?.project||'':prefill?prefill.project:options.get(selected)||'';
+    suggestions.id='knownProjects';group.setAttribute('list',suggestions.id);
+    for(const projectName of options.values())suggestions.append(new Option(projectName,projectName));
+    due.type='date';due.min='1000-01-01';due.max='9999-12-31';due.value=old?.work?.due||prefill?.due||'';
+    const status=element('select');
+    for(const key of W.columns)status.add(new Option(labels[key],key));
+    status.value=old?W.status(old):'todo';
+    const alert=element('p','','warning');
+    alert.setAttribute('role','alert');
+    const actions=element('div','','actions'),preview=element('button',t('Önizle','Preview'),'primary');
+    preview.type='submit';preview.id='preview';
+    const cancel=()=>button(labels.cancel,()=>popup.close(),'cancel');
+    if(old){
+      const remove=button(t('Görevi sil','Delete task'),()=>showReview(true),'erase');
+      remove.id='deleteTask';
+      actions.append(remove);
+    }
+    actions.append(cancel(),preview);
+    form.append(field(labels.title,name,'taskName'),field(labels.project,group,'projectName'),suggestions,
+      field(labels.due,due,'deadline'),field(labels.status,status,'taskStatus'),actions);
+    const review=element('div');
+    review.hidden=true;
+    popup.replaceChildren(h,form,review,alert);
+    popup.showModal();name.focus();
+    form.onsubmit=e=>{e.preventDefault();showReview(false)};
+    function showReview(deleting){
+      if(form.hidden||!popup.open)return;
+      alert.textContent='';
+      let pending;
+      try{
+        pending=deleting?W.remove(base,old.id):W.plan(base,{id:old?.id,title:name.value,project:group.value,due:due.value,status:status.value});
+      }catch(e){
+        alert.textContent=e.message==='title'?t('Görev adını kontrol et.','Check the task title.'):
+          ['details','same','duplicate','stale'].includes(e.message)?labels[e.message]:labels.error;
+        return;
+      }
+      const task=deleting?old:pending.item,details=element('dl');
+      for(const [key,value] of [['title',task.title],['project',task.work?.project||labels.none],
+        ['due',dateText(task.work?.due)],['status',labels[W.status(task)]]]){
+        details.append(element('dt',labels[key]),element('dd',value));
+      }
+      const buttons=element('div','','actions'),abort=cancel();
+      const revise=button(labels.edit,()=>{
+        review.hidden=true;form.hidden=false;alert.textContent='';name.focus();
+      });
+      const approve=button(deleting?t('Silmeyi onayla','Confirm deletion'):t('Onayla','Confirm'),async()=>{
+        if(approve.disabled||review.hidden||!popup.open)return;
+        approve.disabled=abort.disabled=revise.disabled=true;
+        popup.oncancel=e=>e.preventDefault();
+        try{
+          await save(pending);
+          popup.close();
+          if(view()==='calendar')calendar.saved(task,deleting);
+          else{when='all';selected=null;}
+          refresh((deleting?t('Görev silindi','Task deleted'):t('Görev kaydedildi','Task saved'))+' · #'+task.id);
+          if(view()==='calendar')calendar.focus();
+          else (columns.querySelector('[data-id="'+task.id+'"] button')||add).focus();
+        }catch(e){
+          alert.textContent=e.message==='stale'?labels.stale:labels.error;
+          abort.disabled=false;abort.focus();
+        }finally{popup.oncancel=null}
+      },'primary');
+      approve.id='approve';
+      buttons.append(abort,revise,approve);
+      const message=deleting?(H.inspect(base)==='on'?
+        t('Görev silinecek. Geçmişten geri alabilirsin.','The task will be deleted. You can undo this in history.'):
+        t('Geçmiş kapalı. Silme işlemi geri alınamaz.','History is off. Deletion cannot be undone.')):
+        t('Kaydetmeden önce kontrol et','Review before saving');
+      review.replaceChildren(element('p',message+' · #'+task.id),details,buttons);
+      form.hidden=true;review.hidden=false;abort.focus();
+    }
+  }
+  window.addEventListener('hashchange',()=>{
+    for(const dialog of root.querySelectorAll('dialog[open]'))dialog.close();
+    refresh();
+    if(!state)return;
+    if(view()==='calendar')calendar.focus();
+    else if(view()==='report')reportHost.querySelector('h1').focus();
+    else if(selected!==null||when!=='all')project.focus();
+    else showReport.focus();
+  });
+  refresh();
+  function checkDay(){
+    if(state&&today!==W.day()){today=W.day();draw()}
+    alerts?.sync();
+  }
+  setInterval(checkDay,30000);
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkDay()});
+  return {refresh,updateAlerts:calendar.updateAlerts};
+};
+</script>
+<script>// Everything in this example lives in memory and resets on reload.
+(() => {
+  'use strict';
+  const W=globalThis.JarvisWork;
+  const lang=['#en','#en-report','#en-calendar','#en-repeat','#en-schedule','#en-batch'].includes(location.hash)?'en':'tr';
+  const t=(tr,en)=>lang==='tr'?tr:en;
+  let state=globalThis.JarvisCommands.initial();
+  state=globalThis.JarvisTaskHistory.configure(state,true).apply(state);
+  const site=t('Web sitesi','Website'),film=t('Kısa film','Short film'),event=t('Atölye','Workshop');
+  function add(title,project,status,days){
+    const date=new Date();
+    date.setDate(date.getDate()+days);
+    state=W.plan(state,{title,project,status,due:W.day(date)}).apply(state);
+  }
+  add(t('Mobil menüyü test et','Test the mobile menu'),site,'todo',-1);
+  add(t('Konuk listesini hazırla','Prepare the guest list'),event,'todo',2);
+  add(t('Altyazıları gözden geçir','Review the subtitles'),film,'doing',0);
+  add(t('İletişim formunu düzenle','Edit the contact form'),site,'doing',1);
+  add(t('Senaryoyu tamamla','Finish the script'),film,'done',-3);
+  add(t('Salonu seç','Choose a venue'),event,'done',-2);
+  const batch=['#batch','#en-batch'].includes(location.hash)||document.body.dataset.demo==='batch';
+  if(batch){
+    const start=W.day(),end=globalThis.JarvisCalendar.shift(start,3);
+    const plan=globalThis.JarvisRecurrence.plan(state,{title:t('Proje kontrolü','Project review'),project:site,
+      start,end,frequency:'daily',time:'18:00'});
+    state=plan.apply(state);
+    const id=state.tasks.at(-1).id;
+    const done=globalThis.JarvisCommands.preview(state,{kind:'done',id});
+    state=globalThis.JarvisTaskHistory.command(state,done,'board').state;
+  }
+  globalThis.JarvisWorkPanel({root:document.getElementById('board'),lang,demo:true,editable:true,
+    read:()=>state,save:plan=>{state=plan.apply(state)}});
+  if(batch)document.getElementById('openBatch').click();
+  else if(['#repeat','#en-repeat'].includes(location.hash)||document.body.dataset.demo==='repeat')
+    document.getElementById('openRepeat').click();
+})();
+</script>
+</body>
+</html>
