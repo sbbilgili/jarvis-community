@@ -1,5 +1,12 @@
 # Sürüm notları / Changelog
 
+## 0.34.0
+
+- [Plan önizlemesinde](web/work-demo.html#capacity) her tarihin açık teslim sayısını ekleme öncesi ve sonrasıyla karşılaştır. Aynı dakikaya denk gelen hatırlatıcıları ayrıca gör ve ilk uyarıya klavyeyle git.
+- Günlük eşiği taslak içinde dene. Uyarılar görevleri, saatleri ve kapalı gün seçimini değiştirmez. Önceki yedek biçimi korunur.
+- [Preview daily workload](web/work-demo.html#en-capacity) across all projects in the current workspace. Inspect projected deadline counts, days above a temporary threshold and same-minute reminder conflicts before approving a plan.
+- Added keyboard navigation and an offline example. Tests cover boundaries, repeated local times, stale previews, rollback and workspace separation. No new storage fields or dependencies.
+
 ## 0.33.0
 
 - [Tekrarlayan görevlerde](web/work-demo.html#workdays) kapalı tarihleri gerekçeleriyle incele. İstersen bu günleri ve ilgili hatırlatıcıları taslaktan çıkar. Kaydedilmiş işler ve bitiş tarihi korunur.

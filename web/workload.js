@@ -11,6 +11,42 @@
   function validLimit(n){
     if(!Number.isInteger(n)||n<1||n>maxLimit)throw Error('limit');
   }
+  function openCounts(tasks){
+    const counts=new Map();
+    for(const task of tasks){
+      const date=task.work?.due;
+      if(!task.done&&date)counts.set(date,(counts.get(date)||0)+1);
+    }
+    return counts;
+  }
+
+  // Only inspect dates retained by the planner. One new task per date, across all projects.
+  // Count absolute minutes so two local clock readings during a DST fold stay distinct.
+  function previewPlan(state,rows,limit=defaultLimit){
+    if(!C.valid(state)||!Array.isArray(rows))throw Error('invalid');
+    validLimit(limit);
+    const counts=openCounts(state.tasks),minutes=new Map(),days=[];
+    const minute=at=>Math.floor(at/60000);
+    for(const r of state.reminders){
+      const key=minute(r.at);
+      minutes.set(key,(minutes.get(key)||0)+1);
+    }
+    let overDays=0,collisionDays=0,previous='';
+    for(const row of rows){
+      if(!C.validDate(row?.due)||row.due<=previous)throw Error('date');
+      const {due,at}=row;
+      if(at!==null&&(!Number.isSafeInteger(at)||at<1||at>=8640000000000000||W.day(new Date(at))!==due))
+        throw Error('time');
+      const before=counts.get(due)||0,after=before+1;
+      const excess=Math.max(0,after-limit);
+      const conflicts=at===null?0:minutes.get(minute(at))||0;
+      if(excess)overDays++;
+      if(conflicts)collisionDays++;
+      days.push(Object.freeze({due,before,after,excess,conflicts}));
+      previous=due;
+    }
+    return Object.freeze({limit,overDays,collisionDays,days:Object.freeze(days)});
+  }
   function describe(task){
     return {id:task.id,title:task.title,project:task.work?.project||'',due:task.work?.due||''};
   }
@@ -65,11 +101,7 @@
     const {open,from}=context(state,id,today,limit);
     const calendar=Schedule.read(state);
     if(!calendar)throw Error('calendar');
-    const counts=new Map();
-    for(const item of open.values()){
-      const date=item.work?.due;
-      if(date)counts.set(date,(counts.get(date)||0)+1);
-    }
+    const counts=openCounts(open.values());
     let after='',before='',missing=0,priority='normal';
     for(const note of state.workNotes||[]){
       if(note.id===id){
@@ -146,5 +178,5 @@
         return H.record(latest,change(latest),id,'board',now);
       }});
   }
-  return Object.freeze({defaultLimit,maxLimit,analyze,suggest,plan});
+  return Object.freeze({defaultLimit,maxLimit,analyze,suggest,plan,previewPlan});
 });

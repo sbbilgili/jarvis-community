@@ -299,5 +299,5 @@ globalThis.JarvisWorkloadPanel=function(options){
     notice.textContent=stale?labels.stale:message;
     update();
   }
-  return {render,title,focus:()=>heading.focus()};
+  return {render,title,threshold:()=>Number(limit.value),focus:()=>heading.focus()};
 };
