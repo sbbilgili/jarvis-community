@@ -6,12 +6,13 @@ Türkçe ve İngilizce görev komutlarını tarayıcıda veya Node.js içinde i�
 
 **Jarvis Community** includes a reusable Turkish and English command parser, a two-step task editor and a local web panel. No package installation or API key is required for text commands. Voice and AI are optional.
 
-[İlk deneme / First run](PILOT.md) · [Eklentiler / Extensions](EXTENSIONS.md) · [Komutları dene / Try the parser](#geliştirici-örneği) · [Katkı rehberi / Contributing](CONTRIBUTING.md) · [Ses testi / Voice test](VOICE-CHECK.md)
+[Yol haritası / Roadmap](ROADMAP.md) · [İlk deneme / First run](PILOT.md) · [Eklentiler / Extensions](EXTENSIONS.md) · [Komutları dene / Try the parser](#geliştirici-örneği) · [Katkı rehberi / Contributing](CONTRIBUTING.md) · [Ses testi / Voice test](VOICE-CHECK.md)
 
 **[ZIP indir / Download ZIP](https://github.com/sbbilgili/jarvis-community/archive/refs/heads/main.zip)** · Tamamını ayıkla ve aşağıdaki dosyalardan birini tarayıcıda aç. Extract all files before opening a page in your browser.
 
 | Başlangıç / Start | Dosya / File | Ne yapar? / Purpose |
 | --- | --- | --- |
+| Saati değiştir / Change time | [TR](web/work-demo.html#times) · [EN](web/work-demo.html#en-times) | 7 numaralı hatırlatıcıyı 11:00’e taşı ve geri al. / Move reminder 7 to 11:00 and undo. |
 | Görevden hatırlat / Remind from a task | [TR](web/work-demo.html#times) · [EN](web/work-demo.html#en-times) | 4 numaralı görevde **Hatırlat** ile 10:00’u dene. / Choose **Remind** on task 4 and try 10:00. |
 | Saatleri karşılaştır / Review times | [web/work-demo.html#times](web/work-demo.html#times) | Üç saati değiştir, dördüncü gün yalnızca görev ekle. / Try three times and skip the fourth reminder. |
 | Alt görev geçmişi / Subtask history | [web/work-demo.html#step-history](web/work-demo.html#step-history) | Kaldırılan listeyi geri getir. / Restore a removed checklist. |
@@ -270,6 +271,17 @@ Notlar bu tarayıcıda ve İş yedeklerinde şifresizdir. Görev geçmişine, ra
 
 Görev numarası yalnızca kaynak görevi seçmek için kullanılır. Hatırlatıcıya o andaki başlık kopyalanır. Aynı başlıkla planlanmış diğer saatler bilgilendirme amaçlıdır. Görevi sonradan değiştirmek, tamamlamak, silmek veya planı geri almak bu ayrı hatırlatıcıyı değiştirmez. Geçmiş kapalıysa yeni bir kayıt önceki planın geçici geri alma seçeneğini sonlandırır.
 
+### Hatırlatıcının saatini değiştir
+
+**İş → Düzenleme → İş paneli → Hatırlatıcılar** ile etkin alandaki bir kaydı seç. Bu düğme en az bir hatırlatıcı varsa görünür. Proje filtresinden bağımsız olarak alandaki tüm hatırlatıcılar listelenir. Yaklaşan kayıtlar önce gösterilir.
+
+1. Numarayı, başlığı ve kayıtlı saati kontrol et. Gelecekteki bir gün ve yerel saat seç. Bugün için henüz geçmemiş bir dakika da seçebilirsin.
+2. **Önizle** ile iki zamanı karşılaştır. Aynı dakika değişiklik sayılmaz. Aynı başlık ve dakikada ikinci kayıt oluşturulmaz. Başka bir başlıkla çakışmada bir öneriyi seç veya **Aynı dakikaya taşı** ile açıkça onayla.
+3. **Değişikliği onayla** seçilen kaydı yeni dakikanın başına taşır. Kimlik ve başlık korunur. **İptal** veya Esc kayıt yapmaz. Aynı alanın ana ekranını açık tut. Sekme uyursa hatırlatma gecikebilir.
+4. **Saat değişikliğini geri al → Geri almayı onayla** önceki zamanı saniye ve milisaniyeleriyle geri getirir. Yalnız son değişiklik için, eski zaman gelecekteyken ve başka kayıt değişmemişken kullanılabilir. Eski zamanda aynı adlı başka bir uyarı varsa seçenek sunulmaz. F5 veya sayfadan çıkış bu geçici seçeneği bitirir.
+
+Teslim tarihi ve plan geçmişi değişmez. Eski plan geri alınırken yalnızca planın özgün kimlik, başlık ve zamanıyla eşleşen hatırlatıcılar kaldırılabilir. Saati değişmiş bir kayıt korunur. Özgün zamanı geri yüklersen kayıt tekrar eşleşebilir. Geçmiş kapalıysa kayıt işlemi önceki planın geçici geri alma seçeneğini bitirir. [Çevrimdışı örneği dene](PILOT.md).
+
 ### İş yükü ve teslim planlama
 
 **İş paneli → İş yükü** ekranı bugünden itibaren yedi günlük açık teslimleri gösterir. Oklarla önceki veya sonraki yedi güne geç. Bir çubuğu seçerek o günün görevlerini incele. Proje filtresi ve günlük eşik sayfa yenilenince sıfırlanır. Eşik başlangıçta 3’tür ve 1–20 arasında değiştirilebilir. Tam eşikteki gün normaldir. Her açık ana görev bir kez sayılır. Çalışma süresi, kişi kapasitesi ve alt görev sayıları hesaba katılmaz.
@@ -414,7 +426,7 @@ Yedek Community görevlerini, varsa görev notlarını ve hatırlatıcıları i�
 
 ## Üç adımda mikrofon testi
 
-**v0.38.0** sürümünde komut kutusunun üstündeki **Mikrofon testi** düğmesini aç. Mikrofon izni isteğe bağlıdır. Tarayıcı sesi kendi hizmetine gönderebilir. Her adım için düğmeye basıp ekranda vurgulanan cümleyi söyle. Test görevlerini değiştirmez. Başarı durumunda **3/3** görünür. Sorun yaşarsan [hata kodlarına bak](VOICE-CHECK.md).
+**v0.39.0** sürümünde komut kutusunun üstündeki **Mikrofon testi** düğmesini aç. Mikrofon izni isteğe bağlıdır. Tarayıcı sesi kendi hizmetine gönderebilir. Her adım için düğmeye basıp ekranda vurgulanan cümleyi söyle. Test görevlerini değiştirmez. Başarı durumunda **3/3** görünür. Sorun yaşarsan [hata kodlarına bak](VOICE-CHECK.md).
 
 Ayrı deneme için ayıkladığın klasörde [web/voice.html](web/voice.html) dosyasını aç. **Sonuç raporunu incele** bölümünde her adımın kaçıncı denemede geçtiğini ve son hata kodunu görebilirsin. **Raporu indir (.txt)** ile yalnızca bu özeti kaydedersin. Söylediklerin, görevlerin ve cihaz bilgilerin özete eklenmez. Dosyadan izin alamazsan yerel paneli kullan.
 
@@ -665,6 +677,17 @@ In **Work → Edit → Work board**, select **Remind** on any open task. This al
 4. Keep **Home → Reminders** open in that workspace. Sleeping or background tabs may deliver late. To dismiss a reminder, select its remove control and confirm.
 
 The task ID selects the source. The independent reminder copies its current title. Other times with a matching title are advisory. Renaming, completing or deleting the task and undoing its original plan leave this reminder intact. With history off, saving ends temporary undo for the previous plan.
+
+### Reschedule a reminder
+
+Choose **Work → Edit → Work board → Reminders** when the workspace has reminders. The picker includes the entire active workspace, independent of project filters. Upcoming items come first.
+
+1. Check the number, title and current time. Pick a future local minute and choose **Preview**.
+2. An unchanged minute or another reminder with the same normalized title in that minute cannot be approved. For other collisions, try a suggestion or select **Move to same minute**.
+3. **Confirm change** updates the time in place at the start of the selected minute. **Cancel** or Escape discards the review. Keep Home open in this workspace for alerts. Sleeping tabs can deliver late.
+4. **Undo time change → Confirm undo** restores the original timestamp including fractional seconds. Only the last edit can be undone, before the old time passes, another record changes or this page reloads or closes. Restoring a duplicate is blocked.
+
+Deadlines and plan history stay intact. Undoing a plan can remove reminders only while their ID, title and time match its original records. Moving one protects it from that removal. Restoring the original time can restore the match. With history off, a save ends temporary undo of the previous plan.
 
 ### Workload and due date review
 

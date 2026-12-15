@@ -1,5 +1,12 @@
 # Sürüm notları / Changelog
 
+## 0.39.0
+
+- **İş paneli → Hatırlatıcılar** ile mevcut bir kaydın tarih ve saatini değiştir. Aynı kimlik, görevler ve yedek biçimi korunur. Kayıtlı zamanı ve yeni zamanı karşılaştırıp onayla.
+- Son değişikliği sayfa açıkken, eski saat geçmeden ve başka bir değişiklik yapılmadan önce ayrıca onaylayarak geri alabilirsin. Önceden uyarı verilmiş kayıt yeni zamanda tekrar bildirilir.
+- **Work board → Reminders** now supports reviewed time changes, conflicts, nearby suggestions and one-step session undo with separate approval. A moved reminder survives undo of the original plan while its timestamp differs.
+- Home now checks the due instant as well as the ID. No migration, new dependency, microphone access or external service. See the [roadmap](ROADMAP.md) for future work.
+
 ## 0.38.0
 
 - [Açık bir görevden hatırlatıcı ekle](web/work-demo.html#times). Görev kartındaki **Hatırlat** düğmesiyle tarih ve saati önizle. Önceden atladığın bir hatırlatıcı için planı tekrarlaman gerekmez.

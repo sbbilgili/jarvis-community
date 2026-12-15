@@ -261,10 +261,15 @@ function focusedItem(prefix){
   return id?.startsWith(prefix)?id:null;
 }
 function duration(n){return n%3600===0?n/3600+' '+t('hour'):n%60===0?n/60+' '+t('min'):n+' '+t('sec')}
-const notified=new Set();
+// Rescheduling preserves IDs. Suppress repeats only for the delivered instant.
+const notified=new Map();
 function renderAlarms() {
   const editable=session.can('edit');
   const now=Date.now();
+  if(notified.size){
+    const activeIds=new Set(data.reminders.map(r=>r.id));
+    for(const id of notified.keys())if(!activeIds.has(id))notified.delete(id);
+  }
   const focusedRow=focusedItem('reminder-');
   $('reminders').replaceChildren();
   if(!data.reminders.length) {
@@ -282,13 +287,13 @@ function renderAlarms() {
     dismiss.disabled=!editable;
     row.append(icon('bell'),item,dismiss);
     $('reminders').append(row);
-    if(due && !notified.has(r.id) && !draft && !active && !$('dialog').open) {
-      notified.add(r.id);message(t('due'),r.title);
+    if(due && notified.get(r.id)!==r.at && !draft && !active && !$('dialog').open) {
+      notified.set(r.id,r.at);message(t('due'),r.title);
     }
   }
   if(focusedRow)($(focusedRow)||$('addReminder')).focus();
 }
-setInterval(()=>{if(data.reminders.some(r=>r.at<=Date.now()&&!notified.has(r.id)))renderAlarms()},1000);
+setInterval(()=>{if(data.reminders.some(r=>r.at<=Date.now()&&notified.get(r.id)!==r.at))renderAlarms()},1000);
 function showDraft(notice=''){
   const d=draft;
   const note=d.action==='clear'?t('clearNote'):d.action==='rename'?'#'+d.id+'  '+d.before+' → '+d.title:
@@ -546,7 +551,7 @@ function backups(){
     // Mark already overdue imports as visible without speaking their contents.
     const now=Date.now();
     for(const r of saved.reminders.slice(saved.reminders.length-pending.counts.reminders)){
-      if(r.at<=now)notified.add(r.id);
+      if(r.at<=now)notified.set(r.id,r.at);
     }
     data=saved;render();close();
     message(t(persistent?'merged':'tempSaved'),counts(pending.counts.tasks,pending.counts.reminders),false);

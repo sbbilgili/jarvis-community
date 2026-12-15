@@ -82,7 +82,11 @@ globalThis.JarvisWorkPanel=function(options){
   batch.id='openBatch';batch.type='button';batch.hidden=!editable;
   const openNotes=element('button',t('Görev notları','Task notes'));
   openNotes.id='openNotes';openNotes.type='button';
-  controls.append(showCalendar,showLoad,showReport,openNotes,history,batch,repeat,add);
+  const moveAlarm=element('button',t('Hatırlatıcılar','Reminders'));
+  moveAlarm.type='button';moveAlarm.id='moveReminder';moveAlarm.hidden=true;
+  const undoAlarm=element('button',t('Saat değişikliğini geri al','Undo time change'));
+  undoAlarm.type='button';undoAlarm.id='undoReminder';undoAlarm.hidden=true;
+  controls.append(showCalendar,showLoad,showReport,openNotes,history,batch,moveAlarm,undoAlarm,repeat,add);
   heading.append(intro,controls);
   const hint=element('p',demo?t('Örnek görevlerle çalışıyorsun. F5 denemeyi sıfırlar.','These are sample tasks. Reload to reset this demo.'):
     t('Görevler bu tarayıcıdaki etkin çalışma alanına kaydedilir.','Tasks are saved in the active workspace in this browser.'),'hint');
@@ -109,7 +113,7 @@ globalThis.JarvisWorkPanel=function(options){
   popup.setAttribute('aria-labelledby','dialogTitle');
   popup.onclose=()=>{if(!popup.open)popup.replaceChildren()};
   const foot=element('footer');
-  foot.append(element('span','Jarvis Community  /  v0.38.0'),element('span',demo?
+  foot.append(element('span','Jarvis Community  /  v0.39.0'),element('span',demo?
     t('Geçici örnek veriler','Temporary sample data'):t('Yerel kayıt · Şifresiz','Local storage · Unencrypted')));
   const area=element('div'),reportHost=element('div');
   area.id='workTasks';reportHost.id='projectReport';reportHost.hidden=true;
@@ -141,7 +145,7 @@ globalThis.JarvisWorkPanel=function(options){
     const shared={root,t,element,field,button,labels,lang,read,save,space:options.space,demo,
       refresh:message=>{when='all';selected=null;refresh(message)}};
     batches=globalThis.JarvisBatchPanel({...shared,trigger:batch,dateText});
-    remind=globalThis.JarvisTaskReminderPanel({...shared,refresh,dateText,hasRecent:batches.hasRecent});
+    remind=globalThis.JarvisTaskReminderPanel({...shared,refresh,dateText,hasRecent:batches.hasRecent,moveAlarm,undoAlarm});
     const open=globalThis.JarvisRepeatPanel({...shared,trigger:repeat,threshold:load.threshold,selected:()=>selected,remember:batches.remember});
     clearPhrase=globalThis.JarvisSchedulePanel({host:schedule,t,element,button,open,demo});
   }
@@ -157,7 +161,7 @@ globalThis.JarvisWorkPanel=function(options){
       change.setAttribute('aria-label',labels.edit+' · '+task.title);
       change.disabled=add.disabled;
       if(!task.done){
-        const alarm=remind(state,task);alarm.disabled=add.disabled;
+        const alarm=remind.control(state,task);alarm.disabled=add.disabled;
         bottom.append(alarm);
       }
       bottom.append(change);
@@ -237,6 +241,7 @@ globalThis.JarvisWorkPanel=function(options){
     repeat.disabled=add.disabled=!!damaged;
     batch.disabled=repeat.disabled;batch.hidden=repeat.hidden;
     batches?.update(state);
+    remind?.update(state,damaged);
     notes.update(state,damaged);
     lists.update(state,damaged);
     schedule.hidden=repeat.hidden||repeat.disabled;
@@ -352,6 +357,7 @@ globalThis.JarvisWorkPanel=function(options){
   });
   refresh();
   function checkDay(){
+    remind?.expire();
     if(state&&today!==W.day()){today=W.day();draw()}
     alerts?.sync();
   }

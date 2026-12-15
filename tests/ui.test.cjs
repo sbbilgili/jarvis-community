@@ -22,12 +22,12 @@ class Element {
   scrollIntoView(){}
   focus(){this.onfocus?.()}
 }
-function screen(storage=new Map(),voice=false,tab=new Map(),mockFetch=null){
+function screen(storage=new Map(),voice=false,tab=new Map(),mockFetch=null,clock=Date){
   const elements=Object.fromEntries([...html.matchAll(/\bid="([^"]+)"/g)].map(m=>[m[1],new Element()]));
   const events={},timers=[],mics=[];
   const downloads=[];
   const context={
-    crypto:require('node:crypto').webcrypto,AbortController,AbortSignal,fetch:mockFetch,TextDecoder,TextEncoder,Blob,URL:{createObjectURL:blob=>{downloads.push(blob);return 'blob:local'},revokeObjectURL(){}},
+    Date:clock,crypto:require('node:crypto').webcrypto,AbortController,AbortSignal,fetch:mockFetch,TextDecoder,TextEncoder,Blob,URL:{createObjectURL:blob=>{downloads.push(blob);return 'blob:local'},revokeObjectURL(){}},
     location:{origin:mockFetch?'http://127.0.0.1:48321':'null',reload(){events.reloaded=true}},innerHeight:900,
     sessionStorage:{getItem:k=>tab.get(k)??null,setItem:(k,v)=>tab.set(k,v)},
     localStorage:{get length(){return storage.size},key:i=>[...storage.keys()][i]??null,getItem:key=>storage.get(key)??null,setItem:(key,val)=>storage.set(key,val),removeItem:key=>storage.delete(key)},
@@ -1292,4 +1292,19 @@ test('Partial recovery cannot write if storage fails or the Work editor context 
     p.go.click();a.ok(p.go.disabled);a.deepEqual(JSON.parse(db.get(workKey)),local);
     a.ok(ui.el.dialog.open);
   }
+});
+
+test('A delivered reminder moved by another tab alerts again only at its new time',()=>{
+  const state={revision:3,nextId:2,reminders:[{id:1,title:'Review',at:1}],tasks:[]};
+  const store=new Map([[storageKey,JSON.stringify(state)]]);
+  let now=1000;
+  const ui=screen(store,false,new Map(),null,class extends Date{static now(){return now}});
+  a.equal(ui.el.headline.textContent,'Hatırlatma zamanı');
+  state.revision++;state.reminders[0].at=3000;
+  store.set(storageKey,JSON.stringify(state));ui.events.storage({key:storageKey});
+  const tick=ui.timers[0];ui.click('clock');now=2999;tick();
+  a.notEqual(ui.el.headline.textContent,'Hatırlatma zamanı');
+  now=3000;tick();a.equal(ui.el.headline.textContent,'Hatırlatma zamanı');
+  a.match(ui.el.reminders.children[0].className,/due/);
+  ui.click('clock');tick();a.notEqual(ui.el.headline.textContent,'Hatırlatma zamanı');
 });
