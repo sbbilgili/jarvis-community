@@ -109,7 +109,7 @@ globalThis.JarvisWorkPanel=function(options){
   popup.setAttribute('aria-labelledby','dialogTitle');
   popup.onclose=()=>{if(!popup.open)popup.replaceChildren()};
   const foot=element('footer');
-  foot.append(element('span','Jarvis Community  /  v0.33.0'),element('span',demo?
+  foot.append(element('span','Jarvis Community  /  v0.34.0'),element('span',demo?
     t('Geçici örnek veriler','Temporary sample data'):t('Yerel kayıt · Şifresiz','Local storage · Unencrypted')));
   const area=element('div'),reportHost=element('div');
   area.id='workTasks';reportHost.id='projectReport';reportHost.hidden=true;
@@ -141,7 +141,7 @@ globalThis.JarvisWorkPanel=function(options){
     const shared={root,t,element,field,button,labels,lang,read,save,space:options.space,demo,
       refresh:message=>{when='all';selected=null;refresh(message)}};
     batches=globalThis.JarvisBatchPanel({...shared,trigger:batch,dateText});
-    const open=globalThis.JarvisRepeatPanel({...shared,trigger:repeat,selected:()=>selected,remember:batches.remember});
+    const open=globalThis.JarvisRepeatPanel({...shared,trigger:repeat,threshold:load.threshold,selected:()=>selected,remember:batches.remember});
     clearPhrase=globalThis.JarvisSchedulePanel({host:schedule,t,element,button,open,demo});
   }
   function card(task){

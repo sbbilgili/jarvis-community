@@ -2,7 +2,7 @@
 (() => {
   'use strict';
   const W=globalThis.JarvisWork;
-  const lang=['#en','#en-report','#en-calendar','#en-repeat','#en-schedule','#en-batch','#en-notes','#en-steps','#en-step-history','#en-workload','#en-workdays'].includes(location.hash)?'en':'tr';
+  const lang=['#en','#en-report','#en-calendar','#en-repeat','#en-schedule','#en-batch','#en-notes','#en-steps','#en-step-history','#en-workload','#en-workdays','#en-capacity'].includes(location.hash)?'en':'tr';
   const t=(tr,en)=>lang==='tr'?tr:en;
   let state=globalThis.JarvisCommands.initial();
   state=globalThis.JarvisTaskHistory.configure(state,true).apply(state);
@@ -26,6 +26,15 @@
     for(const [id,requires,priority] of [[8,4,'high'],[4,1,'normal'],[2,6,'low']]){
       state=globalThis.JarvisTaskNotes.plan(state,id,{text:'',priority,requires}).apply(state);
     }
+  }
+  // Tomorrow crosses the default threshold. Two days ahead only reaches it.
+  if(document.body.dataset.demo==='capacity'||['#capacity','#en-capacity'].includes(location.hash)){
+    add(t('Oturma planını çıkar','Prepare the seating plan'),event,'todo',1);
+    add(t('Kurguyu gözden geçir','Review the edit'),film,'doing',1);
+    add(t('Görselleri sıkıştır','Compress images'),site,'todo',2);
+    const day=globalThis.JarvisCalendar.shift(W.day(),2);
+    const reminder={id:state.nextId,title:t('Deneme hatırlatıcısı','Demo reminder'),at:Date.parse(day+'T10:00:25')};
+    state={...state,nextId:state.nextId+1,revision:state.revision+1,reminders:[reminder]};
   }
   // Seven demo days always contain one Sunday and one special Wednesday closure.
   if(document.body.dataset.demo==='workdays'||['#workdays','#en-workdays'].includes(location.hash)){

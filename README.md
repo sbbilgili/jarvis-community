@@ -18,6 +18,7 @@ Türkçe ve İngilizce görev komutlarını tarayıcıda veya Node.js içinde i�
 | Görev notları / Task notes | [web/work-demo.html#notes](web/work-demo.html#notes) | Öncelik ve önceki görev seç. / Add a priority and a predecessor. |
 | Planları yönet / Manage plans | [web/work-demo.html#batch](web/work-demo.html#batch) | Bir plandan iki tarihi geri al. / Undo two dates from a plan. |
 | Cümleyle planla / Plan in words | [web/work-demo.html#schedule](web/work-demo.html#schedule) | Türkçe veya İngilizce bir cümleyi düzenlenebilir takvim taslağına dönüştür. / Turn a phrase into a draft. |
+| Plan yükü / Plan workload | [web/work-demo.html#capacity](web/work-demo.html#capacity) | Kaydetmeden önce yoğun günleri ve aynı dakikadaki hatırlatıcıları gör. / Check busy days and same-minute reminders before saving. |
 | Çalışma günleri / Working days | [web/work-demo.html#workdays](web/work-demo.html#workdays) | Bir haftada iki kapanışı atlayıp beş tarih planla. / Preview five dates after skipping two closures. |
 | Tekrarlayan görev / Recurring task | [web/work-demo.html#repeat](web/work-demo.html#repeat) | Haftanın günlerini seç, tarihleri incele. / Pick weekdays and preview the dates. |
 | Çalışma alanları / Workspaces | [web/spaces-demo.html](web/spaces-demo.html) | İki ayrı görev listesi arasında geçiş yap. / Switch between independent task lists. |
@@ -221,9 +222,19 @@ Notlar bu tarayıcıda ve İş yedeklerinde şifresizdir. Görev geçmişine, ra
 - En fazla 50 yeni görev sınırı elemeden sonra uygulanır. Yeni tarih kalmazsa onay düğmesi görünmez. Başka bir sekmede takvim değişirse önizlemeyi yenile. Ayar okunamıyorsa atlama durur. Filtresiz planı kullanırsan kapalı gün denetiminin yapılamadığı belirtilir.
 - [Örnekte](web/work-demo.html#workdays) pazar her hafta kapalıdır. İlk çarşamba için özel kapanış vardır. Hazır cümleyi önizlediğinde yedi günün beşi seçilir. **Düzenle** ile işareti kaldırıp yeniden önizlersen yedi tarih ve iki uyarı görürsün. F5 örneği sıfırlar.
 
+### Plan yükünü kaydetmeden incele
+
+İş panelinde bir kez veya düzenli tekrarlanacak görevleri önizlerken **Günlük iş yükü** bölümünü kullan. Her satır, görev eklenirse o gün teslim edilecek açık ana görev sayısının nasıl değişeceğini gösterir. Seçili alandaki bütün projeler sayılır. Geçmiş, zaten kayıtlı veya isteğinle atlanan kapalı tarihler hesap dışıdır. Tarihsiz ve tamamlanmış görevler ile alt adımlar sayılmaz.
+
+- Eşik **İş yükü** ekranından alınır. Başlangıç değeri 3’tür. Önizlemede 1–20 arasında farklı değerleri deneyebilirsin. Bu tercih yalnızca o taslakta geçerlidir. Düzenlemeye dönersen korunur.
+- **3 → 4** eşik 3 iken uyarı verir. **2 → 3** eşiğe tam ulaşır. Hatırlatıcı çakışmaları ayrı sayılır. Yalnızca yeni kurulacak bir hatırlatıcıyla aynı dakikaya denk gelen mevcut hatırlatıcılar işaretlenir. Aynı dakikada iki kayıt varsa özet bir gün, satır iki kayıt gösterir.
+- **İlk uyarıya git** ile tarihi incele. **Düzenle** ile saati değiştirip tekrar önizleyebilirsin. Jarvis uyarı nedeniyle görev atlamaz ya da tarih taşımaz. Yalnızca **Onayla ve ekle** kaydeder. Başka bir sekmede liste değişirse yeniden önizle.
+
+[Örnekte](web/work-demo.html#capacity) **Taslak oluştur → Önizle** seç. Yarının eşiği aşılır ve iki gün sonrasında bir hatırlatıcı çakışır. Eşiği 4 yapınca sadece çakışma kalır.
+
 ### İş yükü ve teslim planlama
 
-**İş paneli → İş yükü** ekranı bugünden itibaren yedi günlük açık teslimleri gösterir. Oklarla önceki veya sonraki yedi güne geç. Bir çubuğu seçerek o günün görevlerini incele. Proje filtresi ve günlük eşik yalnız bu sayfa açıkken geçerlidir. Eşik başlangıçta 3’tür ve 1–20 arasında değiştirilebilir. Tam eşikteki gün normaldir. Her açık ana görev bir kez sayılır. Çalışma süresi, kişi kapasitesi ve alt görev sayıları hesaba katılmaz.
+**İş paneli → İş yükü** ekranı bugünden itibaren yedi günlük açık teslimleri gösterir. Oklarla önceki veya sonraki yedi güne geç. Bir çubuğu seçerek o günün görevlerini incele. Proje filtresi ve günlük eşik sayfa yenilenince sıfırlanır. Eşik başlangıçta 3’tür ve 1–20 arasında değiştirilebilir. Tam eşikteki gün normaldir. Her açık ana görev bir kez sayılır. Çalışma süresi, kişi kapasitesi ve alt görev sayıları hesaba katılmaz.
 
 **Yoğun günler** seçili aralıkta eşiği aşan gün sayısını gösterir. Altındaki liste bu günlerdeki tüm açık işlerdir. **Geciken**, **Önceki görev açık** ve **Tarihsiz** filtreleri seçili projenin tüm tarihlerini tarar. Aynı görev birkaç grupta görünebilir. Doğrudan bağlı önceki görev aynı çalışma alanında başka bir projede olabilir.
 
@@ -365,7 +376,7 @@ Yedek Community görevlerini, varsa görev notlarını ve hatırlatıcıları i�
 
 ## Üç adımda mikrofon testi
 
-**v0.33.0** sürümünde komut kutusunun üstündeki **Mikrofon testi** düğmesini aç. Mikrofon izni isteğe bağlıdır. Tarayıcı sesi kendi hizmetine gönderebilir. Her adım için düğmeye basıp ekranda vurgulanan cümleyi söyle. Test görevlerini değiştirmez. Başarı durumunda **3/3** görünür. Sorun yaşarsan [hata kodlarına bak](VOICE-CHECK.md).
+**v0.34.0** sürümünde komut kutusunun üstündeki **Mikrofon testi** düğmesini aç. Mikrofon izni isteğe bağlıdır. Tarayıcı sesi kendi hizmetine gönderebilir. Her adım için düğmeye basıp ekranda vurgulanan cümleyi söyle. Test görevlerini değiştirmez. Başarı durumunda **3/3** görünür. Sorun yaşarsan [hata kodlarına bak](VOICE-CHECK.md).
 
 Ayrı deneme için ayıkladığın klasörde [web/voice.html](web/voice.html) dosyasını aç. **Sonuç raporunu incele** bölümünde her adımın kaçıncı denemede geçtiğini ve son hata kodunu görebilirsin. **Raporu indir (.txt)** ile yalnızca bu özeti kaydedersin. Söylediklerin, görevlerin ve cihaz bilgilerin özete eklenmez. Dosyadan izin alamazsan yerel paneli kullan.
 
@@ -570,6 +581,16 @@ Set weekly working days and one-off closures in **Workload → Work calendar**. 
 - Expand **Skipped closed days** for dates and reasons. Past dates and existing titles are counted first. One-off closures take precedence over weekly closures. Skipping leaves the end date in place and creates no tasks or reminders on excluded dates.
 - The 50-task limit applies after filtering. A preview with no new dates cannot be approved. Review again if another tab changes the calendar. Unreadable settings block skipping and trigger a warning for unfiltered plans.
 - In the [offline example](web/work-demo.html#en-workdays), Sunday is closed weekly and the first Wednesday is a one-off closure. Preview the sample phrase for five dates. Choose **Edit**, clear the checkbox and preview all seven dates with two warnings. Reload to reset.
+
+### Review a plan before saving
+
+When you preview a one-off or recurring Work plan, **Daily workload** shows the open deadlines before and after each proposed addition. It uses all projects in this workspace, even with a project filter. Completed tasks, undated tasks and checklist items do not count. The preview covers only dates that would be added, after past dates, duplicates and any closures you chose to skip have been removed.
+
+- The threshold starts at the Workload selection (default 3). Try 1–20 in the preview. Edits keep that choice within the draft and leave Workload unchanged. At 3, moving from two to three tasks is fine. Moving from three to four triggers a warning.
+- Only a new reminder can conflict with existing reminders in the same minute. The summary counts affected dates. Each row shows the number of existing reminders in that minute. **Go to first warning** jumps to the earliest flagged date.
+- Warnings never move or skip tasks. Edit the time and preview again, cancel or choose **Confirm and add**. A change in another tab requires a fresh review.
+
+In the [example](web/work-demo.html#en-capacity), choose **Create draft → Preview**. Tomorrow crosses the threshold. Two days from now a reminder conflicts. At threshold 4 only the reminder warning remains.
 
 ### Workload and due date review
 

@@ -62,7 +62,9 @@ globalThis.JarvisSchedulePanel=function(options){
     }
     open({draft,today,origin:text,source:text.value.trim(),saved:()=>{text.value='';reset()}});
   };
-  if(demo&&(document.body.dataset.demo==='workdays'||['#workdays','#en-workdays'].includes(location.hash)))
+  if(demo&&(document.body.dataset.demo==='capacity'||['#capacity','#en-capacity'].includes(location.hash)))
+    fill(t('Her gün saat 10:00 Proje kontrolü','Every day at 10:00 Project review'));
+  else if(demo&&(document.body.dataset.demo==='workdays'||['#workdays','#en-workdays'].includes(location.hash)))
     fill(samples[3][1]);
   else if(demo&&(document.body.dataset.demo==='schedule'||['#schedule','#en-schedule'].includes(location.hash)))
     fill(samples[2][1]);

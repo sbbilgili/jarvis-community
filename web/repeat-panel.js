@@ -3,7 +3,7 @@ globalThis.JarvisRepeatPanel=function(options){
   'use strict';
   const {root,trigger,t,element,field,button,labels,lang,read,save,refresh,space,demo}=options;
   const W=globalThis.JarvisWork,K=globalThis.JarvisCalendar,R=globalThis.JarvisRecurrence;
-  const Calendar=globalThis.JarvisWorkCalendar;
+  const Calendar=globalThis.JarvisWorkCalendar,Load=globalThis.JarvisWorkload;
   const weekdays=t(['Pzt','Sal','Çar','Per','Cum','Cmt','Paz'],['Mon','Tue','Wed','Thu','Fri','Sat','Sun']);
   const format=new Intl.DateTimeFormat(lang==='tr'?'tr-TR':'en-US',{
     weekday:'short',day:'numeric',month:'short',year:'numeric',timeZone:'UTC'});
@@ -21,10 +21,59 @@ globalThis.JarvisRepeatPanel=function(options){
     expired:t('Gün değişti. İptal edip cümleden yeniden taslak oluştur.','The day changed. Cancel and create a new draft from the phrase.'),
     stale:t('Liste veya saat değişti. Planı tekrar önizle.','The list or clock changed. Preview again.')
   };
+  // The comparison is a read-only view of the exact draft awaiting confirmation.
+  function showImpact(state,rows,list,threshold){
+    const box=element('div','','plan-impact'),head=element('div','','impact-heading');
+    box.id='repeatImpact';
+    const select=element('select');
+    for(let n=1;n<=Load.maxLimit;n++)select.add(new Option(String(n),String(n)));
+    select.value=String(threshold);
+    head.append(element('h3',t('Günlük iş yükü','Daily workload')),
+      field(t('Günlük eşik','Daily threshold'),select,'repeatLimit'));
+    const metrics=element('div','','impact-metrics');
+    metrics.setAttribute('role','status');
+    const guide=element('p',t('Açık teslimler · önce → sonra. Tüm projeler sayılır. Uyarılar planı değiştirmez.',
+      'Open deadlines · before → after. All projects count. Warnings leave the plan unchanged.'),'hint');
+    guide.id='impactHint';select.setAttribute('aria-describedby',guide.id);
+    let first;
+    const jump=button(t('İlk uyarıya git','Go to first warning'),()=>first?.focus(),'impact-jump');
+    function metric(label,value,id){
+      const item=element('div'),number=element('strong',value);
+      number.id=id;
+      item.append(number,element('span',label));
+      return item;
+    }
+    function draw(){
+      const impact=Load.previewPlan(state,rows,Number(select.value));
+      metrics.replaceChildren(metric(t('Eşiği aşan gün','Days over threshold'),impact.overDays,'repeatOver'),
+        metric(t('Hatırlatıcı çakışması olan gün','Days with reminder conflicts'),impact.collisionDays,'repeatCollisions'));
+      first=null;
+      for(const [i,day] of impact.days.entries()){
+        const li=list.children[i],detail=li.querySelector('.impact-detail');
+        detail.replaceChildren();
+        const count=element('span',day.before+' → '+day.after,'impact-count');
+        count.setAttribute('aria-hidden','true');
+        detail.append(count,element('span',t('Açık teslim sayısı '+day.before+' iken '+day.after+' olacak.',
+          'Open deadlines change from '+day.before+' to '+day.after+'.'),'impact-reader'));
+        if(day.excess)detail.append(element('span',t('Eşiğin '+day.excess+' üzerinde',
+          day.excess+' above threshold'),'impact-warning'));
+        if(day.conflicts)detail.append(element('span',t('Aynı dakikada kayıtlı hatırlatıcı · ',
+          'Existing reminders in the same minute · ')+day.conflicts,'impact-alarm'));
+        const warn=!!(day.excess||day.conflicts);
+        li.dataset.warning=String(warn);
+        if(warn&&!first)first=li;
+      }
+      jump.hidden=!first;
+    }
+    select.onchange=draw;
+    box.append(head,metrics,guide,jump);draw();
+    return {box,select};
+  }
   trigger.onclick=()=>open();
   return open;
   function open(phrase){
     const draft=phrase?.draft;
+    let threshold=options.threshold();
     if(trigger.hidden||trigger.disabled||root.querySelector('dialog[open]'))return;
     let base;
     try{base=read()}catch{return refresh(labels.error)}
@@ -157,11 +206,18 @@ globalThis.JarvisRepeatPanel=function(options){
       }
       for(const row of rows){
         const line=dateRow(row.due);
-        if(row.at!==null)line.append(element('strong',plan.time));
+        line.tabIndex=-1;
+        if(row.at!==null)line.firstChild.append(element('strong',plan.time,'impact-time'));
+        line.append(element('span','','impact-detail'));
         list.append(line);
       }
       const details=element('p',(plan.project||labels.none)+' / '+(rows[0]?.title||name.value),'hint');
       review.append(total,details);
+      const impact=rows.length?showImpact(current,rows,list,threshold):null;
+      if(impact){
+        review.append(impact.box);
+        impact.select.addEventListener('change',()=>{threshold=Number(impact.select.value)});
+      }
       if(!plan.calendarAvailable)review.append(element('p',t(
         'Takvim okunamadı. Kapalı gün denetimi yapılmadan tüm uygun tarihler eklenecek.',
         'Calendar unreadable. All eligible dates will be added without checking closures.'),'warning'));
@@ -206,6 +262,7 @@ globalThis.JarvisRepeatPanel=function(options){
         const approve=button(t('Onayla ve ekle','Confirm and add'),async()=>{
           if(approve.disabled||!dialog.open)return;
           for(const b of actions.children)if(b!==abort)b.disabled=true;
+          impact.select.disabled=true;
           let receipt;
           try{
             await save({apply(latest){

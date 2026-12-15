@@ -27,6 +27,10 @@ Hazır cümleyi değiştirebilirsin. Yanlış komutta **Örneği getir** seçene
 
 [Çalışma günleri örneğini](web/work-demo.html#workdays) aç. **Taslak oluştur → Önizle** ile beş tarihi incele. **Atlanan kapalı günler** bölümünde çarşamba ve pazarın neden farklı göründüğünü kontrol et. **Düzenle** ile atlamayı kapat ve tekrar önizle. Yedi görevi görüp iptal et. Altı örnek görev hâlâ yerinde mi? Hangi tarihlerin kaydedileceği onaydan önce anlaşılır mıydı?
 
+### Planın etkisini gör
+
+[Plan yükü örneğini](web/work-demo.html#capacity) aç. Hazır cümleyle **Taslak oluştur → Önizle** seç. Yarın **3 → 4**, iki gün sonrası **2 → 3** olmalı. İlkinde günlük eşik, ikincisinde aynı dakikadaki hatırlatıcı uyarısı var. Eşiği 4 yap. **İlk uyarıya git** ikinci tarihe odaklanmalı. **İptal** sonrası dokuz görev kalmalı. Onaylarsan 16 görev görürsün. F5 ile dokuz örnek göreve dön. Örnek hatırlatıcı göndermez.
+
 ### Geri bildirim
 
 - Bir adımda sorun çıkarsa sayfayı yenilemeden **Geri bildirim hazırla** düğmesine bas. Konu seç, metni incele ve istersen **TXT indir** seç. Dosyaya sürüm, dil, tamamlanan adım sayısı, aşama, işlem durumu ve konu yazılır.
@@ -56,6 +60,10 @@ Expand **Compare two commands**. **Same task** shows task 12. Change 12 to 13 in
 In the [Workload example](web/work-demo.html#en-workload), choose **Work calendar → Add → Preview** to close today. Expect four open deadlines. Cancel and check the counts. Repeat and confirm. **On closed days** should list four tasks. Was it clear which dates stayed unchanged? Refresh to reset.
 
 Open the [working days example](web/work-demo.html#en-workdays). Choose **Create draft → Preview**. Inspect the five planned dates and expand **Skipped closed days**. Why were Wednesday and Sunday skipped? Edit, uncheck the option and preview seven tasks. Cancel and check that the six sample tasks remain. Could you tell which dates would be saved before confirming?
+
+### Check the impact of a plan
+
+Open the [workload preview](web/work-demo.html#en-capacity). Choose **Create draft → Preview**. Tomorrow shows **3 → 4** and the following day shows **2 → 3**. Raise the threshold to 4. **Go to first warning** should now focus the same-minute reminder on the second date. Cancel to keep nine tasks or approve to see 16. Reload to reset to nine. The example delivers no reminders.
 
 If you get stuck, choose **Prepare feedback** before refreshing. Select a topic, review the report, then optionally download it. It contains only version, language, completion count, stage, status and topic. Nothing is sent automatically.
 
