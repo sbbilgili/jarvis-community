@@ -640,7 +640,8 @@ function help() {
   const examples=tr()?['Görev ekle sunum hazırla','Görevlerimi göster','Görev '+id+' adını Yeni sunum olarak değiştir',
     id+'. görevi tamamla','10 saniye sonra mola ver','Kaç görevim kaldı?','Görev özeti','Bugün günlerden ne?']:
     ['Add task prepare slides','List my tasks','Rename task '+id+' to New slides','Complete task '+id,'Remind me in 10 seconds to stretch','How many tasks are left?','Task summary','What day is it?'];
-  if(data.reminders.length)examples.push(tr()?'Yaklaşan hatırlatıcıların düğmesini göster':'Show the upcoming reminders button');
+  if(data.reminders.length)examples.push(tr()?'Yaklaşan hatırlatıcıların düğmesini göster':'Show the upcoming reminders button',
+    tr()?'Filtreleri tanıt':'Tour filters');
   for(const s of examples){
     const b=button(s,()=>{close();$('text').value=s;$('text').focus()},'sample');b.append(icon('send'));body.append(b);
   }
@@ -829,6 +830,7 @@ $('command').onsubmit=e=>{
   if(!s)return;
   $('text').value='';
   const key=C.commandKey(s);
+  if(alarmList.tourCommand(key,currentFilterView))return;
   if(alarmList.applyGuide(key,canApplyFilter))return;
   if(session.can('read')&&alarmList.guide(key,currentFilterView))return;
   run(s);
@@ -853,6 +855,7 @@ document.addEventListener('visibilitychange',()=>{
   else checkAlarms(true);
 });
 document.addEventListener('keydown',e=>{
+  if(e.key!=='Escape')alarmList.pauseTour();
   if(e.defaultPrevented || e.isComposing || $('dialog').open)return;
   if(e.repeat && e.key==='Enter' && draft){e.preventDefault();return}
   if(e.key!=='Escape' || e.repeat)return;

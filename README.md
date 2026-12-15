@@ -39,6 +39,16 @@ Türkçe ve İngilizce görev komutlarını tarayıcıda veya Node.js içinde i�
 | Giriş seviyesi / Input level | `web/level.html` | Sesi cihazda ölçer. / Measures the input locally. |
 | Sesli komut / Speech | `web/voice.html` | Üç komutu sınar. Tarayıcı sesi bir hizmete gönderebilir. / Checks three phrases. The browser may send audio to a speech provider. |
 
+## v0.50.0 · Hatırlatıcı filtrelerini tanı
+
+[Ana panelde](web/index.html) en az bir hatırlatıcı varken **Filtreleri tanıt** yazıp Enter’a bas. Komutu örnekler arasından da seçebilirsin. Tümü, Zamanı gelen ve Yaklaşan düğmeleri altışar saniye işaretlenir. Filtre ve kayıtlar değişmez.
+
+- Fareyi hareket ettir veya bir ok tuşuna bas. **Duraklatıldı** yazısını görünce bekle. Tur kendi kendine ilerlemez.
+- **Devam et** yazıp gönder. Aynı adım için yeniden altı saniye tanınır. Panel veya erişim değişmişse tur kapanır.
+- **Durdur** yazıp gönder. Kaç düğmenin gösterildiğini görürsün. Esc de turu kapatır. Elle bir filtre seçersen tur sona erer ve seçimin korunur.
+
+Tur, duraklamalar dahil en fazla 60 saniye sürer. Tur sırasında **Şimdi uygula** hiçbir filtreyi seçmez. Bu yardım yalnızca açık panelde çalışır. Ekran, mikrofon veya bilgisayar erişimi gerekmez. [Deneme ve sınırlar](PILOT.md).
+
 ## v0.49.0 · İşareti değiştir, filtreyi koru
 
 [Ana panelde](web/index.html) en az bir hatırlatıcı varken **Tümü** seçili kalsın. İlk komutu göndermeden önce ikinci komutu kopyalayabilirsin.
@@ -489,7 +499,7 @@ Yedek Community görevlerini, varsa görev notlarını ve hatırlatıcıları i�
 
 ## Üç adımda mikrofon testi
 
-**v0.49.0** sürümünde komut kutusunun üstündeki **Mikrofon testi** düğmesini aç. Mikrofon izni isteğe bağlıdır. Tarayıcı sesi kendi hizmetine gönderebilir. Her adım için düğmeye basıp ekranda vurgulanan cümleyi söyle. Test görevlerini değiştirmez. Başarı durumunda **3/3** görünür. Sorun yaşarsan [hata kodlarına bak](VOICE-CHECK.md).
+**v0.50.0** sürümünde komut kutusunun üstündeki **Mikrofon testi** düğmesini aç. Mikrofon izni isteğe bağlıdır. Tarayıcı sesi kendi hizmetine gönderebilir. Her adım için düğmeye basıp ekranda vurgulanan cümleyi söyle. Test görevlerini değiştirmez. Başarı durumunda **3/3** görünür. Sorun yaşarsan [hata kodlarına bak](VOICE-CHECK.md).
 
 Ayrı deneme için ayıkladığın klasörde [web/voice.html](web/voice.html) dosyasını aç. **Sonuç raporunu incele** bölümünde her adımın kaçıncı denemede geçtiğini ve son hata kodunu görebilirsin. **Raporu indir (.txt)** ile yalnızca bu özeti kaydedersin. Söylediklerin, görevlerin ve cihaz bilgilerin özete eklenmez. Dosyadan izin alamazsan yerel paneli kullan.
 
@@ -585,6 +595,10 @@ console.log(draft); // Liste henüz boş
 `node examples/demo.cjs` ile çalıştır. `web/extensions.js` salt okunur bir yanıt örneği sağlar. [Geliştirme ve gizlilik notları](CONTRIBUTING.md).
 
 ## English
+
+### v0.50.0 · Explore the reminder filters at your own pace
+
+With a reminder in the main panel, submit **Tour filters**. All, Due and Upcoming are highlighted for six seconds each. Move the pointer, scroll or press an arrow key to pause. Enter **Continue** to recheck the panel and resume the same step. Use **Stop** to see how many filters were shown, or Escape to dismiss. A manual filter selection ends the tour. It expires after one minute including pauses. No filter is selected by the tour or by **Apply now** during it. This is a local, typed exercise with no screen capture, microphone or desktop control.
 
 ### v0.49.0 · Correct a guide without selecting a filter
 
