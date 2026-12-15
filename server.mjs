@@ -6,6 +6,9 @@ import {resolve} from 'node:path';
 import {spawn} from 'node:child_process';
 
 const routes = new Map([
+  ['/project-report.js',['project-report.js','text/javascript']],
+  ['/report-panel.js',['report-panel.js','text/javascript']],
+  ['/report.css',['report.css','text/css']],
   ['/task-history.js',['task-history.js','text/javascript']],
   ['/history-panel.js',['history-panel.js','text/javascript']],
   ['/work.html',['work.html','text/html']], ['/work.css',['work.css','text/css']],

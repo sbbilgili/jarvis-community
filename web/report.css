@@ -1,0 +1,86 @@
+/* Work board and project report share the same navigation and colour palette. */
+#openReport,.project-links [data-jump=all]{color:var(--mint);background:#112a2c;border-color:#376a65}
+#openReport:hover,.project-links button:hover{border-color:var(--mint)}
+#projectReport{font-variant-numeric:tabular-nums}
+#projectReport h1:focus{outline:none}
+#projectReport h2{font-size:1.12rem;margin:0 0 16px}
+.report-hero,.project-grid{display:grid;gap:16px}
+.report-hero{grid-template-columns:minmax(0,1.05fr) minmax(0,1fr)}
+.report-summary,.report-deadlines,.project-card{border-radius:20px;border:1px solid var(--line);min-width:0}
+.report-summary,.report-deadlines{padding:clamp(18px,2.5vw,30px)}
+.report-summary{display:grid;grid-template-columns:minmax(122px,40%) 1fr;align-items:center;gap:clamp(16px,2.4vw,35px);background:radial-gradient(ellipse at 15% 60%,#16423e77,transparent 70%),#10212a;border-color:#2d4a50}
+.report-ring{display:grid;place-items:center;width:min(100%,183px);aspect-ratio:1;justify-self:center}
+.report-ring>*{grid-area:1/1}
+.report-ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.report-ring div{text-align:center}
+.report-ring strong{font-size:clamp(1.25rem,2.3vw,1.9rem);line-height:1.15;letter-spacing:-.9px;display:block}
+.report-ring span,.report-note{color:var(--dim);font-size:.85rem}
+.arc-done{stroke:var(--mint)}
+.arc-doing{stroke:var(--purple)}
+.arc-todo{stroke:#65819b}
+.report-legend{display:grid;gap:10px;list-style:none;padding:0;margin:0}
+.report-legend li{display:flex;gap:9px;align-items:center;color:#d1ddee;font-size:.94rem}
+.report-legend li::before{content:"";height:9px;width:9px;flex-shrink:0;border-radius:50%;background:#65819b}
+.report-legend .key-done::before{background:var(--mint)}
+.report-legend .key-doing::before{background:var(--purple)}
+.report-legend strong{margin-left:auto;color:var(--text);font-size:1.1rem}
+.report-deadlines{display:flex;flex-direction:column;justify-content:center;background:linear-gradient(125deg,#182538,#101b2b)}
+.report-shortcuts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.report-shortcuts button{background:#0b1421;text-align:left;padding:14px;display:grid;gap:8px;align-content:space-between}
+.report-shortcuts button:not(:disabled):hover{background:#162b35}
+.report-shortcuts button:disabled{opacity:1;color:var(--dim);border-color:var(--line)}
+.report-shortcuts span{font-size:.88rem;font-weight:500}
+.report-shortcuts strong{font-size:1.9rem;line-height:1.1}
+[data-jump=late]{color:var(--red)}
+[data-jump=today]{color:var(--amber)}
+.report-note{margin:16px 0 0}
+#projectReport .report-projects{margin:32px 0 14px;flex-wrap:wrap}
+#projectReport h2 span{font-weight:500;color:var(--dim);background:none;padding:0}
+.project-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+.project-card{background:linear-gradient(170deg,#162338,#101a28);display:flex;flex-direction:column;padding:20px;overflow-wrap:anywhere}
+.project-caption,.project-links{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.project-rate{color:var(--mint);font-size:1.12rem}
+.report-type{color:var(--dim);font-size:.78rem;font-weight:600;letter-spacing:.04em}
+.project-card h3{font-size:1.24rem;line-height:1.28;letter-spacing:-.4px;margin:3px 0 18px}
+.project-card progress{width:100%;height:7px;accent-color:var(--mint);appearance:none;border:0;border-radius:10px;overflow:hidden;background:#314055;margin-top:auto}
+.project-card progress::-webkit-progress-bar{background:#314055}
+.project-card progress::-webkit-progress-value{background:var(--mint);border-radius:10px}
+.project-card progress::-moz-progress-bar{background:var(--mint)}
+.report-fraction{margin:8px 0 18px;color:#c4d6e9;font-size:.86rem}
+.project-counts{display:flex;justify-content:space-between;gap:7px;color:var(--dim);font-size:.78rem}
+.project-counts strong{color:var(--text);display:block;font-size:1.17rem;margin-top:4px}
+.project-links{justify-content:flex-start;border-top:1px solid var(--line);padding-top:13px;margin-top:15px;flex-wrap:wrap}
+.project-links button{min-height:37px;font-size:.8rem;padding:7px 9px}
+.project-links [data-jump=all]{margin-left:auto}
+@media(max-width:1000px){
+ .project-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .report-summary{gap:15px}
+ .report-shortcuts{gap:6px}
+ .report-shortcuts button{padding:13px 10px}
+}
+@media(max-width:820px){
+ .report-hero{grid-template-columns:minmax(0,1fr)}
+ .report-summary{grid-template-columns:40% 1fr;gap:6%}
+ .report-ring{width:min(100%,148px)}
+}
+@media(max-width:660px){
+ .project-grid{grid-template-columns:minmax(0,1fr)}
+ #workTasks .board-actions{justify-content:flex-start}
+ .project-card{padding:17px}
+ .report-deadlines,.report-summary{padding:16px}
+ .report-summary{gap:12px}
+ .report-legend li{font-size:.82rem;gap:5px}
+ .report-legend strong{font-size:.96rem}
+ .report-ring strong{font-size:clamp(.95rem,4.6vw,1.25rem);letter-spacing:-.6px}
+ .report-ring span{font-size:.72rem}
+ .report-shortcuts button{padding:12px 8px}
+ .report-shortcuts span{font-size:.8rem}
+ #projectReport h2{font-size:1rem}
+ #projectReport .report-projects{margin-top:22px}
+ #workTasks .board-actions button{flex:1 1 auto}
+}
+@media(max-width:345px){
+ .report-summary{grid-template-columns:minmax(0,1fr)}
+ .report-ring{width:125px}
+ .report-shortcuts button{padding:10px 5px}
+}

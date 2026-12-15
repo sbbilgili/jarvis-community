@@ -1,0 +1,171 @@
+/* A read-only view of the live Work list. The board owns filtering and edits. */
+globalThis.JarvisReportPanel=function(options){
+  'use strict';
+  const {host,lang,demo,read,canExport,go,element,button,t,dateText,labels}=options;
+  const R=globalThis.JarvisProjectReport,W=globalThis.JarvisWork;
+  const title=t('Proje raporu','Project report');
+  const notice=element('p','','notice');
+  notice.setAttribute('role','status');
+  const banner=element('div','','heading report-heading');
+  const intro=element('div'),actions=element('div','','board-actions');
+  const heading=element('h1',title);
+  heading.tabIndex=-1;
+  const stamp=element('span','','badge');
+  intro.append(stamp,heading);
+  const back=button(t('← İş paneli','← Work board'),()=>go());
+  back.id='reportBack';
+  const download=button(t('CSV indir','Download CSV'),review,'primary');
+  download.id='reportCsv';
+  download.setAttribute('aria-haspopup','dialog');
+  actions.append(back);
+  if(canExport)actions.append(download);
+  banner.append(intro,actions);
+  const hint=element('p',t('Tüm İş görevleri · İlerleme, tamamlanan görev sayısının toplam görev sayısına oranıdır.',
+    'All Work tasks · Progress is the share of tasks completed. Each task counts equally.'),'hint');
+  const content=element('div');
+  const modal=element('dialog');
+  modal.id='reportExport';
+  modal.setAttribute('aria-labelledby','reportExportTitle');
+  modal.onclose=()=>{if(!modal.open)modal.replaceChildren()};
+  host.replaceChildren(banner,hint,notice,content,modal);
+  let current=null;
+
+  function ring(totals){
+    const wrap=element('div','','report-ring'),ns='http://www.w3.org/2000/svg';
+    const svg=document.createElementNS(ns,'svg');
+    svg.setAttribute('aria-hidden','true');svg.setAttribute('viewBox','0 0 120 120');
+    let offset=0;
+    for(const key of ['done','doing','todo']){
+      const portion=100*totals[key]/totals.total;
+      if(!portion)continue;
+      const arc=document.createElementNS(ns,'circle');
+      const attrs={cx:60,cy:60,r:51,fill:'none',class:'arc-'+key,'stroke-width':10,
+        pathLength:100,'stroke-dasharray':portion+' '+(100-portion),'stroke-dashoffset':-offset};
+      for(const [name,value] of Object.entries(attrs))arc.setAttribute(name,String(value));
+      svg.append(arc);offset+=portion;
+    }
+    const caption=element('div');
+    const rate=element('strong',R.percentage(totals,lang));
+    rate.id='overallProgress';
+    caption.append(rate,element('span',t('İlerleme','Progress')));
+    wrap.append(svg,caption);return wrap;
+  }
+  function overview(report){
+    const total=report.summary;
+    const hero=element('div','','report-hero'),summary=element('div','','report-summary');
+    const breakdown=element('div'),list=element('ul','','report-legend');
+    breakdown.append(element('h2',t('Genel ilerleme','Overall progress')));
+    for(const key of ['done','doing','todo']){
+      const line=element('li',labels[key],'key-'+key);
+      line.append(element('strong',total[key]));
+      list.append(line);
+    }
+    breakdown.append(list);
+    summary.append(ring(total),breakdown);
+    const deadlines=element('div','','report-deadlines');
+    deadlines.append(element('h2',t('Açık görevler','Open tasks')));
+    const shortcuts=element('div','','report-shortcuts');
+    for(const key of ['open','late','today']){
+      const b=button('',()=>go(null,key));
+      b.dataset.jump=key;
+      b.append(element('span',key==='open'?t('Tümü','All'):labels[key]),element('strong',total[key]));
+      b.setAttribute('aria-label',t('Açık görevler','Open tasks')+' · '+b.firstChild.textContent+' · '+total[key]);
+      b.disabled=!total[key];shortcuts.append(b);
+    }
+    const footer=t('İleri tarihli','Future')+' '+total.later+'  ·  '+t('Tarihsiz','Undated')+' '+total.undated;
+    deadlines.append(shortcuts,element('p',footer,'report-note'));
+    hero.append(summary,deadlines);
+    return hero;
+  }
+  function project(row){
+    const title=row.name||labels.none;
+    const box=element('div','','project-card');
+    const caption=element('div','','project-caption');
+    caption.append(element('span',row.name?labels.project:t('Grup','Group'),'report-type'));
+    const rate=element('strong',R.percentage(row,lang),'project-rate');
+    caption.append(rate);
+    const name=element('h3',title);
+    const progress=element('progress');
+    progress.max=row.total;progress.value=row.done;
+    progress.setAttribute('aria-label',title+' · '+labels.done);
+    progress.setAttribute('aria-valuetext',row.done+' / '+row.total);
+    const detail=element('p',row.done+' / '+row.total+' '+t('görev tamamlandı','tasks completed'),'report-fraction');
+    const counts=element('div','','project-counts');
+    for(const key of ['todo','doing','done']){
+      const item=element('span',labels[key]);
+      item.append(element('strong',row[key]));counts.append(item);
+    }
+    const due=!row.open?t('Tüm görevler tamamlandı','All tasks completed'):row.earliest?
+      t('En yakın teslim','Earliest open deadline')+' · '+dateText(row.earliest):t('Teslim tarihi yok','No due date');
+    const deadline=element('p',due,'report-note');
+    const links=element('div','','project-links');
+    for(const key of ['late','today','all']){
+      if(key!=='all'&&!row[key])continue;
+      const text=key==='all'?t('Görevleri aç','View tasks'):labels[key]+' · '+row[key];
+      const link=button(text,()=>go(row.key,key));
+      link.dataset.jump=key;
+      link.setAttribute('aria-label',text+' · '+title);
+      links.append(link);
+    }
+    box.append(caption,name,progress,detail,counts,deadline,links);
+    return box;
+  }
+
+  function render(state,day,focus=false){
+    if(modal.open)modal.close();
+    current=null;content.replaceChildren();notice.textContent='';
+    download.disabled=true;
+    if(!state)return;
+    current=R.build(state,day);
+    const tag=demo?t('DENEME','DEMO'):canExport?t('İŞ','WORK'):t('İŞ · SALT OKUNUR','WORK · READ ONLY');
+    stamp.textContent=tag+'  /  '+dateText(day);
+    if(current.summary.total){
+      const rowTitle=element('h2',t('Projelere göre','By project'),'report-projects');
+      rowTitle.append(element('span',current.projectCount+t(' proje',current.projectCount===1?' project':' projects')+' · '+current.summary.total+t(' görev',current.summary.total===1?' task':' tasks')));
+      const grid=element('div','','project-grid');
+      for(const row of current.rows)grid.append(project(row));
+      content.append(overview(current),rowTitle,grid);
+      download.disabled=false;
+    }else{
+      content.append(element('p',t('Henüz İş görevi yok. Rapor için İş panelinden bir görev ekle.',
+        'No Work tasks yet. Add a task on the Work board to see progress.'),'empty'));
+    }
+    if(focus)heading.focus();
+  }
+  function review(){
+    if(!canExport||!current||!current.rows.length||modal.open)return;
+    const snapshot=current;
+    const h=element('h2',t('Raporu indir','Download report'));
+    h.id='reportExportTitle';
+    const note=element('p',t('CSV dosyası proje adlarını, görev sayılarını, ilerlemeyi ve en erken açık teslim tarihlerini içerir. Görev başlıkları, geçmiş ve hatırlatıcılar dışarıda kalır.',
+      'The CSV includes project names, task counts, progress and earliest open deadlines. Task titles, history and reminders are excluded.'));
+    const count=element('p',dateText(snapshot.day)+' · '+snapshot.rows.length+t(' satır',snapshot.rows.length===1?' row':' rows'),'hint');
+    const buttons=element('div','','actions');
+    const cancel=button(labels.cancel,()=>modal.close());
+    const confirm=button(t('İndirmeyi onayla','Confirm download'),()=>{
+      if(!modal.open||current!==snapshot||!modal.contains(confirm))return;
+      try{
+        const state=read(),day=W.day();
+        if(JSON.stringify(R.build(state,day))!==JSON.stringify(snapshot)){
+          modal.close();render(state,day,true);
+          notice.textContent=t('Rapor değişti. İndirmeden önce tekrar incele.','Report changed. Review it before downloading.');
+          return;
+        }
+        const url=URL.createObjectURL(new Blob([R.csv(snapshot,lang)],{type:'text/csv;charset=utf-8'}));
+        const a=element('a');
+        a.href=url;
+        a.download='Jarvis-Community-'+(demo?'Demo-':'')+'Report-'+day+'.csv';
+        a.hidden=true;modal.append(a);
+        try{a.click()}finally{a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000)}
+        modal.close();notice.textContent=t('CSV indirme başlatıldı.','CSV download started.');
+      }catch{
+        modal.close();notice.textContent=t('Rapor indirilemedi. Sayfayı yenileyip tekrar dene.','Download failed. Reload and try again.');
+      }
+    },'primary');
+    confirm.id='reportConfirm';
+    buttons.append(cancel,confirm);
+    modal.replaceChildren(h,note,count,buttons);
+    modal.showModal();cancel.focus();
+  }
+  return {render,title};
+};
