@@ -99,7 +99,6 @@
       rows.push(Object.freeze({title:name,due,at}));
     }
     Object.freeze(rows);Object.freeze(closed);
-    const count=rows.filter(r=>r.at!==null).length;
     const removed=state.workHistory?Math.max(0,state.workHistory.length+rows.length-H.limit):0;
     const base=JSON.stringify(state);
     function expand(latest,stamp,selected){
@@ -128,18 +127,31 @@
       }
       // Iterate the plan, not the order of clicks. Only still-unresolved dates
       // with a visible suggestion participate in a combined selection.
-      const pending=new Map(),timeChanges=[];
-      for(const {due} of selected){
+      const pending=new Map(),timeChanges=[],skippedReminders=[];
+      let count=0;
+      for(const [i,{due,at}] of selected.entries()){
+        if(at===null){
+          // Never confuse a user opt-out with a retained or elapsed reminder.
+          if(rows[i].at!==null)skippedReminders.push(due);
+          continue;
+        }
+        count++;
         const to=changes[due],options=choices.get(due);
         if(to)timeChanges.push(Object.freeze({due,from:time,to}));
         else if(options?.size)pending.set(due,options.keys().next().value);
+      }
+      function checkedTime(i,label,stamp){
+        const {due,at}=rows[i];
+        const target=label===time?at:choices.get(due).get(label);
+        if(target<=stamp||alarm(due,label)!==target)throw Error('stale');
+        return target;
       }
       function revise(updates,stamp){
         if(!updates.size)throw Error('choice');
         for(const [due,label] of updates){
           const options=choices.get(due);
           const reset=label===time&&Object.hasOwn(changes,due);
-          if(!options||(!reset&&!options.has(label))||changes[due]===label)throw Error('choice');
+          if(!options||skippedReminders.includes(due)||(!reset&&!options.has(label))||changes[due]===label)throw Error('choice');
         }
         checkClock(stamp);
         // Validate every replacement against the original preview before
@@ -149,8 +161,7 @@
           const {due}=row;
           if(!updates.has(due))return row;
           const label=updates.get(due),reset=label===time;
-          const at=reset?rows[i].at:choices.get(due).get(label);
-          if(at<=stamp||alarm(due,label)!==at)throw Error('stale');
+          const at=checkedTime(i,label,stamp);
           if(reset)delete next[due];else next[due]=label;
           return reset?rows[i]:Object.freeze({...row,at});
         });
@@ -159,8 +170,21 @@
       return Object.freeze({rows:selected,project:group,time,count,past,existing,elapsed,retained,removed,
         closed,skipClosed,calendarAvailable:!!calendar,changes:Object.freeze(changes),
         timeChanges:Object.freeze(timeChanges),suggestedCount:pending.size,
+        skippedReminders:Object.freeze(skippedReminders),
         suggestions(due){
-          return Object.freeze(Array.from(choices.get(due)?.keys()||[]));
+          return Object.freeze(skippedReminders.includes(due)?[]:Array.from(choices.get(due)?.keys()||[]));
+        },
+        withReminder(due,enabled,stamp=Date.now()){
+          const i=rows.findIndex(row=>row.due===due);
+          if(i<0||rows[i].at===null||typeof enabled!=='boolean'||enabled===(selected[i].at!==null))
+            throw Error('choice');
+          checkClock(stamp);
+          // Retain a manual time in this draft only. An omitted row reaches
+          // storage through the existing task-only path, without an alarm ID.
+          const at=enabled?checkedTime(i,changes[due]||time,stamp):null;
+          const revised=selected.slice();
+          revised[i]=Object.freeze({...rows[i],at});
+          return review(Object.freeze(revised),changes,stamp);
         },
         withTime(due,label,stamp=Date.now()){
           return revise(new Map([[due,label]]),stamp);

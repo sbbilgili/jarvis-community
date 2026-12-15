@@ -12,7 +12,7 @@ Türkçe ve İngilizce görev komutlarını tarayıcıda veya Node.js içinde i�
 
 | Başlangıç / Start | Dosya / File | Ne yapar? / Purpose |
 | --- | --- | --- |
-| Saatleri karşılaştır / Review times | [web/work-demo.html#times](web/work-demo.html#times) | Dört çakışmanın üçünü taslakta çöz. / Try three changes and inspect the remaining conflict. |
+| Saatleri karşılaştır / Review times | [web/work-demo.html#times](web/work-demo.html#times) | Üç saati değiştir, dördüncü gün yalnızca görev ekle. / Try three times and skip the fourth reminder. |
 | Alt görev geçmişi / Subtask history | [web/work-demo.html#step-history](web/work-demo.html#step-history) | Kaldırılan listeyi geri getir. / Restore a removed checklist. |
 | Alt görevler / Subtasks | [web/work-demo.html#steps](web/work-demo.html#steps) | Bir adımı işaretle ve sıralamayı değiştir. / Check and reorder steps. |
 | Yedek karşılaştırma / Compare backups | [web/backup-demo.html](web/backup-demo.html) | Çakışan zinciri koru, iki bağımsız görevi dene. / Recover two independent tasks. |
@@ -238,7 +238,7 @@ Notlar bu tarayıcıda ve İş yedeklerinde şifresizdir. Görev geçmişine, ra
 [Örnekte](web/work-demo.html#capacity) **Taslak oluştur → Önizle** seç. **İlk uyarıya git** ile doğrudan çakışmayı bulmak için eşiği 4 yap. İki gün sonrasındaki 10:00 hatırlatıcısı için **10:15**, **09:45** ve **10:30** önerilir. 10:15'i seç. O satır **10:00 → 10:15** olarak değişir. Diğer tarihler, görevler ve mevcut hatırlatıcılar korunur.
 
 - Öneriler yalnızca bu çalışma alanındaki kayıtlı hatırlatıcıların dakikalarına bakar. Harici takvimler, toplantı süreleri ve kişinin müsaitliği kontrol edilmez.
-- Aynı yerel günde ilk saatin iki saat öncesine ve sonrasına kadar 15 dakikalık adımlarla en yakın üç seçenek aranır. Eşit uzaklıkta geç olan önce gelir. Geçmiş veya dolu dakikalar ve saat değişiminde bulunmayan saatler atlanır. Boş seçenek yoksa ilk saati koruyabilir veya planı düzenleyebilirsin.
+- Aynı yerel günde ilk saatin iki saat öncesine ve sonrasına kadar 15 dakikalık adımlarla en yakın üç seçenek aranır. Eşit uzaklıkta geç olan önce gelir. Geçmiş veya dolu dakikalar ve saat değişiminde bulunmayan saatler atlanır. Uygun saat yoksa ilk saati koruyabilir, hatırlatıcıyı atlayabilir veya planı düzenleyebilirsin.
 - Birden fazla tarihe farklı saatler seçebilirsin. **İlk saate dön** yalnız o satırı geri alır. Günlük eşiği değiştirmek seçimleri korur. **Düzenle** tarih bazlı seçimleri sıfırlar ve tüm planın ortak saatine döner.
 - **İptal** hiçbir şey yazmaz. **Onayla ve ekle** son önizlemeyi kaydeder. Başka bir sekme kayıtları değiştirirse veya bir hatırlatıcı saati geçerse yeniden önizle ve saatlerini tekrar kontrol et. Geri alma, seçilip kaydedilen saatlerle çalışır.
 
@@ -249,6 +249,14 @@ Notlar bu tarayıcıda ve İş yedeklerinde şifresizdir. Görev geçmişine, ra
 - Toplu deneme düğmesi ilk önizlemede en az iki gün için öneri varsa görünür. Sayı, hâlâ önerisi olan çakışmaları gösterir. Önceden seçtiğin saatler korunur.
 - Özetteki bir satır seni ilgili güne götürür. **İlk saate dön** o tarihi, **Tüm saatleri sıfırla** elle seçtiklerin dâhil tüm değişiklikleri ortak saate döndürür. Geri aldığın tarih bir sonraki toplu denemeye tekrar katılır.
 - **Saat değişikliklerini incele** ile listenin sonundan özete dön. Tek bir önerinin bile süresi geçerse toplu seçim uygulanmaz. Tekrar önizle. **Onayla ve ekle** seçilene kadar her şey taslaktır.
+
+#### Görev kalsın, o gün yeni hatırlatıcı eklenmesin
+
+[Saat örneğinde](web/work-demo.html#times) **Taslak oluştur → Önizle → İlk önerileri dene · 3 → İlk uyarıya git** seç. Dördüncü gün için **Hatırlatıcıyı atla** düğmesine bas. **Yalnızca görev** görünür. Çakışma sayısı sıfıra iner. Yedi görev yerinde kalır ve yeni hatırlatıcı sayısı bir azalır. Önceden kayıtlı hatırlatıcılara dokunulmaz.
+
+- Her yeni hatırlatıcı için ayrı seçim yapabilirsin. Teslim tarihi, iş yükü ve eşik uyarıları değişmez. Saat geçmişse veya aynı başlıkla eski bir hatırlatıcı zaten varsa o satıra yeni hatırlatıcı kurulmaz ve düğme gösterilmez.
+- **Atlanan hatırlatıcıları incele** ile özete dön. Tarihi seç. **Geri ekle** o gün için seçtiğin saati geri getirir. O saat artık geçerli değilse yeni önizleme gerekir. **İlk önerileri dene** ve **Etkin saatleri sıfırla** atlanan günleri kapalı tutar.
+- **Düzenle** ile forma dönmek saat ve atlama tercihlerini sıfırlar. **İptal** kayıt yapmaz. **Onayla ve ekle** yalnızca son taslağı kaydeder. Onaydan sonra aynı planı tekrarlamak mevcut görevlerin eksik hatırlatıcılarını tamamlamaz.
 
 ### İş yükü ve teslim planlama
 
@@ -394,7 +402,7 @@ Yedek Community görevlerini, varsa görev notlarını ve hatırlatıcıları i�
 
 ## Üç adımda mikrofon testi
 
-**v0.36.0** sürümünde komut kutusunun üstündeki **Mikrofon testi** düğmesini aç. Mikrofon izni isteğe bağlıdır. Tarayıcı sesi kendi hizmetine gönderebilir. Her adım için düğmeye basıp ekranda vurgulanan cümleyi söyle. Test görevlerini değiştirmez. Başarı durumunda **3/3** görünür. Sorun yaşarsan [hata kodlarına bak](VOICE-CHECK.md).
+**v0.37.0** sürümünde komut kutusunun üstündeki **Mikrofon testi** düğmesini aç. Mikrofon izni isteğe bağlıdır. Tarayıcı sesi kendi hizmetine gönderebilir. Her adım için düğmeye basıp ekranda vurgulanan cümleyi söyle. Test görevlerini değiştirmez. Başarı durumunda **3/3** görünür. Sorun yaşarsan [hata kodlarına bak](VOICE-CHECK.md).
 
 Ayrı deneme için ayıkladığın klasörde [web/voice.html](web/voice.html) dosyasını aç. **Sonuç raporunu incele** bölümünde her adımın kaçıncı denemede geçtiğini ve son hata kodunu görebilirsin. **Raporu indir (.txt)** ile yalnızca bu özeti kaydedersin. Söylediklerin, görevlerin ve cihaz bilgilerin özete eklenmez. Dosyadan izin alamazsan yerel paneli kullan.
 
@@ -626,6 +634,14 @@ Open the [time review example](web/work-demo.html#en-times). Select **Create dra
 - The combined action appears if at least two dates initially offer alternatives. Its count shows remaining conflicts with suggestions. Previous choices stay in place.
 - Select a comparison row to focus the date. **Restore original time** resets one date. **Reset all times** resets every choice, including manual picks. A restored date is eligible again on the next combined action.
 - **Review time changes** takes you back to the comparison from the bottom of the list. If a single requested time has expired, preview again. No part of that selection is applied. Only **Confirm and add** saves records.
+
+#### Keep the task and skip its new reminder
+
+In the [time review example](web/work-demo.html#en-times), choose **Create draft → Preview → Try first suggestions · 3 → Go to first warning**. Select **Skip reminder** on the fourth day. The row shows **Task only** and conflicts drop to zero. All seven tasks remain, with one fewer new reminder. Existing reminders stay intact.
+
+- Each new reminder can be skipped independently. Deadline counts and workload warnings stay the same. A time that has elapsed or a reminder with the same task title already on file creates no new alarm and offers no switch.
+- **Review skipped reminders** returns to the comparison. Select the date and choose **Restore** to bring back the last chosen time while it is still valid. Otherwise preview again. **Try first suggestions** and **Reset active times** leave skipped reminders off.
+- **Edit** returns to the form and clears both choices. **Cancel** writes nothing. **Confirm and add** saves the final review. Running the same rule again does not backfill reminders for existing tasks.
 
 ### Workload and due date review
 

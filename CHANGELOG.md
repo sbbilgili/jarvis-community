@@ -1,5 +1,12 @@
 # Sürüm notları / Changelog
 
+## 0.37.0
+
+- [Plan önizlemesinde](web/work-demo.html#times) bir tarihe ait yeni hatırlatıcıyı atlayıp görevi koruyabilirsin. Geri ekleme, seçilen saat hâlâ geçerliyse onu geri getirir. Önizleme ve kayıt sonucu güncel sayıyı gösterir.
+- Toplu öneriler atlanan hatırlatıcıları açmaz. Kayıtlı hatırlatıcılar ve yedek biçimleri korunur. Geri alma yalnızca onayla oluşturulan kayıtları eşleştirir.
+- [Skip a reminder](web/work-demo.html#en-times) for one date while retaining the task. Restore a still-valid time before approval. Review skipped dates and the final reminder count.
+- Added checks for mixed batches, stale and queued writes, clock changes, backup round trips, keyboard navigation and offline review. No new permissions, dependencies or persistent preferences.
+
 ## 0.36.0
 
 - [Saat karşılaştırmasında](web/work-demo.html#times) birden fazla gün için ilk önerileri tek seferde dene. Önceden seçilen saatler korunur. Tarih sırasındaki özetten günün ayrıntısına git veya tüm seçimleri sıfırla.
