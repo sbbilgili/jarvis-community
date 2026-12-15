@@ -163,6 +163,14 @@ test('A note must fit the actual UTF-8 backup budget',()=>{
   a.throws(()=>N.plan(s,1,{...input,requires:null}),/large/);
   a.ok(C.valid(update(s,2,null)));
 });
+test('A compact v5 file that would exceed the next export budget cannot create a workspace',()=>{
+  const tasks=Array.from({length:3300},(_,i)=>({title:'Task '+i,done:false}));
+  const notes=tasks.map((_,i)=>({id:i+1,text:'x'.repeat(500),priority:'normal',requires:null}));
+  const raw=JSON.stringify({...JSON.parse(encode(update(seed()),area)),tasks,notes,reminders:[]});
+  a.ok(Buffer.byteLength(raw)<B.maxBytes);
+  a.throws(()=>B.preview(C.initial(),raw,'work',area),/large/);
+  a.throws(()=>B.recover(raw),/large/);
+});
 test('Standalone notes demo is the same local board with no storage, network or speech calls',async()=>{
   const {buildNotes,buildWork}=await import('../checks/build-pilot.mjs');
   const html=await buildNotes();

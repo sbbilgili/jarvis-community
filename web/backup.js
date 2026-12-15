@@ -88,6 +88,9 @@
   }
   function recover(text) {
     const {obj,state}=decode(text,'work',null,true);
+    // A compact input may fit while its next formatted export would exceed 2 MiB.
+    // Check the same budget as ordinary imports before creating a named area.
+    if(state.workNotes)encode(state,Date.now(),'work',obj.space);
     return {space:obj.space,state,createdAt:obj.createdAt};
   }
   // Never attach imported notes or links to existing tasks by title. An exact

@@ -51,6 +51,8 @@ globalThis.JarvisSpacePanel=function({host,session,lang,close,visible,saved,tria
         'Name in use. Choose another name. A backup cannot be imported into a different workspace with the same name.'),
       exists:t('Bu alanın yerel kayıtları zaten var. İlgili alanı açıp Yedekle ve geri yükle bölümünü kullan.',
         'Local records already exist. Open the matching workspace and use Backup and restore.'),
+      large:t('Dosya veya geri yüklenecek alanın yedeği 2 MiB sınırını aşıyor. Alan oluşturulmadı.',
+        'The file or restored backup exceeds 2 MiB. No workspace was created.'),
       file:t('Geçerli bir v4 veya v5 alan yedeği seç. Dosya sınırı 2 MiB.',
         'Choose a valid v4 or v5 workspace backup up to 2 MiB.'),
       stale:t('Seçim değişti. Sayfayı yenile ve tekrar dene.','Selection changed. Reload and try again.')
@@ -124,7 +126,7 @@ globalThis.JarvisSpacePanel=function({host,session,lang,close,visible,saved,tria
           const recovered=B.recover(raw);
           note.textContent='';
           reviewPlan(recovered.space,recovered.state,recovered.createdAt);
-        }catch{if(shown()&&seq===attempt)error(Error('file'))}
+        }catch(e){if(shown()&&seq===attempt)error(e.message==='large'?e:Error('file'))}
       };
       edit.append(file,recover);
     }

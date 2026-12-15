@@ -263,7 +263,7 @@ Geri yükleme yalnızca eksik kayıtları ekler. Aynı adlı görevlerde hedefte
 
 **v5 İş yedeği** görev notu, öncelik veya görev bağlantısı varsa oluşturulur. Ana alanda ve adlandırılmış alanlarda v0.25.0 ve üzeriyle açılır. Bağlantılar dosyadaki görev sırasından yeni numaralara çevrilir. Notlu görev veya bağlantının bir ucu yerel kayıtlarla çakışırsa işlem durur. Dosyayı ayrı, temiz bir tarayıcı profilinde aç. Aynı yedeği değişiklik yapmadan tekrar seçmek kopya oluşturmaz.
 
-Yedek Community görevlerini, varsa görev notlarını ve hatırlatıcıları içerir. Ses, dil ayarları, API anahtarı ve onaylanmamış taslaklar dosyaya eklenmez. Yalnızca kendi oluşturduğun Community yedeklerini seç. Dosya sınırı 2 MiB, birleştirilmiş liste sınırı 5.000 kayıttır.
+Yedek Community görevlerini, varsa görev notlarını ve hatırlatıcıları içerir. Ses, dil ayarları, API anahtarı ve onaylanmamış taslaklar dosyaya eklenmez. Yalnızca kendi oluşturduğun Community yedeklerini seç. Dosya sınırı 2 MiB, birleştirilmiş liste sınırı 5.000 kayıttır. Not içeren bir alanı geri yüklerken yeniden oluşturulacak yedek de 2 MiB sınırına uymalıdır.
 
 **Silmeden dene.** Bir örnek görev ekle, yedek indir ve aynı dosyayı hemen seç. Yeni kayıt olmadığını görmelisin. Geri yüklemeyi baştan sona denemek için aynı paneli boş bir tarayıcı profilinde aç.
 
@@ -505,7 +505,7 @@ Personal retains v1 compatibility, including all previous backups. The default W
 
 In Edit mode at the bottom of the panel, select **Backup and restore → Download JSON backup**. The unencrypted file contains task titles, completion flags, any annotations and reminders with their original timestamps. Keep it private. Never attach a real backup to an issue.
 
-Use **Choose backup file**, review the additions and skipped count and press **Add items** to confirm. The browser reads the file locally. Existing tasks keep their status when their normalized titles match. Matching reminders keep their original time. Imported items get new local IDs. Importing the same file again adds nothing. Limits are 2 MiB and 5,000 combined entries. In session-only mode, closing the tab loses the imported items.
+Use **Choose backup file**, review the additions and skipped count and press **Add items** to confirm. The browser reads the file locally. Existing tasks keep their status when their normalized titles match. Matching reminders keep their original time. Imported items get new local IDs. Importing the same file again adds nothing. Limits are 2 MiB and 5,000 combined entries. An annotated workspace must still fit the 2 MiB export limit after restore. In session-only mode, closing the tab loses the imported items.
 
 ## Lisans / License
 
