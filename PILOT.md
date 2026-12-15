@@ -23,6 +23,10 @@ Hazır cümleyi değiştirebilirsin. Yanlış komutta **Örneği getir** seçene
 
 [İş yükü örneğinde](web/work-demo.html#workload) **Çalışma takvimi → Ekle → Önizle** ile bugünü kapatmayı dene. Dört teslim görünmeli. İptal et ve sayıları kontrol et. Tekrar deneyip onayla. **Kapalı güne denk gelen** filtresinde dört iş görünmeli. Takvimdeki işaret ve önizleme hangi görevlerin etkilendiğini anlamana yardımcı oldu mu? F5 ile örneği sıfırla.
 
+### Bir haftalık planı karşılaştır
+
+[Çalışma günleri örneğini](web/work-demo.html#workdays) aç. **Taslak oluştur → Önizle** ile beş tarihi incele. **Atlanan kapalı günler** bölümünde çarşamba ve pazarın neden farklı göründüğünü kontrol et. **Düzenle** ile atlamayı kapat ve tekrar önizle. Yedi görevi görüp iptal et. Altı örnek görev hâlâ yerinde mi? Hangi tarihlerin kaydedileceği onaydan önce anlaşılır mıydı?
+
 ### Geri bildirim
 
 - Bir adımda sorun çıkarsa sayfayı yenilemeden **Geri bildirim hazırla** düğmesine bas. Konu seç, metni incele ve istersen **TXT indir** seç. Dosyaya sürüm, dil, tamamlanan adım sayısı, aşama, işlem durumu ve konu yazılır.
@@ -50,6 +54,8 @@ Try your own phrasing or use **Use example**. Switching languages keeps your pla
 Expand **Compare two commands**. **Same task** shows task 12. Change 12 to 13 in the second phrase. The two commands should no longer match. **Confirm and cancel** should also prevent agreement without touching your draft. These samples do not use a microphone or appear in the report.
 
 In the [Workload example](web/work-demo.html#en-workload), choose **Work calendar → Add → Preview** to close today. Expect four open deadlines. Cancel and check the counts. Repeat and confirm. **On closed days** should list four tasks. Was it clear which dates stayed unchanged? Refresh to reset.
+
+Open the [working days example](web/work-demo.html#en-workdays). Choose **Create draft → Preview**. Inspect the five planned dates and expand **Skipped closed days**. Why were Wednesday and Sunday skipped? Edit, uncheck the option and preview seven tasks. Cancel and check that the six sample tasks remain. Could you tell which dates would be saved before confirming?
 
 If you get stuck, choose **Prepare feedback** before refreshing. Select a topic, review the report, then optionally download it. It contains only version, language, completion count, stage, status and topic. Nothing is sent automatically.
 

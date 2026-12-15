@@ -3,10 +3,13 @@ globalThis.JarvisRepeatPanel=function(options){
   'use strict';
   const {root,trigger,t,element,field,button,labels,lang,read,save,refresh,space,demo}=options;
   const W=globalThis.JarvisWork,K=globalThis.JarvisCalendar,R=globalThis.JarvisRecurrence;
+  const Calendar=globalThis.JarvisWorkCalendar;
   const weekdays=t(['Pzt','Sal','Çar','Per','Cum','Cmt','Paz'],['Mon','Tue','Wed','Thu','Fri','Sat','Sun']);
   const format=new Intl.DateTimeFormat(lang==='tr'?'tr-TR':'en-US',{
     weekday:'short',day:'numeric',month:'short',year:'numeric',timeZone:'UTC'});
   const errors={
+    calendar:t('Çalışma takvimi okunamadı. İş yükü ekranından takvimi düzeltip tekrar dene.',
+      'Cannot read the work calendar. Repair it in Workload and try again.'),
     title:t('Görev adını kontrol et. En çok 87 karakter kullan.','Check the task name. Use up to 87 characters.'),
     project:labels.details,
     range:t('Başlangıç ve bitiş dâhil en çok 366 gün seç.','Choose up to 366 days including both endpoints.'),
@@ -87,11 +90,33 @@ globalThis.JarvisRepeatPanel=function(options){
       field(t('Başlangıç','Start'),start,'repeatStart'),endField,
       field(t('Sıklık','Frequency'),frequency,'repeatFrequency'),
       field(t('Yerel saat (isteğe bağlı)','Local time (optional)'),time,'repeatTime'));
+    const policy=element('div','','repeat-policy'),toggle=element('label'),skip=element('input');
+    const summaryDays=element('p'),effect=element('p');
+    summaryDays.id='repeatCalendar';effect.id='repeatEffect';effect.setAttribute('aria-live','polite');
+    skip.type='checkbox';skip.id='repeatSkipClosed';skip.checked=draft?.skipClosed===true;
+    skip.setAttribute('aria-describedby','repeatCalendar repeatEffect');
+    toggle.append(skip,element('span',t('Kapalı günleri atla','Skip closed days')));
+    policy.append(toggle,summaryDays,effect);
+    function showCalendar(state){
+      const cal=Calendar.read(state);
+      const open=cal?.week.map(d=>weekdays[d-1]).join(' · ');
+      summaryDays.textContent=cal?t('Açık günler','Open days')+' · '+open+
+        t(' / Özel kapanış',' / One-off closures')+' '+cal.closed.length:errors.calendar;
+      summaryDays.className=cal?'':'warning';
+    }
+    skip.onchange=()=>{
+      effect.textContent=skip.checked?
+        t('Kapalı günlerde görev ve hatırlatıcı eklenmez. Bitiş tarihi aynı kalır.',
+          'Closed dates get no new task or reminder. The end date stays the same.'):
+        t('Kapalı tarihler de plana girer. Önizlemede işaretlenir.',
+          'Closed dates stay in the plan and are marked in the preview.');
+    };
+    showCalendar(base);skip.onchange();
     const buttons=element('div','','actions'),cancel=()=>dialog.close();
     const preview=element('button',t('Önizle','Preview'),'primary');
     preview.type='submit';preview.id='repeatPreview';
     buttons.append(button(labels.cancel,cancel),preview);
-    form.append(grid,choices,days,help,element('p',t('Saat seçersen her yeni görev için ayrı bir hatırlatıcı planlanır.',
+    form.append(grid,choices,days,help,policy,element('p',t('Saat seçersen her yeni görev için ayrı bir hatırlatıcı planlanır.',
       'Choose a time for a separate reminder per new task.'),'hint'),buttons);
     dialog.append(subtitle,heading,form,review,error);root.append(dialog);
     dialog.onclose=()=>{dialog.remove();if(!root.querySelector('dialog[open]'))(phrase?.origin||trigger).focus()};
@@ -102,33 +127,62 @@ globalThis.JarvisRepeatPanel=function(options){
     }
     form.onsubmit=e=>{
       e.preventDefault();
+      if(!dialog.open||form.hidden)return;
       error.textContent='';
       let plan,current;
       try{
         if(phrase&&phrase.today!==W.day())throw Error('expired');
         const once=frequency.value==='once';
-        current=read();
+        current=read();showCalendar(current);
         plan=R.plan(current,{title:name.value,project:project.value,start:start.value,end:once?start.value:end.value,
-          frequency:once?'daily':frequency.value,weekdays:checks.filter(x=>x.checked).map(x=>Number(x.value)),time:time.value},{space});
+          frequency:once?'daily':frequency.value,skipClosed:skip.checked,
+          weekdays:checks.filter(x=>x.checked).map(x=>Number(x.value)),time:time.value},{space});
       }catch(err){edit(err.message);return}
       const {rows,count,past,existing,elapsed,retained,removed}=plan;
       const summary=t(rows.length+' yeni görev · '+count+' hatırlatıcı',
         'New tasks: '+rows.length+' · Reminders: '+count);
       const total=element('h3',summary);total.id='repeatSummary';total.tabIndex=-1;
-      const list=element('ul','','repeat-list');
+      const list=element('ul','','repeat-list');list.id='repeatPlanned';
+      const closed=new Map(plan.closed.map(day=>[day.due,day.reason]));
+      const closedLabel=reason=>reason==='date'?t('Özel kapanış','One-off closure'):t('Haftalık kapalı gün','Weekly closure');
+      function dateRow(due){
+        const line=element('li'),label=element('span',format.format(new Date(due+'T00:00:00Z')));
+        line.dataset.due=due;
+        if(closed.has(due)){
+          line.dataset.closed=closed.get(due);
+          label.append(element('small',closedLabel(closed.get(due)),'repeat-reason'));
+        }
+        line.append(label);
+        return line;
+      }
       for(const row of rows){
-        const line=element('li');
-        line.append(element('span',format.format(new Date(row.due+'T00:00:00Z'))));
+        const line=dateRow(row.due);
         if(row.at!==null)line.append(element('strong',plan.time));
         list.append(line);
       }
       const details=element('p',(plan.project||labels.none)+' / '+(rows[0]?.title||name.value),'hint');
       review.append(total,details);
+      if(!plan.calendarAvailable)review.append(element('p',t(
+        'Takvim okunamadı. Kapalı gün denetimi yapılmadan tüm uygun tarihler eklenecek.',
+        'Calendar unreadable. All eligible dates will be added without checking closures.'),'warning'));
+      else if(closed.size&&plan.skipClosed){
+        const box=element('details','','repeat-excluded'),skipped=element('ul','','repeat-list');
+        box.id='repeatExcluded';skipped.tabIndex=0;
+        const caption=element('summary',t('Atlanan kapalı günler','Skipped closed days')+' · '+closed.size);
+        for(const due of closed.keys())skipped.append(dateRow(due));
+        box.append(caption,skipped);review.append(box);
+      }else if(closed.size||plan.skipClosed){
+        const report=element('p',(plan.skipClosed?t('Atlanan kapalı günler','Skipped closed days'):
+          t('Plana dâhil edilen kapalı günler','Closed days included'))+' · '+closed.size,'repeat-note');
+        report.id=plan.skipClosed?'repeatSkipped':'repeatIncluded';review.append(report);
+      }
       if(past||existing||elapsed||retained)review.append(element('p',
         t('Atlanan günler · geçmiş '+past+' · kayıtlı ad '+existing+'. Atlanan hatırlatıcılar · saati geçmiş '+elapsed+' · kayıtlı '+retained+'.',
           'Skipped days · past '+past+' · existing title '+existing+'. Skipped reminders · elapsed '+elapsed+' · existing '+retained+'.'),'repeat-note'));
-      if(!rows.length)review.append(element('p',t('Yeni tarih yok. Aralığı ve seçili günleri kontrol et.',
-        'No new dates. Check the date range and weekdays.')));
+      if(!rows.length)review.append(element('p',closed.size&&plan.skipClosed?
+        t('Kalan günlerin tümü kapalı. Tarihleri veya atlama seçimini değiştir.',
+          'All remaining days are closed. Edit the dates or the skip option.'):
+        t('Yeni tarih yok. Aralığı ve seçili günleri kontrol et.','No new dates. Check the date range and weekdays.')));
       else{
         review.append(list);
         if(rows.length>1){
@@ -151,7 +205,7 @@ globalThis.JarvisRepeatPanel=function(options){
       if(rows.length){
         const approve=button(t('Onayla ve ekle','Confirm and add'),async()=>{
           if(approve.disabled||!dialog.open)return;
-          for(const b of actions.children)b.disabled=true;
+          for(const b of actions.children)if(b!==abort)b.disabled=true;
           let receipt;
           try{
             await save({apply(latest){
