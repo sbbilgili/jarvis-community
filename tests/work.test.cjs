@@ -126,7 +126,7 @@ test('Work pages deny microphone and API connections, and the standalone demo is
   const server=makeServer();
   await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
   try{
-    for(const path of ['work.html','work-demo.html','work.css','work.js','work-page.js','work-demo.js','work-panel.js','work-calendar.js','work-calendar-panel.js','workload.js','workload-panel.js','workload.css']){
+    for(const path of ['work.html','work-demo.html','work.css','work.js','work-page.js','work-demo.js','work-panel.js','reminder-times.js','task-reminders.js','task-reminder-panel.js','work-calendar.js','work-calendar-panel.js','workload.js','workload-panel.js','workload.css']){
       const result=await fetch('http://127.0.0.1:'+server.address().port+'/'+path);
       a.equal(result.status,200);await result.text();
       if(path.endsWith('html')){

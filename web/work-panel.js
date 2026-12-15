@@ -109,7 +109,7 @@ globalThis.JarvisWorkPanel=function(options){
   popup.setAttribute('aria-labelledby','dialogTitle');
   popup.onclose=()=>{if(!popup.open)popup.replaceChildren()};
   const foot=element('footer');
-  foot.append(element('span','Jarvis Community  /  v0.37.0'),element('span',demo?
+  foot.append(element('span','Jarvis Community  /  v0.38.0'),element('span',demo?
     t('Geçici örnek veriler','Temporary sample data'):t('Yerel kayıt · Şifresiz','Local storage · Unencrypted')));
   const area=element('div'),reportHost=element('div');
   area.id='workTasks';reportHost.id='projectReport';reportHost.hidden=true;
@@ -136,11 +136,12 @@ globalThis.JarvisWorkPanel=function(options){
     refresh:message=>{when='all';selected=null;refresh(message)}});
   const notes=globalThis.JarvisNotesPanel({root,t,element,button,field,labels,trigger:openNotes,
     editable,space:options.space,demo,save,refresh});
-  let clearPhrase,batches;
+  let clearPhrase,batches,remind;
   if(editable){
     const shared={root,t,element,field,button,labels,lang,read,save,space:options.space,demo,
       refresh:message=>{when='all';selected=null;refresh(message)}};
     batches=globalThis.JarvisBatchPanel({...shared,trigger:batch,dateText});
+    remind=globalThis.JarvisTaskReminderPanel({...shared,refresh,dateText,hasRecent:batches.hasRecent});
     const open=globalThis.JarvisRepeatPanel({...shared,trigger:repeat,threshold:load.threshold,selected:()=>selected,remember:batches.remember});
     clearPhrase=globalThis.JarvisSchedulePanel({host:schedule,t,element,button,open,demo});
   }
@@ -155,6 +156,10 @@ globalThis.JarvisWorkPanel=function(options){
       const change=button(labels.edit,()=>edit(task),'change');
       change.setAttribute('aria-label',labels.edit+' · '+task.title);
       change.disabled=add.disabled;
+      if(!task.done){
+        const alarm=remind(state,task);alarm.disabled=add.disabled;
+        bottom.append(alarm);
+      }
       bottom.append(change);
     }
     tile.append(top,element('h3',task.title));
@@ -212,6 +217,7 @@ globalThis.JarvisWorkPanel=function(options){
       summary.textContent='';notice.textContent=labels.error;
       if(popup.open)popup.close();
       root.querySelector('#repeatDialog[open]')?.close();
+      root.querySelector('#taskReminder[open]')?.close();
     }
     const active=state?view():'board';
     area.hidden=active!=='board';reportHost.hidden=active!=='report';calendarHost.hidden=active!=='calendar';

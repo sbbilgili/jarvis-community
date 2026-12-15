@@ -41,6 +41,10 @@ Hazır cümleyi değiştirebilirsin. Yanlış komutta **Örneği getir** seçene
 
 [Saat örneğini](web/work-demo.html#times) yeniden aç. **Taslak oluştur → Önizle → İlk önerileri dene · 3 → İlk uyarıya git** seç. Son çakışmada **Hatırlatıcıyı atla** seç. Yedi görev kalmalı ve yeni hatırlatıcı sayısı bir azalmalı. **Geri ekle · 10:00** ile uyarıyı geri getir. Yeniden atla ve onayla. Bugün saat 10:00 geçtiyse beş, henüz gelmediyse altı yeni hatırlatıcı ve toplam 13 görev beklenir. Deneme bildirim göndermez. Görevin korunduğu ve yalnızca yeni hatırlatıcının atlandığı anlaşılır mıydı?
 
+### Kayıtlı görev için yeni bir saat seç
+
+[Saat örneğini](web/work-demo.html#times) aç. **Devam ediyor** sütununda 4 numaralı **İletişim formunu düzenle** kartını bul. **Hatırlat** seç. Yarının tarihini koru ve 10:00 gir. **Önizle** ile çakışmayı gör. **10:15** önerisini seçip **İptal** et. Tekrar dene ve bu kez **Onayla ve ekle** seç. Altı görev kalmalı. Aynı kart için 10:15’i tekrar önizle. İkinci kaydı engelleyen uyarı görünmeli. F5 denemeyi sıfırlar.
+
 ### Geri bildirim
 
 - Bir adımda sorun çıkarsa sayfayı yenilemeden **Geri bildirim hazırla** düğmesine bas. Konu seç, metni incele ve istersen **TXT indir** seç. Dosyaya sürüm, dil, tamamlanan adım sayısı, aşama, işlem durumu ve konu yazılır.
@@ -84,6 +88,10 @@ In the [time review example](web/work-demo.html#en-times), select **Create draft
 ### Keep the task while resolving a conflict
 
 Reload the [time review example](web/work-demo.html#en-times). Choose **Create draft → Preview → Try first suggestions · 3 → Go to first warning**. Select **Skip reminder** on the remaining conflict. Expect seven tasks and one fewer new reminder. **Restore · 10:00** should bring back the warning. Skip again and approve. Expect 13 tasks total and six new reminders before 10:00 today, five at or after 10:00. The example sends no notifications. Could you tell that only the new reminder would be skipped?
+
+### Pick a time for a saved task
+
+Open the [time example](web/work-demo.html#en-times). On task 4, **Edit the contact form**, choose **Remind**. Keep tomorrow’s date and enter 10:00. Select **Preview**, choose **10:15** and cancel. Repeat and choose **Confirm and add**. There should still be six tasks. Preview 10:15 again for the same card. Expect a duplicate warning and no approval button. Reload to reset.
 
 If you get stuck, choose **Prepare feedback** before refreshing. Select a topic, review the report, then optionally download it. It contains only version, language, completion count, stage, status and topic. Nothing is sent automatically.
 

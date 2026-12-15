@@ -10,6 +10,7 @@ import {checkHistory} from './history.mjs';
 import {checkReport} from './report.mjs';
 import {checkCalendar} from './calendar.mjs';
 import {checkModules} from './modules.mjs';
+import {checkTaskReminders} from './task-reminders.mjs';
 import {checkOptionalReminders} from './optional-reminders.mjs';
 import {checkReminderTimes} from './reminder-times.mjs';
 import {checkPlanLoad} from './plan-load.mjs';
@@ -438,6 +439,7 @@ try {
   server.listen(0,'127.0.0.1');
   await once(server,'listening');
   const origin='http://127.0.0.1:'+server.address().port;
+  await checkTaskReminders(browser,origin,work);
   await checkOptionalReminders(browser,origin,work);
   await checkReminderTimes(browser,origin,work);
   await checkPlanLoad(browser,origin,work);
