@@ -1,5 +1,11 @@
 # Sürüm notları / Changelog
 
+## 0.53.0
+
+- Üç turlu provada bir yanıt ekrana geldikten sonra yerel ses kesilirse sonraki ifadeyi yazabilirsin. [Mikrofonsuz denemede](PILOT.md) ikinci yanıtın okuması kesilir. “Özetle” ile üçüncü turu tamamla.
+- Allow one keyboard continuation from the next prompt only after the view explicitly retains the reply. Keep the original deadline and mic consent rules. Report retained text separately from finished playback when timing is enabled.
+- Added offline session tests and bilingual Chrome checks for delayed output, no local voice, expiry, stop and a consented mic return. Devices are simulated. Physical Windows tests remain open.
+
 ## 0.52.0
 
 - Ana panelde ses durumu ayrı gösterilir. Yerel ses geç gelirse açmak için yeniden bas. Ses hatası yazılı yanıtı, görev taslağını veya kaydetme sonucunu değiştirmez. [Deneme](PILOT.md)

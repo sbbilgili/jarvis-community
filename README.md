@@ -39,6 +39,12 @@ Türkçe ve İngilizce görev komutlarını tarayıcıda veya Node.js içinde i�
 | Giriş seviyesi / Input level | `web/level.html` | Sesi cihazda ölçer. / Measures the input locally. |
 | Sesli komut / Speech | `web/voice.html` | Üç komutu sınar. Tarayıcı sesi bir hizmete gönderebilir. / Checks three phrases. The browser may send audio to a speech provider. |
 
+## v0.53.0 · Okuma kesilince sonraki ifadeyi yaz
+
+[Sesli sohbet](web/talk.html) içinde **3 turlu prova → 2. yanıtta ses kesintisini dene · Mikrofonsuz** seç. Yaklaşık altı saniye sonra ilk iki yanıt ekranda kalır. **Yazıyla devam et** seçip **Özetle** yaz ve Enter’a bas. Üç farklı yanıt görmelisin. Bu örnek mikrofon izni sormaz ve ses çalmaz.
+
+Yerel okuma ilk veya ikinci yanıtta hata verirse ve metin ekrana eklendiyse bir kez sonraki ifadeden devam edebilirsin. Sesin geri gelmesi mikrofonu açmaz. İlk 60 saniye geçerlidir. Esc veya sekmeyi gizlemek devam seçeneğini kapatır. Gerçek sesle dönüş ayrı izin ve yeniden onay ister. [Sınırlar ve test adımları](VOICE-CHECK.md)
+
 ## v0.52.0 · Yerel ses gecikirse yazıyla devam et
 
 [Ana panelde](web/index.html) bir yanıt veya onay bekleyen taslak varken **Sesli yanıtlar** düğmesine bas. Yanıtın yerinde kalır. Düğmenin altında ayrı bir durum satırı görünür. Seçili dilde yerel ses varsa açılışta yalnızca “Sesli yanıt açık” duyarsın.
@@ -514,7 +520,7 @@ Yedek Community görevlerini, varsa görev notlarını ve hatırlatıcıları i�
 
 ## Üç adımda mikrofon testi
 
-**v0.52.0** sürümünde komut kutusunun üstündeki **Mikrofon testi** düğmesini aç. Mikrofon izni isteğe bağlıdır. Tarayıcı sesi kendi hizmetine gönderebilir. Her adım için düğmeye basıp ekranda vurgulanan cümleyi söyle. Test görevlerini değiştirmez. Başarı durumunda **3/3** görünür. Sorun yaşarsan [hata kodlarına bak](VOICE-CHECK.md).
+**v0.53.0** sürümünde komut kutusunun üstündeki **Mikrofon testi** düğmesini aç. Mikrofon izni isteğe bağlıdır. Tarayıcı sesi kendi hizmetine gönderebilir. Her adım için düğmeye basıp ekranda vurgulanan cümleyi söyle. Test görevlerini değiştirmez. Başarı durumunda **3/3** görünür. Sorun yaşarsan [hata kodlarına bak](VOICE-CHECK.md).
 
 Ayrı deneme için ayıkladığın klasörde [web/voice.html](web/voice.html) dosyasını aç. **Sonuç raporunu incele** bölümünde her adımın kaçıncı denemede geçtiğini ve son hata kodunu görebilirsin. **Raporu indir (.txt)** ile yalnızca bu özeti kaydedersin. Söylediklerin, görevlerin ve cihaz bilgilerin özete eklenmez. Dosyadan izin alamazsan yerel paneli kullan.
 
@@ -610,6 +616,12 @@ console.log(draft); // Liste henüz boş
 `node examples/demo.cjs` ile çalıştır. `web/extensions.js` salt okunur bir yanıt örneği sağlar. [Geliştirme ve gizlilik notları](CONTRIBUTING.md).
 
 ## English
+
+### v0.53.0 · Finish the next prompt in writing after readout loss
+
+Open [Voice chat](web/talk.html) and select **EN → 3-turn practice → Simulate readout loss on reply 2 · No mic**. After about six seconds, select **Continue by typing**. Enter **Summarize** and check that the first two replies stay in place. No microphone permission or speech playback is needed for the simulation.
+
+If local playback fails after the first or second reply is displayed, one written continuation is available within the original 60 seconds. The interrupted readout is never replayed. Returning to the mic requires a separate permission check and fresh consent. Esc or hiding the tab cancels the offer. [Practice checks](VOICE-CHECK.md)
 
 ### v0.52.0 · Keep the reply when local speech is unavailable
 

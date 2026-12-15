@@ -135,7 +135,7 @@
 #practiceActions,#practiceConsent>div{flex-wrap:wrap}
 #practiceActions button,#practiceConsent button{flex-basis:140px}
 #practice #simulate,#practice #startPractice{background:var(--a);color:#062622;border-color:transparent}
-#practice #simulateBreak,#practice #simulateLoss{flex-basis:100%;color:#c8dbf6}
+#practice #simulateBreak,#practice #simulateLoss,#practice #simulateOutput{flex-basis:100%;color:#c8dbf6}
 #practice #typeInstead{width:100%;font-weight:650;border-color:var(--a);color:var(--a)}
 #practice #retryTurn:not([hidden])+#typeInstead{margin-top:9px}
 #writing{background:#102c34;border:1px solid #457e7b;padding:14px;border-radius:14px;margin-bottom:12px}

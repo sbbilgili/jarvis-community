@@ -414,3 +414,111 @@ test('A stop, first-turn denial, hidden page, readout error or expired practice 
     a.equal(x.session.keyboard(),null);
   }
 });
+
+// The view must explicitly acknowledge that it kept the written answer.
+function outputAt(index,{shown=true,diagnostics=true}={}){
+  const seen=[];
+  const x=rig({diagnostics,change(phase,turn,text){
+    if(phase==='speaking'){seen.push(text);return shown}
+  }});
+  x.session.start();
+  for(let n=0;n<=index;n++){
+    x.inputs[n].heard('ok');
+    if(n<index){x.outputs[n].done();x.advance(600)}
+  }
+  return {...x,seen,line:x.outputs[index]};
+}
+test('Readout loss offers only the next written turn after a displayed answer',()=>{
+  for(const index of [0,1])for(const code of ['playback','no-voice']){
+    const x=outputAt(index);x.line.fail(code);
+    a.equal(x.session.retry(),null);
+    const ticket=x.session.keyboard();
+    a.equal(ticket?.turn,index+1);
+    const r=x.session.report();
+    a.equal(r.phase,'speaking');a.equal(r.reason,code);a.equal(r.turn,index+1);
+    a.equal(r.completed,index);a.equal(r.retained,index+1);
+    a.doesNotMatch(JSON.stringify(r),/answer|ok/);
+    const typing=ticket.create(x.options);a.equal(ticket.create(x.options),null);
+    typing.start();a.equal(typing.submit(index,'ok'),false);
+    for(let n=index+1;n<3;n++)a.equal(typing.submit(n,'ok'),true);
+    a.equal(typing.report().completed,3);a.equal(typing.report().from,index+1);
+    a.equal(x.inputs.length,index+1);a.equal(x.outputs.length,index+1);
+    a.equal(x.timers.size,0);
+  }
+});
+test('Readout loss ignores late input and completion even without timing opt-in',()=>{
+  const x=outputAt(1,{diagnostics:false});
+  x.line.fail('playback');a.ok(x.line.cancelled);
+  const ticket=x.session.keyboard();a.equal(ticket?.turn,2);
+  const typing=ticket.create(x.options);typing.start();
+  x.line.done();x.line.fail('playback');x.inputs[1].heard('ok');x.advance(700);
+  a.equal(typing.submit(2,'ok'),true);a.equal(typing.submit(2,'ok'),false);
+  a.equal(x.session.report(),null);a.equal(typing.report(),null);
+  a.deepEqual(x.seen,['answer 0','answer 1']);
+  a.equal(x.inputs.length,2);a.equal(x.outputs.length,2);
+});
+test('Readout loss never infers a visible reply from an adapter error or a truthy return value',()=>{
+  for(const shown of [false,1,'true',{}]){
+    const x=outputAt(1,{shown});x.line.fail('playback');
+    a.equal(x.session.keyboard(),null);a.equal(x.session.report().retained,undefined);
+  }
+  for(const code of ['unknown','stopped','no-speech','private text']){
+    const x=outputAt(1);x.line.fail(code);
+    a.equal(x.session.keyboard(),null);a.equal(x.session.retry(),null);
+    a.equal(x.session.report().retained,undefined);
+  }
+  for(const code of ['playback','no-voice'])a.equal(interrupted(1,code).session.keyboard(),null);
+});
+test('Readout loss on the final turn keeps the text but never creates a fourth prompt',()=>{
+  const x=outputAt(2);x.line.fail('no-voice');x.line.done();x.advance(700);
+  a.equal(x.session.report().retained,3);a.equal(x.session.report().completed,2);
+  a.equal(x.session.report().reason,'no-voice');
+  a.equal(x.session.keyboard(),null);a.equal(x.session.retry(),null);
+  a.equal(x.inputs.length,3);a.equal(x.timers.size,0);
+});
+test('Readout loss uses the original deadline and stop revokes an unused offer',()=>{
+  for(const how of ['stop','elapsed','rollback','late-start']){
+    const x=outputAt(1);x.advance(59000,false);x.line.fail('playback');
+    const offer=x.session.keyboard();a.equal(offer?.remaining(),400);
+    if(how==='late-start'){
+      const typing=offer.create(x.options);x.advance(400);typing.start();
+      a.equal(typing.report(),null);a.equal(typing.submit(2,'ok'),false);
+    }else{
+      if(how==='stop')x.session.stop();
+      else x.advance(how==='elapsed'?400:-1);
+      a.equal(offer.remaining(),0);a.equal(offer.create(x.options),null);
+    }
+    a.equal(x.inputs.length,2);a.equal(x.timers.size,0);
+  }
+});
+test('Readout loss after stop, hiding, disconnection or expiry cannot revive a practice',()=>{
+  for(const reason of ['stopped','hidden','permission-lost','offline','timeout','disabled']){
+    const x=outputAt(1);
+    if(reason==='timeout')x.advance(59400,false);
+    else if(reason==='disabled')x.block();
+    else x.session.stop(reason);
+    x.line.fail('playback');x.line.done();x.advance(1000);
+    a.equal(x.session.report().reason,reason==='disabled'?'stopped':reason);
+    a.equal(x.session.keyboard(),null);a.equal(x.session.retry(),null);
+    a.equal(x.session.report().retained,undefined);a.equal(x.inputs.length,2);
+  }
+});
+test('Readout loss can return to voice only through a separate keyboard choice for the next turn',()=>{
+  const x=outputAt(1);x.line.fail('playback');
+  const typing=x.session.keyboard().create(x.options);typing.start();
+  a.equal(typing.requestVoice(1),null);
+  const pending=typing.requestVoice(2);a.equal(pending.turn,2);
+  a.equal(x.inputs.length,2);a.equal(typing.requestVoice(2),null);
+  x.advance(4000);a.equal(pending.remaining(),55400);
+  const mic=pending.create(x.options);a.equal(x.inputs.length,2);
+  mic.start();x.line.done();x.inputs[2].heard('ok');x.outputs[2].done();
+  a.deepEqual(x.seen,['answer 0','answer 1','answer 2']);
+  a.equal(mic.report().completed,3);a.equal(x.inputs.length,3);
+});
+test('Readout loss cannot chain another continuation after a prior retry',()=>{
+  const x=interrupted(1,'no-speech');
+  const retry=x.session.retry().create({...x.options,change:phase=>phase==='speaking'});
+  retry.start();x.inputs.at(-1).heard('ok');x.outputs.at(-1).fail('playback');
+  a.equal(retry.report().retained,2);a.equal(retry.retry(),null);a.equal(retry.keyboard(),null);
+  a.equal(x.timers.size,0);
+});

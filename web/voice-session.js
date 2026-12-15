@@ -34,7 +34,7 @@
   }
   function open({listen,answer,speak,enabled,change,diagnostics=false,now=Date.now,delay=setTimeout,cancel=clearTimeout},
                 from=0,original,issued,typing=false){
-    let retry=null,keyboard=null,returnTicket=null,phaseName;
+    let retry=null,keyboard=null,returnTicket=null,phaseName,displayed=false;
     let started=false,closed=false,begin,deadline,pause,turn=from,current=null;
     // Timing is opt-in. Only internal phase names and relative times enter the report.
     const steps=diagnostics===true?[]:null;
@@ -46,17 +46,20 @@
     function enter(phase,text){
       phaseName=phase;
       if(steps)steps.push(Object.freeze({turn:turn+1,phase,ms:elapsed()}));
-      change(phase,turn,text);
+      return change(phase,turn,text);
     }
     function end(reason){
       if(closed)return;
       closed=true;
+      // A completed text reply can outlive its failed readout. Never assume a
+      // headless client has shown it or count the failed audio as complete.
+      const kept=phaseName==='speaking'&&displayed&&(reason==='playback'||reason==='no-voice');
       if(!from){
         const input=['opening','listening','closing'].includes(phaseName);
         const available=input&&retryable.has(reason);
         const lost=(input||phaseName==='pause')&&unavailable.has(reason);
-        const index=phaseName==='pause'?turn+1:turn;
-        if(index>0&&(available||lost)){
+        const index=phaseName==='pause'||kept?turn+1:turn;
+        if(index>0&&index<3&&(available||lost||kept)){
           const choices=offer(index,begin,now);
           if(choices.keyboard.remaining()){
             keyboard=choices.keyboard;
@@ -67,7 +70,7 @@
       if(steps?.length){
         report=Object.freeze({reason,turn:turn+1,phase:steps.at(-1).phase,ms:elapsed(),
           from,completed:reason==='complete'?3:from+steps.filter(step=>step.phase==='pause'||step.phase==='written').length,
-          steps:Object.freeze(steps)});
+          ...(kept?{retained:turn+1}:{}),steps:Object.freeze(steps)});
       }
       const device=current;
       current=null;
@@ -123,7 +126,7 @@
         const text=answer(turn,words);
         if(closed)return;
         if(!text){end('mismatch');return}
-        enter('speaking',text);
+        displayed=enter('speaking',text)===true;
         run('speaking',events=>speak(text,events),()=>{
           if(turn===2){end('complete');return}
           enter('pause');
