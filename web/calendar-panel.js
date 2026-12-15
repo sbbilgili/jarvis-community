@@ -128,6 +128,9 @@ globalThis.JarvisCalendarPanel=function(options){
     month.textContent=monthName.format(new Date(day+'T00:00:00Z'));
     previous.disabled=!K.changeMonth(day,-1);next.disabled=!K.changeMonth(day,1);
     grid.replaceChildren();
+    const schedule=globalThis.JarvisWorkCalendar,working=schedule.read(current);
+    const off=t('Kapalı gün','Closed day');
+    const closed=value=>working&&value&&schedule.isClosed(working,value);
     K.month(day).forEach((value,index)=>{
       if(!value){grid.append(element('span'));return}
       const tasks=data.byDate.get(value)||[],open=tasks.filter(x=>!x.done).length;
@@ -137,6 +140,7 @@ globalThis.JarvisCalendarPanel=function(options){
       if(value===today)b.setAttribute('aria-current','date');
       const label=[dateText(value),labels.open+' '+open,labels.done+' '+(tasks.length-open)];
       if(open&&value<today)label.push(labels.late);
+      if(closed(value)){label.push(off);b.dataset.closed='true';b.title=off}
       b.setAttribute('aria-label',label.join(' · '));
       b.append(element('span',String(Number(value.slice(-2)))));
       if(tasks.length)b.append(element('strong',open?String(open):'✓',!open?'finished':value<today?'expired':'scheduled'));
@@ -144,7 +148,8 @@ globalThis.JarvisCalendarPanel=function(options){
       grid.append(b);
     });
     const items=filter==='date'?data.byDate.get(day)||[]:data[filter];
-    listTitle.textContent=(filter==='date'?dateText(day):names[filter])+' · '+items.length;
+    listTitle.textContent=(filter==='date'?dateText(day):names[filter])+' · '+items.length+
+      (filter==='date'&&closed(day)?' · '+off:'');
     add.hidden=!canWrite||!['date','today'].includes(filter);
     rows.replaceChildren();
     if(!items.length)rows.append(element('li',t('Bu seçimde görev yok.','No tasks in this selection.'),'empty'));
@@ -154,6 +159,7 @@ globalThis.JarvisCalendarPanel=function(options){
       const line=element('div','','agenda-line');
       line.append(element('span',task.work?.project||labels.none,'tag'),element('span',state));
       li.append(line,element('h3',task.title));
+      if(closed(task.work?.due))li.append(element('span',off,'wc-off'));
       const bottom=element('div','','agenda-line');
       const when=timing==='late'?labels.late+' · ':timing==='today'?labels.today+' · ':'';
       bottom.append(element('span',when+dateText(task.work?.due),timing));

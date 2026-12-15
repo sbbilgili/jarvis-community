@@ -443,8 +443,11 @@ function backups(){
   const approve=button(t('merge'),merge,'primary backup-merge');
   const cancel=button(t('cancel'),close,'secondary');
   actions.append(cancel,approve);
-  panel.append(stats,node('p','hint',t('plainFile')),download,node('hr'),
-    node('p','',t('keepExisting')),file,choose,notice,preview,actions);
+  panel.append(stats,node('p','hint',t('plainFile')));
+  if(session.id==='work')panel.append(node('p','hint',tr()?
+    'Çalışma takvimi ayrı yedeklenir. İş paneli → İş yükü → Çalışma takvimi bölümünü kullan.':
+    'Back up the work calendar separately under Work board → Workload → Work calendar.'));
+  panel.append(download,node('hr'),node('p','',t('keepExisting')),file,choose,notice,preview,actions);
   body.append(panel);
   let plan=null,sequence=0;
   function reset(note=''){

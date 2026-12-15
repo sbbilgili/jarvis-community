@@ -109,7 +109,7 @@ globalThis.JarvisWorkPanel=function(options){
   popup.setAttribute('aria-labelledby','dialogTitle');
   popup.onclose=()=>{if(!popup.open)popup.replaceChildren()};
   const foot=element('footer');
-  foot.append(element('span','Jarvis Community  /  v0.31.0'),element('span',demo?
+  foot.append(element('span','Jarvis Community  /  v0.32.0'),element('span',demo?
     t('Geçici örnek veriler','Temporary sample data'):t('Yerel kayıt · Şifresiz','Local storage · Unencrypted')));
   const area=element('div'),reportHost=element('div');
   area.id='workTasks';reportHost.id='projectReport';reportHost.hidden=true;
@@ -325,6 +325,9 @@ globalThis.JarvisWorkPanel=function(options){
         t('Geçmiş kapalı. Silme işlemi geri alınamaz.','History is off. Deletion cannot be undone.')):
         t('Kaydetmeden önce kontrol et','Review before saving');
       review.replaceChildren(element('p',message+' · #'+task.id),details,buttons);
+      const schedule=globalThis.JarvisWorkCalendar,working=schedule.read(base);
+      if(!deleting&&!task.done&&task.work?.due&&working&&schedule.isClosed(working,task.work.due))
+        review.insertBefore(element('p',t('Seçilen tarih çalışma takviminde kapalı.','This date is closed in the work calendar.'),'warning'),buttons);
       if(deleting&&base.workStepHistory?.some(e=>e.id===task.id))review.insertBefore(element('p',
         t('Bu görevin alt görev geçmişi kalıcı olarak silinecek.','This task’s subtask history will be permanently erased.'),'warning'),buttons);
       form.hidden=true;review.hidden=false;abort.focus();

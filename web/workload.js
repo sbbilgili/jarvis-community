@@ -1,9 +1,9 @@
 /* Local deadline counts, never time estimates. Only live Work records enter this model. */
 (function(root,build){
   if(typeof module==='object'&&module.exports)module.exports=build(require('./commands.js'),require('./work.js'),
-    require('./calendar.js'),require('./task-history.js'),require('./backup.js'));
-  else root.JarvisWorkload=build(root.JarvisCommands,root.JarvisWork,root.JarvisCalendar,root.JarvisTaskHistory,root.JarvisBackup);
-})(globalThis,(C,W,K,H,B)=>{
+    require('./calendar.js'),require('./task-history.js'),require('./backup.js'),require('./work-calendar.js'));
+  else root.JarvisWorkload=build(root.JarvisCommands,root.JarvisWork,root.JarvisCalendar,root.JarvisTaskHistory,root.JarvisBackup,root.JarvisWorkCalendar);
+})(globalThis,(C,W,K,H,B,Schedule)=>{
   'use strict';
   const defaultLimit=3,maxLimit=20;
   const rank={high:0,normal:1,low:2};
@@ -40,9 +40,11 @@
     }
     rows.sort(order);
     for(const day of days.values())day.excess=Math.max(0,day.count-limit);
+    const calendar=Schedule.read(state);
+    const closed=calendar?rows.filter(r=>r.due&&Schedule.isClosed(calendar,r.due)):[];
     const week=rows.filter(r=>days.has(r.due)),busy=rows.filter(r=>days.get(r.due)?.excess);
     return {today,start,limit,days:[...days.values()],busyDays:[...days.values()].filter(d=>d.excess).length,
-      week,busy,late:rows.filter(r=>r.late),waiting:rows.filter(r=>r.previous),undated:rows.filter(r=>!r.due)};
+      week,busy,closed,late:rows.filter(r=>r.late),waiting:rows.filter(r=>r.previous),undated:rows.filter(r=>!r.due)};
   }
   function context(state,id,today,limit){
     if(!C.valid(state)||!Number.isSafeInteger(state.revision+1)||!C.validDate(today))throw Error('invalid');
@@ -61,6 +63,8 @@
   function suggest(state,id,{today=W.day(),limit=defaultLimit,weekdaysOnly=false}={}){
     if(typeof weekdaysOnly!=='boolean')throw Error('invalid');
     const {open,from}=context(state,id,today,limit);
+    const calendar=Schedule.read(state);
+    if(!calendar)throw Error('calendar');
     const counts=new Map();
     for(const item of open.values()){
       const date=item.work?.due;
@@ -82,7 +86,7 @@
       else if(!before||due<before)before=due;
     }
     const choices=[];
-    let end=today,inBounds=0,alternatives=0,working=0;
+    let end=today,inBounds=0,alternatives=0,scheduled=0,working=0;
     for(let offset=0;offset<horizon;offset++){
       const date=K.shift(today,offset);
       if(!date)break;
@@ -91,6 +95,8 @@
       inBounds++;
       if(date===from)continue;
       alternatives++;
+      if(Schedule.isClosed(calendar,date))continue;
+      scheduled++;
       const day=new Date(date+'T00:00:00Z').getUTCDay();
       if(weekdaysOnly&&(day===0||day===6))continue;
       working++;
@@ -106,7 +112,7 @@
       return a.count-b.count||chronological;
     });
     const reason=choices.length?null:missing?'missing':!inBounds?'links':
-      !alternatives?'current':!working?'weekend':'full';
+      !alternatives?'current':!scheduled?'closed':!working?'weekend':'full';
     return Object.freeze({today,end,priority,after,before,missing,limit,reason,
       options:Object.freeze(choices.slice(0,3))});
   }

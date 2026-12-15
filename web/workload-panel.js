@@ -1,8 +1,10 @@
-/* Workload filters are transient. Only a reviewed, single-date edit can write. */
+/* Filters are transient. Calendar settings and single-date changes each require review. */
 globalThis.JarvisWorkloadPanel=function(options){
   'use strict';
   const {host,lang,demo,editable,space,t,element,button,field,labels,dateText,go,save,refresh}=options;
   const P=globalThis.JarvisWorkload,K=globalThis.JarvisCalendar,W=globalThis.JarvisWork;
+  const Schedule=globalThis.JarvisWorkCalendar,settings=globalThis.JarvisWorkCalendarPanel(options);
+  let calendar;
   const title=t('İş yükü','Workload'),scope=demo?t('Deneme','Demo'):space?.name||t('Ana alan','Default workspace');
   const heading=element('h1',title),intro=element('div'),top=element('div','','heading');
   heading.tabIndex=-1;
@@ -26,14 +28,15 @@ globalThis.JarvisWorkloadPanel=function(options){
   overview.append(period,chart,legend);
   const filters=element('div','','load-filters'),tabs=new Map();
   const names={week:t('Seçili aralık','Selected dates'),busy:t('Yoğun günler','Busy days'),
-    late:labels.late,waiting:t('Önceki görev açık','Predecessor open'),undated:t('Tarihsiz','Undated')};
+    late:labels.late,waiting:t('Önceki görev açık','Predecessor open'),undated:t('Tarihsiz','Undated'),
+    closed:t('Kapalı güne denk gelen','On closed days')};
   for(const [key,name] of Object.entries(names)){
     const tab=button('',()=>choose(key));
     tab.dataset.load=key;tab.append(element('span',name),element('strong'));
     tabs.set(key,tab);filters.append(tab);
   }
-  const context=element('p',t('Geciken, önceki görevi açık ve tarihsiz işler tüm tarihleri kapsar. Bir görev birden fazla grupta görünebilir.',
-    'Overdue, predecessor open and undated include all dates. A task may appear in several groups.'),'hint');
+  const context=element('p',t('Geciken, önceki görevi açık, tarihsiz ve kapalı güne denk gelen işler tüm tarihleri kapsar. Bir görev birden fazla grupta görünebilir.',
+    'Overdue, predecessor open, undated and closed-day filters include all dates. A task may appear in several groups.'),'hint');
   const notice=element('p','','notice'),listTitle=element('h2'),rows=element('ul','','load-rows');
   notice.id='loadNotice';notice.setAttribute('role','status');
   listTitle.tabIndex=-1;listTitle.setAttribute('aria-live','polite');
@@ -42,7 +45,7 @@ globalThis.JarvisWorkloadPanel=function(options){
   pager.append(older,pageLabel,later);
   const modal=element('dialog');modal.id='loadEditor';modal.setAttribute('aria-labelledby','loadEditorTitle');
   modal.onclose=()=>{if(!modal.open)modal.replaceChildren()};
-  host.replaceChildren(top,tools,introText,overview,filters,context,notice,listTitle,rows,pager,modal);
+  host.replaceChildren(top,tools,introText,settings.bar,overview,filters,context,notice,listTitle,rows,pager,modal,settings.dialog);
   const weekday=new Intl.DateTimeFormat(t('tr-TR','en-US'),{weekday:'short',timeZone:'UTC'});
   let state,today,selection='*',start=null,filter='week',page=0,canEdit=false,data;
   const size=15;
@@ -60,9 +63,12 @@ globalThis.JarvisWorkloadPanel=function(options){
   function drawDay(day,scale){
     const {date,count,excess}=day;
     const btn=button('',()=>choose(date),'load-day');
+    const closed=calendar&&Schedule.isClosed(calendar,date);
+    if(closed)btn.dataset.closed='true';
     btn.dataset.date=date;btn.dataset.busy=String(!!excess);
     if(date===today)btn.setAttribute('aria-current','date');
     btn.setAttribute('aria-label',dateText(date)+' · '+count+t(' açık görev',' open tasks')+
+      (closed?t(' · Kapalı',' · Closed'):'')+
       (excess?t(' · Eşik aşımı ',' · Above threshold by ')+excess:''));
     const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
     svg.setAttribute('viewBox','0 0 48 72');svg.setAttribute('aria-hidden','true');
@@ -77,6 +83,7 @@ globalThis.JarvisWorkloadPanel=function(options){
     shape('line',{x1:2,x2:46,y1:y,y2:y,class:'load-line'});
     const label=date===today?labels.today:weekday.format(new Date(date+'T00:00:00Z'));
     btn.append(element('span',label),element('b',Number(date.slice(-2))),svg,element('strong',count));
+    if(closed)btn.append(element('span',t('Kapalı','Closed'),'wc-off'));
     return btn;
   }
   function update(){
@@ -90,6 +97,8 @@ globalThis.JarvisWorkloadPanel=function(options){
     legend.textContent=t('Kesikli çizgi günlük eşiği gösterir','Dashed line marks the daily threshold')+' · '+
       data.busyDays+t(' yoğun gün',data.busyDays===1?' busy day':' busy days');
     for(const [key,tab] of tabs)tab.lastChild.textContent=key==='busy'?data.busyDays:data[key].length;
+    tabs.get('closed').hidden=!calendar||!Object.hasOwn(state,'workCalendar');
+    if(filter==='closed'&&tabs.get('closed').hidden)filter='week';
     if(!tabs.has(filter)&&!data.days.some(d=>d.date===filter))filter='week';
     showRows();
   }
@@ -107,6 +116,7 @@ globalThis.JarvisWorkloadPanel=function(options){
       tile.dataset.task=row.id;
       const meta=element('div','','load-meta');
       meta.append(element('span',row.project||labels.none),element('span','#'+row.id));
+      if(calendar&&row.due&&Schedule.isClosed(calendar,row.due))meta.append(element('span',t('Kapalı gün','Closed day'),'wc-off'));
       if(row.priority==='high')meta.append(element('span',t('Yüksek öncelik','High priority'),'load-flag'));
       if(row.priority==='low')meta.append(element('span',t('Düşük öncelik','Low priority')));
       info.append(meta,element('h3',row.title));
@@ -155,6 +165,7 @@ globalThis.JarvisWorkloadPanel=function(options){
         links:t('Bu aralıkta bağlı görevlerin sırasını koruyan ayrı bir gün yok.',
           'No separate day in this period respects the linked dates.'),
         current:t('Bu aralıkta yalnızca mevcut tarih uygun.','Only the current date fits the linked dates.'),
+        closed:t('Kalan tarihler çalışma takviminde kapalı.','The remaining dates are closed in the work calendar.'),
         weekend:t('Kalan günler hafta sonunda. Hafta içi filtresini kapatabilirsin.',
           'Only weekends remain. Try turning off the weekday filter.'),
         full:t('Uygun günlerin tümü günlük eşiğe ulaştı.','Every eligible day has reached the threshold.')
@@ -162,6 +173,7 @@ globalThis.JarvisWorkloadPanel=function(options){
       const info=element('div','','date-rules');
       info.append(element('strong',dateText(today)+' – '+dateText(end)),
         element('span',t('Tüm projeler · Günlük eşik ','All projects · Daily threshold ')+limit));
+      if(calendar&&calendar!==Schedule.defaults)info.append(element('span',settings.describe(calendar)));
       if(after)info.append(element('span',t('Önceki görevden sonra · ','After predecessor · ')+dateText(after)));
       if(before)info.append(element('span',t('Bağlı görevden önce · ','Before dependent · ')+dateText(before)));
       results.append(info);
@@ -195,7 +207,7 @@ globalThis.JarvisWorkloadPanel=function(options){
     input.type='date';input.min='1000-01-01';input.max='9999-12-31';input.required=true;input.value=row.due;
     const cancel=()=>button(labels.cancel,()=>modal.close(),'load-cancel');
     const showError=e=>{
-      error.textContent=({date:t('Geçerli bir tarih seç.','Choose a valid date.'),same:labels.same,stale:labels.stale,
+      error.textContent=({calendar:settings.damaged,date:t('Geçerli bir tarih seç.','Choose a valid date.'),same:labels.same,stale:labels.stale,
         large:t('İş yedeği sınırı aşıldı.','Work backup limit exceeded.')})[e.message]||labels.error;
     };
     function previewDate(value){
@@ -243,6 +255,8 @@ globalThis.JarvisWorkloadPanel=function(options){
       body.replaceChildren(compare,element('p',t('Sayılar tüm çalışma alanını kapsar. Hatırlatıcılar ve diğer görevler değişmez.',
         'Counts cover this workspace. Reminders and other tasks stay unchanged.'),'hint'));
       const warn=text=>body.append(element('p',text,'load-dependency'));
+      if(!calendar)warn(settings.damaged);
+      else if(Schedule.isClosed(calendar,plan.due))warn(t('Seçilen tarih çalışma takviminde kapalı.','This date is closed in the work calendar.'));
       if(plan.from&&plan.due>plan.from)warn(t('Teslim tarihi ileri alınıyor.','This moves the deadline later.'));
       if(plan.late)warn(t('Yeni tarih geçmişte.','The new date is in the past.'));
       if(plan.overLimit)warn(t('Yeni gündeki görev sayısı eşiği aşıyor.','The new day exceeds the threshold.')+' · '+threshold);
@@ -271,7 +285,8 @@ globalThis.JarvisWorkloadPanel=function(options){
     modal.replaceChildren(head,task,body,error);modal.showModal();form();
   }
   function render(current,day,allow=false,message=''){
-    const stale=modal.open;
+    const stale=settings.render(current,day,allow)||modal.open;
+    calendar=current?Schedule.read(current):null;
     if(stale)modal.close();
     state=current;canEdit=allow;
     if(!state){rows.replaceChildren();chart.replaceChildren();project.replaceChildren();data=null;return}
