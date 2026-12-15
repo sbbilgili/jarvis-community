@@ -79,7 +79,7 @@ const words={
   tasks:['Görevlerim','My tasks'], reminders:['Hatırlatıcılar','Reminders'], add:['Görev ekle','Add task'],
   newReminder:['Hatırlatıcı ekle','Add reminder'], noTasks:['Henüz görevin yok.','No tasks yet.'],
   noRem:['Planlanmış hatırlatıcı yok.','No scheduled reminders.'],
-  remNote:['Hatırlatmalar için sekmeyi açık tut.','Keep this tab open for reminders.'],
+  remNote:['Sekmeyi açık tut. Dönüşte uyarılar sessiz gösterilir.','Keep this tab open. Catch-up alerts are silent.'],
   privacy:['Görevler bu tarayıcıda saklanır.','Tasks stay in this browser.'],
   volatile:['Kalıcı kayıt kapalı. Bu sekmeyi kapatırsan değişiklikler kaybolur.','No persistent storage. Changes will be lost when this tab closes.'],
   invalid:['Kayıt okunamadı. Var olan verilere dokunulmadı.','Could not read saved data. Existing data was left untouched.'],
@@ -262,14 +262,13 @@ function focusedItem(prefix){
 }
 function duration(n){return n%3600===0?n/3600+' '+t('hour'):n%60===0?n/60+' '+t('min'):n+' '+t('sec')}
 // Rescheduling preserves IDs. Suppress repeats only for the delivered instant.
-const notified=new Map();
+const alarms=globalThis.JarvisReminderAlerts();
+let paintedAt;
 function renderAlarms() {
   const editable=session.can('edit');
   const now=Date.now();
-  if(notified.size){
-    const activeIds=new Set(data.reminders.map(r=>r.id));
-    for(const id of notified.keys())if(!activeIds.has(id))notified.delete(id);
-  }
+  paintedAt=now;
+  alarms.prune(data.reminders);
   const focusedRow=focusedItem('reminder-');
   $('reminders').replaceChildren();
   if(!data.reminders.length) {
@@ -287,13 +286,34 @@ function renderAlarms() {
     dismiss.disabled=!editable;
     row.append(icon('bell'),item,dismiss);
     $('reminders').append(row);
-    if(due && notified.get(r.id)!==r.at && !draft && !active && !$('dialog').open) {
-      notified.set(r.id,r.at);message(t('due'),r.title);
-    }
   }
   if(focusedRow)($(focusedRow)||$('addReminder')).focus();
 }
-setInterval(()=>{if(data.reminders.some(r=>r.at<=Date.now()&&notified.get(r.id)!==r.at))renderAlarms()},1000);
+// Timers and storage events can both arrive late. Check the saved workspace
+// before delivering a batch. Never consume an alert during a review or input.
+let lastTick=Date.now(),retryReturn=false;
+function checkAlarms(returning=false){
+  const now=Date.now(),previousTick=lastTick;
+  returning=returning||retryReturn||now<lastTick||now-lastTick>5000;
+  lastTick=now;
+  if(!returning&&(invalid||!data.reminders.some(r=>(r.at>paintedAt&&r.at<=now)||alarms.pending(r,now))))return;
+  if(document.hidden||draft||active||$('dialog').open){retryReturn=returning;return}
+  retryReturn=false;
+  if(!session.can('read'))return;
+  let latest;
+  try{latest=read()}catch{
+    invalid=true;drawText();message(t('error'),t('invalid'),false);return;
+  }
+  if(invalid||JSON.stringify(latest)!==JSON.stringify(data)){
+    data=latest;invalid=false;drawText();render();home();
+  }else if(data.reminders.some(r=>(r.at<=now)!==(r.at<=paintedAt)))renderAlarms();
+  announceAlarms(now,!returning&&document.hasFocus?.()===true?previousTick:now);
+}
+function announceAlarms(now,speakAfter=now){
+  const batch=alarms.take(data.reminders,now,lang);
+  if(batch)message(batch.heading,batch.info,batch.firstAt>speakAfter);
+}
+setInterval(()=>checkAlarms(),1000);
 function showDraft(notice=''){
   const d=draft;
   const note=d.action==='clear'?t('clearNote'):d.action==='rename'?'#'+d.id+'  '+d.before+' → '+d.title:
@@ -376,14 +396,22 @@ window.addEventListener('pageshow',event=>{
   if(event?.persisted && (session.id==='work'||!session.modules.current())){location.reload();return}
   if(!session.problem&&!session.current()){location.reload();return}
   checkPacks();
+  if(event?.persisted)checkAlarms(true);
 });
+window.addEventListener('focus',()=>checkAlarms(true));
 window.addEventListener('storage',ev=>{
   if(ev.key===db.keyFor(globalThis.JarvisPackStore.key)||ev.key===null)checkPacks();
   if(!persistent || (ev.key!==db.keyFor(localKey) && ev.key!==null))return;
-  if(active)endVoice();
+  const listening=!!active;
+  if(listening)endVoice();
   const onReview=['cancel','confirm'].includes(document.activeElement?.id);
   const pending=!!draft;draft=null;
-  try {data=read();invalid=false;drawText();render();if(pending)error('stale');else home()}
+  try {
+    const latest=read();
+    // A late event must not clear a summary already shown on return.
+    if(!listening&&!pending&&!invalid&&!$('dialog').open&&JSON.stringify(latest)===JSON.stringify(data))return;
+    data=latest;invalid=false;drawText();render();if(pending)error('stale');else home();
+  }
   catch {invalid=true;drawText();error('invalid')}
   if(pending && onReview)returnFromReview();
   else reviewOrigin='';
@@ -562,7 +590,7 @@ function backups(){
     // Mark already overdue imports as visible without speaking their contents.
     const now=Date.now();
     for(const r of saved.reminders.slice(saved.reminders.length-pending.counts.reminders)){
-      if(r.at<=now)notified.set(r.id,r.at);
+      if(r.at<=now)alarms.remember(r);
     }
     data=saved;render();close();
     message(t(persistent?'merged':'tempSaved'),counts(pending.counts.tasks,pending.counts.reminders),false);
@@ -799,7 +827,7 @@ $('sound').onclick=()=>{
   if(draft){showDraft();$('info').textContent+='\n'+t(msg)}
   else message(t(msg),t('intro'));
 };
-document.addEventListener('visibilitychange',()=>{if(document.hidden)stopListening()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stopListening();else checkAlarms(true)});
 document.addEventListener('keydown',e=>{
   if(e.defaultPrevented || e.isComposing || $('dialog').open)return;
   if(e.repeat && e.key==='Enter' && draft){e.preventDefault();return}
@@ -816,6 +844,7 @@ window.speechSynthesis?.getVoices();
 drawText();home();render();
 if(session.problem)message(t('profiles'),t('profileProblem'),false);
 else if(invalid)error('invalid');
+else announceAlarms(Date.now());
 
 // Generative waveform. The shape indicates listening state, not microphone amplitude.
 const canvas=document.querySelector('canvas'),ctx=canvas.getContext('2d');

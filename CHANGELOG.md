@@ -1,5 +1,12 @@
 # Sürüm notları / Changelog
 
+## 0.43.0
+
+- Ana panel biriken uyarıları tek özette gösterir. Her satır ayrı kalır. Hatırlatıcılar otomatik silinmez ve görevler tamamlanmaz.
+- Odak, görünürlük veya uzun zamanlayıcı aralığı sonrası son kayıt denetlenir. Başka sekmede kaldırılan veya ertelenen öğelerin eski saate göre duyurulması önlenir. [Windows denemesi](PILOT.md).
+- Main panel alerts now wait for reviews, dialogs and active recognition. Catch-up is visual only. Local speech for new reminders is limited to a focused, visible page on a normal tick. Open tabs do not share a delivery ledger. Reloading starts a new page session.
+- Added TR/EN regression checks using simulated time, visibility, focus and speech. No new dependency, account, permission, service, storage key or backup migration. Physical sleep and audio need separate checks.
+
 ## 0.42.0
 
 - [Üç turlu provada](web/talk.html) isteğe bağlı yerel süre raporu. Tamamlanan tur, son aşama, sonuç ve geçen süre görünür. Raporu inceleyebilir, silebilir veya kendi cihazına indirebilirsin.

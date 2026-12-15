@@ -10,7 +10,7 @@
     const consent=get('practiceConsent'),read=get('practiceRead'),stopButton=get('stopPractice');
     const timing=get('practiceTiming'),choice=get('timingChoice'),panel=get('timingReport');
     const preview=get('timingText'),notice=get('timingNotice');
-    const version='0.42.0';
+    const version='0.43.0';
     const meter=Array.from(get('practiceMeter').children);
     const ordinaryIntro=get('intro').textContent;
     let active=null,disposed=false,permission=null;

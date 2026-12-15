@@ -1387,3 +1387,93 @@ test('Cancel, concurrent edits and quota errors never commit a selected reminder
     p.go.click();a.ok(p.go.disabled);a.deepEqual(ui.state(),local);
   }
 });
+
+// Simulated returns from a paused tab, with storage notifications delayed or missing.
+function returningPanel(items,work=false){
+  let now=1000;
+  const tab=work?profileTab('work:viewer'):new Map();
+  const key=work?workKey:storageKey,db=new Map();
+  const save=(reminders,revision=2)=>db.set(key,JSON.stringify({revision,nextId:20,tasks:[],reminders}));
+  save(items,1);
+  const ui=screen(db,true,tab,null,class extends Date{static now(){return now}});
+  return {ui,tab,db,save,tick:ui.timers[0],at:n=>{now=n}};
+}
+const firstAlarm={id:1,title:'Alpha',at:2000},secondAlarm={id:2,title:'Beta',at:2300};
+test('Return groups overdue reminders once in time order and leaves later items alone',()=>{
+  for(const lang of ['tr','en']){
+    const {ui,db,at,tick}=returningPanel([secondAlarm,firstAlarm,{id:3,title:'Later',at:12001}]);
+    ui.click(lang);
+    const before=db.get(storageKey);
+    ui.document.hidden=true;ui.events.visibilitychange();at(12000);tick();
+    a.doesNotMatch(ui.el.info.textContent,/Alpha/);
+    ui.document.hidden=false;ui.events.visibilitychange();
+    a.equal(ui.el.headline.textContent,lang==='tr'?'2 hatırlatıcının zamanı geldi':'2 reminders due');
+    a.equal(ui.el.info.textContent,'Alpha · Beta');
+    a.equal(ui.el.reminders.children.filter(r=>r.className.includes('due')).length,2);
+    ui.events.storage({key:storageKey});a.equal(ui.el.info.textContent,'Alpha · Beta');
+    ui.click('clock');ui.events.focus();tick();a.doesNotMatch(ui.el.info.textContent,/Alpha/);
+    at(12001);tick();a.equal(ui.el.info.textContent,'Later');a.equal(db.get(storageKey),before);
+  }
+});
+test('Each wake path discovers missed additions, including in an initially empty panel',()=>{
+  for(const path of ['focus','pageshow','visibilitychange','gap']){
+    const {ui,save,at,tick}=returningPanel([]);
+    save([firstAlarm]);at(12000);
+    if(path==='gap')tick();else ui.events[path]({persisted:true});
+    a.equal(ui.el.info.textContent,'Alpha');
+    a.match(ui.el.reminders.children[0].className,/due/);
+  }
+});
+test('An ordinary tick reads the latest list before announcing a removed or moved reminder',()=>{
+  const {ui,at,tick,save}=returningPanel([firstAlarm,secondAlarm]);
+  save([{...firstAlarm,at:3500}]);at(2400);tick();
+  a.equal(ui.el.reminders.children.length,1);
+  a.doesNotMatch(ui.el.info.textContent,/Alpha|Beta/);
+  a.doesNotMatch(ui.el.reminders.children[0].className,/due/);
+  at(3500);tick();a.equal(ui.el.info.textContent,'Alpha');
+});
+test('An alarm never displaces a confirmation, a dialog or active recognition',()=>{
+  for(const mode of ['draft','dialog','input']){
+    const {ui,at,tick,db}=returningPanel([firstAlarm]);
+    if(mode==='draft')ui.type('Add task test');
+    if(mode==='dialog')ui.click('help');
+    if(mode==='input'){ui.click('microphone');ui.el.body.children.at(-1).children.at(-1).click();a.equal(ui.mics.length,1)}
+    const text=ui.el.info.textContent,row=ui.el.reminders.children[0],raw=db.get(storageKey);
+    at(2300);ui.events.focus();tick();tick();
+    a.equal(ui.el.info.textContent,text);a.equal(ui.el.reminders.children[0],row);
+    ui.click({draft:'cancel',dialog:'close',input:'microphone'}[mode]);
+    tick();a.equal(ui.el.info.textContent,'Alpha');a.equal(db.get(storageKey),raw);
+  }
+});
+test('Rechecking a Work viewer cannot write or fall back to Personal',()=>{
+  const {ui,db,save,at,tab}=returningPanel([],true);
+  db.set(storageKey,JSON.stringify({revision:1,nextId:4,tasks:[],reminders:[firstAlarm]}));
+  save([secondAlarm]);at(3000);const before=[...db];ui.events.focus();
+  a.equal(ui.el.info.textContent,'Beta');a.equal(ui.el.reminders.children[0].children.at(-1).disabled,true);
+  a.deepEqual([...db],before);
+  ui.click('clock');tab.set(profileKey,'personal:editor');ui.events.focus();
+  a.doesNotMatch(ui.el.info.textContent,/Alpha|Beta/);a.deepEqual([...db],before);
+});
+test('Invalid saved data blocks old alerts without overwriting it, a later valid return recovers',()=>{
+  const {ui,at,tick,db,save}=returningPanel([firstAlarm]);
+  db.set(storageKey,'{broken');at(2000);tick();tick();
+  a.match(ui.el.info.textContent,/okunamadı/);a.equal(db.get(storageKey),'{broken');
+  save([secondAlarm]);at(2400);ui.events.focus();a.equal(ui.el.info.textContent,'Beta');
+});
+test('Idle ticks avoid saved task reads and keep the same DOM rows',()=>{
+  const {ui,db,at,tick}=returningPanel([firstAlarm]);
+  const row=ui.el.reminders.children[0],get=db.get.bind(db);let count=0;
+  db.get=k=>{if(k===storageKey)count++;return get(k)};
+  for(let i=0;i<500;i++){at(1000+i);tick()}
+  a.equal(count,0);a.equal(ui.el.reminders.children[0],row);
+  at(2000);tick();a.equal(count,1);
+  for(let i=0;i<500;i++)tick();
+  a.equal(count,1);
+});
+test('A clock correction updates row styling without replaying the delivered instant',()=>{
+  const {ui,at,tick}=returningPanel([firstAlarm]);
+  at(2000);tick();a.equal(ui.el.info.textContent,'Alpha');
+  ui.click('clock');at(1500);tick();a.doesNotMatch(ui.el.reminders.children[0].className,/due/);
+  at(2000);tick();a.doesNotMatch(ui.el.info.textContent,/Alpha/);
+  a.match(ui.el.reminders.children[0].className,/due/);
+});
