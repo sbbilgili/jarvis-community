@@ -1,7 +1,7 @@
 // Shared by the isolated page and panel. No task store, command dispatcher or telemetry.
 (() => {
   'use strict';
-  const version='0.23.0';
+  const version='0.24.0';
   const speech=globalThis.JarvisSpeech;
   const commands=globalThis.JarvisCommands;
   const match=globalThis.JarvisReply.matchId;

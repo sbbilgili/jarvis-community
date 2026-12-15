@@ -103,11 +103,12 @@ globalThis.JarvisRepeatPanel=function(options){
     form.onsubmit=e=>{
       e.preventDefault();
       error.textContent='';
-      let plan;
+      let plan,current;
       try{
         if(phrase&&phrase.today!==W.day())throw Error('expired');
         const once=frequency.value==='once';
-        plan=R.plan(read(),{title:name.value,project:project.value,start:start.value,end:once?start.value:end.value,
+        current=read();
+        plan=R.plan(current,{title:name.value,project:project.value,start:start.value,end:once?start.value:end.value,
           frequency:once?'daily':frequency.value,weekdays:checks.filter(x=>x.checked).map(x=>Number(x.value)),time:time.value},{space});
       }catch(err){edit(err.message);return}
       const {rows,count,past,existing,elapsed,retained,removed}=plan;
@@ -129,8 +130,15 @@ globalThis.JarvisRepeatPanel=function(options){
       if(!rows.length)review.append(element('p',t('Yeni tarih yok. Aralığı ve seçili günleri kontrol et.',
         'No new dates. Check the date range and weekdays.')));
       else{
-        review.append(list,element('p',t('Her tarih bağımsız kaydedilir. Toplu geri alma yok.',
-          'Dates are saved separately. No bulk undo.'),'hint'));
+        review.append(list);
+        if(rows.length>1){
+          const history=globalThis.JarvisTaskHistory.inspect(current)==='on';
+          review.append(element('p',history?
+            t('Planları yönet ile geçmişte kalan planın değişmemiş görevlerini geri alabilirsin.',
+              'Manage plans can undo unchanged tasks while the entire plan remains in history.'):
+            t('Geçmiş kapalı. Planları yönet ile bu sayfada bir sonraki değişiklikten veya F5’ten önce geri alabilirsin.',
+              'History is off. Use Manage plans here before the next change or reload.'),'hint'));
+        }
         if(removed)review.append(element('p',t('Geçmişte en eski '+removed+' kayıt yerini yeni kayıtlara bırakacak.',
           'Old history entries that will be replaced: '+removed+'.'),'warning'));
         if(count)review.append(element('p',demo?t('Denemede hatırlatma çalışmaz.','The demo does not deliver reminders.'):
@@ -144,12 +152,16 @@ globalThis.JarvisRepeatPanel=function(options){
         const approve=button(t('Onayla ve ekle','Confirm and add'),async()=>{
           if(approve.disabled||!dialog.open)return;
           for(const b of actions.children)b.disabled=true;
+          let receipt;
           try{
             await save({apply(latest){
               if(!dialog.open||!dialog.isConnected||!review.contains(approve))throw Error('stale');
-              return plan.apply(latest);
+              const next=plan.apply(latest);
+              receipt=globalThis.JarvisBatches.recent(next,plan.rows);
+              return next;
             }});
           }catch(err){if(dialog.open)edit(err.message);return}
+          options.remember(receipt);
           phrase?.saved();dialog.close();refresh(t('Kaydedildi · ','Saved · ')+summary);
         },'primary');
         approve.id='repeatApprove';actions.append(approve);

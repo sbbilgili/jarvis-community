@@ -1,5 +1,12 @@
 # Sürüm notları / Changelog
 
+## 0.24.0
+
+- İş paneline [Planları yönet](web/work-demo.html#batch) eklendi. Birlikte oluşturduğun görevlerden tarih seç, korunacak kayıtları incele ve geri almayı onayla. Hatırlatıcıları kaldırmak ayrı bir seçim gerektirir.
+- Geçmiş kapalıyken son plan yalnızca açık sayfada bir sonraki değişikliğe kadar geri alınabilir. Geçmiş açıksa planın tüm ekleme kayıtları son 50 değişiklik arasında kaldığı sürece bağlantısı korunur.
+- Added [selective undo for new multi-date plans](web/work-demo.html#en-batch). Only unchanged tasks can be selected. The original task IDs, optional reminder references and history are checked before a single reviewed write.
+- Existing tasks are never inferred into groups. Backup formats and legacy identifiers are unchanged. Added browser and core coverage for conflicting edits, cancellation, retention, storage failure and workspace boundaries.
+
 ## 0.23.0
 
 - İş paneline [Cümleyle planla](web/work-demo.html#schedule) alanı eklendi. Türkçe veya İngilizce yaz, tarihleri düzenle, önizle ve onayla. Gün değiştiğinde eski cümleyi tekrar değerlendir.

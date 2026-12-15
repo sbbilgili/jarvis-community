@@ -1,9 +1,9 @@
 /* Expand a finite calendar rule into ordinary Work records. No stored scheduler. */
 (function(root,build){
   if(typeof module==='object'&&module.exports)module.exports=build(require('./commands.js'),
-    require('./work.js'),require('./task-history.js'),require('./backup.js'));
-  else root.JarvisRecurrence=build(root.JarvisCommands,root.JarvisWork,root.JarvisTaskHistory,root.JarvisBackup);
-})(globalThis,(C,W,H,B)=>{
+    require('./work.js'),require('./task-history.js'),require('./backup.js'),require('./batches.js'));
+  else root.JarvisRecurrence=build(root.JarvisCommands,root.JarvisWork,root.JarvisTaskHistory,root.JarvisBackup,root.JarvisBatches);
+})(globalThis,(C,W,H,B,Groups)=>{
   'use strict';
   const limit=50;
   const frequencies=['daily','weekly','monthly'];
@@ -80,7 +80,7 @@
       }
       // Exercise the actual export limits, including UTF-8 bytes and the workspace header.
       B.encode(next,stamp,'work',space);
-      return next;
+      return Groups.link(latest,next,rows,stamp);
     }
     if(rows.length)expand(state,now);
     return Object.freeze({rows,project:group,time,count,past,existing,elapsed,retained,removed,

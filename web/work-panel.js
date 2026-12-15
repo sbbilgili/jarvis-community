@@ -74,7 +74,9 @@ globalThis.JarvisWorkPanel=function(options){
   showCalendar.id='openCalendar';
   const repeat=element('button',t('Tekrarlayan görev','Recurring task'));
   repeat.id='openRepeat';repeat.type='button';
-  controls.append(showCalendar,showReport,history,repeat,add);
+  const batch=element('button',t('Planları yönet','Manage plans'));
+  batch.id='openBatch';batch.type='button';batch.hidden=!editable;
+  controls.append(showCalendar,showReport,history,batch,repeat,add);
   heading.append(intro,controls);
   const hint=element('p',demo?t('Örnek görevlerle çalışıyorsun. F5 denemeyi sıfırlar.','These are sample tasks. Reload to reset this demo.'):
     t('Görevler bu tarayıcıdaki etkin çalışma alanına kaydedilir.','Tasks are saved in the active workspace in this browser.'),'hint');
@@ -96,7 +98,7 @@ globalThis.JarvisWorkPanel=function(options){
   popup.setAttribute('aria-labelledby','dialogTitle');
   popup.onclose=()=>{if(!popup.open)popup.replaceChildren()};
   const foot=element('footer');
-  foot.append(element('span','Jarvis Community  /  v0.23.0'),element('span',demo?
+  foot.append(element('span','Jarvis Community  /  v0.24.0'),element('span',demo?
     t('Geçici örnek veriler','Temporary sample data'):t('Yerel kayıt · Şifresiz','Local storage · Unencrypted')));
   const area=element('div'),reportHost=element('div');
   area.id='workTasks';reportHost.id='projectReport';reportHost.hidden=true;
@@ -116,10 +118,12 @@ globalThis.JarvisWorkPanel=function(options){
 
   const updateHistory=globalThis.JarvisHistoryPanel({root,trigger:history,editable,demo,save,t,element,button,field,labels,dateText,
     refresh:message=>{when='all';selected=null;refresh(message)}});
-  let clearPhrase;
+  let clearPhrase,batches;
   if(editable){
-    const open=globalThis.JarvisRepeatPanel({root,trigger:repeat,t,element,field,button,labels,lang,read,save,
-      space:options.space,demo,selected:()=>selected,refresh:message=>{when='all';selected=null;refresh(message)}});
+    const shared={root,t,element,field,button,labels,lang,read,save,space:options.space,demo,
+      refresh:message=>{when='all';selected=null;refresh(message)}};
+    batches=globalThis.JarvisBatchPanel({...shared,trigger:batch,dateText});
+    const open=globalThis.JarvisRepeatPanel({...shared,trigger:repeat,selected:()=>selected,remember:batches.remember});
     clearPhrase=globalThis.JarvisSchedulePanel({host:schedule,t,element,button,open,demo});
   }
   function card(task){
@@ -187,6 +191,8 @@ globalThis.JarvisWorkPanel=function(options){
     stats.hidden=toolbar.hidden=!state;repeat.hidden=add.hidden=!editable||!state;
     if(damaged)message=t('Geçmiş okunamadı. Görev geçmişi bölümünden kontrol et.','History unreadable. Check Task history.');
     repeat.disabled=add.disabled=!!damaged;
+    batch.disabled=repeat.disabled;batch.hidden=repeat.hidden;
+    batches?.update(state);
     schedule.hidden=repeat.hidden||repeat.disabled;
     if(schedule.hidden)clearPhrase?.();
     if(!state)return;

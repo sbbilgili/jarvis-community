@@ -12,6 +12,7 @@ Türkçe ve İngilizce görev komutlarını tarayıcıda veya Node.js içinde i�
 
 | Başlangıç / Start | Dosya / File | Ne yapar? / Purpose |
 | --- | --- | --- |
+| Planları yönet / Manage plans | [web/work-demo.html#batch](web/work-demo.html#batch) | Bir plandan iki tarihi geri al. / Undo two dates from a plan. |
 | Cümleyle planla / Plan in words | [web/work-demo.html#schedule](web/work-demo.html#schedule) | Türkçe veya İngilizce bir cümleyi düzenlenebilir takvim taslağına dönüştür. / Turn a phrase into a draft. |
 | Tekrarlayan görev / Recurring task | [web/work-demo.html#repeat](web/work-demo.html#repeat) | Haftanın günlerini seç, tarihleri incele. / Pick weekdays and preview the dates. |
 | Çalışma alanları / Workspaces | [web/spaces-demo.html](web/spaces-demo.html) | İki ayrı görev listesi arasında geçiş yap. / Switch between independent task lists. |
@@ -158,6 +159,18 @@ Proje adı isteğe bağlıdır ve en çok 60 karakterdir. İlk görevle birlikte
 
 **Kapsam.** Tek başına “cuma” bugün dâhil ilk cumadır. Tarihi yıl belirterek yazabilirsin (`2028-02-29`, `29.02.2028`, `29 Şubat 2028`). Saat cihazın yerel saatidir. Günlük ve haftalık cümlelerde 1–28 günlük süre belirtebilirsin. Daha uzun aralıklar için taslaktaki bitiş tarihini değiştir. Cümle en çok 240, başlık en çok 87 karakter olabilir. Birden çok saat, istisna veya belirsiz tarih için ayrı taslaklar ya da el ile düzenlenen formu kullan. Yazdığın cümle kayda eklenmez. Başlık ve seçilen alanlar yerel görev verisidir. Deneme sayfasını yenilediğinde altı örnek göreve dönersin.
 
+### Planları yönet
+
+[Örnek planla dene](web/work-demo.html#batch). Dört tarihli örnek planın son görevi tamamlandı. Üç görev seçilebilir. Birinin işaretini kaldır, **Geri almayı önizle** ile kalan iki görevi kontrol et. İptal et veya onayla. Örnekte F5 ilk on görevi geri getirir.
+
+1. Kendi listende **İş → Düzenleme → İş paneli** yolunu izle. Kalıcı plan yönetimi istiyorsan **Görev geçmişi** bölümünden geçmişi planı oluşturmadan önce aç. Bu tercih isteğe bağlıdır.
+2. **Tekrarlayan görev** veya **Cümleyle planla** ile tek onayda en az iki yeni görev ekle. **Planları yönet** bölümünde doğru çalışma alanını ve planı kontrol et. Yalnızca o onayda eklenen kayıtlar gruba girer. Daha eski sürümlerdeki görevler ve yedekten aktarılan görevler ad benzerliğine göre gruplandırılmaz.
+3. Geri almak istediğin tarihleri seç. Tamamlanan, başlatılan, düzenlenen, silinen ya da daha önce geri alınan görevler korunur. Görev tekrar ilk hâline dönse bile sonraki bir işlem geçmişte etkinse seçilemez.
+4. Hatırlatıcılar başlangıçta korunur. İlgili kutuyu işaretlersen yalnızca seçilen görevlerle birlikte oluşturulan ve numarası, adı ve zamanı aynı kalan hatırlatıcılar da kaldırılır. Eklemeyi tekil olarak geri almak hatırlatıcıları etkilemez.
+5. **Geri almayı önizle** ile görevleri ve hatırlatıcı numaralarını incele. **İptal** veya **Esc** kayıtları korur. **Geri almayı onayla** işlemi kalıcıdır. Önce gerekirse JSON yedeği indir. Başka sekmede değişiklik olduysa listeyi yeniden incele.
+
+**Geçmiş kapalıysa** son planı yalnızca aynı sayfada, ilk değişikliğe veya yenilemeye kadar geri alabilirsin. Kısmi geri alma da bu süreyi bitirir. **Geçmiş açıksa** planın tüm ilk ekleme kayıtları son 50 değişiklik arasında kaldığı sürece seçim yapabilirsin. Görev numaralarını, ekleme sırasını ve hatırlatma zamanlarını bağlayan küçük bir yerel kayıt tutulur. Geçmişi temizlemek bu bağlantıları siler. Yedekler görevleri ve hatırlatıcıları taşır. Geçmiş ve geri alma bağlantıları yedeklenmez. İşletmelerin gerçek verileri için sunucu tarafında kimlik doğrulama ve yetkilendirme ayrıca gerekir.
+
 ### Tekrarlayan görev
 
 [Örnek planı aç](web/work-demo.html#repeat). Kendi listende **İş · Düzenleme → İş paneli → Tekrarlayan görev** yolunu izle. Penceredeki alan adını kontrol et.
@@ -166,7 +179,7 @@ Proje adı isteğe bağlıdır ve en çok 60 karakterdir. İlk görevle birlikte
 2. İstersen yerel saat seç. **Önizle** ile tarihleri, hatırlatma saatlerini, atlanan kayıtları ve varsa geçmişten düşecek kayıt sayısını incele. **İptal** veya **Esc** değişiklik yapmaz. **Onayla ve ekle** bütün planı etkin alana tek seferde kaydeder. Liste değişirse, gün dönerse veya planlanan saat geçerse tekrar önizle.
 3. Her tarih **Haftalık kontrol · 2028-01-31** gibi ayrı bir görev olur. İki uç dâhil en çok 366 gün ve tek onayda en çok 50 yeni görev seçebilirsin. Ad için 87 karakter ayrılır. Geçmiş günler atlanır. Aynı alanda tarihli başlık kullanılıyorsa farklı proje veya tamamlanmış görev olsa bile o tarih ve hatırlatıcısı atlanır. Başlığı değiştirirsen yeniden planlama eski adı boşta görebilir.
 4. Hatırlatıcılar bağımsızdır. Bugünün saati geçmişse sadece görev eklenir. Aynı tarihli başlıkla kayıtlı bir hatırlatıcı korunur. Yaz saati geçişinde olmayan saat reddedilir, iki kez yaşanan saatin ilk karşılığı kullanılır. Kayıt sonrasında saat dilimini değiştirirsen hatırlatma anı sabit kalır. Hatırlatma için o alanın **Ana ekran** sekmesini açık tut. Deneme sayfası hatırlatma iletmez.
-5. Görevleri tek tek düzenle veya kaldır. Geçmiş açıksa son 50 görev değişikliğinden seçim yapabilirsin. Görevi silmek, tamamlamak veya geri almak hatırlatıcıyı etkilemez. Gerekirse ana ekrandan ayrıca kaldır. Otomatik uzatma ve toplu geri alma yok. Yeni görevler ve hatırlatıcılar mevcut İş yedeğine girer. Geçmişi geri yüklemek için yedek kullanılamaz.
+5. Görevleri tek tek düzenle veya kaldır. Geçmiş açıksa son 50 görev değişikliğinden seçim yapabilirsin. Görevi silmek, tamamlamak veya geri almak hatırlatıcıyı etkilemez. Gerekirse ana ekrandan ayrıca kaldır. Otomatik uzatma yok. Aynı onayla eklenen görevler için **Planları yönet** bölümünü kullan. Yeni görevler ve hatırlatıcılar mevcut İş yedeğine girer. Geçmişi geri yüklemek için yedek kullanılamaz.
 
 ### Teslim takvimi ve uyarılar
 
@@ -244,7 +257,7 @@ Yedek sadece Community görevlerini ve hatırlatıcılarını içerir. Ses, dil 
 
 ## Üç adımda mikrofon testi
 
-**v0.23.0** sürümünde komut kutusunun üstündeki **Mikrofon testi** düğmesini aç. Mikrofon izni isteğe bağlıdır. Tarayıcı sesi kendi hizmetine gönderebilir. Her adım için düğmeye basıp ekranda vurgulanan cümleyi söyle. Test görevlerini değiştirmez. Başarı durumunda **3/3** görünür. Sorun yaşarsan [hata kodlarına bak](VOICE-CHECK.md).
+**v0.24.0** sürümünde komut kutusunun üstündeki **Mikrofon testi** düğmesini aç. Mikrofon izni isteğe bağlıdır. Tarayıcı sesi kendi hizmetine gönderebilir. Her adım için düğmeye basıp ekranda vurgulanan cümleyi söyle. Test görevlerini değiştirmez. Başarı durumunda **3/3** görünür. Sorun yaşarsan [hata kodlarına bak](VOICE-CHECK.md).
 
 Ayrı deneme için ayıkladığın klasörde [web/voice.html](web/voice.html) dosyasını aç. **Sonuç raporunu incele** bölümünde her adımın kaçıncı denemede geçtiğini ve son hata kodunu görebilirsin. **Raporu indir (.txt)** ile yalnızca bu özeti kaydedersin. Söylediklerin, görevlerin ve cihaz bilgilerin özete eklenmez. Dosyadan izin alamazsan yerel paneli kullan.
 
@@ -406,6 +419,15 @@ Use **New task** or **Edit** to assign a project, a calendar due date and a stat
 
 Type one date or rule, an optional local time, then the task name. Keep phrases within 240 characters and names within 87. Create a draft with Enter, check the workspace, edit the fields and preview. Escape keeps your phrase. Make a fresh draft if the local day changes. Only confirmation saves dated tasks and optional reminders. The sentence itself is transient. Use the manual form or separate drafts for exceptions, multiple times and unsupported phrases.
 
+### Manage plans
+
+[Open the sample](web/work-demo.html#en-batch). One of the four new tasks is complete. Deselect one of the three available rows and preview the remaining two. Cancel or confirm. Reloading the sample restores ten tasks.
+
+- In a Work editor, create at least two new tasks with a single approval in **Recurring task** or **Plan in words**. Open **Manage plans** and check the workspace and plan. The board only groups tasks explicitly linked at creation. Earlier versions, existing dates and imported backups do not acquire these links.
+- Choose dates. Tasks with later active edits, completed tasks, removed tasks and previous reversals are protected. Reminders stay by default. Opt in to remove matching reminders created with the selected tasks. The ID, title and instant must still match.
+- Review the exact list. Escape cancels. Confirmation permanently removes the selected records in one write. Download a backup first if needed. Reopen the review if another tab changed the list.
+- With history off, only the latest plan on this page is available until the next change or reload. Partial undo also ends that window. For persistence, enable task history before creating a plan. Links retain IDs, order and reminder times locally while all original additions fit in the last 50 entries. Clearing history erases the links. Backups exclude them.
+
 ### Recurring tasks
 
 [Try the sample](web/work-demo.html#en-repeat) or open **Work → Edit → Work board → Recurring task**. Check the workspace, enter a name (up to 87 characters), pick a project if needed and select a date range. Preview before saving. Escape cancels. Review again after a list change, midnight or an elapsed scheduled time.
@@ -413,7 +435,7 @@ Type one date or rule, an optional local time, then the task name. Keep phrases 
 - Choose daily, selected weekdays or monthly. January 31 becomes the last day of February and then March 31. Both endpoints count. The range may cover 366 days and one approval adds at most 50 new tasks. Past days are skipped.
 - Each date becomes an independent task such as **Review · 2028-01-31**. An existing matching title in this workspace skips that date including its reminder, even if completed or in another project. Renaming frees up a title. Plans do not renew automatically.
 - Optional local reminders skip elapsed times and existing reminders with the same dated title. A missing local time is rejected. An ambiguous time uses the earlier instant. Travel leaves saved instants fixed. Keep Home open in the corresponding workspace to see reminders. The demo does not deliver reminders.
-- One approval saves the batch. Each task counts toward the optional 50-entry history. Review any eviction count. Undo, completion and deletion affect only the task. Dismiss reminders separately on Home. There is no batch undo. Existing Work backups include tasks and reminders and exclude history.
+- One approval saves the batch. Each task counts toward the optional 50-entry history. Review any eviction count. Single-task undo, completion and deletion affect only the task. Dismiss reminders separately on Home. Use **Manage plans** to undo multiple additions from one approval. Existing Work backups include tasks and reminders and exclude history.
 
 ### Deadline calendar and optional alerts
 

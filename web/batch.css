@@ -1,0 +1,22 @@
+#openBatch{color:var(--mint);background:#103133;border-color:#356768}
+#openBatch:hover{border-color:var(--mint)}
+#batchDialog{width:min(570px,94vw)}
+#batchDialog .badge{margin:0 0 7px}
+#batchDialog .hint{margin:8px 0 14px}
+#batchDialog .field{display:grid;gap:6px;grid-template-columns:minmax(0,1fr)}
+#batchDialog h3{color:var(--mint);margin-top:18px}
+#batchDialog .batch-summary{font-size:.9rem;color:var(--dim);margin:10px 0}
+.batch-choice{display:flex;align-items:center;gap:12px;padding:10px 6px;min-height:46px;cursor:pointer;font-size:.92rem}
+.batch-choice input{flex:none;width:19px;height:19px;min-height:0;margin:0;accent-color:var(--mint)}
+.batch-choice input:disabled+span{color:var(--dim)}
+.batch-list,.batch-review{padding:4px 12px;background:var(--bg);border:1px solid var(--line);border-radius:14px}
+.batch-review{list-style:none}
+.batch-review li{padding:10px 0}
+.batch-list label+label,.batch-review li+li{border-top:1px solid var(--line)}
+#batchDialog .erase{margin:0;border-color:#b97676}
+#batchError{font-size:.9rem}
+@media(max-width:520px){
+ #batchDialog .actions button{flex:auto}
+ .batch-choice{font-size:.865rem;gap:9px}
+ .batch-list{padding:4px 7px}
+}

@@ -10,6 +10,7 @@ import {checkHistory} from './history.mjs';
 import {checkReport} from './report.mjs';
 import {checkCalendar} from './calendar.mjs';
 import {checkModules} from './modules.mjs';
+import {checkBatch} from './batch.mjs';
 import {checkSchedule} from './schedule.mjs';
 import {checkRepeat} from './repeat.mjs';
 import {checkSpaces} from './spaces.mjs';
@@ -432,6 +433,7 @@ try {
   await checkSpaces(browser,origin,work);
   await checkRepeat(browser,origin,work);
   await checkSchedule(browser,origin,work);
+  await checkBatch(browser,origin,work);
   await checkWork(browser,origin,work);
   await checkHistory(browser,origin,work);
   await checkReport(browser,origin,work);
