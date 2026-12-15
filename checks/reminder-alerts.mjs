@@ -374,6 +374,9 @@ export async function checkReminderLists(browser,origin){
 
 async function checkTour(p,lang,width,before){
   const name='pause reminder tour · '+width+'px · '+lang;
+  // checkApply advanced the shared clock and delivered the second reminder.
+  const info=await p.textContent('#info');
+  assert.equal(info,'Beta');
   const [start,resume,stop]=lang==='tr'?['Filtreleri tanıt','Devam et','Durdur']:['Tour filters','Continue','Stop'];
   const send=async command=>{await p.fill('#text',command);await p.press('#text','Enter')};
   const check=async (id,mode)=>{
@@ -382,7 +385,7 @@ async function checkTour(p,lang,width,before){
     assert.equal(await p.getAttribute('#alarmAll','aria-pressed'),'true');
     assert.equal(await p.locator('#reminders .row:not([hidden])').count(),2);
     assert.equal(await p.evaluate(()=>document.activeElement.id),'text');
-    assert.equal(await p.textContent('#info'),'Alpha');
+    assert.equal(await p.textContent('#info'),info);
     assert.equal(await p.evaluate(()=>JSON.stringify(localStorage)),before);
     assert.deepEqual(await p.evaluate(()=>sample.spoken),[]);
     assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
