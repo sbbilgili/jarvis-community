@@ -1037,3 +1037,23 @@ test('A tab-only task needs a separate loss acknowledgement before reload',()=>{
   const agree=profileControl(ui,'accept');agree.checked=true;agree.onchange();
   a.ok(!apply.disabled);apply.click();a.ok(ui.events.reloaded);
 });
+
+test('Work command history starts only after opt-in and keeps cancelled previews, alarms and Personal out',()=>{
+  const db=new Map(),empty=require('../web/commands.js').initial();
+  const H=require('../web/task-history.js');
+  db.set(workKey,JSON.stringify(H.configure(empty,true).apply(empty)));
+  const work=screen(db,false,profileTab()),read=()=>JSON.parse(db.get(workKey));
+  work.type('Görev ekle Çizim');work.click('cancel');a.deepEqual(read().workHistory,[]);
+  work.type('Görev ekle Çizim');work.click('confirm');
+  work.type('10 dakika sonra Toplantı');work.click('confirm');
+  work.type('Görev 1 sil');a.match(work.el.info.textContent,/geçmişte tutulur/);
+  work.click('cancel');a.equal(read().workHistory.length,1);
+  work.type('Görev 1 sil');work.click('confirm');a.equal(read().workHistory.length,2);
+  const before=db.get(workKey);
+  const personal=screen(db);
+  personal.type('Görev ekle Kişisel');personal.click('confirm');
+  a.equal(db.get(workKey),before);a.ok(!Object.hasOwn(personal.state(),'workHistory'));
+  const viewer=screen(db,false,profileTab('work:viewer'));
+  viewer.type('Görev ekle Değişiklik');viewer.click('confirm');
+  a.equal(db.get(workKey),before);
+});

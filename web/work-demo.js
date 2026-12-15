@@ -5,6 +5,7 @@
   const lang=location.hash==='#en'?'en':'tr';
   const t=(tr,en)=>lang==='tr'?tr:en;
   let state=globalThis.JarvisCommands.initial();
+  state=globalThis.JarvisTaskHistory.configure(state,true).apply(state);
   const site=t('Web sitesi','Website'),film=t('Kısa film','Short film'),event=t('Atölye','Workshop');
   function add(title,project,status,days){
     const date=new Date();

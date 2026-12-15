@@ -1,6 +1,6 @@
 (() => {
 'use strict';
-const C=globalThis.JarvisCommands;
+const C=globalThis.JarvisCommands,H=globalThis.JarvisTaskHistory;
 const $=id=>document.getElementById(id);
 const session=globalThis.JarvisProfiles.open({
   getItem:key=>sessionStorage.getItem(key),setItem:(key,value)=>sessionStorage.setItem(key,value)
@@ -12,6 +12,9 @@ const db=session.storage;
 const packs=globalThis.JarvisPackStore.open(db);
 let disposePack=null;
 const words={
+  historyDamage:['Görev geçmişi okunamadı. İş panelinden geçmişi kontrol et.','Cannot read task history. Check the Work board.'],
+  historyClear:['Görev geçmişi de silinir ve kapanır.','This also erases and turns off task history.'],
+  historyKeep:['Silinen görev yerel geçmişte tutulur.','The deleted task stays in local history.'],
   workBoard:['İş paneli','Work board'],doing:['Devam ediyor','In progress'],
   boardLocal:['İş paneli için BASLAT.cmd ile yerel sunucuyu başlat.','Use BASLAT.cmd to start the local server for the work board.'],
   leavePacks:['Paneli açarsan geçici komut paketleri kapanacak. Devam edilsin mi?','Opening the board will close temporary command packs. Continue?'],
@@ -270,7 +273,9 @@ function showDraft(notice=''){
   const d=draft;
   const note=d.action==='clear'?t('clearNote'):d.action==='rename'?'#'+d.id+'  '+d.before+' → '+d.title:
     d.action==='remind'?d.title+' · '+duration(d.seconds):(d.id?'#'+d.id+'  ':'')+d.title;
-  message(t(d.action),(notice ? notice+'\n' : '')+note+'\n'+t('review'));
+  const tracked=session.id==='work'&&Object.hasOwn(data,'workHistory');
+  const extra=tracked&&(d.action==='clear'||d.action==='remove')?' '+t(d.action==='clear'?'historyClear':'historyKeep'):'';
+  message(t(d.action),(notice ? notice+'\n' : '')+note+extra+'\n'+t('review'));
 }
 function block(){
   if(invalid){error('invalid');return true}
@@ -322,11 +327,15 @@ function commitTask(){
   if(!draft)return error('nothing');
   const d=draft;draft=null;
   try {
-    const current=read(),out=C.apply(current,d);
+    const current=read();
+    if(session.id==='work'&&JSON.stringify(data)!==JSON.stringify(current)){
+      data=current;render();return error('stale');
+    }
+    const out=session.id==='work'?H.command(current,d):C.apply(current,d);
     if(out.kind!=='saved') {data=current;render();return error(out.code)}
     data=writeVerified(out.state);render();message(t(persistent?'saved':'tempSaved'),d.title||t('empty'));
     if(d.action==='add')$('tasks').scrollTop=$('tasks').scrollHeight;
-  } catch {error('storage')}
+  } catch(e) {error(e.message==='history'?'historyDamage':'storage')}
   finally {returnFromReview()}
 }
 let backupWindow=null;

@@ -2,7 +2,7 @@
 globalThis.JarvisWorkPanel=function(options){
   'use strict';
   const {root,lang,read,save,editable,demo=false}=options;
-  const W=globalThis.JarvisWork, C=globalThis.JarvisCommands;
+  const W=globalThis.JarvisWork, H=globalThis.JarvisTaskHistory;
   const t=(tr,en)=>lang==='tr'?tr:en;
   const labels={
     todo:t('Bekliyor','To do'),doing:t('Devam ediyor','In progress'),done:t('Tamamlandı','Done'),
@@ -53,7 +53,11 @@ globalThis.JarvisWorkPanel=function(options){
   intro.append(element('span',badge,'badge'),element('h1',title));
   const add=button('＋ '+labels.add,()=>edit(), 'primary');
   add.id='newTask';add.hidden=!editable;
-  heading.append(intro,add);
+  const controls=element('div','','board-actions');
+  const history=element('button');
+  history.type='button';history.id='openHistory';
+  controls.append(history,add);
+  heading.append(intro,controls);
   const hint=element('p',demo?t('Örnek görevlerle çalışıyorsun. F5 denemeyi sıfırlar.','These are sample tasks. Reload to reset this demo.'):
     t('Görevler bu tarayıcıdaki İş profiliyle paylaşılır.','Tasks are shared with the Work profile in this browser.'),'hint');
   const stats=element('div','','stats'),filters=new Map();
@@ -71,11 +75,14 @@ globalThis.JarvisWorkPanel=function(options){
   notice.setAttribute('role','status');
   const columns=element('div','','columns'),popup=element('dialog');
   popup.setAttribute('aria-labelledby','dialogTitle');
+  popup.onclose=()=>{if(!popup.open)popup.replaceChildren()};
   const foot=element('footer');
-  foot.append(element('span','Jarvis Community  /  v0.16.0'),element('span',demo?
+  foot.append(element('span','Jarvis Community  /  v0.17.0'),element('span',demo?
     t('Geçici örnek veriler','Temporary sample data'):t('Yerel kayıt · Şifresiz','Local storage · Unencrypted')));
   root.replaceChildren(bar,heading,hint,stats,toolbar,notice,columns,foot,popup);
 
+  const updateHistory=globalThis.JarvisHistoryPanel({root,trigger:history,editable,demo,save,t,element,button,field,labels,dateText,
+    refresh:message=>{when='all';selected=null;refresh(message)}});
   function card(task){
     const tile=element('article'),top=element('div','','meta'),bottom=element('div','','meta');
     tile.dataset.id=task.id;
@@ -86,6 +93,7 @@ globalThis.JarvisWorkPanel=function(options){
     if(editable){
       const change=button(labels.edit,()=>edit(task),'change');
       change.setAttribute('aria-label',labels.edit+' · '+task.title);
+      change.disabled=add.disabled;
       bottom.append(change);
     }
     tile.append(top,element('h3',task.title),bottom);
@@ -115,7 +123,11 @@ globalThis.JarvisWorkPanel=function(options){
       summary.textContent='';notice.textContent=labels.error;
       if(popup.open)popup.close();
     }
+    updateHistory(state);
+    const damaged=state&&H.inspect(state)==='damaged';
     stats.hidden=toolbar.hidden=!state;add.hidden=!editable||!state;
+    if(damaged)message=t('Geçmiş okunamadı. Görev geçmişi bölümünden kontrol et.','History unreadable. Check Task history.');
+    add.disabled=!!damaged;
     if(!state)return;
     today=W.day();
     const choices=W.projects(state.tasks);
@@ -148,6 +160,11 @@ globalThis.JarvisWorkPanel=function(options){
     const actions=element('div','','actions'),preview=element('button',t('Önizle','Preview'),'primary');
     preview.type='submit';preview.id='preview';
     const cancel=()=>button(labels.cancel,()=>popup.close(),'cancel');
+    if(old){
+      const remove=button(t('Görevi sil','Delete task'),()=>showReview(true),'erase');
+      remove.id='deleteTask';
+      actions.append(remove);
+    }
     actions.append(cancel(),preview);
     form.append(field(labels.title,name,'taskName'),field(labels.project,group,'projectName'),suggestions,
       field(labels.due,due,'deadline'),field(labels.status,status,'taskStatus'),actions);
@@ -155,28 +172,28 @@ globalThis.JarvisWorkPanel=function(options){
     review.hidden=true;
     popup.replaceChildren(h,form,review,alert);
     popup.showModal();name.focus();
-    form.onsubmit=e=>{
-      e.preventDefault();
+    form.onsubmit=e=>{e.preventDefault();showReview(false)};
+    function showReview(deleting){
       if(form.hidden||!popup.open)return;
       alert.textContent='';
       let pending;
       try{
-        pending=W.plan(base,{id:old?.id,title:name.value,project:group.value,due:due.value,status:status.value});
+        pending=deleting?W.remove(base,old.id):W.plan(base,{id:old?.id,title:name.value,project:group.value,due:due.value,status:status.value});
       }catch(e){
         alert.textContent=e.message==='title'?t('Görev adını kontrol et.','Check the task title.'):
           ['details','same','duplicate','stale'].includes(e.message)?labels[e.message]:labels.error;
         return;
       }
-      const task=pending.item,details=element('dl');
-      for(const [key,value] of [['title',task.title],['project',task.work.project||labels.none],
-        ['due',dateText(task.work.due)],['status',labels[W.status(task)]]]){
+      const task=deleting?old:pending.item,details=element('dl');
+      for(const [key,value] of [['title',task.title],['project',task.work?.project||labels.none],
+        ['due',dateText(task.work?.due)],['status',labels[W.status(task)]]]){
         details.append(element('dt',labels[key]),element('dd',value));
       }
       const buttons=element('div','','actions'),abort=cancel();
       const revise=button(labels.edit,()=>{
         review.hidden=true;form.hidden=false;alert.textContent='';name.focus();
       });
-      const approve=button(t('Onayla','Confirm'),async()=>{
+      const approve=button(deleting?t('Silmeyi onayla','Confirm deletion'):t('Onayla','Confirm'),async()=>{
         if(approve.disabled||review.hidden||!popup.open)return;
         approve.disabled=abort.disabled=revise.disabled=true;
         popup.oncancel=e=>e.preventDefault();
@@ -184,7 +201,7 @@ globalThis.JarvisWorkPanel=function(options){
           await save(pending);
           popup.close();
           when='all';selected=null;
-          refresh(t('Görev kaydedildi','Task saved')+' · #'+task.id);
+          refresh((deleting?t('Görev silindi','Task deleted'):t('Görev kaydedildi','Task saved'))+' · #'+task.id);
           (columns.querySelector('[data-id="'+task.id+'"] button')||add).focus();
         }catch(e){
           alert.textContent=e.message==='stale'?labels.stale:labels.error;
@@ -193,9 +210,13 @@ globalThis.JarvisWorkPanel=function(options){
       },'primary');
       approve.id='approve';
       buttons.append(abort,revise,approve);
-      review.replaceChildren(element('p',t('Kaydetmeden önce kontrol et','Review before saving')+' · #'+task.id),details,buttons);
+      const message=deleting?(H.inspect(base)==='on'?
+        t('Görev silinecek. Geçmişten geri alabilirsin.','The task will be deleted. You can undo this in history.'):
+        t('Geçmiş kapalı. Silme işlemi geri alınamaz.','History is off. Deletion cannot be undone.')):
+        t('Kaydetmeden önce kontrol et','Review before saving');
+      review.replaceChildren(element('p',message+' · #'+task.id),details,buttons);
       form.hidden=true;review.hidden=false;abort.focus();
-    };
+    }
   }
   refresh();
   setInterval(()=>{if(state&&today!==W.day()){today=W.day();draw()}},30000);
