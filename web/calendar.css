@@ -1,0 +1,69 @@
+#openCalendar{color:#d9d1ff;border-color:#60548b;background:#292343}
+#openCalendar:hover{border-color:var(--purple)}
+#deadlineCalendar{font-variant-numeric:tabular-nums}
+#deadlineCalendar h1:focus{outline:none}
+.calendar-strip,.calendar-strip .field,.month-nav,.agenda-title,.agenda-line{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.calendar-strip{flex-wrap:wrap;margin-top:22px}
+.calendar-strip .field{max-width:100%}
+#calendarProject{width:min(265px,62vw)}
+#calendarAlerts{color:var(--mint);background:#112a2c;border-color:#376a65}
+.calendar-note{margin:9px 0 19px;color:var(--dim);font-size:.85rem}
+.calendar-stats,.calendar-layout,.weekdays,.month-grid{display:grid}
+.calendar-stats{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:18px}
+.calendar-stats button{font-size:.88rem;font-weight:500;color:#c6d6ea;display:flex;align-items:center;justify-content:space-between;gap:7px;padding:15px 19px;border-radius:15px;background:linear-gradient(120deg,#142031,#101926)}
+.calendar-stats [aria-pressed=true]{background:#113433;border-color:var(--mint);color:var(--mint)}
+.calendar-stats strong{font-size:1.7rem;line-height:1.2;color:var(--text)}
+.calendar-stats [data-bucket=late] strong{color:var(--red)}
+.calendar-stats [data-bucket=today] strong{color:var(--amber)}
+.calendar-stats [data-bucket=soon] strong{color:var(--purple)}
+.calendar-layout{grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:18px;align-items:start}
+.month-panel,.agenda-panel{border:1px solid var(--line);border-radius:19px;padding:22px;min-width:0;background:#101b2a}
+.agenda-panel{background:linear-gradient(145deg,#132537,#101b29);min-height:245px}
+.month-nav,.agenda-title{flex-wrap:wrap;margin-bottom:20px}
+.calendar-layout h2{margin:0;font-size:1.1rem}
+.month-nav{justify-content:flex-start;gap:8px}
+.month-nav h2{margin-right:auto;text-transform:capitalize}
+.month-nav button{padding:0 12px;border-color:#394e66;min-height:39px}
+.month-nav button:not(#goToday){font-size:1.45rem;line-height:1}
+.weekdays,.month-grid{grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.weekdays{font-size:.79rem;font-weight:600;color:var(--dim);margin-bottom:8px;text-align:center}
+.month-grid button{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:64px;color:#e7effa;background:#0a1320;border:1px solid #293b50;padding:4px 1px;border-radius:11px}
+.month-grid button:nth-child(7n),.month-grid button:nth-child(7n-1){background:#162333}
+.month-grid button[aria-current=date]{border-color:var(--mint);color:var(--mint)}
+.month-grid button[aria-pressed=true]{background:#183f3d;border-color:#55b49e;color:#9bffe7}
+.month-grid button:hover{border-color:var(--mint)}
+.month-grid strong{font-size:.74rem;line-height:1.5;background:#27354a;padding:0 7px;border-radius:10px;max-width:100%;overflow-wrap:anywhere}
+.month-grid .scheduled{color:#e1d8ff;background:#382f57}
+.month-grid .expired{color:#ffc2bc;background:#462733}
+.month-grid .finished{color:#8cffe2;background:#143c35}
+.month-panel .calendar-note{margin-bottom:0;margin-top:15px}
+.agenda-title button{font-size:.85rem;padding:9px 12px}
+.agenda-rows{list-style:none;padding:0;margin:0;display:grid;gap:10px;grid-template-columns:minmax(0,1fr)}
+.agenda-task{padding:15px 15px 9px;border:1px solid var(--line);border-radius:14px;background:#0c1521;overflow-wrap:anywhere}
+.agenda-line{color:var(--dim);font-size:.82rem;flex-wrap:wrap}
+.agenda-task h3{font-size:1.05rem;margin:14px 0}
+.agenda-line:last-child{min-height:43px;border-top:1px solid var(--line);padding-top:5px}
+@media(max-width:910px){
+ .calendar-layout{grid-template-columns:minmax(0,1fr)}
+ .calendar-stats button{padding:12px 10px}
+ .agenda-panel{min-height:0}
+ .month-grid button{min-height:53px}
+}
+@media(max-width:660px){
+ .calendar-stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:12px}
+ .calendar-layout{gap:12px}
+ .calendar-stats button{font-size:.8rem;text-align:left}
+ .calendar-stats strong{font-size:1.32rem}
+ .calendar-strip{margin-top:13px}
+ .calendar-note{font-size:.8rem;margin-bottom:13px}
+ .calendar-layout h2{font-size:1rem}
+ .month-nav,.agenda-title{margin-bottom:12px}
+ .month-panel,.agenda-panel{padding:13px}
+ .weekdays,.month-grid{gap:4px}
+ .month-grid button{min-height:44px;border-radius:8px;font-size:.83rem}
+ .month-grid strong{font-size:.68rem;padding:0 3px}
+ .month-nav{gap:6px}
+ .month-nav button{padding:0 9px;min-height:36px;font-size:.8rem}
+ #deadlineCalendar .heading{margin-top:17px}
+ #deadlineCalendar h1{font-size:1.55rem}
+}

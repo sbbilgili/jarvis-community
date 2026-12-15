@@ -1,5 +1,12 @@
 # Sürüm notları / Changelog
 
+## 0.19.0
+
+- İş paneline pazartesi başlayan aylık takvim, proje filtresi ve teslim listeleri eklendi. Seçilen güne görev ekle, tarih değişikliğini önizle ve onayla. Mevcut İş verileri, geçmiş ve yedek biçimleri korunur.
+- Düzenleme modunda tarayıcı uyarıları isteğe bağlıdır. Bildirimler görev ve proje adlarını içermez. Sayfa açıkken çalışır. [İzin istemeyen örneği dene](web/work-demo.html#calendar).
+- Added a Monday-first Work calendar with keyboard navigation, project filters, upcoming and overdue tasks, and date-prefilled editing. Day boundaries use the device calendar.
+- Added optional generic alerts for overdue and due-today tasks while the Work page is open. Added tests for leap dates, history, read-only mode, permission cancellation, simulated alerts, midnight rollover and offline use.
+
 ## 0.18.0
 
 - İş paneline proje ilerlemesi ve teslim özeti eklendi. Proje ve teslim düğmelerinden ilgili görevleri aç. Rapor, onaylanan değişiklikler ve geri alma işlemleriyle güncellenir.

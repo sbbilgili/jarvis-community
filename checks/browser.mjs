@@ -8,6 +8,7 @@ import {checkProfiles} from './profiles.mjs';
 import {checkWork} from './work.mjs';
 import {checkHistory} from './history.mjs';
 import {checkReport} from './report.mjs';
+import {checkCalendar} from './calendar.mjs';
 import {chromium} from 'playwright-core';
 import {once} from 'node:events';
 import {makeServer} from '../server.mjs';
@@ -426,6 +427,7 @@ try {
   await checkWork(browser,origin,work);
   await checkHistory(browser,origin,work);
   await checkReport(browser,origin,work);
+  await checkCalendar(browser,origin,work);
   const voice=join(work,'voice.html');
   await writeFile(voice,await buildVoice());
   await checkVoice(browser,pathToFileURL(voice).href,360,'tr');

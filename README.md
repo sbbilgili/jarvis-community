@@ -12,6 +12,7 @@ Türkçe ve İngilizce görev komutlarını tarayıcıda veya Node.js içinde i�
 
 | Başlangıç / Start | Dosya / File | Ne yapar? / Purpose |
 | --- | --- | --- |
+| Takvim / Calendar | [web/work-demo.html#calendar](web/work-demo.html#calendar) | Teslimleri gör, bir güne görev ekle. / Review deadlines and add a task to a day. |
 | Proje raporu / Project report | [web/work-demo.html#report](web/work-demo.html#report) | İlerleme, teslim ve CSV örneği. / Try progress, deadlines and a CSV export. |
 | İş paneli / Work board | [web/work-demo.html](web/work-demo.html) | Proje, durum ve teslim tarihini örneklerle dene. / Try sample projects, status and deadlines. |
 | Yazılı deneme / Practice | `web/pilot.html` | Örnek listeyle dört adım. Mikrofon kullanmaz. / Four steps with sample tasks, no microphone. |
@@ -98,6 +99,19 @@ Görev numaraları ve hatırlatma süreleri için 1–99 arasındaki sayıları 
 
 Proje adı isteğe bağlıdır ve en çok 60 karakterdir. İlk görevle birlikte proje adı önerilere eklenir. Son görev kaldırıldığında öneri kaybolur. Görev adları İş profilinin tamamında benzersizdir. Teslim günü cihazın yerel takvimine göredir. Tamamlanmış görevler gecikmez. Teslim tarihi otomatik hatırlatıcı oluşturmaz. Açık hatırlatmaları görmek için ana ekranı kullan. Aynı kayıt başka sekmede değişirse düzenlemeyi kapatıp yeni değerleri kontrol et.
 
+### Teslim takvimi ve uyarılar
+
+**İş paneli → Takvim** yolunu izle. [Çevrimdışı örnekte](web/work-demo.html#calendar) bugünün göreviyle başla. [Kendi takvimin](http://127.0.0.1:48321/work.html#calendar) için yerel sunucuyu çalıştır. F5 takvimi bugüne döndürür. Gerçek listede onaylı değişiklikler korunur. Örnekte F5 ilk altı görevi geri getirir.
+
+1. Ayı ve projeyi seç. Bir güne basarak o güne ait açık ve tamamlanmış görevleri incele. Günler arasında oklarla, haftanın başı ve sonu arasında Home ve End ile, aylar arasında Page Up ve Page Down ile geçebilirsin.
+2. Takvimdeki sayı açık görev adedidir. ✓ o güne ait bütün görevlerin tamamlandığını gösterir. **Sonraki 7 gün** yarından itibaren yedinci gün dâhil açık teslimleri gösterir. **Geciken** geçmiş aylardaki açık işleri de kapsar. **Tarihsiz** eski ve açık görevleri de gösterir.
+3. Bir gün seçip **Yeni görev** düğmesine bas. Gün ve seçili proje hazır gelir. **Önizle → Onayla** ile ana ekrandaki aynı İş listesine kaydet. Bir görevi düzenlemek ve silmek için de aynı onay adımları geçerlidir. Takvim ikinci bir kayıt veya saatli hatırlatıcı oluşturmaz.
+4. Tarihler cihazın yerel gününe göre hesaplanır. Salt okunur modda görevleri inceleyebilir ve filtreleyebilirsin. Takvimdeki ay ve filtre seçimleri geçicidir.
+
+**İsteğe bağlı bildirim.** İş profilinde Düzenleme modunda **Takvim → Tarayıcı uyarıları → Bu sayfada aç** yolunu izle. Tarayıcı gerekirse site izni ister. Geciken veya bugün teslim edilecek açık bir iş varsa sayfa o yerel gün için tek bir genel bildirim ister. Proje filtresinden bağımsız olarak tüm İş görevleri kontrol edilir. Görev adları, proje adları ve sayılar bildirimde yer almaz. Bildirimden önce site izinlerini ve cihazının bildirim ayarlarını kontrol et.
+
+Uyarılar açık İş sayfasıyla sınırlıdır. Panel, takvim ve rapor arasında geçiş yapabilirsin. F5, Ana ekran veya sekmenin kapanması uyarıyı durdurur. Her sekme bağımsızdır. Birden fazla uyarı almamak için yalnızca bir sekmede aç. Tarayıcı site iznini saklayabilir. Uyarıyı durdurmak için **Uyarıları kapat** seçeneğini kullan. Uyuyan sekmeler, işletim sistemi ve izinler teslimi geciktirebilir veya engelleyebilir. Çevrimdışı örnek ve Salt okunur modu bildirim izni istemez.
+
 ### Görev geçmişi ve geri alma
 
 **İş paneli → Görev geçmişi → Geçmişi aç** yolunu izle ve onayla. Özellik başlangıçta kapalıdır. Açtığında önceki değişiklikleri taramaz. İş profilinde ana ekran ve panelden sonraki tekil görev işlemlerini kaydeder. [Denemede](web/work-demo.html) örnek geçmiş hazırdır.
@@ -161,7 +175,7 @@ Yedek sadece Community görevlerini ve hatırlatıcılarını içerir. Ses, dil 
 
 ## Üç adımda mikrofon testi
 
-**v0.18.0** sürümünde komut kutusunun üstündeki **Mikrofon testi** düğmesini aç. Mikrofon izni isteğe bağlıdır. Tarayıcı sesi kendi hizmetine gönderebilir. Her adım için düğmeye basıp ekranda vurgulanan cümleyi söyle. Test görevlerini değiştirmez. Başarı durumunda **3/3** görünür. Sorun yaşarsan [hata kodlarına bak](VOICE-CHECK.md).
+**v0.19.0** sürümünde komut kutusunun üstündeki **Mikrofon testi** düğmesini aç. Mikrofon izni isteğe bağlıdır. Tarayıcı sesi kendi hizmetine gönderebilir. Her adım için düğmeye basıp ekranda vurgulanan cümleyi söyle. Test görevlerini değiştirmez. Başarı durumunda **3/3** görünür. Sorun yaşarsan [hata kodlarına bak](VOICE-CHECK.md).
 
 Ayrı deneme için ayıkladığın klasörde [web/voice.html](web/voice.html) dosyasını aç. **Sonuç raporunu incele** bölümünde her adımın kaçıncı denemede geçtiğini ve son hata kodunu görebilirsin. **Raporu indir (.txt)** ile yalnızca bu özeti kaydedersin. Söylediklerin, görevlerin ve cihaz bilgilerin özete eklenmez. Dosyadan izin alamazsan yerel paneli kullan.
 
@@ -282,6 +296,14 @@ Read-only mode allows queries and active pack replies. It disables edits, backup
 Try [six sample tasks](web/work-demo.html#en) without storage. Reload to reset the example. For persistent tasks, use the local server, select **Work → Edit → Apply selection**, then **Work board**. File mode does not provide the shared board. Export existing file-mode data before switching origins.
 
 Use **New task** or **Edit** to assign a project, a calendar due date and a status. Review the preview, then cancel or confirm. Wait for the save confirmation. Reload keeps the board and saved tasks, and resets filters and unsaved edits. Project suggestions come from task labels (up to 60 characters). Titles must be unique across the Work profile. Project filters scope the totals. Due dates use the local day, exclude completed tasks from Today and Overdue, and do not schedule reminders. Use Home to view reminders. Closing a task on the main screen moves the same task to Done. Reopening restores its previous active column. Review conflicting edits again after another tab changes the list.
+
+### Deadline calendar and optional alerts
+
+Use **Work board → Calendar**, try [the offline example](web/work-demo.html#en-calendar) or open [the live calendar](http://127.0.0.1:48321/work.html#calendar) on the local server. Select a project and a date. Use arrow keys, Home/End or Page Up/Down to move between days, week edges and months. **New task** prefills the chosen date and project. Review, then confirm. Changes use the shared Work list and existing history controls. No separate reminder is created.
+
+Counts show open tasks. A check mark means all tasks for that day are complete. Select a date for the full list. **Next 7 days** starts tomorrow and includes day seven. **Overdue** includes earlier months. **No date** includes open legacy tasks. Reload returns to today and resets filters. The example resets its sample tasks on reload.
+
+**Browser alerts → Enable on this page** is optional in the live Work editor. The browser may ask for site permission. If any open Work task is due today or overdue, the page requests one generic notification per local day across all projects, regardless of filters. It contains no task names, project names or counts. Work board, report and calendar share this setting until you turn it off, reload, leave for Home or close the page. Each tab is independent. Enable it in just one tab. The browser may retain site permission. Sleeping tabs, platform settings or a denied permission can delay or prevent delivery. The offline example and read-only mode never request permission.
 
 ### Task history and undo
 
