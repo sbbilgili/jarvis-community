@@ -34,3 +34,17 @@
  .step-tools button{min-width:43px;min-height:38px}
  #checklistDialog .actions button{flex-grow:1}
 }
+.history-steps{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:14px 0;margin-bottom:12px;border-bottom:1px solid var(--line)}
+.history-steps button,.step-undo{font-size:.84rem;padding:9px 12px}
+#stepHistoryOpen,.step-undo{color:var(--mint);border-color:#377370;background:#102e30}
+.history-steps button:hover,.step-undo:hover{border-color:var(--mint)}
+.step-timeline{list-style:none;padding:0;display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+.step-timeline li{border-radius:15px;border:1px solid #36455f;background:linear-gradient(130deg,#162535,#121b2d);padding:16px;display:grid;gap:6px 10px;grid-template-columns:minmax(0,1fr) auto;align-items:center}
+.step-timeline h3,.step-timeline .hint{grid-column:1/-1;margin:0}
+.step-timeline h3{font-size:1rem}
+.step-timeline strong{font-variant-numeric:tabular-nums;color:var(--purple);font-size:.93rem}
+.step-timeline strong,.step-timeline button{margin-top:6px}
+@media(max-width:540px){
+ .history-steps button{width:100%}
+ .step-timeline li{grid-template-columns:minmax(0,1fr);padding:14px}
+}

@@ -22,6 +22,7 @@ const words={
   historyDamage:['Görev geçmişi okunamadı. İş panelinden geçmişi kontrol et.','Cannot read task history. Check the Work board.'],
   historyClear:['Görev geçmişi de silinir ve kapanır.','This also erases and turns off task history.'],
   historyKeep:['Silinen görev yerel geçmişte tutulur.','The deleted task stays in local history.'],
+  dropSteps:['Bu görevin alt görev geçmişi kalıcı olarak silinir.','This task’s subtask history will be erased permanently.'],
   workBoard:['İş paneli','Work board'],doing:['Devam ediyor','In progress'],
   boardLocal:['İş paneli için BASLAT.cmd ile yerel sunucuyu başlat.','Use BASLAT.cmd to start the local server for the work board.'],
   leavePacks:['Paneli açarsan geçici komut paketleri kapanacak. Devam edilsin mi?','Opening the board will close temporary command packs. Continue?'],
@@ -293,7 +294,8 @@ function showDraft(notice=''){
   const note=d.action==='clear'?t('clearNote'):d.action==='rename'?'#'+d.id+'  '+d.before+' → '+d.title:
     d.action==='remind'?d.title+' · '+duration(d.seconds):(d.id?'#'+d.id+'  ':'')+d.title;
   const tracked=session.id==='work'&&Object.hasOwn(data,'workHistory');
-  const extra=tracked&&(d.action==='clear'||d.action==='remove')?' '+t(d.action==='clear'?'historyClear':'historyKeep'):'';
+  const extra=(tracked&&(d.action==='clear'||d.action==='remove')?' '+t(d.action==='clear'?'historyClear':'historyKeep'):'')+
+    (d.action==='remove'&&Array.isArray(data.workStepHistory)&&data.workStepHistory.some(e=>e?.id===d.id)?' '+t('dropSteps'):'');
   message(t(d.action),(notice ? notice+'\n' : '')+note+extra+'\n'+t('review'));
 }
 function block(){

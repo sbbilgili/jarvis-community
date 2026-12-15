@@ -15,13 +15,14 @@ globalThis.JarvisHistoryPanel=function(options){
       'The last '+H.limit+' changes, including deleted tasks, stay unencrypted in this browser. Backups omit history.');
   const scope=t('Görev işlemleri kaydedilir. Yeni planlar için görev numaraları, ekleme sırası ve varsa hatırlatma anları da tutulur.',
     'History records tasks. New plans also retain task numbers, creation order and any reminder times.');
-  let state,filter='',busy=false;
+  const stepTitle=t('Alt görev geçmişi','Subtask history');
+  let state,filter='';
   function title(text){
     const heading=element('h2',text);
     heading.id='historyTitle';
     return heading;
   }
-  function close(){if(!busy)dialog.close()}
+  function close(){dialog.close()}
   function describe(task){
     if(!task)return t('Görev yok','No task');
     return [task.title,task.work?.project||labels.none,dateText(task.work?.due),labels[W.status(task)]].join(' · ');
@@ -34,30 +35,36 @@ globalThis.JarvisHistoryPanel=function(options){
     }
     return block;
   }
-  function confirm(plan,heading,body,label,message){
-    const cancel=button(labels.cancel,()=>list(),'history-cancel');
+  function confirm(plan,heading,body,label,message,back=list){
+    const cancel=button(labels.cancel,back,'history-cancel');
     const actions=element('div','','actions');
     const error=element('p','','warning');
     error.setAttribute('role','alert');
     const submit=button(label,async()=>{
-      if(busy||submit.disabled||!dialog.open||!dialog.contains(submit)||!editable)return;
-      busy=submit.disabled=cancel.disabled=true;
+      const live=()=>dialog.open&&dialog.contains(submit)&&editable;
+      if(submit.disabled||!live())return;
+      submit.disabled=true;
       try{
-        await save(plan);
-        busy=false;
+        // A cancelled or replaced review cannot commit after waiting for a lock.
+        await save({apply(latest){
+          if(!live())throw Error('stale');
+          return plan.apply(latest);
+        }});
+        if(!live())return;
         close();
         refresh(message);
         trigger.focus();
       }catch(e){
+        if(!live())return;
         error.textContent=e.message==='stale'?labels.stale:labels.error;
-        cancel.disabled=false;cancel.focus();
-      }finally{busy=false}
+        cancel.focus();
+      }
     },'primary');
     submit.id='historyApprove';
     actions.append(cancel,submit);
     dialog.replaceChildren(title(heading),...body,actions,error);
     dialog.scrollTop=0;
-    cancel.focus();
+    cancel.focus({preventScroll:true});
   }
   function settings(enable){
     if(!editable)return;
@@ -65,8 +72,80 @@ globalThis.JarvisHistoryPanel=function(options){
     const body=enable?[element('p',privacy),element('p',scope)]:
       [element('p',t('Tüm geçmiş ve geri alma bilgileri kalıcı olarak silinir. Mevcut görevler ve hatırlatıcılar korunur.',
         'All history and undo data will be permanently erased. Existing tasks and reminders will remain.'))];
+    if(!enable&&Object.hasOwn(state,'workStepHistory'))body.push(element('p',t(
+      'Alt görev geçmişi de silinir ve kapatılır. Güncel adımlar korunur.',
+      'Subtask history will also be erased and turned off. Current steps stay intact.'),'warning'));
     confirm(H.configure(state,enable),heading,body,enable?t('Geçmişi aç','Enable history'):heading,
       enable?t('Geçmiş açıldı.','History enabled.'):t('Geçmiş silindi ve kapatıldı.','History erased and turned off.'));
+  }
+  function stepSettings(enable){
+    const heading=enable?t('Alt görev geçmişini aç','Enable subtask history'):
+      t('Alt görev geçmişini sil ve kapat','Erase and turn off subtask history');
+    const detail=enable?t(
+      'Bu alandaki son '+H.stepLimit+' liste değişikliğinin önceki ve yeni hâli bu tarayıcıda şifresiz saklanır. Silinen adım başlıkları da kalabilir. Geçmiş yedeklere girmez.',
+      'The last '+H.stepLimit+' checklist changes in this workspace are kept unencrypted in this browser, including both versions and deleted step titles. History stays out of backups.'):
+      t('Tüm alt görev geçmişi kalıcı olarak silinecek. Güncel adımlar ve ana görev geçmişi korunacak.',
+        'All subtask history will be erased permanently. Current steps and parent history stay intact.');
+    confirm(H.configureSteps(state,enable),heading,[element('p',detail)],heading,
+      enable?t('Alt görev geçmişi açıldı.','Subtask history enabled.'):t('Alt görev geçmişi silindi.','Subtask history erased.'));
+  }
+  function stepControls(mode){
+    const tracked=Object.hasOwn(state,'workStepHistory');
+    if(!editable||H.inspectTasks(state)!=='on'||(mode==='damaged'&&!tracked))return;
+    const panel=element('div','','history-steps');
+    if(tracked&&mode==='on'){
+      const open=button(stepTitle+' · '+state.workStepHistory.length,stepList);
+      open.id='stepHistoryOpen';panel.append(open);
+    }
+    const toggle=button(tracked?t('Alt görev geçmişini sil ve kapat','Erase and turn off subtask history'):
+      t('Alt görev geçmişini aç','Enable subtask history'),()=>stepSettings(!tracked));
+    toggle.id='stepHistoryToggle';panel.append(toggle);
+    dialog.append(panel);
+  }
+  function stepList(){
+    if(!editable||!dialog.open||!state.workStepHistory||H.inspect(state)!=='on')return;
+    const top=element('div','','history-top'),back=button(t('Geri','Back'),list);
+    top.append(title(stepTitle),back);
+    const area=demo?t('Deneme','Demo'):options.space?.name||t('Ana alan','Default workspace');
+    const note=element('p',area+' · '+t('Her görevde önce en son değişikliği geri alabilirsin. Yeniden yapma yok.',
+      'Undo the latest change per task first. There is no redo.'),'hint');
+    const rows=element('ol','','step-timeline');
+    const seen=new Set(),tasks=new Map(state.tasks.map(task=>[task.id,task.title]));
+    const count=items=>items?items.filter(item=>item.done).length+' / '+items.length:t('Liste yok','No list');
+    const error=element('p','','warning');error.setAttribute('role','alert');
+    for(const entry of state.workStepHistory.slice().reverse()){
+      const {id,at,revision,before,after}=entry;
+      const row=element('li'),name='#'+id+' · '+tasks.get(id);
+      row.dataset.revision=revision;
+      const action=!before?t('Liste eklendi','List added'):!after?t('Liste kaldırıldı','List removed'):
+        t('Liste düzenlendi','List edited');
+      row.append(element('h3',name),element('p',action+' · '+fmt.format(at),'hint'),
+        element('strong',count(before)+' → '+count(after)));
+      if(!seen.has(id)){
+        const undo=button(t('Geri almayı önizle','Preview undo'),()=>{
+          if(!dialog.open||!rows.contains(undo)||!dialog.contains(rows))return;
+          try{
+            const plan=globalThis.JarvisChecklists.undo(state,id,revision,options.space);
+            const pair=element('div','','steps-review');
+            pair.append(options.stepSummary(t('Şimdi','Now'),plan.before),
+              options.stepSummary(t('Geri alındığında','After undo'),plan.after));
+            const warning=element('p',t('Bu kayıt geçmişten çıkacak. Ana görev değişmeyecek.',
+              'This entry will leave history. The parent task stays unchanged.'),'hint');
+            confirm(plan,t('Alt görevleri geri al','Undo subtasks'),[element('p',area+' · '+name),pair,warning],
+              t('Geri almayı onayla','Confirm undo'),t('Alt görev değişikliği geri alındı','Subtask change undone')+' · #'+id,stepList);
+          }catch(e){
+            error.textContent=e.message==='large'?t('Geri alma yedek sınırını aşıyor. Kayıt korunuyor.',
+              'Undo would exceed the backup limit. Nothing changed.'):labels.stale;
+            error.scrollIntoView({block:'nearest'});
+          }
+        },'step-undo');
+        undo.setAttribute('aria-label',undo.textContent+' · '+name);row.append(undo);seen.add(id);
+      }
+      rows.append(row);
+    }
+    dialog.replaceChildren(top,note,rows,error);
+    if(!rows.childElementCount)dialog.append(element('p',t('Geri alınacak değişiklik yok.','No changes to undo.'),'empty'));
+    dialog.scrollTop=0;back.focus();
   }
   function row(entry,canUndo){
     const id=H.taskId(entry),box=element('li');
@@ -87,7 +166,10 @@ globalThis.JarvisHistoryPanel=function(options){
           const copy=!entry.before?t('Bu görev listeden kaldırılacak.','This task will leave the list.'):
             !entry.after?t('Silinen görev geri yüklenecek.','The deleted task will be restored.'):
             t('Bu görev önceki hâline dönecek.','This task will return to its former state.');
-          confirm(plan,label+' · #'+id,[element('p',copy),compare(entry.after,entry.before,true)],
+          const body=[element('p',copy),compare(entry.after,entry.before,true)];
+          if(!entry.before&&state.workStepHistory?.some(e=>e.id===id))body.push(element('p',
+            t('Bu görevin alt görev geçmişi de silinecek.','This task’s subtask history will also be erased.'),'warning'));
+          confirm(plan,label+' · #'+id,body,
             t('Geri almayı onayla','Confirm undo'),t('Değişiklik geri alındı','Change undone')+' · #'+id);
         },'undo');
         undo.setAttribute('aria-label',label+' · #'+id);
@@ -105,6 +187,7 @@ globalThis.JarvisHistoryPanel=function(options){
     const dismiss=button(t('Kapat','Close'),close,'history-close');
     top.append(title(caption),dismiss);
     dialog.replaceChildren(top);
+    stepControls(mode);
     if(mode==='damaged'){
       dialog.append(element('p',t('Geçmiş okunamadı. Görevler korunuyor.','History is unreadable. Tasks are preserved.'),'warning'));
     }else if(mode==='off'){
@@ -149,9 +232,8 @@ globalThis.JarvisHistoryPanel=function(options){
     dialog.scrollTop=0;
     dismiss.focus();
   }
-  dialog.oncancel=event=>{if(busy)event.preventDefault()};
   dialog.onclose=()=>{if(!dialog.open)dialog.replaceChildren()};
-  trigger.onclick=()=>{if(state&&!busy){filter='';list()}};
+  trigger.onclick=()=>{if(state&&!dialog.open){filter='';list()}};
   return function update(latest){
     state=latest;
     trigger.hidden=!state;
@@ -161,7 +243,7 @@ globalThis.JarvisHistoryPanel=function(options){
       trigger.textContent=caption+' · '+badge;
     }
     if(!state){dialog.close();dialog.replaceChildren();return}
-    if(dialog.open&&!busy){
+    if(dialog.open){
       // A stale review must not turn into an approval for a newer version.
       const dismiss=button(t('Kapat','Close'),close,'history-close');
       dialog.replaceChildren(title(caption),element('p',labels.stale,'warning'),dismiss);

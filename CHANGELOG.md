@@ -1,5 +1,12 @@
 # Sürüm notları / Changelog
 
+## 0.29.0
+
+- [Alt görev geçmişi](web/work-demo.html#step-history) çalışma alanı başına ayrı onayla açılır. En fazla 20 değişiklik tutulur. Bir listenin kaldırılmasını, sırasını, adım adlarını ve işaretleri karşılaştırarak geri alabilirsin.
+- Geçmiş şifresizdir. Güncel adımlar yedekte kalır. Eski adım metinleri ve geçmiş tercihi yedeğe eklenmez. Ana geçmişi kapatmak iki geçmişi de temizler.
+- Added separately opt-in [subtask history](web/work-demo.html#en-step-history) with bounded, per-task undo. Removing a parent purges its retained checklist versions. Existing task tracking does not opt anyone in.
+- Cancelled history reviews cannot commit after waiting for a lock. Added tests for stale tabs, quota errors, selective erasure, corrupted chains, backup limits, privacy and offline recovery. No backup format changes.
+
 ## 0.28.0
 
 - [Proje raporunda](web/work-demo.html#report) ana görevler ve adımlar ayrı hesaplanır. Tamamlanmış görevlerde kalan adımlar belirtilir. Genel veya proje bazında **Adımı kalan görevler** filtresiyle ilgili kartlara ulaşabilirsin.

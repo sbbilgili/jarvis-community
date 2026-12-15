@@ -2,7 +2,7 @@
 (() => {
   'use strict';
   const W=globalThis.JarvisWork;
-  const lang=['#en','#en-report','#en-calendar','#en-repeat','#en-schedule','#en-batch','#en-notes','#en-steps'].includes(location.hash)?'en':'tr';
+  const lang=['#en','#en-report','#en-calendar','#en-repeat','#en-schedule','#en-batch','#en-notes','#en-steps','#en-step-history'].includes(location.hash)?'en':'tr';
   const t=(tr,en)=>lang==='tr'?tr:en;
   let state=globalThis.JarvisCommands.initial();
   state=globalThis.JarvisTaskHistory.configure(state,true).apply(state);
@@ -20,13 +20,20 @@
   add(t('Salonu seç','Choose a venue'),event,'done',-2);
   const steps=['#steps','#en-steps'].includes(location.hash)||document.body.dataset.demo==='steps';
   const report=['#report','#en-report'].includes(location.hash)||document.body.dataset.start==='report';
-  if(steps||report){
+  const undoSteps=['#step-history','#en-step-history'].includes(location.hash)||document.body.dataset.demo==='step-history';
+  if(steps||report||undoSteps){
     const items=[
       {title:t('Menüyü dar ekranda aç','Open the menu on a narrow screen'),done:true},
       {title:t('Bağlantıları klavyeyle dene','Check links with the keyboard'),done:false},
       {title:t('Esc ile menüyü kapat','Close the menu with Escape'),done:false}
     ];
     state=globalThis.JarvisChecklists.plan(state,1,items).apply(state);
+    if(undoSteps){
+      state=globalThis.JarvisTaskHistory.configureSteps(state,true).apply(state);
+      items[1].done=true;
+      state=globalThis.JarvisChecklists.plan(state,1,items).apply(state);
+      state=globalThis.JarvisChecklists.plan(state,1,null).apply(state);
+    }
   }
   if(report){
     const lists=globalThis.JarvisChecklists;
@@ -60,7 +67,10 @@
   }
   globalThis.JarvisWorkPanel({root:document.getElementById('board'),lang,demo:true,editable:true,
     read:()=>state,save:plan=>{state=plan.apply(state)}});
-  if(steps)document.querySelector('[data-id="1"] .checklist-link').click();
+  if(undoSteps){
+    document.getElementById('openHistory').click();
+    document.getElementById('stepHistoryOpen').click();
+  }else if(steps)document.querySelector('[data-id="1"] .checklist-link').click();
   else if(notes)document.getElementById('openNotes').click();
   else if(batch)document.getElementById('openBatch').click();
   else if(['#repeat','#en-repeat'].includes(location.hash)||document.body.dataset.demo==='repeat')
