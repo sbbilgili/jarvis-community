@@ -97,6 +97,7 @@
     if(!entry||entry.undoneAt!==null)throw Error('stale');
     const id=taskId(entry);
     if(rows.some(e=>e.revision>revision&&e.undoneAt===null&&taskId(e)===id))throw Error('newer');
+    if(!entry.before&&C.linked(state,id))throw Error('linked');
     const current=find(state,id);
     if(!same(snapshot(current),snapshot(entry.after))||
        (current&&!validTask(current,state.nextId))||

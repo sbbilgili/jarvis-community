@@ -2,7 +2,7 @@
 (() => {
   'use strict';
   const W=globalThis.JarvisWork;
-  const lang=['#en','#en-report','#en-calendar','#en-repeat','#en-schedule','#en-batch'].includes(location.hash)?'en':'tr';
+  const lang=['#en','#en-report','#en-calendar','#en-repeat','#en-schedule','#en-batch','#en-notes'].includes(location.hash)?'en':'tr';
   const t=(tr,en)=>lang==='tr'?tr:en;
   let state=globalThis.JarvisCommands.initial();
   state=globalThis.JarvisTaskHistory.configure(state,true).apply(state);
@@ -18,6 +18,15 @@
   add(t('İletişim formunu düzenle','Edit the contact form'),site,'doing',1);
   add(t('Senaryoyu tamamla','Finish the script'),film,'done',-3);
   add(t('Salonu seç','Choose a venue'),event,'done',-2);
+  const notes=['#notes','#en-notes'].includes(location.hash)||document.body.dataset.demo==='notes';
+  if(notes){
+    function annotate(id,text,priority,requires){
+      state=globalThis.JarvisTaskNotes.plan(state,id,{text,priority,requires}).apply(state);
+    }
+    annotate(1,t('Dar ekranda menüyü klavyeyle aç.','Open the menu with the keyboard on a narrow screen.'),'high',4);
+    annotate(2,t('Salon kapasitesini kontrol et.','Check the venue capacity.'),'normal',6);
+    annotate(4,t('Form etiketlerini gözden geçir.','Review the form labels.'),'low',null);
+  }
   const batch=['#batch','#en-batch'].includes(location.hash)||document.body.dataset.demo==='batch';
   if(batch){
     const start=W.day(),end=globalThis.JarvisCalendar.shift(start,3);
@@ -30,7 +39,8 @@
   }
   globalThis.JarvisWorkPanel({root:document.getElementById('board'),lang,demo:true,editable:true,
     read:()=>state,save:plan=>{state=plan.apply(state)}});
-  if(batch)document.getElementById('openBatch').click();
+  if(notes)document.getElementById('openNotes').click();
+  else if(batch)document.getElementById('openBatch').click();
   else if(['#repeat','#en-repeat'].includes(location.hash)||document.body.dataset.demo==='repeat')
     document.getElementById('openRepeat').click();
 })();

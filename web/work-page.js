@@ -48,6 +48,7 @@
     return ctx.withTaskLock(()=>{
       if(!ctx.can('edit'))throw Error('readonly');
       const next=plan.apply(read());
+      if(next.workNotes)globalThis.JarvisBackup.encode(next,Date.now(),'work',ctx.space);
       const raw=JSON.stringify(next);
       db.setItem(key,raw);
       if(db.getItem(key)!==raw)throw Error('storage');

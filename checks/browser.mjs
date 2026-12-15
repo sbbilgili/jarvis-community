@@ -10,6 +10,7 @@ import {checkHistory} from './history.mjs';
 import {checkReport} from './report.mjs';
 import {checkCalendar} from './calendar.mjs';
 import {checkModules} from './modules.mjs';
+import {checkNotes} from './notes.mjs';
 import {checkBatch} from './batch.mjs';
 import {checkSchedule} from './schedule.mjs';
 import {checkRepeat} from './repeat.mjs';
@@ -427,6 +428,7 @@ try {
   server.listen(0,'127.0.0.1');
   await once(server,'listening');
   const origin='http://127.0.0.1:'+server.address().port;
+  await checkNotes(browser,origin,work);
   await checkSavedPacks(chromium,chrome,work,origin);
   await checkProfiles(browser,origin,manifest);
   await checkModules(browser,origin,work);

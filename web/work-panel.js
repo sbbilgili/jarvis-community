@@ -12,6 +12,7 @@ globalThis.JarvisWorkPanel=function(options){
     due:t('Teslim tarihi','Due date'),status:t('Durum','Status'),
     add:t('Yeni görev','New task'),edit:t('Düzenle','Edit'),cancel:t('İptal','Cancel'),
     stale:t('Liste değişti. Pencereyi kapatıp güncel görevi incele.','The list changed. Close this window and check the latest task.'),
+    linked:t('Önce Görev notları bölümünden bu görevin notunu ve ilgili bağlantıları kaldır.','Remove this task’s note and related links in Task notes first.'),
     duplicate:t('Bu adla bir görev var. Başka bir ad seç.','This task title already exists. Choose another title.'),
     same:t('Henüz bir değişiklik yapmadın.','No changes yet.'),
     details:t('Proje adını ve teslim tarihini kontrol et.','Check the project name and due date.'),
@@ -76,7 +77,9 @@ globalThis.JarvisWorkPanel=function(options){
   repeat.id='openRepeat';repeat.type='button';
   const batch=element('button',t('Planları yönet','Manage plans'));
   batch.id='openBatch';batch.type='button';batch.hidden=!editable;
-  controls.append(showCalendar,showReport,history,batch,repeat,add);
+  const openNotes=element('button',t('Görev notları','Task notes'));
+  openNotes.id='openNotes';openNotes.type='button';
+  controls.append(showCalendar,showReport,openNotes,history,batch,repeat,add);
   heading.append(intro,controls);
   const hint=element('p',demo?t('Örnek görevlerle çalışıyorsun. F5 denemeyi sıfırlar.','These are sample tasks. Reload to reset this demo.'):
     t('Görevler bu tarayıcıdaki etkin çalışma alanına kaydedilir.','Tasks are saved in the active workspace in this browser.'),'hint');
@@ -98,7 +101,7 @@ globalThis.JarvisWorkPanel=function(options){
   popup.setAttribute('aria-labelledby','dialogTitle');
   popup.onclose=()=>{if(!popup.open)popup.replaceChildren()};
   const foot=element('footer');
-  foot.append(element('span','Jarvis Community  /  v0.24.0'),element('span',demo?
+  foot.append(element('span','Jarvis Community  /  v0.25.0'),element('span',demo?
     t('Geçici örnek veriler','Temporary sample data'):t('Yerel kayıt · Şifresiz','Local storage · Unencrypted')));
   const area=element('div'),reportHost=element('div');
   area.id='workTasks';reportHost.id='projectReport';reportHost.hidden=true;
@@ -118,6 +121,8 @@ globalThis.JarvisWorkPanel=function(options){
 
   const updateHistory=globalThis.JarvisHistoryPanel({root,trigger:history,editable,demo,save,t,element,button,field,labels,dateText,
     refresh:message=>{when='all';selected=null;refresh(message)}});
+  const notes=globalThis.JarvisNotesPanel({root,t,element,button,field,labels,trigger:openNotes,
+    editable,space:options.space,demo,save,refresh});
   let clearPhrase,batches;
   if(editable){
     const shared={root,t,element,field,button,labels,lang,read,save,space:options.space,demo,
@@ -139,7 +144,15 @@ globalThis.JarvisWorkPanel=function(options){
       change.disabled=add.disabled;
       bottom.append(change);
     }
-    tile.append(top,element('h3',task.title),bottom);
+    tile.append(top,element('h3',task.title));
+    const marked=notes.marker(task.id);
+    if(marked){
+      const chip=button(marked,()=>notes.open(task.id),'notes-chip');
+      chip.setAttribute('aria-label',marked+' · '+openNotes.textContent+' · '+task.title);
+      chip.disabled=add.disabled;
+      tile.append(chip);
+    }
+    tile.append(bottom);
     return tile;
   }
   function draw(note=''){
@@ -193,6 +206,7 @@ globalThis.JarvisWorkPanel=function(options){
     repeat.disabled=add.disabled=!!damaged;
     batch.disabled=repeat.disabled;batch.hidden=repeat.hidden;
     batches?.update(state);
+    notes.update(state,damaged);
     schedule.hidden=repeat.hidden||repeat.disabled;
     if(schedule.hidden)clearPhrase?.();
     if(!state)return;
@@ -248,7 +262,7 @@ globalThis.JarvisWorkPanel=function(options){
         pending=deleting?W.remove(base,old.id):W.plan(base,{id:old?.id,title:name.value,project:group.value,due:due.value,status:status.value});
       }catch(e){
         alert.textContent=e.message==='title'?t('Görev adını kontrol et.','Check the task title.'):
-          ['details','same','duplicate','stale'].includes(e.message)?labels[e.message]:labels.error;
+          ['details','same','duplicate','stale','linked'].includes(e.message)?labels[e.message]:labels.error;
         return;
       }
       const task=deleting?old:pending.item,details=element('dl');
@@ -273,7 +287,8 @@ globalThis.JarvisWorkPanel=function(options){
           if(view()==='calendar')calendar.focus();
           else (columns.querySelector('[data-id="'+task.id+'"] button')||add).focus();
         }catch(e){
-          alert.textContent=e.message==='stale'?labels.stale:labels.error;
+          alert.textContent=e.message==='stale'?labels.stale:e.message==='large'?
+            t('İş yedeği sınırı aşıldı. Kayıt yapılmadı.','Work backup limit exceeded. Nothing saved.'):labels.error;
           abort.disabled=false;abort.focus();
         }finally{popup.oncancel=null}
       },'primary');
