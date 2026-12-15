@@ -39,6 +39,14 @@ Türkçe ve İngilizce görev komutlarını tarayıcıda veya Node.js içinde i�
 | Giriş seviyesi / Input level | `web/level.html` | Sesi cihazda ölçer. / Measures the input locally. |
 | Sesli komut / Speech | `web/voice.html` | Üç komutu sınar. Tarayıcı sesi bir hizmete gönderebilir. / Checks three phrases. The browser may send audio to a speech provider. |
 
+## v0.44.0 · Hatırlatıcıları ayır
+
+[Ana panelde](web/index.html) en az bir hatırlatıcın varsa üç görünümden birini seç. **Zamanı gelen** süresi dolanları, **Yaklaşan** ilerideki kayıtları, **Tümü** ikisini birden gösterir. Parantezler her gruptaki kayıt sayısıdır. Saatleri eşitse küçük numara önce gelir.
+
+- Filtre yalnızca görünümü değiştirir. Örneğin **Yaklaşan** açıkken süresi dolan satır görünümden çıkar. Uyarıyı yine alırsın. Satırı görmek için **Zamanı gelen** seç.
+- Tab ile düğmelere gel. Enter veya Boşluk ile seç. Odaktaki satır zaman geçişiyle gizlenirse odak etkin filtreye döner. Salt okunur profilde de filtreler kullanılabilir.
+- Filtre bu sayfada kalır. F5 veya listenin tamamen boşalması **Tümü** seçimini geri getirir. Kaydetme, yedekleme, seslendirme izni ve kaldırma onayı değişmez. [Kısa deneme](PILOT.md).
+
 ## v0.43.0 · Geciken hatırlatıcılar
 
 [Ana panelde](web/index.html) aynı anda bekleyen uyarıların sayısını, ilk üç başlığı ve varsa kalan sayıyı gör. **Hatırlatıcılar** listesinde tüm kayıtlar durur. Özet kapansa bile bir kaydı kaldırmak için kendi düğmesini seçip onaylaman gerekir.
@@ -441,7 +449,7 @@ Yedek Community görevlerini, varsa görev notlarını ve hatırlatıcıları i�
 
 ## Üç adımda mikrofon testi
 
-**v0.43.0** sürümünde komut kutusunun üstündeki **Mikrofon testi** düğmesini aç. Mikrofon izni isteğe bağlıdır. Tarayıcı sesi kendi hizmetine gönderebilir. Her adım için düğmeye basıp ekranda vurgulanan cümleyi söyle. Test görevlerini değiştirmez. Başarı durumunda **3/3** görünür. Sorun yaşarsan [hata kodlarına bak](VOICE-CHECK.md).
+**v0.44.0** sürümünde komut kutusunun üstündeki **Mikrofon testi** düğmesini aç. Mikrofon izni isteğe bağlıdır. Tarayıcı sesi kendi hizmetine gönderebilir. Her adım için düğmeye basıp ekranda vurgulanan cümleyi söyle. Test görevlerini değiştirmez. Başarı durumunda **3/3** görünür. Sorun yaşarsan [hata kodlarına bak](VOICE-CHECK.md).
 
 Ayrı deneme için ayıkladığın klasörde [web/voice.html](web/voice.html) dosyasını aç. **Sonuç raporunu incele** bölümünde her adımın kaçıncı denemede geçtiğini ve son hata kodunu görebilirsin. **Raporu indir (.txt)** ile yalnızca bu özeti kaydedersin. Söylediklerin, görevlerin ve cihaz bilgilerin özete eklenmez. Dosyadan izin alamazsan yerel paneli kullan.
 
@@ -537,6 +545,12 @@ console.log(draft); // Liste henüz boş
 `node examples/demo.cjs` ile çalıştır. `web/extensions.js` salt okunur bir yanıt örneği sağlar. [Geliştirme ve gizlilik notları](CONTRIBUTING.md).
 
 ## English
+
+### v0.44.0 · Filter reminders
+
+The main panel shows **All**, **Due** and **Upcoming** counts for a nonempty list. Use Tab, then Enter or Space. A row that becomes due leaves **Upcoming** and still triggers its normal alert. If the focused row leaves the selected group, focus returns to the filter. Read-only users can switch views. Filtering does not change delivery, confirmation targets, backups or stored data. Reloading or clearing the list resets the view to **All**.
+
+The sorted list tracks the boundary between due and future times. A normal idle tick checks the adjacent times. Crossing a boundary in an unchanged list updates the affected rows in place. Changing saved data or language still rebuilds the list. [Try it](PILOT.md).
 
 ### v0.43.0 · Catch up on reminders
 

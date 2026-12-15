@@ -1,5 +1,14 @@
 # Jarvis Community · Deneme ve geri bildirim / Practice and feedback
 
+## Filtreleri dene / Try the filters
+
+1. Ayrı bir test profilinde ana paneli aç. **45 saniye sonra su iç** ve **5 dakika sonra mola ver** yazıp ayrı ayrı onayla.
+2. İlk 45 saniye dolmadan **Yaklaşan (2)** seç. İki satırı görmelisin. **Zamanı gelen (0)** görünümünü Tab ve Enter ile de dene. Sonra **Yaklaşan** seç.
+3. İlk uyarıdan sonra **Yaklaşan (1)** altında yalnız “mola ver” kalmalı. **Zamanı gelen (1)** ile “su iç” satırını bul. Kaldırma düğmesine bas, **İptal** seç. İki kayıt da korunmalı.
+4. F5 sonrasında **Tümü (2)** seçili olmalı. Yalnızca deneme kayıtlarını tek tek kaldırıp onayla. Liste boşaldığında filtre düğmeleri kaybolur.
+
+In an empty test profile, confirm **Remind me in 45 seconds to drink water** and **Remind me in 5 minutes to take a break** separately. Select **Upcoming (2)**, then wait for the first alert. Check **Due (1)** and **Upcoming (1)**. Cancel a dismissal and reload. **All (2)** should be selected. Check Tab, Enter and Space as well. Remove only the sample entries.
+
 ## Gecikmiş uyarılar / Catch up
 
 1. Boş bir test profiliyle **BASLAT.cmd** üzerinden ana paneli aç. Önce **Görev ekle Prova** yaz, **Onayla** ve F5 ile kontrol et. Gerçek çalışma alanına örnek ekleme.

@@ -107,7 +107,7 @@ const words={
   listen:['Mikrofonu başlat','Start microphone'],stop:['Dinlemeyi durdur','Stop listening'],talk:['Şimdi konuşabilirsin.','Speak now.'],
   mute:['Sesli yanıt kapalı','Spoken replies off'],speak:['Sesli yanıt açık','Spoken replies on'],
   noVoice:['Bu dil için yerel ses bulunamadı. Yazılı yanıtlar açık.','No local voice found for this language. Text replies remain available.'],
-  due:['Hatırlatma zamanı','Reminder due'], remaining:['kaldı','left'],ask:['Yapay zekâya sor','Ask AI'],
+  remaining:['kaldı','left'],ask:['Yapay zekâya sor','Ask AI'],
   aiIntro:['OpenAI bağlantısı kapalı. Yerel örneği ücretsiz deneyebilirsin.','OpenAI is off. Try the free local example.'],
   helpIntro:['Örneğe tıklayarak komut kutusuna taşı. Değişiklikleri “Onaylıyorum” veya “İptal et” diyerek de yönetebilirsin.','Select a sample to fill the input. You can also say “Confirm” or “Cancel” when reviewing changes.'],
   helpEnd:['Görevler bu tarayıcı profilinde saklanır. Ortak bir bilgisayarda özel bilgi yazma. Mikrofon ve yapay zekâ isteğe bağlıdır. Sekme uyurken hatırlatmalar gecikebilir.','Tasks use this browser profile. Avoid private information on shared devices. Voice and AI are optional. Sleeping tabs can delay reminders.']
@@ -222,7 +222,7 @@ function countText(){
   const completed=data.tasks.filter(task=>task.done).length;
   return tr()?completed+' / '+data.tasks.length+' tamamlandı':completed+' of '+data.tasks.length+' complete';
 }
-function render(){
+function render(now=Date.now()){
   const editable=session.can('edit');
   const completed=data.tasks.filter(task=>task.done).length;
   const pct=data.tasks.length?Math.round(100*completed/data.tasks.length):0;
@@ -254,7 +254,7 @@ function render(){
     $('tasks').append(row);
   }
   if(focusedRow)($(focusedRow)||$('addTask')).focus();
-  renderAlarms();
+  renderAlarms(now);
 }
 function focusedItem(prefix){
   const id=document.activeElement?.id;
@@ -263,31 +263,28 @@ function focusedItem(prefix){
 function duration(n){return n%3600===0?n/3600+' '+t('hour'):n%60===0?n/60+' '+t('min'):n+' '+t('sec')}
 // Rescheduling preserves IDs. Suppress repeats only for the delivered instant.
 const alarms=globalThis.JarvisReminderAlerts();
-let paintedAt;
-function renderAlarms() {
+const alarmList=globalThis.JarvisReminderList($);
+let pendingAlarm=false;
+function renderAlarms(now){
   const editable=session.can('edit');
-  const now=Date.now();
-  paintedAt=now;
   alarms.prune(data.reminders);
   const focusedRow=focusedItem('reminder-');
-  $('reminders').replaceChildren();
-  if(!data.reminders.length) {
-    $('reminders').append(node('p','empty',t('noRem')));
-    if(editable)$('reminders').append(button(tr()?'10 sn sonra mola ver':'Take a break in 10 s',
-      ()=>begin({kind:'remind',title:t('remExample'),seconds:10}),'small'));
-  }
-  for(const r of [...data.reminders].sort((a,b)=>a.at-b.at)) {
-    const due=r.at<=now,row=node('div','row'+(due?' due':''));
-    const item=node('div','name',r.title);
-    const dt=new Date(r.at).toLocaleString(locale(),{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',second:'2-digit'});
-    item.prepend(node('small','',due?t('due')+' · '+dt:dt));
+  alarmList.render(data.reminders,now,lang,r=>{
+    const row=node('div','row'),item=node('div','name',r.title),stamp=node('small');
+    item.prepend(stamp);
     const dismiss=button(t('dismiss')+' #'+r.id+' · '+r.title,()=>begin({kind:'dismiss',id:r.id}),'icon','close');
     dismiss.id='reminder-'+r.id+'-dismiss';
     dismiss.disabled=!editable;
     row.append(icon('bell'),item,dismiss);
-    $('reminders').append(row);
+    return {row,stamp};
+  });
+  pendingAlarm=data.reminders.some(r=>alarms.pending(r,now));
+  if(!data.reminders.length){
+    $('reminders').append(node('p','empty',t('noRem')));
+    if(editable)$('reminders').append(button(tr()?'10 sn sonra mola ver':'Take a break in 10 s',
+      ()=>begin({kind:'remind',title:t('remExample'),seconds:10}),'small'));
   }
-  if(focusedRow)($(focusedRow)||$('addReminder')).focus();
+  if(focusedRow)alarmList.focus(focusedRow);
 }
 // Timers and storage events can both arrive late. Check the saved workspace
 // before delivering a batch. Never consume an alert during a review or input.
@@ -296,7 +293,7 @@ function checkAlarms(returning=false){
   const now=Date.now(),previousTick=lastTick;
   returning=returning||retryReturn||now<lastTick||now-lastTick>5000;
   lastTick=now;
-  if(!returning&&(invalid||!data.reminders.some(r=>(r.at>paintedAt&&r.at<=now)||alarms.pending(r,now))))return;
+  if(!returning&&(invalid||(!pendingAlarm&&!alarmList.changed(now))))return;
   if(document.hidden||draft||active||$('dialog').open){retryReturn=returning;return}
   retryReturn=false;
   if(!session.can('read'))return;
@@ -305,11 +302,12 @@ function checkAlarms(returning=false){
     invalid=true;drawText();message(t('error'),t('invalid'),false);return;
   }
   if(invalid||JSON.stringify(latest)!==JSON.stringify(data)){
-    data=latest;invalid=false;drawText();render();home();
-  }else if(data.reminders.some(r=>(r.at<=now)!==(r.at<=paintedAt)))renderAlarms();
+    data=latest;invalid=false;drawText();render(now);home();
+  }else alarmList.update(now);
   announceAlarms(now,!returning&&document.hasFocus?.()===true?previousTick:now);
 }
 function announceAlarms(now,speakAfter=now){
+  pendingAlarm=false;
   const batch=alarms.take(data.reminders,now,lang);
   if(batch)message(batch.heading,batch.info,batch.firstAt>speakAfter);
 }
@@ -331,11 +329,11 @@ function block(){
 // Keep a stable control ID. Rendering can replace the original element.
 let reviewOrigin='';
 function returnFromReview(){
-  const fallback=reviewOrigin.startsWith('task-')?'addTask':
-    reviewOrigin.startsWith('reminder-')?'addReminder':'text';
-  const target=$(reviewOrigin)||$(fallback);
+  const id=reviewOrigin;
   reviewOrigin='';
-  if(!$('dialog').open)target.focus();
+  if($('dialog').open)return;
+  if(id.startsWith('reminder-'))return alarmList.focus(id);
+  ($(id)||$(id.startsWith('task-')?'addTask':'text')).focus();
 }
 function begin(cmd){
   if(active)endVoice();
@@ -841,10 +839,11 @@ if(isServer&&session.can('chat')){
     .finally(()=>{$('ask').disabled=!session.can('chat')});
 }
 window.speechSynthesis?.getVoices();
-drawText();home();render();
+const openedAt=Date.now();
+drawText();home();render(openedAt);
 if(session.problem)message(t('profiles'),t('profileProblem'),false);
 else if(invalid)error('invalid');
-else announceAlarms(Date.now());
+else announceAlarms(openedAt);
 
 // Generative waveform. The shape indicates listening state, not microphone amplitude.
 const canvas=document.querySelector('canvas'),ctx=canvas.getContext('2d');

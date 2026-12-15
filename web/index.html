@@ -90,6 +90,12 @@
   </div>
   <div class="box board reminder">
     <div class="sectionhead"><svg><use href="#i-bell"/></svg><h2 id="reminderTitle" tabindex="-1" data-t="reminders"></h2><button class="icon new" aria-haspopup="dialog" id="addReminder"><svg><use href="#i-plus"/></svg></button></div>
+    <div id="alarmFilters" class="alarm-filters" role="group" aria-labelledby="reminderTitle" hidden>
+      <button type="button" id="alarmAll" aria-controls="reminders"></button>
+      <button type="button" id="alarmDue" aria-controls="reminders"></button>
+      <button type="button" id="alarmUpcoming" aria-controls="reminders"></button>
+    </div>
+    <p class="empty" id="alarmEmpty" role="status" hidden></p>
     <div class="items" id="reminders"></div>
     <button class="link" aria-haspopup="dialog" id="reminderQuick"><svg><use href="#i-plus"/></svg><span data-t="newReminder"></span></button>
     <div class="note" data-t="remNote"></div>
@@ -106,7 +112,7 @@
     <span data-t="backups"></span>
   </button>
   </div>
-  <span>BilgiliMedia <em>·</em> v0.43.0</span></footer>
+  <span>BilgiliMedia <em>·</em> v0.44.0</span></footer>
 </div>
 <dialog id="dialog" aria-labelledby="dlgTitle"><div class="sectionhead"><h2 id="dlgTitle"></h2><button class="icon" id="close"><svg><use href="#i-close"/></svg></button></div><div id="body"></div></dialog>
 <script src="commands.js"></script>
@@ -129,6 +135,7 @@
 <script src="module-panel.js"></script>
 <script src="space-panel.js"></script>
 <script src="profile-panel.js"></script>
+<script src="reminder-list.js"></script>
 <script src="reminder-alerts.js"></script>
 <script src="app.js"></script>
 </body></html>

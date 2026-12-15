@@ -11,7 +11,7 @@ import {checkReport} from './report.mjs';
 import {checkCalendar} from './calendar.mjs';
 import {checkModules} from './modules.mjs';
 import {checkReschedule} from './reschedule.mjs';
-import {checkReminderAlerts} from './reminder-alerts.mjs';
+import {checkReminderAlerts,checkReminderLists} from './reminder-alerts.mjs';
 import {checkTaskReminders} from './task-reminders.mjs';
 import {checkOptionalReminders} from './optional-reminders.mjs';
 import {checkReminderTimes} from './reminder-times.mjs';
@@ -443,6 +443,7 @@ try {
   const origin='http://127.0.0.1:'+server.address().port;
   await checkReschedule(browser,origin,work);
   await checkReminderAlerts(browser,origin);
+  await checkReminderLists(browser,origin);
   await checkTaskReminders(browser,origin,work);
   await checkOptionalReminders(browser,origin,work);
   await checkReminderTimes(browser,origin,work);

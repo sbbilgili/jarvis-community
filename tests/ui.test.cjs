@@ -1477,3 +1477,107 @@ test('A clock correction updates row styling without replaying the delivered ins
   at(2000);tick();a.doesNotMatch(ui.el.info.textContent,/Alpha/);
   a.match(ui.el.reminders.children[0].className,/due/);
 });
+
+// View filters must never limit delivery, backup contents or command targets.
+const visibleAlarms=ui=>ui.el.reminders.children.filter(row=>!row.hidden).map(row=>row.children[2].id);
+test('Due and upcoming counts are local, bilingual and reversible',()=>{
+  const {ui,db,at,tick}=returningPanel([secondAlarm,firstAlarm]);
+  const before=db.get(storageKey);
+  a.equal(ui.el.alarmFilters.hidden,false);a.equal(ui.el.alarmAll['aria-pressed'],'true');
+  ui.click('alarmDue');
+  a.deepEqual(visibleAlarms(ui),[]);a.equal(ui.el.alarmEmpty.hidden,false);
+  a.equal(ui.el.alarmEmpty.textContent,'Zamanı gelen hatırlatıcı yok.');
+  at(2000);tick();
+  a.equal(ui.el.alarmEmpty.hidden,true);
+  a.deepEqual(visibleAlarms(ui),['reminder-1-dismiss']);
+  a.equal(ui.el.alarmDue.textContent,'Zamanı gelen (1)');
+  ui.click('en');
+  a.equal(ui.el.alarmDue['aria-pressed'],'true');a.equal(ui.el.alarmDue.textContent,'Due (1)');
+  ui.click('alarmUpcoming');a.deepEqual(visibleAlarms(ui),['reminder-2-dismiss']);
+  at(2300);tick();
+  a.equal(ui.el.alarmEmpty.textContent,'No upcoming reminders.');
+  ui.click('alarmAll');a.equal(ui.el.alarmAll.textContent,'All (2)');
+  a.deepEqual(visibleAlarms(ui),['reminder-1-dismiss','reminder-2-dismiss']);
+  a.equal(db.get(storageKey),before);
+  const reloaded=screen(db);a.equal(reloaded.el.alarmAll['aria-pressed'],'true');
+});
+test('A filter never suppresses a hidden alert, duplicates a batch or changes its order',()=>{
+  const {ui,db,at,tick}=returningPanel([{...secondAlarm,at:2000},firstAlarm]);
+  const before=[...db];
+  ui.click('alarmUpcoming');at(2000);tick();
+  a.equal(ui.el.info.textContent,'Alpha · Beta');a.deepEqual(visibleAlarms(ui),[]);
+  ui.click('clock');ui.click('alarmDue');tick();
+  a.deepEqual(visibleAlarms(ui),['reminder-1-dismiss','reminder-2-dismiss']);
+  a.doesNotMatch(ui.el.info.textContent,/Alpha/);a.deepEqual([...db],before);
+});
+test('One time transition in a long list preserves every row, control and scroll position',()=>{
+  const reminders=Array.from({length:1000},(_,i)=>({id:i+1,at:2000+1000*i,title:'Sample '+i}));
+  const raw=JSON.stringify({revision:1,nextId:1001,tasks:[],reminders});
+  const db=new Map([[storageKey,raw]]);
+  let now=1000;
+  const ui=screen(db,false,new Map(),null,class extends Date{static now(){return now}});
+  const list=ui.el.reminders,rows=[...list.children],buttons=rows.map(row=>row.children[2]);
+  list.scrollTop=850;ui.document.activeElement=buttons[12];
+  now=2000;ui.timers[0]();
+  a.equal(rows.length,1000);a.equal(list.scrollTop,850);a.equal(ui.document.activeElement,buttons[12]);
+  for(let i=0;i<rows.length;i++){
+    a.equal(list.children[i],rows[i]);a.equal(rows[i].children[2],buttons[i]);
+    a.equal(rows[i].className,i===0?'row due':'row');
+  }
+  a.equal(ui.el.alarmUpcoming.textContent,'Yaklaşan (999)');a.equal(db.get(storageKey),raw);
+});
+test('An item leaving the active group returns keyboard focus to that filter',()=>{
+  const {ui,at,tick}=returningPanel([firstAlarm]);
+  ui.click('alarmUpcoming');ui.document.activeElement=ui.el.reminders.children[0].children[2];
+  at(2000);tick();a.equal(ui.focused(),'alarmUpcoming');a.equal(ui.el.alarmEmpty.hidden,false);
+  at(1200);tick();a.equal(ui.el.alarmEmpty.hidden,true);
+  a.equal(ui.el.alarmDue.textContent,'Zamanı gelen (0)');
+  ui.click('clock');at(2000);tick();a.doesNotMatch(ui.el.info.textContent,/Alpha/);
+  a.equal(ui.el.alarmEmpty.hidden,false);
+});
+test('Filtering during a removal draft still requires confirmation for the original ID',()=>{
+  const {ui,at,tick,db}=returningPanel([firstAlarm,secondAlarm]);
+  const before=db.get(storageKey);at(2000);tick();
+  ui.click('alarmDue');ui.el.reminders.children[0].children[2].click();
+  ui.click('alarmUpcoming');a.equal(ui.el.draft.hidden,false);a.equal(db.get(storageKey),before);
+  ui.click('cancel');a.equal(db.get(storageKey),before);
+  ui.click('alarmDue');ui.el.reminders.children[0].children[2].click();ui.click('alarmUpcoming');
+  ui.click('confirm');a.deepEqual(ui.state().reminders,[secondAlarm]);
+  a.equal(ui.el.alarmUpcoming['aria-pressed'],'true');
+});
+test('Upcoming group refreshes after a missed reschedule, then reports the new instant',()=>{
+  const {ui,at,tick,save}=returningPanel([firstAlarm]);
+  at(2000);tick();ui.click('alarmUpcoming');a.equal(ui.el.alarmEmpty.hidden,false);
+  save([{...firstAlarm,at:5000}]);ui.events.focus();
+  a.equal(ui.el.alarmEmpty.hidden,true);a.deepEqual(visibleAlarms(ui),['reminder-1-dismiss']);
+  at(4999);tick();a.doesNotMatch(ui.el.info.textContent,/Alpha/);
+  at(5000);tick();a.equal(ui.el.info.textContent,'Alpha');a.equal(ui.el.alarmEmpty.hidden,false);
+});
+test('Viewer filtering cannot enable dismissal or modify the current Work area',()=>{
+  const {ui,db,at,tick}=returningPanel([firstAlarm,secondAlarm],true);
+  const before=[...db];ui.click('alarmDue');at(2200);tick();
+  for(const key of ['alarmUpcoming','alarmDue','alarmAll']){
+    ui.click(key);
+    for(const row of ui.el.reminders.children){
+      const control=row.children[2];a.equal(control.disabled,true);control.click();
+      a.equal(ui.el.draft.hidden,true);
+    }
+  }
+  a.deepEqual([...db],before);a.equal(ui.el.reminders.tabIndex,0);
+});
+test('A cleared list drops filters and starts in All on the next addition',()=>{
+  const {ui,save}=returningPanel([firstAlarm]);
+  ui.click('alarmDue');ui.el.alarmDue.focus();
+  save([]);ui.events.storage({key:storageKey});
+  a.ok(ui.el.alarmFilters.hidden);a.ok(ui.el.alarmEmpty.hidden);a.equal(ui.focused(),'reminderTitle');
+  save([secondAlarm],3);ui.events.storage({key:storageKey});
+  a.equal(ui.el.alarmFilters.hidden,false);a.equal(ui.el.alarmAll['aria-pressed'],'true');
+  a.deepEqual(visibleAlarms(ui),['reminder-2-dismiss']);
+});
+test('A freshly loaded due record survives a later render before the next delivery tick',()=>{
+  const {ui,save,tick,at}=returningPanel([]);
+  at(2000);save([firstAlarm]);ui.events.storage({key:storageKey});
+  ui.click('alarmUpcoming');ui.click('en');tick();
+  a.equal(ui.el.info.textContent,'Alpha');a.equal(ui.el.headline.textContent,'Reminder due');
+  a.deepEqual(visibleAlarms(ui),[]);ui.click('clock');tick();a.doesNotMatch(ui.el.info.textContent,/Alpha/);
+});
