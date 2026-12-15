@@ -70,6 +70,8 @@ globalThis.JarvisCalendarPanel=function(options){
     if(!alerts){
       alertText.textContent=demo?t('Örnek veriler · F5 denemeyi sıfırlar. Tarayıcı bildirimi gönderilmez.',
         'Sample tasks · Reload resets this demo. Browser notifications are off.'):
+        editable?t('Uyarılar kapalı. Ana ekranda Modül izinleri bölümünü kontrol et.',
+          'Alerts are off. Check Module permissions on the home page.'):
         t('Salt okunur · Teslim özetleri görüntülenebilir.','Read only · Deadline summaries are available.');
       return;
     }

@@ -1,8 +1,8 @@
 /* Device-local workspaces and accidental edit prevention. No account authentication. */
 (function(root,build){
-  if(typeof module==='object'&&module.exports)module.exports=build();
-  else root.JarvisProfiles=build();
-})(globalThis,()=>{
+  if(typeof module==='object'&&module.exports)module.exports=build(require('./modules.js'));
+  else root.JarvisProfiles=build(root.JarvisModules);
+})(globalThis,Modules=>{
   'use strict';
   const key='jarvis.community.v1.context';
   const base='jarvis.community.v1.';
@@ -19,10 +19,12 @@
       if(retired||problem==='unavailable')return false;
       try{return tab.getItem(key)===raw}catch{return false}
     }
+    const modules=Modules.open(tab,id,mode,()=>!problem&&current());
     function can(operation){
       if(problem||!current())return false;
       if(operation==='read')return true;
-      return mode==='editor'&&['edit','backup','extensions','chat'].includes(operation);
+      if(operation==='edit'||operation==='backup')return mode==='editor';
+      return modules.can(operation);
     }
     function keyFor(name){
       if(name==='jarvis.community.lang')return name;
@@ -33,6 +35,8 @@
       const slot=keyFor(name);
       if(!can('read'))throw Error('stale');
       if(write&&!can('edit'))throw Error('readonly');
+      if(write&&name===base+'packs'&&!can('extensions'))throw Error('readonly');
+      if(write&&name.startsWith(base+'memory.')&&!can('chat'))throw Error('readonly');
       return slot;
     }
     const storage=Object.freeze({
@@ -62,7 +66,7 @@
       try{return locks.request(keyFor(base+'tasks'),fn).finally(release)}
       catch(err){release();throw err}
     }
-    return Object.freeze({id,mode,problem,storage,current,can,choose,withTaskLock});
+    return Object.freeze({id,mode,problem,storage,current,can,modules,choose,withTaskLock});
   }
   return Object.freeze({open,key});
 });

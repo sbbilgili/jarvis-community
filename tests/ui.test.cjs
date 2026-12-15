@@ -22,13 +22,13 @@ class Element {
   scrollIntoView(){}
   focus(){this.onfocus?.()}
 }
-function screen(storage=new Map(),voice=false,tab=new Map()){
+function screen(storage=new Map(),voice=false,tab=new Map(),mockFetch=null){
   const elements=Object.fromEntries([...html.matchAll(/\bid="([^"]+)"/g)].map(m=>[m[1],new Element()]));
   const events={},timers=[],mics=[];
   const downloads=[];
   const context={
-    AbortController,TextDecoder,TextEncoder,Blob,URL:{createObjectURL:blob=>{downloads.push(blob);return 'blob:local'},revokeObjectURL(){}},
-    location:{origin:'null',reload(){events.reloaded=true}},innerHeight:900,
+    AbortController,AbortSignal,fetch:mockFetch,TextDecoder,TextEncoder,Blob,URL:{createObjectURL:blob=>{downloads.push(blob);return 'blob:local'},revokeObjectURL(){}},
+    location:{origin:mockFetch?'http://127.0.0.1:48321':'null',reload(){events.reloaded=true}},innerHeight:900,
     sessionStorage:{getItem:k=>tab.get(k)??null,setItem:(k,v)=>tab.set(k,v)},
     localStorage:{getItem:key=>storage.get(key)??null,setItem:(key,val)=>storage.set(key,val),removeItem:key=>storage.delete(key)},
     document:{hidden:true,documentElement:{},getElementById:id=>elements[id],
@@ -1056,4 +1056,102 @@ test('Work command history starts only after opt-in and keeps cancelled previews
   const viewer=screen(db,false,profileTab('work:viewer'));
   viewer.type('Görev ekle Değişiklik');viewer.click('confirm');
   a.equal(db.get(workKey),before);
+});
+
+function moduleControl(ui,name){
+  function find(el){
+    if(el.id==='mod-'+name||el.className?.split(' ').includes('module-'+name))return el;
+    for(const node of el.children||[]){const found=find(node);if(found)return found}
+  }
+  return find(ui.el.body);
+}
+function toggleModule(ui,id){
+  const input=moduleControl(ui,id);
+  a.ok(!input.disabled);
+  input.checked=!input.checked;input.onchange();
+}
+test('Module review preserves drafts and text. Back, cancel, closed controls and stale approval never apply',()=>{
+  const tab=profileTab(),ui=screen(new Map(),false,tab);
+  ui.type('Add task Test');ui.click('modules');a.ok(!ui.el.dialog.open);a.ok(!ui.el.draft.hidden);
+  ui.click('cancel');ui.el.text.value='Draft';ui.click('modules');
+  a.equal(ui.el.text.value,'Draft');a.ok(!ui.el.dialog.open);
+  ui.el.text.value='';ui.click('modules');
+  a.ok(moduleControl(ui,'preview').disabled);toggleModule(ui,'chat');
+  moduleControl(ui,'preview').click();
+  const old=moduleControl(ui,'confirm');
+  moduleControl(ui,'back').click();old.click();
+  a.equal(tab.size,1);
+  moduleControl(ui,'preview').click();moduleControl(ui,'cancel').click();old.click();
+  a.equal(tab.size,1);
+  ui.click('modules');toggleModule(ui,'alerts');
+  moduleControl(ui,'preview').click();
+  tab.set(profileKey,'work:viewer');moduleControl(ui,'confirm').click();
+  a.equal(tab.size,1);a.ok(!ui.events.reloaded);
+  a.match(moduleControl(ui,'notice').textContent,/doğrulanamadı/);
+});
+test('Editors can keep tasks and backup access while disabling chat and pack management. Saved replies stay readable',async()=>{
+  const tab=profileTab(),db=new Map(),ui=screen(db,false,tab);
+  ui.type('Görev ekle Toplantı');ui.click('confirm');
+  await savePack(ui,workload);
+  const before=[...db];
+  ui.click('modules');toggleModule(ui,'chat');toggleModule(ui,'extensions');
+  moduleControl(ui,'preview').click();a.equal(tab.size,1);
+  moduleControl(ui,'confirm').click();a.ok(ui.events.reloaded);
+  const fresh=screen(db,false,tab);
+  for(const id of ['extensions','ask']){
+    a.ok(fresh.el[id].disabled);
+    fresh.click(id);a.ok(!fresh.el.dialog.open);a.match(fresh.el.info.textContent,/Modül/);
+  }
+  fresh.type('İş yüküm');a.equal(fresh.el.headline.textContent,'1 açık görev');
+  fresh.click('backups');a.ok(fresh.el.dialog.open);fresh.click('close');
+  a.deepEqual([...db],before);
+  fresh.type('Add task Demo');fresh.click('confirm');
+  a.equal(JSON.parse(db.get(workKey)).tasks.length,2);
+});
+test('Read-only module inspection cannot grant permissions. Broken settings can be deliberately recovered',()=>{
+  const tab=profileTab('work:viewer');
+  const view=screen(new Map(),false,tab);
+  view.click('modules');
+  for(const id of ['alerts','extensions','csv','chat']){
+    const input=moduleControl(view,id);
+    a.ok(input.disabled&&!input.checked);
+  }
+  a.ok(!moduleControl(view,'preview'));
+  tab.set(profileKey,'personal:editor');
+  tab.set('jarvis.community.v1.modules.personal','damaged');
+  const ui=screen(new Map(),false,tab);
+  ui.click('modules');a.ok(!moduleControl(ui,'csv'));
+  a.match(moduleControl(ui,'notice').textContent,/okunamadı/);
+  toggleModule(ui,'extensions');moduleControl(ui,'preview').click();moduleControl(ui,'confirm').click();
+  const next=screen(new Map(),false,tab);
+  a.ok(!next.el.extensions.disabled&&next.el.ask.disabled);
+});
+test('Unsaved tasks block a module reload when persistent storage is unavailable',()=>{
+  class Blocked extends Map{get(){throw Error('denied')}}
+  const tab=profileTab(),ui=screen(new Blocked(),false,tab);
+  ui.type('Add task Keep');ui.click('confirm');ui.click('modules');
+  a.ok(moduleControl(ui,'chat').disabled);
+  a.ok(!moduleControl(ui,'preview'));a.match(moduleControl(ui,'notice').textContent,/JSON/);
+  moduleControl(ui,'cancel').click();ui.type('List tasks');a.match(ui.el.info.textContent,/Keep/);
+  a.ok(!ui.events.reloaded);a.equal(tab.size,1);
+});
+test('Disabled chat avoids even the status request. A changed permission blocks a pending send before fetch',async()=>{
+  const calls=[],tab=profileTab(),disk=new Map();
+  const mockFetch=async path=>{
+    calls.push(path);
+    return {ok:true,json:async()=>({ai:true,answer:'Sample'})};
+  };
+  const live=screen(disk,false,tab,mockFetch);
+  await new Promise(resolve=>setImmediate(resolve));
+  live.click('ask');
+  const {el,submit}=chatElements(live);
+  el('input').value='Example';await submit();
+  a.deepEqual(calls,['/api/status','/api/ask']);
+  tab.set('jarvis.community.v1.modules.work','{"version":1,"profile":"work","enabled":[]}');
+  el('input').value='Other example';await submit();
+  a.match(el('status').textContent,/Yanıt alınamadı/);
+  const off=screen(disk,false,tab,mockFetch);
+  off.click('ask');a.ok(!off.el.dialog.open);
+  await new Promise(resolve=>setImmediate(resolve));
+  a.deepEqual(calls,['/api/status','/api/ask']);
 });

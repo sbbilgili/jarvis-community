@@ -54,17 +54,17 @@
     });
   }
   let ui,provider;
-  try{if(window.isSecureContext)provider=window.Notification}catch{}
-  const alerts=ctx.can('edit')?globalThis.JarvisDeadlineAlerts.create({
-    provider,read,lang,allowed:()=>ctx.can('edit'),onChange:()=>ui?.updateAlerts()
+  try{if(ctx.can('alerts')&&window.isSecureContext)provider=window.Notification}catch{}
+  const alerts=ctx.can('alerts')?globalThis.JarvisDeadlineAlerts.create({
+    provider,read,lang,allowed:()=>ctx.can('alerts'),onChange:()=>ui?.updateAlerts()
   }):null;
-  ui=globalThis.JarvisWorkPanel({root,lang,read,save,alerts,editable:ctx.can('edit')});
+  ui=globalThis.JarvisWorkPanel({root,lang,read,save,alerts,canExport:()=>ctx.can('csv'),editable:ctx.can('edit')});
   window.addEventListener('pagehide',()=>alerts?.stop());
   window.addEventListener('storage',e=>{
     if(e.key===db.keyFor(key)||e.key===null)ui.refresh();
   });
   window.addEventListener('pageshow',e=>{
-    if(!ctx.current()){location.reload();return}
+    if(!ctx.current()||e.persisted&&!ctx.modules.current()){location.reload();return}
     if(e.persisted)ui.refresh();
   });
 })();

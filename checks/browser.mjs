@@ -9,6 +9,7 @@ import {checkWork} from './work.mjs';
 import {checkHistory} from './history.mjs';
 import {checkReport} from './report.mjs';
 import {checkCalendar} from './calendar.mjs';
+import {checkModules} from './modules.mjs';
 import {chromium} from 'playwright-core';
 import {once} from 'node:events';
 import {makeServer} from '../server.mjs';
@@ -424,6 +425,7 @@ try {
   const origin='http://127.0.0.1:'+server.address().port;
   await checkSavedPacks(chromium,chrome,work,origin);
   await checkProfiles(browser,origin,manifest);
+  await checkModules(browser,origin,work);
   await checkWork(browser,origin,work);
   await checkHistory(browser,origin,work);
   await checkReport(browser,origin,work);

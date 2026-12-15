@@ -1,5 +1,12 @@
 # Sürüm notları / Changelog
 
+## 0.20.0
+
+- [Modül izinlerini dene](web/modules-demo.html). Sohbet ve eklenti yönetimini ayrı ayrı kapat. İş profilinde CSV indirme ve takvim uyarısı seçeneğini de kontrol et. Seçimleri onaydan önce incele.
+- Sekme ve profil tercihleri görev ve yedek biçimlerini değiştirmez. Salt okunur moddaki işlemler kapalı kalır. Hatalı modül ayarı görevleri ve yedekleri engellemez.
+- Added optional action controls per profile and tab. Check permissions at use time, including before a chat request or a reviewed CSV download. Existing tasks, active pack replies and backup formats are unchanged.
+- Added a [standalone example](web/modules-demo.html#en) and automated checks for interrupted reviews, malformed preferences, read-only mode, tab isolation, writes and offline operation. Settings remain local to the browser.
+
 ## 0.19.0
 
 - İş paneline pazartesi başlayan aylık takvim, proje filtresi ve teslim listeleri eklendi. Seçilen güne görev ekle, tarih değişikliğini önizle ve onayla. Mevcut İş verileri, geçmiş ve yedek biçimleri korunur.
