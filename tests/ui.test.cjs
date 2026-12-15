@@ -17,6 +17,9 @@ class Element {
   showModal(){this.open=true}
   close(){this.open=false}
   setAttribute(k,v){this[k]=v}
+  getAttribute(k){return this[k]??null}
+  closest(){return this.hidden?this:null}
+  checkVisibility(){return !this.hidden}
   getBoundingClientRect(){return {top:25}}
   getContext(){return {}}
   scrollIntoView(){}
@@ -32,7 +35,7 @@ function screen(storage=new Map(),voice=false,tab=new Map(),mockFetch=null,clock
     sessionStorage:{getItem:k=>tab.get(k)??null,setItem:(k,v)=>tab.set(k,v)},
     localStorage:{get length(){return storage.size},key:i=>[...storage.keys()][i]??null,getItem:key=>storage.get(key)??null,setItem:(key,val)=>storage.set(key,val),removeItem:key=>storage.delete(key)},
     document:{hidden:true,documentElement:{},getElementById:id=>elements[id],
-      querySelector:()=>new Element(),querySelectorAll:()=>[],createElement:()=>new Element(),
+      querySelector:()=>new Element(),querySelectorAll:q=>q.startsWith('#')&&elements[q.slice(1)]?[elements[q.slice(1)]]:[],createElement:()=>new Element(),
       addEventListener(){},createElementNS:()=>new Element()},
     Option:class extends Element{},matchMedia:()=>({matches:true}),addEventListener:(k,fn)=>{events[k]=fn},
     setInterval:fn=>timers.push(fn),setTimeout:fn=>timers.push(fn),clearTimeout(){},window:null
@@ -41,6 +44,12 @@ function screen(storage=new Map(),voice=false,tab=new Map(),mockFetch=null,clock
     el.id=id;
     el.onfocus=()=>{context.document.activeElement=el};
   }
+  elements.reminders.isConnected=true;
+  const bar=elements.alarmFilters;
+  for(const button of [elements.alarmAll,elements.alarmDue,elements.alarmUpcoming]){
+    button.isConnected=true;button.setAttribute('aria-controls','reminders');bar.append(button);
+  }
+  bar.querySelectorAll=q=>bar.children.filter(el=>q==='[data-guide]'&&el.dataset.guide);
   context.document.addEventListener=(name,fn)=>{events[name]=fn};
   if(voice)context.SpeechRecognition=class {start(){mics.push(this)}abort(){}};
   context.window=context;
@@ -1618,6 +1627,7 @@ test('Guidance accepts only named panel filters, independently of the UI languag
   }
   ui.click('en');ui.type(guideRequest);
   a.match(ui.el.alarmGuide.textContent,/Upcoming.*later.*Esc/);
+  dismissGuide(ui); // The exact apply request must still do nothing without a live target.
   for(const request of ['Şimdi uygula','Show the due and upcoming button','Yaklaşan düğmesini göster ve onayla',
     'Show #alarmAll button','Vazgeç, sadece Zamanı gelen düğmesini göster']){
     ui.type(request);a.deepEqual(marked(ui),[]);a.equal(ui.el.alarmAll['aria-pressed'],'true');
@@ -1665,4 +1675,115 @@ test('Unavailable targets have no fallback and never replace the panel answer',(
     a.match(ui.el.alarmGuide.textContent,/görünmüyor/);a.equal(ui.el.info.textContent,answer);
     dismissGuide(ui);
   }
+});
+
+const applyRequest='Şimdi uygula';
+const selectedFilter=ui=>['alarmAll','alarmDue','alarmUpcoming'].filter(id=>ui.el[id]['aria-pressed']==='true');
+test('Apply now selects only the shown view once, without clicking, editing or consuming alerts',()=>{
+  for(const viewer of [false,true])for(const en of [false,true]){
+    const {ui,db,at,tick}=returningPanel([firstAlarm,secondAlarm],viewer);
+    if(en)ui.click('en');
+    at(2000);tick();ui.el.text.focus();
+    const raw=[...db],rows=[...ui.el.reminders.children];
+    const show=en?'Show the upcoming reminders button':guideRequest;
+    const apply=en?'Apply now':applyRequest;
+    for(const id of ['alarmAll','alarmDue','alarmUpcoming'])ui.el[id].onclick=()=>a.fail('Unexpected click');
+    ui.type(show);a.deepEqual(selectedFilter(ui),['alarmAll']);
+    ui.type(apply);a.deepEqual(selectedFilter(ui),['alarmUpcoming']);a.deepEqual(marked(ui),[]);
+    a.equal(ui.el.alarmGuide.textContent,en?'Selected · Upcoming (1)':'Seçili · Yaklaşan (1)');
+    a.deepEqual(visibleAlarms(ui),['reminder-2-dismiss']);a.equal(ui.focused(),'text');
+    a.equal(ui.el.info.textContent,'Alpha');ui.el.reminders.scrollTop=7;
+    ui.type(apply);a.equal(ui.el.reminders.scrollTop,7);
+    a.match(ui.el.alarmGuide.textContent,en?/No change/:/değişmedi/);
+    a.deepEqual(selectedFilter(ui),['alarmUpcoming']);a.equal(ui.el.info.textContent,'Alpha');
+    rows.forEach((r,i)=>{a.equal(ui.el.reminders.children[i],r);a.equal(r.children[2].disabled,viewer)});
+    a.equal(ui.mics.length,0);at(2300);tick();a.equal(ui.el.info.textContent,'Beta');
+    a.deepEqual(visibleAlarms(ui),[]);a.deepEqual([...db],raw);
+  }
+});
+test('Explicit application supports each filter, empty results and an already selected filter',()=>{
+  const {ui}=returningPanel([firstAlarm]);
+  ui.type('Zamanı gelen düğmesini göster');ui.type('Uygula');
+  a.deepEqual(selectedFilter(ui),['alarmDue']);a.deepEqual(visibleAlarms(ui),[]);
+  a.equal(ui.el.alarmEmpty.hidden,false);a.equal(ui.el.alarmGuide.textContent,'Seçili · Zamanı gelen (0)');
+  ui.type('Show all button');ui.type('Apply');
+  a.deepEqual(selectedFilter(ui),['alarmAll']);a.equal(ui.el.alarmEmpty.hidden,true);
+  ui.el.reminders.scrollTop=10;ui.type('Tümü düğmesini göster');ui.type('Jarvis, ŞİMDİ UYGULA!');
+  a.equal(ui.el.reminders.scrollTop,10);a.equal(ui.el.alarmGuide.textContent,'Seçili · Tümü (1)');
+});
+test('A failed identity, label, visibility, uniqueness or control check consumes the reference',()=>{
+  const changes=[
+    (ui,b)=>{b.isConnected=false},(ui,b)=>{b.hidden=true},(ui,b)=>{b.disabled=true},
+    (ui,b)=>{b.checkVisibility=()=>false},(ui,b)=>{b.checkVisibility=undefined},
+    (ui,b)=>{b.id='unrelated'},(ui,b)=>{b.setAttribute('aria-disabled','true')},
+    (ui,b)=>{b.textContent='Başka düğme'},(ui,b)=>{b['aria-controls']='tasks'},
+    (ui,b)=>{delete b.dataset.guide},ui=>{ui.el.alarmDue.dataset.guide='true'},
+    ui=>{ui.el.alarmFilters.children.reverse()},ui=>{ui.el.alarmFilters.hidden=true},
+    ui=>{ui.document.querySelectorAll=()=>[{},{}]},ui=>{ui.el.reminders.hidden=true},
+    ui=>{ui.el.reminders.children.reverse()},ui=>{ui.el.alarmUpcoming=new Element()}
+  ];
+  for(const change of changes){
+    const {ui,db}=returningPanel([firstAlarm,secondAlarm]);const before=[...db];
+    ui.type(guideRequest);const original=ui.el.alarmUpcoming;
+    change(ui,original);ui.type(applyRequest);
+    a.match(ui.el.alarmGuide.textContent,/değişmedi/,String(change));a.deepEqual(selectedFilter(ui),['alarmAll']);
+    a.equal(original.dataset.guide,undefined);a.deepEqual([...db],before);
+    ui.el.alarmUpcoming=original;ui.type(applyRequest);a.deepEqual(selectedFilter(ui),['alarmAll']);
+  }
+});
+test('A changed profile, pending review, invalid storage or missed cross-tab edit blocks Apply',()=>{
+  for(const failure of ['profile','draft','invalid','missed','hidden','dialog','time','count']){
+    const {ui,tab,db,save,at,tick}=returningPanel([firstAlarm,secondAlarm]);
+    if(failure==='draft')ui.type('Görev ekle Deneme');
+    ui.type(guideRequest);
+    if(failure==='profile')tab.set(profileKey,'work:editor');
+    if(failure==='missed')save([]);
+    if(failure==='invalid')db.set(storageKey,'bad');
+    if(failure==='hidden')ui.document.hidden=true;
+    if(failure==='dialog')ui.el.dialog.open=true;
+    if(failure==='time'||failure==='count')at(2000);
+    if(failure==='count')tick();
+    const raw=[...db],info=ui.el.info.textContent;
+    ui.type(applyRequest);a.deepEqual(selectedFilter(ui),['alarmAll'],failure);
+    a.deepEqual(marked(ui),[]);a.equal(ui.el.info.textContent,info);
+    a.equal(ui.el.draft.hidden,failure!=='draft');a.deepEqual([...db],raw);
+    if(failure==='profile')tab.delete(profileKey);
+    ui.document.hidden=false;ui.el.dialog.open=false;
+    ui.type(applyRequest);a.deepEqual(selectedFilter(ui),['alarmAll']);
+  }
+});
+test('Deadline is checked on submission even with a stalled timer or a backward clock',()=>{
+  for(const age of [-1,11999,12000,40000]){
+    const {ui,at}=returningPanel([{...firstAlarm,at:80000}]);
+    ui.type(guideRequest);const late=ui.timers.at(-1);
+    at(1000+age);ui.type(applyRequest);late();
+    a.deepEqual(selectedFilter(ui),[age===11999?'alarmUpcoming':'alarmAll']);
+    a.deepEqual(marked(ui),[]);
+  }
+});
+test('Dismissal, tab change, redraw, manual selection and other commands disarm Apply',()=>{
+  for(const action of ['escape','pagehide','hidden','storage','manual','other','language','expire','compound']){
+    const {ui,save}=returningPanel([firstAlarm,secondAlarm]);
+    ui.type(guideRequest);const late=ui.timers.at(-1);
+    if(action==='escape')dismissGuide(ui);
+    if(action==='pagehide')ui.events.pagehide();
+    if(action==='hidden'){ui.document.hidden=true;ui.events.visibilitychange();ui.document.hidden=false}
+    if(action==='storage'){save([firstAlarm]);ui.events.storage({key:storageKey})}
+    if(action==='manual')ui.click('alarmDue');
+    if(action==='other')ui.type('List tasks');
+    if(action==='language')ui.click('en');
+    if(action==='expire')late();
+    if(action==='compound')ui.type('Şimdi uygula ve onayla');
+    ui.type(applyRequest);late();a.deepEqual(marked(ui),[]);
+    a.deepEqual(selectedFilter(ui),[action==='manual'?'alarmDue':'alarmAll'],action);
+  }
+});
+test('An inconsistent result restores the previous filter and scroll without reporting success',()=>{
+  const {ui,db,at,tick}=returningPanel([firstAlarm,secondAlarm]);at(2000);tick();
+  const before=[...db],button=ui.el.alarmUpcoming;
+  ui.type(guideRequest);ui.el.reminders.scrollTop=49;
+  button.setAttribute=(key,value)=>{if(value!=='true')button[key]=value};
+  ui.type(applyRequest);a.deepEqual(selectedFilter(ui),['alarmAll']);
+  a.equal(ui.el.reminders.scrollTop,49);a.equal(visibleAlarms(ui).length,2);
+  a.match(ui.el.alarmGuide.textContent,/değişmedi/);a.deepEqual([...db],before);
 });

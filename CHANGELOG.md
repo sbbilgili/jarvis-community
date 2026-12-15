@@ -1,5 +1,12 @@
 # Sürüm notları / Changelog
 
+## 0.48.0
+
+- [Ana panelde](web/index.html) gösterilen hatırlatıcı filtresini ayrı bir yazılı **Şimdi uygula** komutuyla bir kez seç. Kısa biçimi **Uygula**. Süre 12 saniye. Esc veya elle seçim gösterimi sonlandırır.
+- Güncel profil, kayıtlar, tekil hedef, görünürlük ve sonuç kontrol edilir. Sadece açık panelin görünümü değişir. Kaybolan hedefe karşılık başka bir öğe seçilmez. [Kullanıcı denemesi](PILOT.md).
+- Added **Apply now** and **Apply** to the typed panel guide. Recheck permission and list state, consume the reference even on rejection, verify selection and rows, and restore the previous view on a mismatch.
+- Added tests for stale and ambiguous controls, delayed timers, repeated requests, drafts, read-only access and alert delivery. Data formats, dependencies and device permissions are unchanged.
+
 ## 0.47.0
 
 - Ana panelde yazılı **Göster** komutuyla Tümü, Zamanı gelen veya Yaklaşan düğmesini bul. İşareti Esc ile kapat veya 12 saniye bekle. [Deneme adımları](PILOT.md).

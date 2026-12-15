@@ -158,7 +158,87 @@ async function checkGuide(p,ctx,key,lang,width){
   assert.equal(await p.getAttribute('#alarmUpcoming','aria-pressed'),'true');
   assert.equal(await p.evaluate(()=>sample.clicks.length),1);
   assert.equal(await p.evaluate(()=>JSON.stringify(localStorage)),before);
+  console.log('PASS Chrome · '+name);
+  await checkApply(p,lang,width,send,unchanged,before);
   await ctx.setOffline(false);
+}
+
+async function checkApply(p,lang,width,show,unchanged,before){
+  const name='apply shown reminder filter · '+width+'px · '+lang;
+  const apply=async()=>{
+    await p.fill('#text',lang==='tr'?'Şimdi uygula':'Apply now');
+    await p.press('#text','Enter');
+  };
+  await p.click('#alarmAll');
+  await p.evaluate(()=>{
+    const bar=document.getElementById('alarmFilters');
+    sample.clicks=[];sample.applied=[];sample.stopped=true;
+    new MutationObserver(records=>{
+      for(const {target,oldValue} of records){
+        if(oldValue==='false'&&target.getAttribute('aria-pressed')==='true')
+          sample.applied.push({id:target.id,stopped:sample.stopped});
+      }
+    }).observe(bar,{subtree:true,attributes:true,attributeOldValue:true,attributeFilter:['aria-pressed']});
+  });
+  await show();await p.keyboard.press('Escape');await apply();await unchanged();
+  for(const mode of ['removed','replaced','hidden','ambiguous','expired','profile']){
+    await show();
+    await p.evaluate(mode=>{
+      const b=document.getElementById('alarmUpcoming'),bar=b.parentElement;
+      let restore;
+      if(mode==='removed'){b.remove();restore=()=>bar.append(b)}
+      if(mode==='replaced'){
+        const copy=b.cloneNode(true);
+        b.replaceWith(copy);restore=()=>copy.replaceWith(b);
+      }
+      if(mode==='hidden'){b.style.visibility='hidden';restore=()=>b.style.removeProperty('visibility')}
+      if(mode==='ambiguous'){
+        const copy=b.cloneNode(true);
+        bar.append(copy);restore=()=>copy.remove();
+      }
+      if(mode==='expired'){sample.expire();restore=()=>{}}
+      if(mode==='profile'){
+        const key='jarvis.community.v1.context',old=sessionStorage.getItem(key);
+        sessionStorage.setItem(key,'work:viewer');
+        restore=()=>old===null?sessionStorage.removeItem(key):sessionStorage.setItem(key,old);
+      }
+      sample.restore=restore;
+    },mode);
+    await apply();
+    assert.match(await p.textContent('#alarmGuide'),lang==='tr'?/değişmedi/:/No change/);
+    assert.equal(await p.locator('[data-guide]').count(),0);
+    await p.evaluate(()=>sample.restore());await unchanged();
+    await apply();await unchanged();
+    assert.equal(await p.locator('[data-guide]').count(),0);
+  }
+  await show();await p.evaluate(()=>{sample.stopped=false});await apply();
+  assert.equal(await p.evaluate(()=>document.activeElement.id),'text');
+  assert.equal(await p.getAttribute('#alarmUpcoming','aria-pressed'),'true');
+  assert.equal(await p.getAttribute('#alarmAll','aria-pressed'),'false');
+  assert.equal(await p.locator('#reminders .row:not([hidden])').count(),1);
+  assert.ok(await p.isVisible('#reminder-2-dismiss'));
+  assert.equal(await p.textContent('#alarmGuide'),lang==='tr'?'Seçili · Yaklaşan (1)':'Selected · Upcoming (1)');
+  assert.equal(await p.locator('[data-guide]').count(),0);
+  await audit(p,name);
+  await apply();
+  assert.match(await p.textContent('#alarmGuide'),lang==='tr'?/değişmedi/:/No change/);
+  const counts=await p.evaluate(async()=>{
+    sample.stopped=true;sample.expire();sample.tick();
+    await new Promise(resolve=>requestAnimationFrame(()=>resolve()));
+    const a=sample.applied;
+    return {
+      wrongTarget:a.filter(e=>e.id!=='alarmUpcoming').length,afterStop:a.filter(e=>e.stopped).length,
+      duplicates:a.length-new Set(a.map(e=>e.id)).size,clicks:sample.clicks.length,selections:a.length
+    };
+  });
+  console.log('Apply counters · '+lang+' · '+JSON.stringify(counts));
+  assert.deepEqual(counts,{wrongTarget:0,afterStop:0,duplicates:0,clicks:0,selections:1});
+  assert.equal(await p.textContent('#info'),'Alpha');
+  assert.equal(await p.evaluate(()=>JSON.stringify(localStorage)),before);
+  assert.deepEqual(await p.evaluate(()=>sample.spoken),[]);
+  await p.evaluate(()=>{sample.time=3000;sample.tick()});
+  assert.equal(await p.textContent('#info'),'Beta');
+  assert.ok(await p.isVisible('#alarmEmpty'));
   console.log('PASS Chrome · '+name);
 }
 
