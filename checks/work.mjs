@@ -77,14 +77,25 @@ export async function checkWork(browser,origin,folder){
       assert.match(await page.textContent('#tasks'),/Mobil menü/);
       await page.click('#task-1-toggle');
       await page.click('#workBoard');assert.ok(await page.isVisible('#draft'));
+      // Reproduce immediate refresh during a queued approval, without losing data.
+      const guard=()=>page.evaluate(()=>!window.dispatchEvent(new Event('beforeunload',{cancelable:true})));
+      await page.evaluate(key=>new Promise(ready=>{
+        navigator.locks.request(key,()=>new Promise(release=>{window.allowWrite=release;ready()}));
+      }),key);
       await page.click('#confirm');
+      assert.equal(await guard(),true);
+      assert.equal(await saved(),state);
+      await page.evaluate(()=>window.allowWrite());
+      await page.waitForSelector('#tasks .row.done');
+      assert.equal(await guard(),false);
+      await page.reload();
       await page.waitForSelector('#tasks .row.done');
       await page.click('#workBoard');
       await page.waitForSelector('.done article');
       assert.equal(await page.textContent('[data-when=late] strong'),'0');
       assert.equal(await page.textContent('.done .tag'),project);
       assert.equal(await personal(),first);
-      console.log('PASS Chrome · '+name+' · preview, cancel, keyboard, filters, shared list, reload, axe');
+      console.log('PASS Chrome · '+name+' · preview, cancel, keyboard, filters, shared list, queued write, reload, axe');
 
       await page.click('header a');
       await page.click('#backups');

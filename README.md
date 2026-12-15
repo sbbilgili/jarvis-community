@@ -91,7 +91,7 @@ Görev numaraları ve hatırlatma süreleri için 1–99 arasındaki sayıları 
 **Kendi İş listenle kullan.** Node.js 20 veya üzeriyle **BASLAT.cmd** ya da `node server.mjs` çalıştır. [Ana ekranı](http://127.0.0.1:48321/) aynı tarayıcı profilinde aç. Bu özellik için yerel sunucu ve tarayıcıda kayıt izni gerekir. Dosyadan açılan eski listeni önce JSON olarak yedekle.
 
 1. **İş · Düzenleme** seç ve uygula. Üst çubuktan **İş paneli** düğmesine bas. Bir görev için **Düzenle** veya **Yeni görev** seç.
-2. Örneğin **Mobil menüyü dene** yaz, projeyi **Web sitesi** olarak ayarla, bugünün tarihini ve **Devam ediyor** durumunu seç. **Önizle → Onayla** ile kaydet. F5 aynı paneli açar. Filtreler sıfırlanır ve onaylanmamış değişiklikler kaybolur.
+2. Örneğin **Mobil menüyü dene** yaz, projeyi **Web sitesi** olarak ayarla, bugünün tarihini ve **Devam ediyor** durumunu seç. **Önizle → Onayla** ile kaydet. Görev kaydedildi mesajını bekle. F5 aynı paneli açar. Filtreler sıfırlanır ve onaylanmamış değişiklikler kaybolur.
 3. Projeyi seçip **Bugün** filtresini dene. **Ana ekran** ile dön ve görevi tamamla. İş panelini açtığında **Tamamlandı** sütununa taşınmış olmalı. Ana ekrandan yeniden açınca önceki açık durumuna döner.
 4. **Salt okunur** modda filtreler çalışır, düzenleme kapalıdır. Bu yerel ayarı tarayıcıyı kullanan herkes değiştirebilir.
 
@@ -257,7 +257,7 @@ Read-only mode allows queries and active pack replies. It disables edits, backup
 
 Try [six sample tasks](web/work-demo.html#en) without storage. Reload to reset the example. For persistent tasks, use the local server, select **Work → Edit → Apply selection**, then **Work board**. File mode does not provide the shared board. Export existing file-mode data before switching origins.
 
-Use **New task** or **Edit** to assign a project, a calendar due date and a status. Review the preview, then cancel or confirm. Reload keeps the board and saved tasks, and resets filters and unsaved edits. Project suggestions come from task labels (up to 60 characters). Titles must be unique across the Work profile. Project filters scope the totals. Due dates use the local day, exclude completed tasks from Today and Overdue, and do not schedule reminders. Use Home to view reminders. Closing a task on the main screen moves the same task to Done. Reopening restores its previous active column. Review conflicting edits again after another tab changes the list.
+Use **New task** or **Edit** to assign a project, a calendar due date and a status. Review the preview, then cancel or confirm. Wait for the save confirmation. Reload keeps the board and saved tasks, and resets filters and unsaved edits. Project suggestions come from task labels (up to 60 characters). Titles must be unique across the Work profile. Project filters scope the totals. Due dates use the local day, exclude completed tasks from Today and Overdue, and do not schedule reminders. Use Home to view reminders. Closing a task on the main screen moves the same task to Done. Reopening restores its previous active column. Review conflicting edits again after another tab changes the list.
 
 ### First task by keyboard
 
