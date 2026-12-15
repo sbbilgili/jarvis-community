@@ -21,7 +21,7 @@ Türkçe ve İngilizce görev komutlarını tarayıcıda veya Node.js içinde i�
 | Tekrarlayan görev / Recurring task | [web/work-demo.html#repeat](web/work-demo.html#repeat) | Haftanın günlerini seç, tarihleri incele. / Pick weekdays and preview the dates. |
 | Çalışma alanları / Workspaces | [web/spaces-demo.html](web/spaces-demo.html) | İki ayrı görev listesi arasında geçiş yap. / Switch between independent task lists. |
 | Modül izinleri / Module permissions | [web/modules-demo.html](web/modules-demo.html) | Örnek profilde işlemleri aç ve kapat. / Try optional controls in a sample profile. |
-| İş yükü / Workload | [web/work-demo.html#workload](web/work-demo.html#workload) | Yoğun günü bul, tek bir tarihi önizle. / Find a busy day and preview a due date. |
+| İş yükü / Workload | [web/work-demo.html#workload](web/work-demo.html#workload) | Gerekçeli tarih önerilerini karşılaştır. / Compare suggested dates and their reasons. |
 | Takvim / Calendar | [web/work-demo.html#calendar](web/work-demo.html#calendar) | Teslimleri gör, bir güne görev ekle. / Review deadlines and add a task to a day. |
 | Proje raporu / Project report | [web/work-demo.html#report](web/work-demo.html#report) | Ana görev ve adım ilerlemesini karşılaştır. / Compare task and step progress. |
 | İş paneli / Work board | [web/work-demo.html](web/work-demo.html) | Proje, durum ve teslim tarihini örneklerle dene. / Try sample projects, status and deadlines. |
@@ -222,6 +222,25 @@ Notlar bu tarayıcıda ve İş yedeklerinde şifresizdir. Görev geçmişine, ra
 
 Gerçek panelde önizleme tüm projeleri kapsar. Geçmiş günler, yoğunluk ve doğrudan bağlantılar için uyarı verilir. Yalnız seçilen görevin teslimi onayla değişir. Hatırlatıcılar ve tekrarlayan görevlerin başlıklarındaki tarihler olduğu gibi kalır. Görev geçmişini önceden açtıysan kaydı geçmişten geri alabilirsin. Salt okunur modda veya geçmiş bozuksa tarih değiştirilemez. Sekmedeki kayıt veya gün değişirse yeniden incele. Ekran yerel çalışır ve yedek biçimi değişmez.
 
+### Tarih önerileri
+
+**İş yükü → Tarihi değiştir** veya **Tarih ekle** penceresinde **Tarih öner** düğmesini seç. Bugün dâhil 14 takvim günü incelenir. Listede başka bir hafta veya tek proje seçili olsa da sayılar etkin çalışma alanının tüm projelerini kapsar. Her seçenek, bu görev eklenirse açık teslim sayısının nasıl değişeceğini gösterir.
+
+| Görev önceliği | Sıralama |
+| --- | --- |
+| Yüksek | Önce en erken gün |
+| Normal | Önce mevcut teslimi geciktirmeyen günler, her grupta en az teslim olan gün |
+| Düşük | Önce en az teslim olan gün, gerekirse mevcut tarihten sonrası |
+
+Eşitlikte erken gün öne çıkar. En fazla üç seçenek görünür. **Yalnız hafta içi** cumartesi ve pazarı dışarıda bırakır. Her yeni düzenlemede kapalı başlar. Resmî tatiller, mesai saatleri ve çalışma süreleri hesaba katılmaz.
+
+- Mevcut tarihin kendisi ve bir eklemeyle eşiği aşacak günler elenir. Eşiğe tam ulaşmak serbesttir.
+- Yalnızca doğrudan bağlı açık görevler denetlenir. Önerilen tarih önceki görevden sonra ve en erken bağlı teslimden önce olmalıdır. Bu görevlerden biri tarihsizse veya uygun gün yoksa açıklama gösterilir. Diğer görevler taşınmaz.
+- [Örnekte](web/work-demo.html#workload) **Tanıtım sayfasını yayımla → Tarihi değiştir → Tarih öner** yolunu izle. Günlük eşik 3 ve hafta içi filtresi kapalıyken ilk seçenek bugünden iki gün sonrasıdır. Bir önceki iş yarın teslim edilecek. Önerilen günün sayısı 1’den 2’ye çıkacak.
+- Seçeneğe basınca yalnız önizleme açılır. **İptal** kaydetmeden kapatır. **Düzenle** ile başka bir tarih seçebilirsin. Mevcut manuel tarih girişi ve kısayollar kullanılabilir. Yalnız **Tarihi onayla** kaydeder.
+
+Kurallar cihazda çalışır. Öneriler saklanmaz. Görev içeriği herhangi bir modele veya harici servise gönderilmez.
+
 ### Teslim takvimi ve uyarılar
 
 **İş paneli → Takvim** yolunu izle. [Çevrimdışı örnekte](web/work-demo.html#calendar) bugünün göreviyle başla. [Kendi takvimin](http://127.0.0.1:48321/work.html#calendar) için yerel sunucuyu çalıştır. F5 takvimi bugüne döndürür. Gerçek listede onaylı değişiklikler korunur. Örnekte F5 ilk altı görevi geri getirir.
@@ -323,7 +342,7 @@ Yedek Community görevlerini, varsa görev notlarını ve hatırlatıcıları i�
 
 ## Üç adımda mikrofon testi
 
-**v0.30.0** sürümünde komut kutusunun üstündeki **Mikrofon testi** düğmesini aç. Mikrofon izni isteğe bağlıdır. Tarayıcı sesi kendi hizmetine gönderebilir. Her adım için düğmeye basıp ekranda vurgulanan cümleyi söyle. Test görevlerini değiştirmez. Başarı durumunda **3/3** görünür. Sorun yaşarsan [hata kodlarına bak](VOICE-CHECK.md).
+**v0.31.0** sürümünde komut kutusunun üstündeki **Mikrofon testi** düğmesini aç. Mikrofon izni isteğe bağlıdır. Tarayıcı sesi kendi hizmetine gönderebilir. Her adım için düğmeye basıp ekranda vurgulanan cümleyi söyle. Test görevlerini değiştirmez. Başarı durumunda **3/3** görünür. Sorun yaşarsan [hata kodlarına bak](VOICE-CHECK.md).
 
 Ayrı deneme için ayıkladığın klasörde [web/voice.html](web/voice.html) dosyasını aç. **Sonuç raporunu incele** bölümünde her adımın kaçıncı denemede geçtiğini ve son hata kodunu görebilirsin. **Raporu indir (.txt)** ile yalnızca bu özeti kaydedersin. Söylediklerin, görevlerin ve cihaz bilgilerin özete eklenmez. Dosyadan izin alamazsan yerel paneli kullan.
 
@@ -531,6 +550,25 @@ Open **Work board → Workload** for seven days starting today. Move by seven da
 3. Repeat and choose **Confirm date**. Six open tasks remain in the period. Reload resets the example.
 
 The real board previews counts across all projects in this workspace. Past dates, threshold crossings and direct links are advisory. Confirmation moves just one deadline. Check reminders and dates embedded in recurring titles separately. Enable task history before changing a date to make undo available. Read-only mode and damaged history disable date editing. Review again if local data or the day changes. Everything runs locally with existing backup formats.
+
+### Date suggestions
+
+In **Workload**, select **Change date** or **Add date**, then **Suggest dates**. The window covers 14 calendar days starting today, even when the chart shows another week. Each option shows how the open count would change across all projects in this workspace.
+
+| Priority | Ranking |
+| --- | --- |
+| High | Earliest date first |
+| Normal | Avoid delays first, then choose quieter days within each group |
+| Low | Lightest days first, even if later than the current date |
+
+Earlier dates break ties. The list contains up to three dates. **Weekdays only** skips Saturdays and Sundays and resets on each new edit. Public holidays, work hours and task duration are outside this calculation.
+
+- The current date and days that would exceed the threshold are excluded. Reaching the threshold exactly is allowed.
+- Only direct open links constrain suggestions. Dates must fall strictly after the predecessor and strictly before the earliest dependent. Missing linked dates or no eligible days produce an explanation. No linked task moves.
+- In the [example](web/work-demo.html#en-workload), choose **Publish the landing page → Change date → Suggest dates**. At threshold 3 with weekends included, the first option is two days from today. The predecessor is due tomorrow. The proposed day goes from one open task to two.
+- Pick a suggestion to preview it. **Cancel** discards it. **Edit** lets you revise it. Manual date entry and shortcuts remain available. Only **Confirm date** writes the chosen deadline.
+
+These local rules store no suggestions and send no task content to any model or external service.
 
 ### Deadline calendar and optional alerts
 
