@@ -2,12 +2,19 @@
 (()=>{
   'use strict';
   const B=globalThis.JarvisBackup;
-  const lang=location.hash==='#en'?'en':'tr',tr=lang==='tr';
+  const lang=location.hash.startsWith('#en')?'en':'tr',tr=lang==='tr';
   const t=(a,b)=>tr?a:b,$=id=>document.getElementById(id);
   document.documentElement.lang=lang;
   document.title=$('heading').textContent=t('Yedeği karşılaştır','Compare a backup');
   $('language').textContent=t('English','Türkçe');
-  $('language').onclick=()=>{location.hash=tr?'#en':'#tr';location.reload()};
+  const times=location.hash.endsWith('-times');
+  function switchTo(english,reminders){
+    location.hash=(english?'#en':'#tr')+(reminders?'-times':'');
+    location.reload();
+  }
+  $('language').onclick=()=>switchTo(tr,times);
+  $('scenario').textContent=times?t('Görev örneği','Task example'):t('Hatırlatıcı örneği','Reminder example');
+  $('scenario').onclick=()=>switchTo(!tr,!times);
   $('mode').textContent=t('DENEME  /  İŞ ALANI','PRACTICE  /  WORK');
   $('guide').textContent=t('İki örnek listedeki farkları incele. Bağlantıları koruyarak yalnızca bağımsız işleri geri yüklemeyi dene.',
     'Inspect differences between two sample lists. Try restoring independent tasks while preserving existing links.');
@@ -15,6 +22,7 @@
   $('fileName').textContent=t('Yedekte','In backup');
   $('device').textContent=t('Örnek görevlerin','Your sample tasks');
   $('privacy').textContent=t('Örnek veriler · F5 ile sıfırlanır','Sample data · Reload to reset');
+  if(times)return reminderExample();
   const titles=tr?['Tasarım taslağı','Baskı onayı','Proje toplantısı','Yayın takvimi','Metin kontrolü','Yayın duyurusu']:
     ['Design draft','Print approval','Project meeting','Publication calendar','Copy review','Launch announcement'];
   const task=(id,done=false)=>({id,title:titles[id-1],done});
@@ -59,4 +67,49 @@
     if(stage!==0)reset.focus();
   }
   render();
+
+  function reminderExample(){
+    $('heading').textContent=t('Hangi saati ekleyelim?','Which time should we add?');
+    $('guide').textContent=t('Prova 11.00’e taşındı. Eski yedekte 10.00 ve yeni bir kargo hatırlatıcısı var. Önce seçmeden ekle. Sıfırla ve kutuyu işaretleyerek tekrar dene.',
+      'Rehearsal moved to 11 am. The backup has the old 10 am time and a new delivery reminder. Add without selecting, reset, then try with the box checked.');
+    $('device').textContent=t('Örnek hatırlatıcıların','Your sample reminders');
+    const at=hour=>new Date(2030,4,14,hour).getTime();
+    const rehearsal=t('Prova','Rehearsal'),delivery=t('Kargo','Delivery');
+    const initial={revision:1,nextId:2,tasks:[],reminders:[{id:1,title:rehearsal,at:at(11)}]};
+    const backup=B.encode({...initial,nextId:3,reminders:[
+      {id:1,title:rehearsal,at:at(10)},{id:2,title:delivery,at:at(14)}
+    ]},at(8),'work');
+    $('fileCount').textContent='2';
+    const report=B.compare(initial,backup,'work');
+    function display(data){
+      $('localCount').textContent=data.reminders.length;
+      const labels=data.reminders.map(r=>r.title+' · '+new Date(r.at).toLocaleTimeString(tr?'tr-TR':'en-US',{hour:'2-digit',minute:'2-digit'}));
+      $('saved').replaceChildren(...labels.map((title,i)=>{
+        const li=document.createElement('li');li.textContent=title;
+        if(i)li.className='new';
+        return li;
+      }));
+      return labels.join(' / ');
+    }
+    function reset(){
+      display(initial);
+      $('step').textContent=t('Saatleri karşılaştır','Compare times');
+      $('result').textContent='';
+      let plan;
+      const resetButton=button('demoReset',t('Sıfırla','Reset'),reset);
+      const confirm=button('demoConfirm','',()=>{
+        $('step').textContent=t('Eklenenlerle birlikte cihazda','On device after import');
+        $('result').textContent=display(plan.apply(initial));
+        $('compare').replaceChildren();confirm.remove();resetButton.focus();
+      },true);
+      function update(selection){
+        plan=report.reviewSelected(selection);
+        confirm.textContent=t('Hatırlatıcıları ekle','Add reminders')+' · '+plan.counts.reminders;
+      }
+      update([]);
+      $('compare').replaceChildren(globalThis.JarvisBackupDiff(report,lang,false,update));
+      $('buttons').replaceChildren(resetButton,confirm);
+    }
+    reset();
+  }
 })();

@@ -1,5 +1,5 @@
 /* Pure presentation for the live backup dialog and its offline example. */
-globalThis.JarvisBackupDiff=function(comparison,lang,independent){
+globalThis.JarvisBackupDiff=function(comparison,lang,independent,onSelection){
   'use strict';
   const tr=lang==='tr',t=(a,b)=>tr?a:b;
   const el=(tag,cls='',value='')=>{
@@ -10,7 +10,7 @@ globalThis.JarvisBackupDiff=function(comparison,lang,independent){
     const b=el('button','',name);b.type='button';b.onclick=action;return b;
   };
   const status={
-    all:t('Tümü','All'),add:t('Yeni','New'),same:t('Aynı','Identical'),
+    all:t('Tümü','All'),choice:t('Sen seç','Choose'),add:t('Yeni','New'),same:t('Aynı','Identical'),
     keep:t('Atlanacak','Skipped'),conflict:t('Çakışma','Conflict')
   };
   const field={
@@ -34,14 +34,50 @@ globalThis.JarvisBackupDiff=function(comparison,lang,independent){
     return [progress,task.project,task.due,task.checklist&&field.checklist+' '+task.checklist,task.priority!=='normal'&&rank[task.priority],
       task.hasText&&t('Not var','Has note'),task.requires&&t('Önce ','After ')+task.requires].filter(Boolean).join(' · ');
   }
+  const choices=onSelection?comparison.optionalCount:0;
+  const result=row=>choices&&row.similar?'choice':row.status;
+  const picked=new Set(),summary=el('div','diff-summary');
+  const precise=new Intl.DateTimeFormat(tr?'tr-TR':'en-US',{
+    year:'numeric',month:'short',day:'numeric',hour:'2-digit',minute:'2-digit',
+    second:'2-digit',fractionalSecondDigits:3,timeZoneName:'shortOffset'
+  });
+  function countPicked(){
+    summary.textContent=t('Seçilen hatırlatıcı','Selected reminders')+' · '+picked.size+' / '+choices;
+  }
+  function choiceView(item,row){
+    const pair=el('div','diff-pair'),{similar,after}=row;
+    const device=similar.others?t('Cihazdan örnek','On device, example')+' (+'+similar.others+')':t('Cihazda','On device');
+    for(const [label,data] of [[device,similar],[t('Yedekte','In backup'),after]]){
+      const cell=el('div','diff-cell');
+      cell.append(el('strong','',label),el('span','',data.title),el('span','',precise.format(data.at)));
+      pair.append(cell);
+    }
+    const label=el('label','diff-pick'),input=el('input','diff-check');
+    const caption=t('Bu hatırlatıcıyı da ekle','Add this reminder too');
+    input.type='checkbox';input.checked=picked.has(row);
+    input.setAttribute('aria-label',caption+' · '+after.title+' · '+precise.format(after.at));
+    input.onchange=()=>{
+      if(!list.contains(item))return;
+      if(input.checked)picked.add(row);else picked.delete(row);
+      countPicked();onSelection([...picked]);
+    };
+    label.append(input,el('span','',caption));
+    item.append(pair);
+    if(similar.at===after.at&&similar.title===after.title){
+      item.append(el('span','diff-reason',t('Aynı saatte ek bir kopya.','Extra copy at the same time.')));
+    }
+    if(after.at<=Date.now())item.append(el('span','diff-reason',t('Süresi geçmiş','Overdue')));
+    item.append(label);
+  }
   function rowView(row){
-    const {status:key,before,after,changes}=row;
+    const {before,after,changes}=row,key=result(row);
     const item=el('li','diff-row');
     item.dataset.result=key;
     const top=el('div','diff-top');
     top.append(el('strong','',after.title),el('span','diff-badge',status[key]));
     item.append(top);
-    if(before&&changes.length){
+    if(key==='choice')choiceView(item,row);
+    else if(before&&changes.length){
       const pair=el('div','diff-pair');
       for(const [label,data] of [[t('Cihazda','On device'),before],[t('Yedekte','In backup'),after]]){
         const cell=el('div','diff-cell');
@@ -66,7 +102,12 @@ globalThis.JarvisBackupDiff=function(comparison,lang,independent){
     root.append(el('div','diff-warning',warning));
   }
   if(!rows.length)return root;
-  if(!counts.conflict&&counts.add)root.append(el('div','diff-detail',
+  if(choices){
+    countPicked();
+    root.append(el('div','diff-warning',
+      t('Benzer başlıklar bulundu. Cihazdaki saatler korunur. Onayla birlikte tüm yeni kayıtlar ve yalnızca işaretlediğin benzer hatırlatıcılar eklenir. Filtreler seçimleri değiştirmez.',
+        'Similar titles found. Device times stay unchanged. Confirmation adds all new items and only the matching reminders you select. Filters keep your choices.')),summary);
+  }else if(!counts.conflict&&counts.add)root.append(el('div','diff-detail',
     t('Filtreler yalnızca görünümü değiştirir. Onay tüm yeni kayıtları ekler.',
       'Filters only change this view. Confirmation adds all new items.')));
   const controls=el('div','diff-filters'),tabs=new Map(),list=el('ul','backup-rows');
@@ -88,12 +129,12 @@ globalThis.JarvisBackupDiff=function(comparison,lang,independent){
   }
   function filter(key){
     for(const [name,b] of tabs)b.setAttribute('aria-pressed',String(name===key));
-    selection=key==='all'?rows:rows.filter(row=>row.status===key);
+    selection=key==='all'?rows:rows.filter(row=>result(row)===key);
     page(0,false);
   }
   if(!independent){
-    for(const key of ['all','conflict','add','keep','same']){
-      const count=key==='all'?rows.length:counts[key];
+    for(const key of ['all','choice','conflict','add','keep','same']){
+      const count=key==='all'?rows.length:key==='choice'?choices:key==='add'?counts.add-choices:counts[key];
       if(!count)continue;
       const tab=button(status[key]+' · '+count,()=>filter(key));
       tab.dataset.filter=key;tabs.set(key,tab);controls.append(tab);
@@ -101,6 +142,6 @@ globalThis.JarvisBackupDiff=function(comparison,lang,independent){
     root.append(controls);
   }
   root.append(list,pager);
-  filter(independent?'add':counts.conflict?'conflict':'all');
+  filter(independent?'add':counts.conflict?'conflict':choices?'choice':'all');
   return root;
 };

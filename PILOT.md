@@ -1,5 +1,14 @@
 # Jarvis Community · Deneme ve geri bildirim / Practice and feedback
 
+## Hatırlatıcı örneği / Reminder exercise
+
+1. [Türkçe örneği](web/backup-demo.html#tr-times) aç veya görev örneğindeki **Hatırlatıcı örneği** düğmesini seç. Kayıtlar yapaydır. Bildirim gönderilmez.
+2. Kutuyu boş bırak ve **Hatırlatıcıları ekle · 1** seç. Cihazda Prova 11.00 ve Kargo 14.00 görünmeli.
+3. **Sıfırla** ile geri dön. **Bu hatırlatıcıyı da ekle** kutusunu işaretle. **Yeni** grubunu aç. Seçilen sayı 1 kalmalı. **Hatırlatıcıları ekle · 2** seçince Prova 10.00 da görünmeli.
+4. **Sıfırla** seçince kutu boşalmalı. **Görev örneği** ile önceki çakışma alıştırmasına dön.
+
+[English example](web/backup-demo.html#en-times) · Add without checking to keep the 11 am rehearsal and add a delivery at 2 pm. Reset, check the box, switch to New and confirm. Both rehearsal times and the delivery should appear. Reset clears the selection. No notifications or saved lists are used.
+
 ## Türkçe
 
 İlk denemede hesap, mikrofon, API anahtarı ve kurulum gerekmez. Örnek görevlerle çalış. Deneme kayıtlı listeni okumaz veya değiştirmez.

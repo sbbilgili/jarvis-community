@@ -98,7 +98,7 @@
     const {obj,state}=decode(text,'work',null,true);
     // A compact input may fit while its next formatted export would exceed 2 MiB.
     // Check the same budget as ordinary imports before creating a named area.
-    if(state.workNotes||state.workChecklists)encode(state,Date.now(),'work',obj.space);
+    encode(state,Date.now(),'work',obj.space);
     return {space:obj.space,state,createdAt:obj.createdAt};
   }
   // Public comparison rows intentionally omit note bodies, step titles, history and internal IDs.
@@ -180,14 +180,25 @@
   function reminderRows(local,source,blocked){
     // Equal reminders are matched one-to-one. A reminder has no reliable task
     // reference, so partial recovery never implicitly imports any alarms.
-    const key=r=>JSON.stringify([r.at,r.title]),existing=new Map();
-    for(const r of local.reminders)existing.set(key(r),(existing.get(key(r))||0)+1);
+    const key=r=>JSON.stringify([r.at,r.title]),existing=new Map(),titles=new Map();
+    for(const r of local.reminders){
+      const name=C.titleKey(r.title);
+      existing.set(key(r),(existing.get(key(r))||0)+1);
+      if(!titles.has(name))titles.set(name,{title:r.title,at:r.at,others:0});
+      else titles.get(name).others++;
+    }
     return source.reminders.map(r=>{
       const count=existing.get(key(r))||0;
       if(count)existing.set(key(r),count-1);
       const after=Object.freeze({title:r.title,at:r.at});
-      return {kind:'reminder',status:count?'same':blocked?'keep':'add',before:count?after:null,
+      // Backups have no stable reminder IDs. A title match is a prompt, never proof of identity.
+      const row={kind:'reminder',status:count?'same':blocked?'keep':'add',before:count?after:null,
         after,changes:Object.freeze([]),reason:!count&&blocked?'alarm':''};
+      const sample=titles.get(C.titleKey(r.title));
+      if(!blocked&&!count&&sample){
+        row.similar=Object.freeze(existing.has(key(r))?{...after,others:sample.others}:sample);
+      }
+      return row;
     });
   }
   function compare(current,text,profile='personal',space=null){
@@ -201,7 +212,16 @@
     const counts={add:0,keep:0,same:0,conflict:0};
     for(const row of rows)counts[row.status]++;
     const area=space&&{...space};
-    function review(partial){
+    const optional=new Set(reminders.filter(row=>row.similar));
+    function reviewSelected(selection=[]){
+      assert(Array.isArray(selection)&&selection.length<=optional.size,'selection');
+      const selected=new Set(selection);
+      assert(selected.size===selection.length,'selection');
+      for(const row of selected)assert(optional.has(row),'selection');
+      return review(false,selected);
+    }
+    // Existing programmatic callers retain exact multiset matching.
+    function review(partial,selected=optional){
       if(blocked&&!partial)throw Error('collision');
       if(partial)assert(blocked&&counts.add>0,'selection');
       const ids=new Map(),added=[],alarms=[];
@@ -212,10 +232,10 @@
         added.push({...obj.tasks[i],id:nextId++});
       });
       reminders.forEach((row,i)=>{
-        if(row.status==='add')alarms.push({...obj.reminders[i],id:nextId++});
+        if(row.status==='add'&&(!row.similar||selected.has(row)))alarms.push({...obj.reminders[i],id:nextId++});
       });
       const total=added.length+alarms.length;
-      assert(total===counts.add&&local.tasks.length+local.reminders.length+total<=maxItems,'large');
+      assert(total===counts.add-optional.size+selected.size&&local.tasks.length+local.reminders.length+total<=maxItems,'large');
       const next={...local,nextId,revision:local.revision+(total?1:0),
         tasks:local.tasks.concat(added),reminders:local.reminders.concat(alarms)};
       const summary={tasks:added.length,reminders:alarms.length,skipped:rows.length-total};
@@ -231,7 +251,7 @@
         summary.checklists=fresh.length;
       }
       assert(C.valid(next));
-      if(next.workNotes||next.workChecklists)encode(next,Date.now(),profile,area);
+      if(total)encode(next,Date.now(),profile,area);
       return {
         counts:summary,createdAt:obj.createdAt,
         tasks:added.map(({id,...t})=>t.work?{...t,work:{...t.work}}:t),
@@ -243,7 +263,7 @@
       };
     }
     return Object.freeze({rows,counts:Object.freeze(counts),createdAt:obj.createdAt,version:obj.version,
-      review:()=>review(false),reviewIndependent:()=>review(true)});
+      optionalCount:optional.size,reviewSelected,review:()=>review(false),reviewIndependent:()=>review(true)});
   }
   function preview(current,text,profile='personal',space=null){
     return compare(current,text,profile,space).review();

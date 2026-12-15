@@ -502,20 +502,31 @@ function backups(){
       const report=B.compare(before,raw,session.id,session.space);
       function show(independent){
         if(!visible()||seq!==sequence)return;
-        plan=independent?report.reviewIndependent():report.review();
-        const {tasks,reminders,skipped}=plan.counts;
-        preview.replaceChildren(globalThis.JarvisBackupDiff(report,lang,independent));
-        if(!tasks&&!reminders){
-          plan=null;notice.textContent=t('noAdditions')+' '+t('skipped')+' '+skipped;
-          return;
+        function update(selection){
+          if(!visible()||seq!==sequence)return;
+          plan=null;approve.disabled=true;
+          try{
+            const next=independent?report.reviewIndependent():report.reviewSelected(selection);
+            const {tasks,reminders,skipped,notes,checklists}=next.counts;
+            if(!tasks&&!reminders&&!report.optionalCount){
+              notice.textContent=t('noAdditions')+' '+t('skipped')+' '+skipped;
+              return;
+            }
+            notice.textContent=t('toAdd')+' · '+counts(tasks,reminders)+
+              (notes?' · '+notes+' '+t('noteCount'):'')+
+              (checklists?' · '+checklists+' '+t('checklistCount'):'')+' · '+t('skipped')+' '+skipped;
+            if(tasks||reminders){plan=next;approve.disabled=false}
+          }catch(e){
+            if(e.message==='large'&&report.optionalCount)notice.textContent=t('tooLarge');
+            else return reset(t(e.message==='large'?'tooLarge':'badBackup'));
+          }
+          actions.hidden=false;
         }
-        notice.textContent=t('toAdd')+' · '+counts(tasks,reminders)+
-          (plan.counts.notes?' · '+plan.counts.notes+' '+t('noteCount'):'')+
-          (plan.counts.checklists?' · '+plan.counts.checklists+' '+t('checklistCount'):'')+' · '+t('skipped')+' '+skipped;
-        if(!persistent)preview.append(node('p','hint',t('volatile')));
         approve.textContent=t(independent?'savePartial':'merge');
-        actions.hidden=false;approve.disabled=false;
-        cancel.focus();
+        preview.replaceChildren(globalThis.JarvisBackupDiff(report,lang,independent,update));
+        if(!persistent)preview.append(node('p','hint',t('volatile')));
+        update([]);
+        if(!actions.hidden)cancel.focus();
       }
       if(!report.counts.conflict){show(false);return}
       notice.textContent=t('collision');

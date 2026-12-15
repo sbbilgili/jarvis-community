@@ -1,5 +1,12 @@
 # Sürüm notları / Changelog
 
+## 0.41.0
+
+- **Yedekle ve geri yükle** ekranında aynı başlıktaki farklı saatler ve fazladan kopyalar artık **Sen seç** grubunda. Mevcut kayıtlar korunur. Seçimi onaylayana kadar veri yazılmaz. [Çevrimdışı örnek](web/backup-demo.html#tr-times).
+- Yeni eklemeler ve çalışma alanı kurtarma sonrasında listenin tekrar 2 MiB içinde yedeklenebilmesi denetlenir. v1–v6 biçimleri değişmedi. İçeri aktarmayı geri almak için toplu silme yoktur.
+- The backup dialog now requires explicit opt-in for additional reminders matching a local title. Unrelated additions still share the final confirmation. Partial imports continue to exclude reminders. Existing low-level exact matching remains available. See [developer notes](README.md#developer-notes).
+- Added reminder recovery regression tests, a bilingual [practice scenario](PILOT.md), and an export size check for plain lists and recovered workspaces. No new dependency, external service or data migration.
+
 ## 0.40.0
 
 - [Sesli sohbet](web/talk.html) içinde isteğe bağlı **3 turlu prova** ve tamamen mikrofonsuz örnek. Varsayılan tek komut, görev onayları ve eski yedekler korunur.

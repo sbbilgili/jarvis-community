@@ -8,6 +8,7 @@ Bu sıra bir geliştirme planıdır. Yayınlanmış davranış için [sürüm no
 | --- | --- | --- |
 | v0.39.0 | İş panelinde mevcut hatırlatıcının saatini düzenle. | Kimlik, görevler ve yedek biçimi korunur. İptal, eski taslak, ikinci sekme, geri alma ve yeni zamanda tekrar uyarı sınanır. |
 | A · v0.40.0 | Önce ücretsiz ses denemesinde sınırlı takip oturumu ve görünür durdurma. | Varsayılan tek tur korunur. Onay beklerken dinleme olmaz. İzin kaybı, sekme değişimi, süre aşımı ve durdurma sonrasında gecikmiş ses olayları yok sayılır. Gerçek Windows mikrofon ve hoparlör sonuçları ayrı kaydedilir. |
+| A · v0.41.0 | Saati değişmiş hatırlatıcıları eski yedekle karşılaştır. | Mevcut saat korunur. İkinci saat açık seçim gerektirir. v1–v6, iptal, yanlış alan, kısmi kurtarma ve yeniden yedekleme sınanır. |
 | A · Sırada | Windows üzerinde üç tur, izin kaybı ve okuma bitişini doğrula. | Mikrofon, hoparlör ve kulaklık ayrı denenir. Yalnızca test sonucuna göre serbest konuşma kapsamını genişlet. |
 | B | Konuşma tanıma, model ve seslendirmeyi ayrı seç. Yerel uyandırmayı daha sonra dene. | Sahte sağlayıcı ve çevrimdışı başlangıç testleri geçer. Kullanıcı kabulü olmadan buluta geçiş yapılmaz. Model lisansı, yanlış uyanma, yankı ve kaynak kullanımı gerçek cihazda ölçülür. |
 | C | İlk araç yalnızca kullanıcı tarafından seçilmiş bir belgeyi okur. Ardından yerel tercihler, araştırma ve salt okunur sistem özeti. | Boyut ve süre sınırı, iptal, şema doğrulaması, içerik ile komut ayrımı ve izin kapsamı test edilir. MCP bir bağlantı seçeneği olarak değerlendirilir. |
@@ -21,6 +22,12 @@ Bu sıra bir geliştirme planıdır. Yayınlanmış davranış için [sürüm no
 ### Teknik referans / Technical reference
 
 [Zhilly-PC · 87f62fa](https://github.com/sacriphanius/Zhilly-PC/tree/87f62fa7b692df20e27fc37b66f03c5f870cdaff) was reviewed as a Linux design reference. Useful questions came from its [voice state transitions](https://github.com/sacriphanius/Zhilly-PC/blob/87f62fa7b692df20e27fc37b66f03c5f870cdaff/src/state_machine.py) and [tool registry](https://github.com/sacriphanius/Zhilly-PC/blob/87f62fa7b692df20e27fc37b66f03c5f870cdaff/src/mcp/registry.py). At this revision we could not verify a redistribution license. No source, models or artwork were imported. No dependency on its services is planned.
+
+### 15 Aralık 2026 · Referans güncellemesi
+
+Üç referansın [önceki incelemedeki](DEVICES.md) kaynak sürümü değişmedi. XiaoZhi’nin [ES8389 ses değişikliği](https://github.com/78/xiaozhi-esp32/blob/8b51b123bcbc4bd7877f5fcab326fb774bff4f78/main/audio/codecs/es8389_audio_codec.cc) yankı işleme için isteğe bağlı ikinci kanal sunuyor. [Cihaz ayarları](https://github.com/78/xiaozhi-esp32/blob/8b51b123bcbc4bd7877f5fcab326fb774bff4f78/main/boards/common/portal_settings.cc) gruplara ayrılmış. Donanıma özgü işlevi masaüstünde varsayma. Ses, uyku ve güncelleme seçeneklerini bağımsız doğrula.
+
+Önce A aşamasında düşük ve normal seste hoparlör ile kulaklığı karşılaştır. Durdurma sonrası gelen eski yanıt yeni turu açmamalı. B aşamasında uzun bekleme sonrası uyandırmayı ölç. F aşamasında ilk bağlantı yanıtı gelmezse sınırlı yeniden denemeyi ve eski oturum mesajının reddini simüle et. Bunlar referans projenin [#2251](https://github.com/78/xiaozhi-esp32/issues/2251), [#2469](https://github.com/78/xiaozhi-esp32/issues/2469), [#2509](https://github.com/78/xiaozhi-esp32/issues/2509) ve [#2516](https://github.com/78/xiaozhi-esp32/issues/2516) bildirimlerinden türetilen deneme koşullarıdır. Community üzerinde gözlenen bir hata anlamına gelmez.
 
 ### Contributor priorities
 
