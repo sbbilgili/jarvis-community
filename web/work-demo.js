@@ -2,7 +2,7 @@
 (() => {
   'use strict';
   const W=globalThis.JarvisWork;
-  const lang=['#en','#en-report','#en-calendar','#en-repeat'].includes(location.hash)?'en':'tr';
+  const lang=['#en','#en-report','#en-calendar','#en-repeat','#en-schedule'].includes(location.hash)?'en':'tr';
   const t=(tr,en)=>lang==='tr'?tr:en;
   let state=globalThis.JarvisCommands.initial();
   state=globalThis.JarvisTaskHistory.configure(state,true).apply(state);

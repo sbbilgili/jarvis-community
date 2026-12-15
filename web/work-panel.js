@@ -96,11 +96,13 @@ globalThis.JarvisWorkPanel=function(options){
   popup.setAttribute('aria-labelledby','dialogTitle');
   popup.onclose=()=>{if(!popup.open)popup.replaceChildren()};
   const foot=element('footer');
-  foot.append(element('span','Jarvis Community  /  v0.22.0'),element('span',demo?
+  foot.append(element('span','Jarvis Community  /  v0.23.0'),element('span',demo?
     t('Geçici örnek veriler','Temporary sample data'):t('Yerel kayıt · Şifresiz','Local storage · Unencrypted')));
   const area=element('div'),reportHost=element('div');
   area.id='workTasks';reportHost.id='projectReport';reportHost.hidden=true;
-  area.append(heading,hint,stats,toolbar,notice,columns);
+  const schedule=element('div');
+  schedule.id='scheduleBox';schedule.hidden=!editable;
+  area.append(heading,hint,schedule,stats,toolbar,notice,columns);
   const calendarHost=element('div');
   calendarHost.id='deadlineCalendar';calendarHost.hidden=true;
   root.replaceChildren(bar,area,reportHost,calendarHost,foot,popup);
@@ -114,8 +116,12 @@ globalThis.JarvisWorkPanel=function(options){
 
   const updateHistory=globalThis.JarvisHistoryPanel({root,trigger:history,editable,demo,save,t,element,button,field,labels,dateText,
     refresh:message=>{when='all';selected=null;refresh(message)}});
-  if(editable)globalThis.JarvisRepeatPanel({root,trigger:repeat,t,element,field,button,labels,lang,read,save,
-    space:options.space,demo,selected:()=>selected,refresh:message=>{when='all';selected=null;refresh(message)}});
+  let clearPhrase;
+  if(editable){
+    const open=globalThis.JarvisRepeatPanel({root,trigger:repeat,t,element,field,button,labels,lang,read,save,
+      space:options.space,demo,selected:()=>selected,refresh:message=>{when='all';selected=null;refresh(message)}});
+    clearPhrase=globalThis.JarvisSchedulePanel({host:schedule,t,element,button,open,demo});
+  }
   function card(task){
     const tile=element('article'),top=element('div','','meta'),bottom=element('div','','meta');
     tile.dataset.id=task.id;
@@ -181,6 +187,8 @@ globalThis.JarvisWorkPanel=function(options){
     stats.hidden=toolbar.hidden=!state;repeat.hidden=add.hidden=!editable||!state;
     if(damaged)message=t('Geçmiş okunamadı. Görev geçmişi bölümünden kontrol et.','History unreadable. Check Task history.');
     repeat.disabled=add.disabled=!!damaged;
+    schedule.hidden=repeat.hidden||repeat.disabled;
+    if(schedule.hidden)clearPhrase?.();
     if(!state)return;
     today=W.day();
     const choices=W.projects(state.tasks);

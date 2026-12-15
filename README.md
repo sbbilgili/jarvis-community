@@ -12,6 +12,7 @@ Türkçe ve İngilizce görev komutlarını tarayıcıda veya Node.js içinde i�
 
 | Başlangıç / Start | Dosya / File | Ne yapar? / Purpose |
 | --- | --- | --- |
+| Cümleyle planla / Plan in words | [web/work-demo.html#schedule](web/work-demo.html#schedule) | Türkçe veya İngilizce bir cümleyi düzenlenebilir takvim taslağına dönüştür. / Turn a phrase into a draft. |
 | Tekrarlayan görev / Recurring task | [web/work-demo.html#repeat](web/work-demo.html#repeat) | Haftanın günlerini seç, tarihleri incele. / Pick weekdays and preview the dates. |
 | Çalışma alanları / Workspaces | [web/spaces-demo.html](web/spaces-demo.html) | İki ayrı görev listesi arasında geçiş yap. / Switch between independent task lists. |
 | Modül izinleri / Module permissions | [web/modules-demo.html](web/modules-demo.html) | Örnek profilde işlemleri aç ve kapat. / Try optional controls in a sample profile. |
@@ -138,6 +139,25 @@ Bu tercihler tarayıcıdaki yanlış işlemleri azaltır. Aynı cihazı kullanan
 
 Proje adı isteğe bağlıdır ve en çok 60 karakterdir. İlk görevle birlikte proje adı önerilere eklenir. Son görev kaldırıldığında öneri kaybolur. Görev adları etkin çalışma alanında benzersizdir. Teslim günü cihazın yerel takvimine göredir. Tamamlanmış görevler gecikmez. Teslim tarihi otomatik hatırlatıcı oluşturmaz. Açık hatırlatmaları görmek için ana ekranı kullan. Aynı kayıt başka sekmede değişirse düzenlemeyi kapatıp yeni değerleri kontrol et.
 
+### Cümleyle planla
+
+[Örnekleri dene](web/work-demo.html#schedule) veya **İş → Düzenleme → İş paneli → Cümleyle planla** alanını aç. Bu kutu Türkçe ve İngilizce yazılı kalıpları tarayıcıda işler. Ana ekrandaki komutlar ve sesli giriş aynı şekilde çalışmaya devam eder.
+
+| Yazdığın cümle | İlk taslak |
+| --- | --- |
+| Yarın saat 10:00 Sunumu gözden geçir | Yarın tek görev ve bir hatırlatıcı |
+| 29 Şubat 2028 Arazi notlarını düzenle | Belirtilen gün tek görev, saat yok |
+| Her pazartesi ve cuma saat 10:00 Proje kontrolü | Bugünden başlayarak 14 gün içinde dört tarih |
+| 3 hafta boyunca her hafta içi saat 9'da Toplantı | 21 gün içinde 15 iş günü |
+| Her gün Günlük notları düzenle | Bugün dâhil yedi gün |
+| Her ay İlerleme raporu hazırla | Bu ay ve sonraki iki ay, başlangıç günü esas alınır |
+
+1. Günü veya tekrar kuralını başa, varsa saati ardından, görev adını sona yaz. **Taslak oluştur** veya Enter ile alanları doldur. Örnek düğmeleri yalnızca metni değiştirir.
+2. Etkin alanı, varsa seçili projeyi, tarihleri, saati ve başlığı kontrol et. Hepsini düzenleyebilirsin. Gün değişirse cümleden yeni bir taslak oluştur. **Önizle** ile kaydedilecek tarihleri gör. **Esc** taslağı kapatır ve cümleyi kutuda tutar.
+3. **Onayla ve ekle** seçeneği tarihli görevleri kaydeder. Aynı tarihli başlıkları atlar. Saat geçmişse bugünün görevi eklenebilir ve geç kalmış hatırlatıcı atlanır. Her görev ve hatırlatıcı bağımsızdır. Hatırlatma için o alanın ana ekranını açık tut.
+
+**Kapsam.** Tek başına “cuma” bugün dâhil ilk cumadır. Tarihi yıl belirterek yazabilirsin (`2028-02-29`, `29.02.2028`, `29 Şubat 2028`). Saat cihazın yerel saatidir. Günlük ve haftalık cümlelerde 1–28 günlük süre belirtebilirsin. Daha uzun aralıklar için taslaktaki bitiş tarihini değiştir. Cümle en çok 240, başlık en çok 87 karakter olabilir. Birden çok saat, istisna veya belirsiz tarih için ayrı taslaklar ya da el ile düzenlenen formu kullan. Yazdığın cümle kayda eklenmez. Başlık ve seçilen alanlar yerel görev verisidir. Deneme sayfasını yenilediğinde altı örnek göreve dönersin.
+
 ### Tekrarlayan görev
 
 [Örnek planı aç](web/work-demo.html#repeat). Kendi listende **İş · Düzenleme → İş paneli → Tekrarlayan görev** yolunu izle. Penceredeki alan adını kontrol et.
@@ -224,7 +244,7 @@ Yedek sadece Community görevlerini ve hatırlatıcılarını içerir. Ses, dil 
 
 ## Üç adımda mikrofon testi
 
-**v0.22.0** sürümünde komut kutusunun üstündeki **Mikrofon testi** düğmesini aç. Mikrofon izni isteğe bağlıdır. Tarayıcı sesi kendi hizmetine gönderebilir. Her adım için düğmeye basıp ekranda vurgulanan cümleyi söyle. Test görevlerini değiştirmez. Başarı durumunda **3/3** görünür. Sorun yaşarsan [hata kodlarına bak](VOICE-CHECK.md).
+**v0.23.0** sürümünde komut kutusunun üstündeki **Mikrofon testi** düğmesini aç. Mikrofon izni isteğe bağlıdır. Tarayıcı sesi kendi hizmetine gönderebilir. Her adım için düğmeye basıp ekranda vurgulanan cümleyi söyle. Test görevlerini değiştirmez. Başarı durumunda **3/3** görünür. Sorun yaşarsan [hata kodlarına bak](VOICE-CHECK.md).
 
 Ayrı deneme için ayıkladığın klasörde [web/voice.html](web/voice.html) dosyasını aç. **Sonuç raporunu incele** bölümünde her adımın kaçıncı denemede geçtiğini ve son hata kodunu görebilirsin. **Raporu indir (.txt)** ile yalnızca bu özeti kaydedersin. Söylediklerin, görevlerin ve cihaz bilgilerin özete eklenmez. Dosyadan izin alamazsan yerel paneli kullan.
 
@@ -375,6 +395,16 @@ These preferences guard local interactions. Anyone with browser access can chang
 Try [six sample tasks](web/work-demo.html#en) without storage. Reload to reset the example. For persistent tasks, use the local server, select **Work → Edit → Apply selection**, then **Work board**. File mode does not provide the shared board. Export existing file-mode data before switching origins.
 
 Use **New task** or **Edit** to assign a project, a calendar due date and a status. Review the preview, then cancel or confirm. Wait for the save confirmation. Reload keeps the board and saved tasks, and resets filters and unsaved edits. Project suggestions come from task labels (up to 60 characters). Titles must be unique within the active workspace. Project filters scope the totals. Due dates use the local day, exclude completed tasks from Today and Overdue, and do not schedule reminders. Use Home to view reminders. Closing a task on the main screen moves the same task to Done. Reopening restores its previous active column. Review conflicting edits again after another tab changes the list.
+
+### Plan in words
+
+[Open the offline example](web/work-demo.html#en-schedule) or use **Work → Edit → Work board → Plan in words**. Both languages work in this box. It uses local text rules without a model, microphone or network request. Home commands are unchanged.
+
+- `Tomorrow at 10:00 Review the slides` creates a one-date draft. A weekday alone means the nearest matching day, including today. Explicit dates use a year, such as `2028-02-29`, `29.02.2028` or `29 February 2028`.
+- `Every Monday and Friday at 10:00 Check the project` covers 14 days starting today. `Every weekday at 9am Review notes for 3 weeks` covers 21 days. Daily requests default to seven days. Use numeric periods of 1–28 days for daily or weekly rules. Adjust the end date in the form for longer periods.
+- `Every month Prepare a report` starts today and runs through the end of the third calendar month. Short months follow the same rules as the manual planner.
+
+Type one date or rule, an optional local time, then the task name. Keep phrases within 240 characters and names within 87. Create a draft with Enter, check the workspace, edit the fields and preview. Escape keeps your phrase. Make a fresh draft if the local day changes. Only confirmation saves dated tasks and optional reminders. The sentence itself is transient. Use the manual form or separate drafts for exceptions, multiple times and unsupported phrases.
 
 ### Recurring tasks
 
