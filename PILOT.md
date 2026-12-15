@@ -1,5 +1,15 @@
 # Jarvis Community · Deneme ve geri bildirim / Practice and feedback
 
+## Gösterilen filtreyi seç / Apply the shown filter
+
+1. Boş bir tarayıcı deneme profilinde ana paneli aç. **5 dakika sonra mola ver** yaz ve bu örneği onayla. **Tümü (1)** seçili kalsın.
+2. **Yaklaşan hatırlatıcıların düğmesini göster** yaz ve Enter’a bas. **Yaklaşan** işaretlenmeli. Seçim aynı kalmalı.
+3. 12 saniye içinde ayrı bir komut olarak **Şimdi uygula** yaz ve Enter’a bas. **Seçili · Yaklaşan (1)** görünmeli. Tekrar **Şimdi uygula** yaz. Yeni seçim yapılmamalı.
+4. Elle **Tümü** seç. Yeniden göster, Esc ile kapat ve uygula. **Tümü (1)** korunmalı. Bir kez de 12 saniye bekleyip dene. Bir görev taslağı açıkken uygula komutunun taslağı onaylamadığını kontrol et. Yalnızca kendi deneme kaydını kaldır.
+5. İsteğe bağlı ikinci sekme denemesinde iki sekmede de aynı yerel adresi ve boş test profilini kullan. İlk sekmede göster. İkinci sekmede son örnek kaydı kaldırıp onayla. İlkine dönüp **Şimdi uygula** yaz. Başka bir öğe seçilmemeli. Tarayıcı sürümü, dil ve hatalı seçim adedini bildir. Kişisel veri paylaşma.
+
+Start with an empty test profile. Confirm **Remind me in 5 minutes to take a break**. Leave **All** selected. Type **Show the upcoming reminders button** and then **Apply now** within 12 seconds. Only **Upcoming (1)** should be selected. Try again without showing. Repeat with Escape, expiry, a pending draft and removal from a second tab. No fallback control should activate. Remove only test data.
+
 ## Filtreyi bul / Find a filter
 
 1. Boş bir tarayıcı deneme profilinde **5 dakika sonra mola ver** yaz ve onayla. **Tümü (1)** seçili kalsın. Mikrofona veya ses düğmesine basma.
