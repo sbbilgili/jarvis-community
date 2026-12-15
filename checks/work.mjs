@@ -131,8 +131,10 @@ export async function checkWork(browser,origin,folder){
       const after=await saved();
       assert.equal(JSON.parse(after).tasks[0].title,'New value');
       await page.click('#approve');
-      await page.waitForSelector('.warning:not(:empty)');
-      assert.match(await page.textContent('.warning'),/değişti|changed/);
+      const conflict=page.locator('#taskEditor[open] [role="alert"]:not(:empty)');
+      await conflict.waitFor({state:'visible'});
+      assert.match(await conflict.textContent(),/değişti|changed/);
+      assert.equal(await page.textContent('#scheduleError'),'');
       assert.equal(await saved(),after);
       await page.keyboard.press('Escape');
       await page.waitForSelector('article h3:text("New value")');

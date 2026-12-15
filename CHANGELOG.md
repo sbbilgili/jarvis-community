@@ -1,5 +1,12 @@
 # Sürüm notları / Changelog
 
+## 0.23.0
+
+- İş paneline [Cümleyle planla](web/work-demo.html#schedule) alanı eklendi. Türkçe veya İngilizce yaz, tarihleri düzenle, önizle ve onayla. Gün değiştiğinde eski cümleyi tekrar değerlendir.
+- Tek gün, hafta içi, hafta sonu, seçili günler ve aylık planlar mevcut kaydetme, yedek ve geri alma kurallarını kullanır. Ses ve ana ekran komutları değişmedi.
+- Added [Plan in words](web/work-demo.html#en-schedule) for Work editors. Local recognition fills an editable draft. Saving uses the existing review path with no new data format, permission or dependency.
+- Added parser and browser checks for calendar boundaries, ambiguous input, cancellation, edits, duplicate protection, read-only mode, offline examples and keyboard use.
+
 ## 0.22.0
 
 - İş panelinde günlük, seçili hafta günlerinde veya aylık tekrarlayan görevleri [örnek verilerle dene](web/work-demo.html#repeat). İsteğe bağlı saat seç, tarihleri ve atlanan kayıtları incele, ardından onayla.
