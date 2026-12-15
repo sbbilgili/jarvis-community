@@ -21,6 +21,7 @@ Türkçe ve İngilizce görev komutlarını tarayıcıda veya Node.js içinde i�
 | Tekrarlayan görev / Recurring task | [web/work-demo.html#repeat](web/work-demo.html#repeat) | Haftanın günlerini seç, tarihleri incele. / Pick weekdays and preview the dates. |
 | Çalışma alanları / Workspaces | [web/spaces-demo.html](web/spaces-demo.html) | İki ayrı görev listesi arasında geçiş yap. / Switch between independent task lists. |
 | Modül izinleri / Module permissions | [web/modules-demo.html](web/modules-demo.html) | Örnek profilde işlemleri aç ve kapat. / Try optional controls in a sample profile. |
+| İş yükü / Workload | [web/work-demo.html#workload](web/work-demo.html#workload) | Yoğun günü bul, tek bir tarihi önizle. / Find a busy day and preview a due date. |
 | Takvim / Calendar | [web/work-demo.html#calendar](web/work-demo.html#calendar) | Teslimleri gör, bir güne görev ekle. / Review deadlines and add a task to a day. |
 | Proje raporu / Project report | [web/work-demo.html#report](web/work-demo.html#report) | Ana görev ve adım ilerlemesini karşılaştır. / Compare task and step progress. |
 | İş paneli / Work board | [web/work-demo.html](web/work-demo.html) | Proje, durum ve teslim tarihini örneklerle dene. / Try sample projects, status and deadlines. |
@@ -209,6 +210,18 @@ Notlar bu tarayıcıda ve İş yedeklerinde şifresizdir. Görev geçmişine, ra
 4. Hatırlatıcılar bağımsızdır. Bugünün saati geçmişse sadece görev eklenir. Aynı tarihli başlıkla kayıtlı bir hatırlatıcı korunur. Yaz saati geçişinde olmayan saat reddedilir, iki kez yaşanan saatin ilk karşılığı kullanılır. Kayıt sonrasında saat dilimini değiştirirsen hatırlatma anı sabit kalır. Hatırlatma için o alanın **Ana ekran** sekmesini açık tut. Deneme sayfası hatırlatma iletmez.
 5. Görevleri tek tek düzenle veya kaldır. Geçmiş açıksa son 50 görev değişikliğinden seçim yapabilirsin. Görevi silmek, tamamlamak veya geri almak hatırlatıcıyı etkilemez. Gerekirse ana ekrandan ayrıca kaldır. Otomatik uzatma yok. Aynı onayla eklenen görevler için **Planları yönet** bölümünü kullan. Yeni görevler ve hatırlatıcılar mevcut İş yedeğine girer. Geçmişi geri yüklemek için yedek kullanılamaz.
 
+### İş yükü ve teslim planlama
+
+**İş paneli → İş yükü** ekranı bugünden itibaren yedi günlük açık teslimleri gösterir. Oklarla önceki veya sonraki yedi güne geç. Bir çubuğu seçerek o günün görevlerini incele. Proje filtresi ve günlük eşik yalnız bu sayfa açıkken geçerlidir. Eşik başlangıçta 3’tür ve 1–20 arasında değiştirilebilir. Tam eşikteki gün normaldir. Her açık ana görev bir kez sayılır. Çalışma süresi, kişi kapasitesi ve alt görev sayıları hesaba katılmaz.
+
+**Yoğun günler** seçili aralıkta eşiği aşan gün sayısını gösterir. Altındaki liste bu günlerdeki tüm açık işlerdir. **Geciken**, **Önceki görev açık** ve **Tarihsiz** filtreleri seçili projenin tüm tarihlerini tarar. Aynı görev birkaç grupta görünebilir. Doğrudan bağlı önceki görev aynı çalışma alanında başka bir projede olabilir.
+
+1. [Örneği aç](web/work-demo.html#workload). Bugün dört görev var. Eşiği 4 yapınca yoğun gün sayısı sıfıra iner. Eşiği tekrar 3 yap.
+2. **Yoğun günler → Tanıtım sayfasını yayımla → Tarihi değiştir → 3 gün sonra → Önizle** yolunu izle. Tüm alanda bugünkü sayı 4’ten 3’e düşecek. Önceki görev uyarısını oku. İptal et ve hiçbir şeyin değişmediğini doğrula.
+3. Tekrar önizle ve **Tarihi onayla** düğmesine bas. Toplam altı açık teslim seçili aralıkta kalır. Örnekte F5 başlangıç verisini geri yükler.
+
+Gerçek panelde önizleme tüm projeleri kapsar. Geçmiş günler, yoğunluk ve doğrudan bağlantılar için uyarı verilir. Yalnız seçilen görevin teslimi onayla değişir. Hatırlatıcılar ve tekrarlayan görevlerin başlıklarındaki tarihler olduğu gibi kalır. Görev geçmişini önceden açtıysan kaydı geçmişten geri alabilirsin. Salt okunur modda veya geçmiş bozuksa tarih değiştirilemez. Sekmedeki kayıt veya gün değişirse yeniden incele. Ekran yerel çalışır ve yedek biçimi değişmez.
+
 ### Teslim takvimi ve uyarılar
 
 **İş paneli → Takvim** yolunu izle. [Çevrimdışı örnekte](web/work-demo.html#calendar) bugünün göreviyle başla. [Kendi takvimin](http://127.0.0.1:48321/work.html#calendar) için yerel sunucuyu çalıştır. F5 takvimi bugüne döndürür. Gerçek listede onaylı değişiklikler korunur. Örnekte F5 ilk altı görevi geri getirir.
@@ -310,7 +323,7 @@ Yedek Community görevlerini, varsa görev notlarını ve hatırlatıcıları i�
 
 ## Üç adımda mikrofon testi
 
-**v0.29.0** sürümünde komut kutusunun üstündeki **Mikrofon testi** düğmesini aç. Mikrofon izni isteğe bağlıdır. Tarayıcı sesi kendi hizmetine gönderebilir. Her adım için düğmeye basıp ekranda vurgulanan cümleyi söyle. Test görevlerini değiştirmez. Başarı durumunda **3/3** görünür. Sorun yaşarsan [hata kodlarına bak](VOICE-CHECK.md).
+**v0.30.0** sürümünde komut kutusunun üstündeki **Mikrofon testi** düğmesini aç. Mikrofon izni isteğe bağlıdır. Tarayıcı sesi kendi hizmetine gönderebilir. Her adım için düğmeye basıp ekranda vurgulanan cümleyi söyle. Test görevlerini değiştirmez. Başarı durumunda **3/3** görünür. Sorun yaşarsan [hata kodlarına bak](VOICE-CHECK.md).
 
 Ayrı deneme için ayıkladığın klasörde [web/voice.html](web/voice.html) dosyasını aç. **Sonuç raporunu incele** bölümünde her adımın kaçıncı denemede geçtiğini ve son hata kodunu görebilirsin. **Raporu indir (.txt)** ile yalnızca bu özeti kaydedersin. Söylediklerin, görevlerin ve cihaz bilgilerin özete eklenmez. Dosyadan izin alamazsan yerel paneli kullan.
 
@@ -506,6 +519,18 @@ Type one date or rule, an optional local time, then the task name. Keep phrases 
 - Each date becomes an independent task such as **Review · 2028-01-31**. An existing matching title in this workspace skips that date including its reminder, even if completed or in another project. Renaming frees up a title. Plans do not renew automatically.
 - Optional local reminders skip elapsed times and existing reminders with the same dated title. A missing local time is rejected. An ambiguous time uses the earlier instant. Travel leaves saved instants fixed. Keep Home open in the corresponding workspace to see reminders. The demo does not deliver reminders.
 - One approval saves the batch. Each task counts toward the optional 50-entry history. Review any eviction count. Single-task undo, completion and deletion affect only the task. Dismiss reminders separately on Home. Use **Manage plans** to undo multiple additions from one approval. Existing Work backups include tasks and reminders and exclude history.
+
+### Workload and due date review
+
+Open **Work board → Workload** for seven days starting today. Move by seven days or pick a bar to inspect one day. Each open parent counts once, regardless of hours, assignee or checklist size. The project filter and threshold reset on reload. The default threshold is 3, adjustable from 1 to 20. Only days strictly above it count as busy.
+
+**Busy days** counts days in the selected period. Its list includes every open task on those days. **Overdue**, **Predecessor open** and **Undated** check all dates for the selected project. These groups may overlap. A direct predecessor may belong to another project in the same workspace.
+
+1. Open the [example](web/work-demo.html#en-workload). Raise the threshold to 4 to clear the busy day, then restore 3.
+2. Choose **Busy days → Publish the landing page → Change date → In 3 days → Preview**. Today would go from four open tasks to three. Check the predecessor warning and cancel. Nothing should change.
+3. Repeat and choose **Confirm date**. Six open tasks remain in the period. Reload resets the example.
+
+The real board previews counts across all projects in this workspace. Past dates, threshold crossings and direct links are advisory. Confirmation moves just one deadline. Check reminders and dates embedded in recurring titles separately. Enable task history before changing a date to make undo available. Read-only mode and damaged history disable date editing. Review again if local data or the day changes. Everything runs locally with existing backup formats.
 
 ### Deadline calendar and optional alerts
 

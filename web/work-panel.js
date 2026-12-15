@@ -42,12 +42,13 @@ globalThis.JarvisWorkPanel=function(options){
   const title=t('İş paneli','Work board');
   const view=()=>{
     if(!location.hash)return document.body.dataset.start||'board';
+    if(['#workload','#en-workload'].includes(location.hash))return 'workload';
     if(['#report','#en-report'].includes(location.hash))return 'report';
     if(['#calendar','#en-calendar'].includes(location.hash))return 'calendar';
     return 'board';
   };
   const route=(target,english=demo&&lang==='en')=>{
-    if(target==='report'||target==='calendar')return (english?'#en-':'#')+target;
+    if(target==='report'||target==='calendar'||target==='workload')return (english?'#en-':'#')+target;
     return demo?(english?'#en':'#tr'):'#board-view';
   };
   document.title=(demo?t('Deneme · ','Demo · '):'')+title+' · Jarvis Community';
@@ -71,6 +72,8 @@ globalThis.JarvisWorkPanel=function(options){
   history.type='button';history.id='openHistory';
   const showReport=button(t('Proje raporu','Project report'),()=>{location.hash=route('report')});
   showReport.id='openReport';
+  const showLoad=button(t('İş yükü','Workload'),()=>{location.hash=route('workload')});
+  showLoad.id='openWorkload';
   const showCalendar=button(t('Takvim','Calendar'),()=>{location.hash=route('calendar')});
   showCalendar.id='openCalendar';
   const repeat=element('button',t('Tekrarlayan görev','Recurring task'));
@@ -79,7 +82,7 @@ globalThis.JarvisWorkPanel=function(options){
   batch.id='openBatch';batch.type='button';batch.hidden=!editable;
   const openNotes=element('button',t('Görev notları','Task notes'));
   openNotes.id='openNotes';openNotes.type='button';
-  controls.append(showCalendar,showReport,openNotes,history,batch,repeat,add);
+  controls.append(showCalendar,showLoad,showReport,openNotes,history,batch,repeat,add);
   heading.append(intro,controls);
   const hint=element('p',demo?t('Örnek görevlerle çalışıyorsun. F5 denemeyi sıfırlar.','These are sample tasks. Reload to reset this demo.'):
     t('Görevler bu tarayıcıdaki etkin çalışma alanına kaydedilir.','Tasks are saved in the active workspace in this browser.'),'hint');
@@ -106,7 +109,7 @@ globalThis.JarvisWorkPanel=function(options){
   popup.setAttribute('aria-labelledby','dialogTitle');
   popup.onclose=()=>{if(!popup.open)popup.replaceChildren()};
   const foot=element('footer');
-  foot.append(element('span','Jarvis Community  /  v0.29.0'),element('span',demo?
+  foot.append(element('span','Jarvis Community  /  v0.30.0'),element('span',demo?
     t('Geçici örnek veriler','Temporary sample data'):t('Yerel kayıt · Şifresiz','Local storage · Unencrypted')));
   const area=element('div'),reportHost=element('div');
   area.id='workTasks';reportHost.id='projectReport';reportHost.hidden=true;
@@ -115,7 +118,11 @@ globalThis.JarvisWorkPanel=function(options){
   area.append(heading,hint,schedule,stats,toolbar,notice,columns);
   const calendarHost=element('div');
   calendarHost.id='deadlineCalendar';calendarHost.hidden=true;
-  root.replaceChildren(bar,area,reportHost,calendarHost,foot,popup);
+  const loadHost=element('div');
+  loadHost.id='workload';loadHost.hidden=true;
+  root.replaceChildren(bar,area,reportHost,calendarHost,loadHost,foot,popup);
+  const load=globalThis.JarvisWorkloadPanel({host:loadHost,lang,demo,editable,space:options.space,element,button,field,
+    labels,dateText,t,save,refresh,go:()=>{location.hash=route('board')}});
   const calendar=globalThis.JarvisCalendarPanel({host:calendarHost,lang,demo,editable,alerts,edit,element,button,field,t,dateText,labels,
     go:()=>{location.hash=route('board')}});
   const report=globalThis.JarvisReportPanel({host:reportHost,lang,demo,read,editable,space:options.space,canExport:demo?()=>editable:options.canExport,element,button,t,dateText,labels,
@@ -164,6 +171,11 @@ globalThis.JarvisWorkPanel=function(options){
     return tile;
   }
   function draw(note=''){
+    if(view()==='workload'){
+      columns.replaceChildren();
+      load.render(state,today,editable&&!add.disabled,note);
+      return;
+    }
     if(view()==='calendar'){
       columns.replaceChildren();
       calendar.render(state,today,editable&&!add.disabled,note);
@@ -203,11 +215,13 @@ globalThis.JarvisWorkPanel=function(options){
     }
     const active=state?view():'board';
     area.hidden=active!=='board';reportHost.hidden=active!=='report';calendarHost.hidden=active!=='calendar';
-    showReport.hidden=showCalendar.hidden=!state;
+    showReport.hidden=showCalendar.hidden=showLoad.hidden=!state;
+    loadHost.hidden=active!=='workload';
+    if(loadHost.hidden)load.render(null);
     if(reportHost.hidden)report.render(null);
     if(calendarHost.hidden)calendar.render(null);
     if(demo)back.href=route(active,lang==='tr');
-    const titles={board:title,report:report.title,calendar:calendar.title};
+    const titles={board:title,report:report.title,calendar:calendar.title,workload:load.title};
     document.title=(demo?t('Deneme · ','Demo · '):'')+titles[active]+' · Jarvis Community';
     if(state)alerts?.sync();else alerts?.stop();
     updateHistory(state);
@@ -320,7 +334,8 @@ globalThis.JarvisWorkPanel=function(options){
     for(const dialog of root.querySelectorAll('dialog[open]'))dialog.close();
     refresh();
     if(!state)return;
-    if(view()==='calendar')calendar.focus();
+    if(view()==='workload')load.focus();
+    else if(view()==='calendar')calendar.focus();
     else if(view()==='report')reportHost.querySelector('h1').focus();
     else if(when==='remaining')remaining.focus();
     else if(selected!==null||when!=='all')project.focus();

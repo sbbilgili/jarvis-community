@@ -2,7 +2,7 @@
 (() => {
   'use strict';
   const W=globalThis.JarvisWork;
-  const lang=['#en','#en-report','#en-calendar','#en-repeat','#en-schedule','#en-batch','#en-notes','#en-steps','#en-step-history'].includes(location.hash)?'en':'tr';
+  const lang=['#en','#en-report','#en-calendar','#en-repeat','#en-schedule','#en-batch','#en-notes','#en-steps','#en-step-history','#en-workload'].includes(location.hash)?'en':'tr';
   const t=(tr,en)=>lang==='tr'?tr:en;
   let state=globalThis.JarvisCommands.initial();
   state=globalThis.JarvisTaskHistory.configure(state,true).apply(state);
@@ -18,6 +18,15 @@
   add(t('İletişim formunu düzenle','Edit the contact form'),site,'doing',1);
   add(t('Senaryoyu tamamla','Finish the script'),film,'done',-3);
   add(t('Salonu seç','Choose a venue'),event,'done',-2);
+  if(['#workload','#en-workload'].includes(location.hash)||document.body.dataset.start==='workload'){
+    add(t('Kayıt listesini kontrol et','Check registrations'),event,'todo',0);
+    add(t('Tanıtım sayfasını yayımla','Publish the landing page'),site,'todo',0);
+    add(t('Ses seviyelerini karşılaştır','Compare audio levels'),film,'doing',0);
+    state=W.plan(state,{title:t('Arşivi düzenle','Organize the archive'),project:'',status:'todo',due:''}).apply(state);
+    for(const [id,requires,priority] of [[8,4,'high'],[4,1,'normal'],[2,6,'low']]){
+      state=globalThis.JarvisTaskNotes.plan(state,id,{text:'',priority,requires}).apply(state);
+    }
+  }
   const steps=['#steps','#en-steps'].includes(location.hash)||document.body.dataset.demo==='steps';
   const report=['#report','#en-report'].includes(location.hash)||document.body.dataset.start==='report';
   const undoSteps=['#step-history','#en-step-history'].includes(location.hash)||document.body.dataset.demo==='step-history';

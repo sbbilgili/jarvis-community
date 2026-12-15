@@ -31,6 +31,8 @@ const routes = new Map([
   ['/report.css',['report.css','text/css']],
   ['/task-history.js',['task-history.js','text/javascript']],
   ['/history-panel.js',['history-panel.js','text/javascript']],
+  ['/workload.js',['workload.js','text/javascript']], ['/workload-panel.js',['workload-panel.js','text/javascript']],
+  ['/workload.css',['workload.css','text/css']],
   ['/work.html',['work.html','text/html']], ['/work.css',['work.css','text/css']],
   ['/work-demo.html',['work-demo.html','text/html']], ['/work-demo.js',['work-demo.js','text/javascript']],
   ['/work.js',['work.js','text/javascript']], ['/work-panel.js',['work-panel.js','text/javascript']],

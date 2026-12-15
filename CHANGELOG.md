@@ -1,5 +1,12 @@
 # Sürüm notları / Changelog
 
+## 0.30.0
+
+- [İş yükü](web/work-demo.html#workload) ekranında yedi günlük açık teslimleri projeye göre incele. Günlük eşiği aşan günleri, geciken, tarihsiz ve önceki görevi açık olan işleri bul.
+- Bir tarihi değiştirmeden önce tüm çalışma alanındaki etkisini gör. Kayıt için açık onay gerekir. Hatırlatıcılar değişmez. Görev geçmişi önceden açıksa geri alma kullanılabilir.
+- Added a bilingual [Workload view](web/work-demo.html#en-workload) with a seven-day chart, project filters, adjustable threshold, direct dependencies and a single-date review.
+- Added regression tests for stale and cancelled approvals, read-only mode, workspace scope, quota errors, undo, calendar boundaries and offline use. No dependency or backup format changes.
+
 ## 0.29.0
 
 - [Alt görev geçmişi](web/work-demo.html#step-history) çalışma alanı başına ayrı onayla açılır. En fazla 20 değişiklik tutulur. Bir listenin kaldırılmasını, sırasını, adım adlarını ve işaretleri karşılaştırarak geri alabilirsin.
