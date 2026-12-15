@@ -41,6 +41,9 @@
 #repeatPlanned li{align-items:flex-start;scroll-margin-top:12px}
 #repeatPlanned [data-warning=true]{border-left:3px solid var(--amber);padding-left:10px}
 .impact-detail{display:grid;gap:3px;justify-items:end;text-align:right;max-width:54%}
+.reminder-toggle{min-height:36px;max-width:100%;margin-top:4px;padding:6px 10px;font-size:.81rem;color:var(--purple);border-color:#655b92}
+#repeatPlanned [data-omitted=true] .impact-time{color:var(--dim)}
+#repeatPlanned [data-omitted=true] .reminder-toggle{color:var(--mint);border-color:#458f87}
 .impact-count{font-weight:700;color:var(--mint);font-variant-numeric:tabular-nums;white-space:nowrap}
 .impact-alarm,.impact-warning{font-size:.81rem;color:var(--amber)}
 .impact-time{display:block;font-size:.84rem;margin-top:2px}

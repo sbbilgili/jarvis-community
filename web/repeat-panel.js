@@ -21,8 +21,10 @@ globalThis.JarvisRepeatPanel=function(options){
     expired:t('Gün değişti. İptal edip cümleden yeniden taslak oluştur.','The day changed. Cancel and create a new draft from the phrase.'),
     stale:t('Liste veya saat değişti. Planı tekrar önizle.','The list or clock changed. Preview again.')
   };
+  const summary=plan=>t(plan.rows.length+' yeni görev · '+plan.count+' hatırlatıcı',
+    'New tasks: '+plan.rows.length+' · Reminders: '+plan.count);
   // Only the draft changes here. The existing approval path owns every write.
-  function showImpact(state,initial,list,threshold,onError){
+  function showImpact(state,initial,list,threshold,onError,updateSummary){
     let plan=initial;
     const box=element('div','','plan-impact'),head=element('div','','impact-heading');
     box.id='repeatImpact';
@@ -59,8 +61,8 @@ globalThis.JarvisRepeatPanel=function(options){
     }
     const suggest=button('',()=>revise(()=>plan.withSuggestions(),notice),'time-suggest');
     suggest.id='repeatSuggest';
-    const restore=button(t('Tüm saatleri sıfırla','Reset all times'),
-      ()=>revise(()=>plan.restoreTimes(),suggest),'time-restore');
+    const restore=button('',
+      ()=>revise(()=>plan.restoreTimes(),plan.skippedReminders.length?notice:suggest),'time-restore');
     restore.id='repeatRestoreTimes';
     const explain=element('p',t('Her çakışma için varsa ilk öneri taslağa eklenir. Seçtiğin saatler korunur.',
       'Try the first available suggestion for each conflict. Your choices stay in place.'),'hint');
@@ -69,22 +71,29 @@ globalThis.JarvisRepeatPanel=function(options){
     const remaining=element('p','','repeat-note');
     remaining.id='repeatRemaining';remaining.setAttribute('role','status');
     back.id='repeatReviewTimes';
-    comparison.append(notice,times,element('p',t('Bir tarihe gitmek için satırı seç. Düzenle tüm saat seçimlerini sıfırlar.',
-      'Select a row to go to that date. Edit resets all time choices.'),'hint'),restore);
+    const taskOnly=t('Yalnızca görev','Task only');
+    comparison.append(notice,times,element('p',t('Tarihe gitmek için satırı seç. Düzenle seçeneği saat ve atlama tercihlerini sıfırlar.',
+      'Select a row to go to that date. Edit resets time choices and skipped reminders.'),'hint'),restore);
     function drawComparison(){
-      const changed=plan.timeChanges.length;
+      const changed=plan.timeChanges.length,skipped=plan.skippedReminders.length;
       suggest.hidden=explain.hidden=initial.suggestedCount<2||!plan.suggestedCount;
       suggest.textContent=t('İlk önerileri dene','Try first suggestions')+' · '+plan.suggestedCount;
-      comparison.hidden=back.hidden=!changed;
+      comparison.hidden=back.hidden=!changed&&!skipped;
       restore.hidden=changed<2;
-      notice.textContent=t('Değişen saatler','Changed times')+' · '+changed;
-      back.textContent=t('Saat değişikliklerini incele','Review time changes')+' · '+changed;
+      restore.textContent=skipped?t('Etkin saatleri sıfırla','Reset active times'):t('Tüm saatleri sıfırla','Reset all times');
+      notice.textContent=t('Değişen saatler','Changed times')+' · '+changed+
+        (skipped?t(' / Atlanan hatırlatıcılar',' / Skipped reminders')+' · '+skipped:'');
+      back.textContent=skipped?t('Atlanan hatırlatıcıları incele','Review skipped reminders')+' · '+skipped:
+        t('Saat değişikliklerini incele','Review time changes')+' · '+changed;
       times.replaceChildren();
-      for(const {due,from,to} of plan.timeChanges){
-        const row=dates.get(due),date=row.firstChild.firstChild.textContent;
+      for(const [due,row] of dates){
+        const omitted=plan.skippedReminders.includes(due),to=plan.changes[due];
+        if(!omitted&&!to)continue;
+        const date=row.firstChild.firstChild.textContent;
         const item=element('li'),go=button('',()=>row.focus());
-        go.append(element('span',date),element('strong',from+' → '+to));
-        go.setAttribute('aria-label',date+' · '+from+' → '+to+' · '+t('Tarihe git','Go to date'));
+        const change=omitted?taskOnly:plan.time+' → '+to;
+        go.append(element('span',date),element('strong',change));
+        go.setAttribute('aria-label',date+' · '+change+' · '+t('Tarihe git','Go to date'));
         item.append(go);times.append(item);
       }
     }
@@ -93,10 +102,18 @@ globalThis.JarvisRepeatPanel=function(options){
       li.querySelector('.time-options')?.remove();
       const clock=li.querySelector('.impact-time');
       if(!clock)return;
-      clock.textContent=chosen?plan.time+' → '+chosen:plan.time;
-      li.dataset.adjusted=String(!!chosen);
-      if(!day.conflicts&&!chosen)return;
-      const panel=element('div','','time-options'),date=li.firstChild.firstChild.textContent;
+      const omitted=plan.skippedReminders.includes(due),date=li.firstChild.firstChild.textContent;
+      const label=omitted?t('Geri ekle','Restore')+' · '+(chosen||plan.time):t('Hatırlatıcıyı atla','Skip reminder');
+      const toggle=button(label,()=>{
+        if(toggle.isConnected)revise(()=>plan.withReminder(due,omitted),li);
+      },'reminder-toggle');
+      toggle.setAttribute('aria-label',label+' · '+date+(omitted?t(' · Hatırlatıcı',' · Reminder'):''));
+      li.querySelector('.impact-detail').append(toggle);
+      li.dataset.omitted=String(omitted);
+      clock.textContent=omitted?taskOnly:chosen?plan.time+' → '+chosen:plan.time;
+      li.dataset.adjusted=String(!omitted&&!!chosen);
+      if(omitted||(!day.conflicts&&!chosen))return;
+      const panel=element('div','','time-options');
       const caption=chosen?t('Bu tarih için seçildi','Selected for this date'):
         options.length?t('Bu tarihe özel saat seç','Choose a time for this date'):
         t('Yakında uygun saat bulunamadı.','No nearby time available.');
@@ -115,6 +132,7 @@ globalThis.JarvisRepeatPanel=function(options){
     }
     function draw(){
       const impact=Load.previewPlan(state,plan.rows,Number(select.value));
+      updateSummary(plan);
       drawComparison();
       remaining.hidden=!impact.collisionDays;
       remaining.textContent=impact.collisionDays?t('Çakışma kalan gün sayısı · '+impact.collisionDays+
@@ -244,8 +262,8 @@ globalThis.JarvisRepeatPanel=function(options){
     const preview=element('button',t('Önizle','Preview'),'primary');
     preview.type='submit';preview.id='repeatPreview';
     buttons.append(button(labels.cancel,cancel),preview);
-    form.append(grid,choices,days,help,policy,element('p',t('Saat seçersen her yeni görev için ayrı bir hatırlatıcı planlanır.',
-      'Choose a time for a separate reminder per new task.'),'hint'),buttons);
+    form.append(grid,choices,days,help,policy,element('p',t('Saat seçersen her yeni görev için bir hatırlatıcı planlanır. Önizlemede istediğin tarihin hatırlatıcısını atlayabilirsin.',
+      'Choose a time for a reminder per new task. Skip individual reminders in the preview.'),'hint'),buttons);
     dialog.append(subtitle,heading,form,review,error);root.append(dialog);
     dialog.onclose=()=>{dialog.remove();if(!root.querySelector('dialog[open]'))(phrase?.origin||trigger).focus()};
     function edit(reason){
@@ -266,10 +284,13 @@ globalThis.JarvisRepeatPanel=function(options){
           frequency:once?'daily':frequency.value,skipClosed:skip.checked,
           weekdays:checks.filter(x=>x.checked).map(x=>Number(x.value)),time:time.value},{space});
       }catch(err){edit(err.message);return}
-      const {rows,count,past,existing,elapsed,retained,removed}=plan;
-      const summary=t(rows.length+' yeni görev · '+count+' hatırlatıcı',
-        'New tasks: '+rows.length+' · Reminders: '+count);
-      const total=element('h3',summary);total.id='repeatSummary';total.tabIndex=-1;
+      const {rows,past,existing,elapsed,retained,removed}=plan;
+      const total=element('h3',summary(plan));total.id='repeatSummary';total.tabIndex=-1;
+      total.setAttribute('aria-live','polite');
+      const delivery=element('p',demo?t('Denemede hatırlatma çalışmaz.','The demo does not deliver reminders.'):
+        t('Hatırlatma için bu alanın ana ekranını açık tut. Görevi silmek hatırlatıcıyı kaldırmaz.',
+          'Keep Home open in this workspace. Deleting a task leaves its reminder in place.'),'repeat-note');
+      delivery.id='repeatDelivery';
       const list=element('ul','','repeat-list');list.id='repeatPlanned';
       const closed=new Map(plan.closed.map(day=>[day.due,day.reason]));
       const closedLabel=reason=>reason==='date'?t('Özel kapanış','One-off closure'):t('Haftalık kapalı gün','Weekly closure');
@@ -292,7 +313,10 @@ globalThis.JarvisRepeatPanel=function(options){
       }
       const details=element('p',(plan.project||labels.none)+' / '+(rows[0]?.title||name.value),'hint');
       review.append(total,details);
-      const impact=rows.length?showImpact(current,plan,list,threshold,edit):null;
+      const impact=rows.length?showImpact(current,plan,list,threshold,edit,draft=>{
+        total.textContent=summary(draft);
+        delivery.hidden=!draft.count;
+      }):null;
       if(impact){
         review.append(impact.box);
         impact.select.addEventListener('change',()=>{threshold=Number(impact.select.value)});
@@ -330,9 +354,7 @@ globalThis.JarvisRepeatPanel=function(options){
         }
         if(removed)review.append(element('p',t('Geçmişte en eski '+removed+' kayıt yerini yeni kayıtlara bırakacak.',
           'Old history entries that will be replaced: '+removed+'.'),'warning'));
-        if(count)review.append(element('p',demo?t('Denemede hatırlatma çalışmaz.','The demo does not deliver reminders.'):
-          t('Hatırlatma için bu alanın ana ekranını açık tut. Görevi silmek hatırlatıcıyı kaldırmaz.',
-            'Keep Home open in this workspace. Deleting a task leaves its reminder in place.'),'repeat-note'));
+        review.append(delivery);
       }
       const actions=element('div','','actions'),abort=button(labels.cancel,cancel);
       abort.id='repeatCancel';
@@ -353,7 +375,7 @@ globalThis.JarvisRepeatPanel=function(options){
             }});
           }catch(err){if(dialog.open)edit(err.message);return}
           options.remember(receipt);
-          phrase?.saved();dialog.close();refresh(t('Kaydedildi · ','Saved · ')+summary);
+          phrase?.saved();dialog.close();refresh(t('Kaydedildi · ','Saved · ')+summary(approved));
         },'primary');
         approve.id='repeatApprove';actions.append(approve);
       }

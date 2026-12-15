@@ -37,6 +37,10 @@ Hazır cümleyi değiştirebilirsin. Yanlış komutta **Örneği getir** seçene
 
 [Saat örneğinde](web/work-demo.html#times) **Taslak oluştur → Önizle → İlk önerileri dene · 3** seç. Dört çakışmadan biri kalır. Özette ikinci tarihi seçip **İlk saate dön** ile geri al. Şimdi iki çakışma ve iki değişiklik görünmeli. **Tüm saatleri sıfırla** ile dört çakışmaya dön. **İptal** edince altı görev kalır. Tekrar dene ve **Onayla ve ekle** seç. 13 görev görmelisin. F5 ile altı göreve dönersin. Onaydan önce hangi gün aynı dakikaya ikinci bir hatırlatıcı ekleneceği anlaşılır mıydı?
 
+### Görevi koruyarak çakışmayı gider
+
+[Saat örneğini](web/work-demo.html#times) yeniden aç. **Taslak oluştur → Önizle → İlk önerileri dene · 3 → İlk uyarıya git** seç. Son çakışmada **Hatırlatıcıyı atla** seç. Yedi görev kalmalı ve yeni hatırlatıcı sayısı bir azalmalı. **Geri ekle · 10:00** ile uyarıyı geri getir. Yeniden atla ve onayla. Bugün saat 10:00 geçtiyse beş, henüz gelmediyse altı yeni hatırlatıcı ve toplam 13 görev beklenir. Deneme bildirim göndermez. Görevin korunduğu ve yalnızca yeni hatırlatıcının atlandığı anlaşılır mıydı?
+
 ### Geri bildirim
 
 - Bir adımda sorun çıkarsa sayfayı yenilemeden **Geri bildirim hazırla** düğmesine bas. Konu seç, metni incele ve istersen **TXT indir** seç. Dosyaya sürüm, dil, tamamlanan adım sayısı, aşama, işlem durumu ve konu yazılır.
@@ -76,6 +80,10 @@ Open the [workload preview](web/work-demo.html#en-capacity). Choose **Create dra
 ### Review three changes together
 
 In the [time review example](web/work-demo.html#en-times), select **Create draft → Preview → Try first suggestions · 3**. Of four conflicts, one remains. Choose the second comparison and **Restore original time**. Two conflicts and two changes remain. **Reset all times** brings back four conflicts. Cancel to keep six tasks. Repeat and confirm to see 13. Reload to return to six. Before approval, was it clear which date would receive a second reminder in the same minute?
+
+### Keep the task while resolving a conflict
+
+Reload the [time review example](web/work-demo.html#en-times). Choose **Create draft → Preview → Try first suggestions · 3 → Go to first warning**. Select **Skip reminder** on the remaining conflict. Expect seven tasks and one fewer new reminder. **Restore · 10:00** should bring back the warning. Skip again and approve. Expect 13 tasks total and six new reminders before 10:00 today, five at or after 10:00. The example sends no notifications. Could you tell that only the new reminder would be skipped?
 
 If you get stuck, choose **Prepare feedback** before refreshing. Select a topic, review the report, then optionally download it. It contains only version, language, completion count, stage, status and topic. Nothing is sent automatically.
 

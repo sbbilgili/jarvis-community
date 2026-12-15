@@ -45,6 +45,7 @@ Run [the offline example](examples/chat.cjs) with `node examples/chat.cjs`. Crea
 - [ ] Run `node --test tests/notes.test.cjs`. Use [Task notes](web/work-demo.html#en-notes) to change priority, cancel once and confirm. Link two tasks and check that reversing the link would create a cycle. In a disposable Work area, verify reload, both protected endpoints, read-only access and v5 recovery with new IDs. Keep notes out of reports, history and public bug reports.
 - [ ] Run `node --test tests/batches.test.cjs`. Try [Manage plans](web/work-demo.html#en-batch). Confirm two dates, keep the completed one and check that reminders require opt-in. Test cancellation, a delayed lock, changed data, old backups and the history-off window in an isolated browser profile.
 - [ ] Run `node --test tests/schedule.test.cjs`. Try [Plan in words](web/work-demo.html#en-schedule) with a valid request in each language. Test an impossible date and two times in one request. Confirm that Escape preserves the sentence, that the edited draft wins, and that the original input stays out of storage.
+- [ ] Run `node --test tests/optional-reminders.test.cjs`. Skip one reminder in the [example](web/work-demo.html#en-times) and restore its chosen time. Verify unchanged workload, final counts, cancellation and undo in a disposable area. See `checks/optional-reminders.mjs` for the real writer and portable sample.
 - [ ] Run `node --test tests/time-review.test.cjs`. In the [multi-date example](web/work-demo.html#en-times), try the first suggestions. Check three changed dates, one remaining warning, keyboard navigation, manual choices and both resets. See `checks/reminder-times.mjs` for offline and real board checks.
 - [ ] Run `node --test tests/reminder-times.test.cjs`. Use the [time suggestion example](web/work-demo.html#en-capacity) to compare a single-date choice with the original plan. Test restore, edit, threshold changes, cancel, a competing write and undo with reminders in a disposable workspace. See `checks/reminder-times.mjs`.
 - [ ] Run `node --test tests/plan-load.test.cjs`. In the [plan preview](web/work-demo.html#en-capacity), check that moving from 3 to 4 clears the threshold warning but keeps one reminder conflict. Use the keyboard jump, edit the time and cancel. Check that a competing write requires fresh review. Browser coverage lives in `checks/plan-load.mjs`.
@@ -75,7 +76,17 @@ const review = draft.suggestedCount ? draft.withSuggestions(now) : draft
 for (const {due, from, to} of review.timeChanges) console.log(due, from, to)
 ```
 
-Here `state` is the current Work snapshot, `rule` is a recurrence input and `space` is the workspace descriptor or null. Pass the current timestamp in milliseconds at each step. Use `withTime(due, label)` for one listed choice or `restoreTimes()` for all changes. An empty combined action throws `choice`. The methods return a fresh review and perform no I/O. Never treat a proposed change as approval.
+Here `state` is the current Work snapshot, `rule` is a recurrence input and `space` is the workspace descriptor or null. Pass the current timestamp in milliseconds at each step. Use `withTime(due, label)` for one listed choice or `restoreTimes()` for active time changes. An empty combined action throws `choice`. The methods return a fresh review and perform no I/O. Never treat a proposed change as approval.
+
+Use `review.withReminder(due, false, now)` to omit one new alarm after a user selects that date. Keep the returned review. Use `withReminder(due, true, now)` on it to restore the chosen time. Invalid dates, unchanged choices and rows with no original alarm raise `choice`. Expired times require a fresh preview. The draft exposes these distinct values.
+
+| Field | Meaning |
+| --- | --- |
+| `rows` and `count` | Actual task rows and number of alarms that approval would create. An `at` of `null` allocates no reminder ID. |
+| `skippedReminders` | Frozen list of explicitly omitted dates in plan order. Does not include elapsed or retained alarms. |
+| `changes` and `timeChanges` | The map remembers choices for restoration in this draft. The comparison array includes only active time changes. |
+
+Use the approved rows for undo receipts. Do not infer a reminder from a task's next ID. The following task can occupy that ID.
 
 ## Otomatik kontroller / Automated checks
 
