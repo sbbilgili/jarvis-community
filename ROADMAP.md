@@ -11,6 +11,7 @@ Bu sıra bir geliştirme planıdır. Yayınlanmış davranış için [sürüm no
 | A · v0.41.0 | Saati değişmiş hatırlatıcıları eski yedekle karşılaştır. | Mevcut saat korunur. İkinci saat açık seçim gerektirir. v1–v6, iptal, yanlış alan, kısmi kurtarma ve yeniden yedekleme sınanır. |
 | A · v0.42.0 | Provanın hangi turda ve hangi aşamada durduğunu göster. | İsteğe bağlı, cihazda kalan süre raporu. Geç gelen tanıma kapanışı, izin kaybı, ağ kesintisi ve okuma sınırı yapay olaylarla sınanır. |
 | A · v0.43.0 | Ana panelde gecikmiş hatırlatıcıları güncel alandan denetle. | Aynı anda gelenleri grupla. Başka sekmede kaldırılan veya ertelenen kaydı eski saatte duyurma. Onay ekranını ve dinlemeyi kesme. |
+| A · v0.44.0 | Uzun listelerde zamanı gelen ve yaklaşan hatırlatıcıları ayır. | Tek zaman değişiminde diğer satırlar korunur. Filtreler yalnızca görünümü etkiler. Saat düzeltmesi, klavye, salt okunur profil ve çevrimdışı dönüş sınanır. |
 | A · Sırada | Windows üzerinde üç tur, izin kaybı ve okuma bitişini [süre raporuyla](VOICE-CHECK.md) doğrula. | Mikrofon, hoparlör ve kulaklık ayrı denenir. Yalnızca test sonucuna göre serbest konuşma kapsamını genişlet. |
 | B | Konuşma tanıma, model ve seslendirmeyi ayrı seç. Yerel uyandırmayı daha sonra dene. | Sahte sağlayıcı ve çevrimdışı başlangıç testleri geçer. Kullanıcı kabulü olmadan buluta geçiş yapılmaz. Model lisansı, yanlış uyanma, yankı ve kaynak kullanımı gerçek cihazda ölçülür. |
 | C | İlk araç yalnızca kullanıcı tarafından seçilmiş bir belgeyi okur. Ardından yerel tercihler, araştırma ve salt okunur sistem özeti. | Boyut ve süre sınırı, iptal, şema doğrulaması, içerik ile komut ayrımı ve izin kapsamı test edilir. MCP bir bağlantı seçeneği olarak değerlendirilir. |
@@ -46,6 +47,14 @@ Dört referansın incelenen kaynak sürümleri v0.41.0 değerlendirmesinden bu y
 | İşlem yetkisi | Yerel taslak ve onay var. | halilozat/jarvis gibi geniş araç kümelerinden önce salt okunur sınırı koru. | Canlı veriyi değiştirmeden dene. |
 
 Sıradaki karar için Windows üzerinde iki sekmeyi ve uyku dönüşünü dene. Üç turlu ses doğrulamasını da açık tut. Yinelenen uyarı sürerse yalnızca açık sekmeler arasında, başlık aktarmadan ve kalıcı iz bırakmadan teslim eşgüdümünü değerlendir. F aşamasına kadar uzaktan bildirim veya cihaz protokolü ekleme.
+
+### v0.44.0 · Liste ve uyarı sınırları
+
+v0.43.0'da 1.000 örnek kayıttan birinin zamanı geldiğinde ana panel 1.000 satırı yeniden kuruyordu. Değişmeyen kayıtlarda eski düğmeleri ve klavye odağını koru. Uzun listelerde hem ilk açılış hem zaman geçişi için tarayıcıda satır değişimlerini ölç. Donanım hızına bağlı sabit bir süre eşiğini test koşulu yapma.
+
+15 Aralık'ta dört referansın kaynak sürümleri v0.43.0 değerlendirmesiyle aynıydı. [Cihaz ve ses planındaki](DEVICES.md) kaynak kullanımı hedefini önce masaüstünde uygula. Görünüm seçimi bir bildirimi teslim edilmiş saymamalı. Bu ayrım ileride mobil istemcilerde de korunmalı.
+
+Sırada fiziksel Windows uyku dönüşü ve üç turlu ses denemesi var. Tarayıcıda gerçek listelerle ölçüm için kişisel kayıt göndermeden yalnızca satır sayısı ve süreleri paylaş. Yeni arka plan servisi veya cihaz protokolü gerekmiyor.
 
 ### Contributor priorities
 

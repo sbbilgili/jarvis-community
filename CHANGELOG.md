@@ -1,5 +1,12 @@
 # Sürüm notları / Changelog
 
+## 0.44.0
+
+- [Ana panelde](web/index.html) **Tümü**, **Zamanı gelen** ve **Yaklaşan** düğmeleri ile kayıt sayılarını ve seçtiğin grubu gör. Seçim geçicidir. Uyarılar ve onay kuralları aynı kalır.
+- Kayıtlar değişmeden yalnız süre dolduğunda ilgili satır yerinde güncellenir. Diğer satırlar ve düğmeler korunur. Saat geri alınırsa durumlar yeniden hesaplanır.
+- Filter a nonempty list without changing stored data, reminder delivery or read-only permissions. A focused control leaving the current group returns focus to its filter. The default is **All**.
+- Reuse a date formatter per list build. Check the next time boundary on idle ticks. Added keyboard, clock correction, storage and 1,000-row regression checks. [Manual test](PILOT.md). No new dependency, background service or data migration.
+
 ## 0.43.0
 
 - Ana panel biriken uyarıları tek özette gösterir. Her satır ayrı kalır. Hatırlatıcılar otomatik silinmez ve görevler tamamlanmaz.

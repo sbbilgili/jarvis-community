@@ -76,3 +76,72 @@ export async function checkReminderAlerts(browser,origin){
     }finally{await ctx.close()}
   }
 }
+
+// Time thresholds vary by runner. Gate on stable controls and accurate visibility,
+// and record elapsed times separately for performance comparisons.
+export async function checkReminderLists(browser,origin){
+  for(const [width,lang] of [[360,'tr'],[1280,'en']]){
+    const name='reminder list · '+width+'px · '+lang,errors=[];
+    const ctx=await browser.newContext({viewport:{width,height:840},reducedMotion:'reduce'});
+    ctx.setDefaultTimeout(7000);
+    ctx.on('page',p=>p.on('pageerror',e=>errors.push(e.message)));
+    ctx.on('request',r=>{if(r.method()!=='GET'||new URL(r.url()).origin!==origin)errors.push('unexpected request')});
+    await ctx.addInitScript(simulatedPanel);
+    try{
+      const p=await ctx.newPage(),key='jarvis.community.v1.tasks';
+      await p.goto(origin+'/');
+      const raw=await p.evaluate(({key,lang})=>{
+        const reminders=Array.from({length:1000},(_,i)=>({id:i+1,at:2000+i*1000,title:'Sample '+i}));
+        localStorage.setItem(key,JSON.stringify({revision:8,nextId:1001,tasks:[],reminders}));
+        localStorage.setItem('jarvis.community.lang',lang);
+        return localStorage.getItem(key);
+      },{key,lang});
+      await p.reload();await ctx.setOffline(true);
+      const result=await p.evaluate(()=>{
+        const rows=Array.from(document.querySelectorAll('#reminders .row'));
+        const controls=rows.map(row=>row.querySelector('button'));
+        controls[1].focus();
+        const start=performance.now();
+        for(let i=0;i<500;i++)sample.tick();
+        const idle=performance.now();
+        sample.time=2000;sample.tick();
+        const done=performance.now();
+        const updated=document.querySelectorAll('#reminders .row');
+        return {
+          load:performance.getEntriesByType('navigation')[0].duration,
+          idle:idle-start,update:done-idle,total:updated.length,
+          kept:rows.filter((r,i)=>r===updated[i]&&r.querySelector('button')===controls[i]).length,
+          focus:document.activeElement.id,due:document.querySelectorAll('#reminders .due').length
+        };
+      });
+      assert.equal(result.total,1000);assert.equal(result.kept,1000);assert.equal(result.due,1);
+      assert.equal(result.focus,'reminder-2-dismiss');
+      await p.focus('#alarmUpcoming');await p.keyboard.press('Enter');
+      assert.equal(await p.getAttribute('#alarmUpcoming','aria-pressed'),'true');
+      assert.equal(await p.locator('#reminders .row:not([hidden])').count(),999);
+      assert.ok(await p.evaluate(()=>document.getElementById('reminders').clientHeight>=100));
+      await p.click('#reminder-2-dismiss');
+      assert.ok(await p.isVisible('#cancel'));
+      await p.keyboard.press('Escape');
+      assert.equal(await p.evaluate(()=>document.activeElement.id),'reminder-2-dismiss');
+      await p.evaluate(()=>{sample.time=3000;sample.tick()});
+      assert.equal(await p.evaluate(()=>document.activeElement.id),'alarmUpcoming');
+      assert.equal(await p.textContent('#info'),'Sample 1');
+      await p.focus('#alarmDue');await p.keyboard.press('Space');
+      assert.equal(await p.textContent('#alarmDue'),lang==='tr'?'Zamanı gelen (2)':'Due (2)');
+      assert.equal(await p.locator('#reminders .row:not([hidden])').count(),2);
+      await p.evaluate(()=>{sample.time=1500;sample.tick()});
+      assert.ok(await p.isVisible('#alarmEmpty'));
+      assert.equal(await p.locator('#reminders .row:not([hidden])').count(),0);
+      await p.click('#clock');
+      await p.evaluate(()=>{sample.time=3000;sample.tick()});
+      assert.ok(!(await p.textContent('#info')).includes('Sample'));
+      assert.ok(await p.isHidden('#alarmEmpty'));
+      assert.equal(await p.evaluate(k=>localStorage.getItem(k),key),raw);
+      assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+      assert.deepEqual(errors,[]);
+      console.log('Reminder metrics · '+lang+' · '+JSON.stringify(result));
+      console.log('PASS Chrome · '+name);
+    }finally{await ctx.close()}
+  }
+}
