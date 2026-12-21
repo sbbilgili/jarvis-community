@@ -1,5 +1,9 @@
 # Jarvis Community · Deneme ve geri bildirim / Practice and feedback
 
+## v0.57.0-rc.27 · Toplu ölçüm
+
+Kaynak klasöründe `node checks/wake-batch.cjs` çalıştır. Her dilde iki doğru eşleşme ile dört doğru ret bekle. [Hata senaryoları](WAKE-EVALUATION.md). HTML önizlemelerinin davranışı değişmedi.
+
 ## v0.57.0-rc.26 · Tanıyıcıya aktarım
 
 [Deneme adımlarında](WAKE-EVALUATION.md) 250 ms yapay sessizlik için tek çağrı, 8000 PCM baytı ve boş son metin bekle. Örnek dosya olmadan `node --test tests/wake-wav.test.cjs` komutuyla da sınayabilirsin. HTML örnekleri aynı davranışı korur.

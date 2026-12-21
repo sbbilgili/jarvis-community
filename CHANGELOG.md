@@ -1,5 +1,10 @@
 # Sürüm notları / Changelog
 
+## 0.57.0-rc.27 · 21 Aralık 2026 · Ön sürüm
+
+- On iki yapay WAV örneği mevcut iki dilli ölçüme bağlandı. Yedi test eklendi. WAV örneği üreten kod ortak kullanıma alındı.
+- Validate all case IDs and WAV headers before calling the fake recognizer. Report aggregate counts only after all results succeed.
+
 ## 0.57.0-rc.26 · 21 Aralık 2026 · Ön sürüm
 
 - WAV denetimi geçince sahte tanıyıcıya başlıksız bir kopya veriliyor. Hata ile boş son metin ayrıldı. Yedi test eklendi.
