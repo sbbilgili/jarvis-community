@@ -114,7 +114,8 @@ export async function checkVoicePractice(browser,folder){
       await click('timingSummary');await audit(p,name+' local timing report');
       assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
       const [file]=await Promise.all([p.waitForEvent('download'),click('timingSave')]);
-      assert.match(file.suggestedFilename(),/^Jarvis-Community-Practice-v[\d.]+\.txt$/);
+      const {version}=JSON.parse(await readFile(new URL('../package.json',import.meta.url),'utf8'));
+      assert.equal(file.suggestedFilename(),`Jarvis-Community-Practice-v${version}.txt`);
       assert.equal(await readFile(await file.path(),'utf8'),sample);
       await click('timingClear');await empty();
       assert.equal(await p.getAttribute(':focus','id'),'practiceTiming');
