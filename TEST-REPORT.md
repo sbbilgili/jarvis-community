@@ -1,4 +1,26 @@
-# Jarvis Community · v0.57.0-rc.18 · 21 Aralık 2026
+# Jarvis Community · v0.57.0-rc.19 · 21 Aralık 2026
+
+## 1–7 · Kapsam ve hata geçmişi
+
+Taban [rc.18 · f3f8433](https://github.com/sbbilgili/jarvis-community/commit/f3f843327de831c090a2dfa2c9aa7f6c61b5dda1), [önceki CI](https://github.com/sbbilgili/jarvis-community/actions/runs/50838511489). Altı yeni deney ilk koşuda başarısız oldu. Beşinde eski onayla önceki kayıt değişti. Altıncıda yeni onayla doğru içerik kaydedildi ancak işlem sırasında seçim kilitlenmedi. Testler/before19.log.
+
+web/memory-panel.js seçim değişince önizlemeyi günceller, önceki onayı kaldırır ve gönderimde seçimle önizlemeyi karşılaştırır. Kayıt sürerken kapsam ve onay değiştirilemez. Parola hatası veya başarısız yazma sonrası yeniden onay gerekir. Şifreli veri biçimi aynı kaldı.
+
+## 8–13 · Kanıtlar
+
+Linux Node 24.24.0 · 867 eski ve altı yeni test. 873 geçti. 282 odak kontrolü alt kümedir. Testler/final19.log ve Testler/focused19.log.
+
+| Kontrol | Memory replacement consent | Beklenen ve gözlenen | Sonuç |
+|---|---|---|---|
+| J08–11 | expand, narrow, round-trip | Eski onay kaldırıldı, önceki kayıt aynı kaldı | Geçti |
+| J08–11 | silent, retry | Değişim olayı yokken ve geçersiz parola sonrası eski onay kullanılamadı | Geçti |
+| J08–11 | approved | İki çift geri okunarak doğrulandı, yazma sırasında seçim kilitli | Geçti |
+
+## 14–20 · Teslim ve sınırlar
+
+Deneme kayıtları geçicidir. Onay yerel arayüze aittir. Ücretli işlem yok. Fiziksel W01–W08 açık, eski W03 kısmi. Yeni klasör ve ayrı profil kullan. Geri dönüş için yalnızca bu Community terminalini Ctrl+C ile durdur ve önceki rc.18 klasöründeki BASLAT.cmd dosyasını aç.
+
+## Arşiv · v0.57.0-rc.18
 
 ## 1–7 · Kapsam ve hata geçmişi
 
@@ -523,6 +545,10 @@ a5c6bbe tabanlı rc.14 geciken zamanlayıcıya rağmen süreyi denetler. 845 yer
 
 8dcd9ed tabanlı rc.17 hafıza dönüşünü denetler. 862 yerel test geçti. Fiziksel W01–W08 açık. Sonraki tek iş, kullanıcı yeni bir şifreli sohbet kaydı oluşturmayı onayladıktan sonra izin değişirse bekleyen yazmayı yapay kayıtla sınamak. Önceki kopya korunmalı, eski panel yazmayı tekrar başlatamamalı. Mevcut depolama denetimlerini incele, çalışan kontrolleri tekrarlama.
 
-## Sonraki tur
+### rc.18 teslimindeki plan
 
 b2fed65 tabanlı rc.18 kapanan hafıza panelinin kilit isteğini kuyruktan çeker. 867 yerel test geçti. Fiziksel W01–W08 açık. Sonraki tek iş, açık hafıza panelinde kullanıcı üzerine yazma onayı verdikten sonra kayıt seçimi değişirse onayın yeni içeriğe taşınıp taşınmadığını sınamak. Değişen kapsam için yeniden açık onay alınmalı, eski kopya korunmalı.
+
+## Sonraki tur
+
+f3f8433 tabanlı rc.19 seçim değişince yeni onay ister. 873 yerel test geçti. Fiziksel W01–W08 açık. B aşamasında sıradaki tek iş çevrimdışı Jarvis uyandırma deneyi. Önce mevcut tetikleme kodunu incele. Türkçe ve İngilizce yapay girdilerle doğrudan seslenme ile cümle içinde geçen adı ayır. Yalnız deneme göstergesi değişsin. Mikrofon açma, komut yürütme veya sağlayıcı çağrısı yapma. Gerçek akustik tanıma ayrı ölçüm gerektirir.

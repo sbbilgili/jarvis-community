@@ -1,5 +1,13 @@
 # Jarvis Community · Deneme ve geri bildirim / Practice and feedback
 
+## v0.57.0-rc.19 · Seçim değişikliğinde onay
+
+1. Windows paketini ayrı klasöre çıkar. Node 20 veya üzeriyle Jarvis-Community klasöründe terminal aç.
+2. `node --test --test-name-pattern="Memory replacement consent" tests/ui.test.cjs` çalıştır. Altı senaryo geçici kayıtlar kullanır.
+3. Teslimdeki Gec-Yanit.html dosyasında **Kayıt seçimini değiştir** düğmesine bas. Yeni onay istenmeli ve önceki kayıt korunmalı.
+
+The HTML exercise uses a mock store. The automated tests use temporary encrypted records. Never enter personal data in the exercise.
+
 ## v0.57.0-rc.18 · Kayıt beklerken kapatma
 
 1. Windows paketini ayrı klasöre çıkar. Node 20 veya üzeriyle Jarvis-Community klasöründe terminal aç.

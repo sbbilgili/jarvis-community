@@ -1,5 +1,11 @@
 # Jarvis Community
 
+## v0.57.0-rc.19 · Kayıt seçimi / Memory selection
+
+Mevcut kaydın üzerine yazarken son yanıt ile tüm konuşmalar arasında geçiş yaparsan onay sıfırlanır. Önizlemeyi kontrol edip yeniden onayla. Kayıt sürerken seçim sabit kalır. [Çevrimdışı deneme](PILOT.md)
+
+Changing which exchanges to save clears overwrite consent. Review the updated preview before confirming again. A failed attempt also requires fresh approval. The encrypted record format is unchanged.
+
 ## v0.57.0-rc.18 · Bekleyen hafıza kaydı / Queued memory saves
 
 Başka bir sekme kayıt kilidini tutarken hafıza panelini kapatırsan bekleyen istek Web Locks kuyruğundan çekilir. Tamamlanmış kayıtlar geri alınmaz. [Çevrimdışı deneme](PILOT.md)
@@ -642,7 +648,7 @@ Yedek Community görevlerini, varsa görev notlarını ve hatırlatıcıları i�
 
 ## Üç adımda mikrofon testi
 
-**v0.57.0-rc.18** sürümünde komut kutusunun üstündeki **Mikrofon testi** düğmesini aç. Mikrofon izni isteğe bağlıdır. Tarayıcı sesi kendi hizmetine gönderebilir. Her adım için düğmeye basıp ekranda vurgulanan cümleyi söyle. Test görevlerini değiştirmez. Başarı durumunda **3/3** görünür. Sorun yaşarsan [hata kodlarına bak](VOICE-CHECK.md).
+**v0.57.0-rc.19** sürümünde komut kutusunun üstündeki **Mikrofon testi** düğmesini aç. Mikrofon izni isteğe bağlıdır. Tarayıcı sesi kendi hizmetine gönderebilir. Her adım için düğmeye basıp ekranda vurgulanan cümleyi söyle. Test görevlerini değiştirmez. Başarı durumunda **3/3** görünür. Sorun yaşarsan [hata kodlarına bak](VOICE-CHECK.md).
 
 Ayrı deneme için ayıkladığın klasörde [web/voice.html](web/voice.html) dosyasını aç. **Sonuç raporunu incele** bölümünde her adımın kaçıncı denemede geçtiğini ve son hata kodunu görebilirsin. **Raporu indir (.txt)** ile yalnızca bu özeti kaydedersin. Söylediklerin, görevlerin ve cihaz bilgilerin özete eklenmez. Dosyadan izin alamazsan yerel paneli kullan.
 
