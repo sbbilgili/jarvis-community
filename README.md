@@ -1,5 +1,11 @@
 # Jarvis Community
 
+## v0.57.0-rc.10 · Sekme kapanınca / Closing a reminder tab
+
+Dönüş özetini hazırlayan sekme kapanırken hatırlatıcı listesi değiştiyse bekleyen panel listeyi bir kez daha kontrol eder. İptal edilen kayıtları çıkarır, ertelenenleri yeni saatine bırakır. Açık bir onay penceresini değiştirmez. [Deneme adımları](PILOT.md)
+
+When a tab closes during catch-up selection and the list has changed, the waiting panel rechecks it once after releasing the lock. Further changes wait for the next normal check. This covers pending summaries in open tabs sharing Web Locks.
+
 ## v0.57.0-rc.9 · İki sekmede tek dönüş özeti / One catch-up summary
 
 Uyku sonrası aynı tarayıcı profilinde, aynı adreste ve aynı Jarvis alanında açık iki ana panel geri döndüğünde bir sekme sessiz özeti gösterir. Süresi gelen satırlar iki listede de görünür. Tarih veya saat değişirse yeni olay ayrı değerlendirilir. [Deneme adımları ve sınırlar](PILOT.md)
@@ -588,7 +594,7 @@ Yedek Community görevlerini, varsa görev notlarını ve hatırlatıcıları i�
 
 ## Üç adımda mikrofon testi
 
-**v0.57.0-rc.9** sürümünde komut kutusunun üstündeki **Mikrofon testi** düğmesini aç. Mikrofon izni isteğe bağlıdır. Tarayıcı sesi kendi hizmetine gönderebilir. Her adım için düğmeye basıp ekranda vurgulanan cümleyi söyle. Test görevlerini değiştirmez. Başarı durumunda **3/3** görünür. Sorun yaşarsan [hata kodlarına bak](VOICE-CHECK.md).
+**v0.57.0-rc.10** sürümünde komut kutusunun üstündeki **Mikrofon testi** düğmesini aç. Mikrofon izni isteğe bağlıdır. Tarayıcı sesi kendi hizmetine gönderebilir. Her adım için düğmeye basıp ekranda vurgulanan cümleyi söyle. Test görevlerini değiştirmez. Başarı durumunda **3/3** görünür. Sorun yaşarsan [hata kodlarına bak](VOICE-CHECK.md).
 
 Ayrı deneme için ayıkladığın klasörde [web/voice.html](web/voice.html) dosyasını aç. **Sonuç raporunu incele** bölümünde her adımın kaçıncı denemede geçtiğini ve son hata kodunu görebilirsin. **Raporu indir (.txt)** ile yalnızca bu özeti kaydedersin. Söylediklerin, görevlerin ve cihaz bilgilerin özete eklenmez. Dosyadan izin alamazsan yerel paneli kullan.
 

@@ -1,5 +1,20 @@
 # Jarvis Community · Yol haritası / Roadmap
 
+## 21 Aralık 2026 · 0.57.0-rc.10
+
+Özet seçimi sırasında diğer sekme kapanır ve liste değişirse tek ek okuma yapılır. Sonraki adım B aşamasında sesli sohbetin sağlayıcı sınırlarını gözden geçirmek. İlk deneyde sahte sağlayıcı iptalden sonra yanıt döndürürse eski yanıt yeni konuşmaya girmemeli. Mevcut korumaları önce ölç. Fiziksel Windows ve ses denemelerini ayrıca izle.
+
+### Referansların 21 Aralık kontrolü
+
+Aşağıdaki inceleme önceki sürüm tablosunu tamamlar. Güncel ana dal değişiklik özetleri ve Zhilly-PC lisansı kontrol edildi. Kaynak, görsel, bağımlılık veya model aktarılmadı.
+
+| Referans | Güncel gözlem | Jarvis için karar |
+|---|---|---|
+| [halilozat/jarvis · 7e189de](https://github.com/halilozat/jarvis/commit/7e189de376ad5f59cadc7136da59fe687ea102d4) | Windows kurulum denetimi ve konuşma ile altyazı zamanlaması | Başlatıcı ve konuşma kabulünü ayrı ölç. Windows testini koru. |
+| [Zhilly-PC · f02567e](https://github.com/sacriphanius/Zhilly-PC/blob/f02567ebdd727bd76b6e6f440748ef453d33c5ca/LICENSE) | Bu revizyonda GPLv3 dosyası var. Önceki lisans belirsizliği eski revizyona aittir. Sessiz görünüm ve sistem sesi seçenekleri eklenmiş. | Community kendi sessiz dönüş özetini kullanır. Sistem sesi yakalama eklenmedi. |
+| [Zhilly · 73ab431](https://github.com/sacriphanius/Zhilly/commit/73ab431b96a2438cf1ae52e70a0fd92d867e8a4d) | Önceki cihaz yetenek tablosu aynı revizyonda | Donanım doğrulamasını yazılım simülasyonundan ayrı tut. |
+| [XiaoZhi ESP32 · caf76ef](https://github.com/78/xiaozhi-esp32/commit/caf76ef1b4d2f449da0a525ee3cacde3b103c429) | Katkı ve SRAM inceleme kılavuzu | Gömülü prototip aşamasında bellek bütçesini ölç. Bugün ek cihaz bağımlılığı yok. |
+
 ## 21 Aralık 2026 · 0.57.0-rc.9
 
 İki açık panelin dönüşünde yinelenen özetler ele alındı. Fiziksel Windows testi bekliyor. Sonraki tek inceleme, özet hakkını alan sekmenin işlem sırasında kapanması. Diğer sekmenin geçerli olayı kaybetmediğini ve iptal edilen kaydı göstermediğini gerçek tarayıcıda sınamak gerekiyor.

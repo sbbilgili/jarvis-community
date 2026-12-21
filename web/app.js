@@ -308,7 +308,7 @@ function renderAlarms(now){
 // Timers and storage events can both arrive late. Check the saved workspace
 // before delivering a batch. Never consume an alert during a review or input.
 let lastTick=Date.now(),retryReturn=false,checkingReturn=false;
-function checkAlarms(returning=false){
+function checkAlarms(returning=false,allowRefresh=true){
   if(checkingReturn)return;
   const now=Date.now(),previousTick=lastTick;
   returning=returning||retryReturn||now<lastTick||now-lastTick>5000;
@@ -331,17 +331,26 @@ function checkAlarms(returning=false){
       const items=data.reminders.filter(r=>alarms.pending(r,now));
       if(!items.length){pendingAlarm=false;return}
       const snapshot=data;
+      let changed=false;
       const valid=()=>{
-        if(document.hidden||draft||active||$('dialog').open||invalid||data!==snapshot||
+        if(document.hidden||draft||active||$('dialog').open||invalid||
           !session.can('read')||Date.now()<now)return false;
-        try{return JSON.stringify(read())===JSON.stringify(snapshot)}catch{return false}
+        try{
+          changed=data!==snapshot||JSON.stringify(read())!==JSON.stringify(snapshot);
+          return !changed;
+        }catch{return false}
       };
       checkingReturn=true;
       retryReturn=true;
       const deliver=()=>{retryReturn=false;announceAlarms(now)};
       alarms.catchUp(locks,session.id+'.'+(session.space?.id||'main'),items,valid,deliver)
         .catch(()=>{if(valid())deliver()})
-        .finally(()=>{checkingReturn=false});
+        .finally(()=>{
+          checkingReturn=false;
+          // Another tab can change the batch and close before its storage
+          // event arrives. Re-read once, after releasing the selection lock.
+          if(changed&&allowRefresh)checkAlarms(true,false);
+        });
       return;
     }
   }
