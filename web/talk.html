@@ -39,6 +39,11 @@
       <p id="practiceInfo"></p>
       <div id="practiceMeter" aria-hidden="true"><span></span><span></span><span></span></div>
       <div id="practiceStatus" role="status" aria-atomic="true"></div>
+      <button type="button" id="retryStop" hidden></button>
+      <label id="turnChoice">
+        <input type="checkbox" id="waitForChoice" autocomplete="off" aria-describedby="turnInfo">
+        <span><strong id="turnLabel"></strong><span id="turnInfo"></span></span>
+      </label>
       <label id="timingChoice">
         <input type="checkbox" id="practiceTiming" autocomplete="off" aria-describedby="timingInfo">
         <span><strong id="timingLabel"></strong><span id="timingInfo"></span></span>
@@ -82,6 +87,7 @@
         </div>
       </div>
       <button type="button" id="stopPractice" hidden></button>
+      <button type="button" id="continueTurn" aria-describedby="practiceStatus" hidden></button>
       <button type="button" id="writeInstead" hidden></button>
       <section id="timingReport" aria-labelledby="timingTitle" hidden>
         <h3 id="timingTitle"></h3>
@@ -99,7 +105,7 @@
     </section>
   </div>
 </main>
-<footer><span id="privacy"></span><span>v0.56.0</span></footer>
+<footer><span id="privacy"></span><span>v0.57.0-rc.6</span></footer>
 <script src="chat.js"></script>
 <script src="speech.js"></script>
 <script src="chat-voice.js"></script>

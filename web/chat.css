@@ -162,9 +162,9 @@
 #practiceLog div{font-size:15px;white-space:pre-wrap;background:#0c1624;border-radius:14px;padding:14px;color:#d5e5fa}
 #practiceLog strong{display:block;font-size:13px;color:var(--a);margin-bottom:5px}
 @media(prefers-reduced-motion:no-preference){#practiceMeter span{transition:background-color .2s ease}}
-#timingChoice{display:flex;gap:10px;align-items:flex-start;padding:12px;border:1px solid #38506a;border-radius:12px;margin:0 0 16px;cursor:pointer;font-size:14px}
-#practiceTiming{flex-shrink:0;width:20px;height:20px;margin:1px 0;accent-color:var(--a)}
-#timingInfo,#timingNotice{display:block;color:var(--dim);font-size:13px;line-height:1.5}
+#turnChoice,#timingChoice{display:flex;gap:10px;align-items:flex-start;padding:12px;border:1px solid #38506a;border-radius:12px;margin:0 0 16px;cursor:pointer;font-size:14px}
+#waitForChoice,#practiceTiming{flex-shrink:0;width:20px;height:20px;margin:1px 0;accent-color:var(--a)}
+#turnInfo,#timingInfo,#timingNotice{display:block;color:var(--dim);font-size:13px;line-height:1.5}
 #timingReport{background:#0d1928;border-radius:14px;border:1px solid #435e74;padding:14px;margin-top:16px;overflow-wrap:anywhere}
 #timingTitle{margin:0;font-size:16px;color:var(--a)}
 #timingResult{font-size:14px;font-weight:600;margin:5px 0}
@@ -173,3 +173,7 @@
 #chatDemo #timingText{width:100%;resize:vertical;font:13px/1.6 ui-monospace,monospace;background:#060f1c;border-radius:9px;border:1px solid #435e74;color:#e0edf9;padding:10px}
 #timingReport button{margin-top:8px}
 #timingNotice:not(:empty){padding-top:7px}
+
+#turnChoice:focus-within{outline:2px solid var(--a);outline-offset:3px}
+#turnChoice:has(:checked){background:#14332f;border-color:var(--a)}
+#practice #continueTurn{width:100%;margin-top:10px;background:#194066;border-color:#82c5ff;font-weight:650}

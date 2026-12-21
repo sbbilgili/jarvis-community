@@ -75,7 +75,7 @@
       }catch{throw Error('storage')}
       retired=true;
     }
-    function withTaskLock(fn){
+    function withTaskLock(fn,signal){
       const locks=globalThis.navigator?.locks;
       if(id!=='work'||!locks)return fn();
       // Approval can queue behind a second tab. Guard reload until the write
@@ -83,7 +83,11 @@
       const warn=event=>event.preventDefault();
       const release=()=>globalThis.removeEventListener('beforeunload',warn);
       globalThis.addEventListener('beforeunload',warn);
-      try{return locks.request(keyFor(base+'tasks'),fn).finally(release)}
+      try{
+        const name=keyFor(base+'tasks');
+        const request=signal?locks.request(name,{signal},fn):locks.request(name,fn);
+        return request.finally(release);
+      }
       catch(err){release();throw err}
     }
     return Object.freeze({id,mode,problem,storage,current,can,modules,space,areas,prepareSpace,choose,withTaskLock});

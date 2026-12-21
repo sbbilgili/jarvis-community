@@ -148,3 +148,71 @@ test('Readout errors do not expose engine details or prevent replay',()=>{
   x.click('play');a.equal(x.spoken.length,2);
   x.control.clear();x.spoken[1].onend();a.equal(x.spoken.length,2);
 });
+
+function failedReadout(options={}){
+  const x=setup({enabled:true,...options});
+  x.context.speechSynthesis.cancel=()=>{throw Error('PRIVATE ENGINE MESSAGE')};
+  x.input.value='Private draft';
+  x.control.reply('A long reply. '.repeat(45));
+  return x;
+}
+
+test('Failed readout cancellation blocks dictation and keeps the current draft',()=>{
+  const x=failedReadout();x.start();
+  a.equal(x.mics.length,0);a.ok(x.el('consent').hidden);a.ok(x.el('mic').disabled);
+  a.equal(x.control.capturing,false);a.equal(x.input.value,'Private draft');
+  a.match(x.el('voice-status').textContent,/durdur/i);
+  a.doesNotMatch(x.el('voice-status').textContent,/PRIVATE/);
+});
+
+test('Failed interruption invalidates earlier dictation consent',()=>{
+  const x=setup({enabled:true});
+  x.start();x.hear('Example');x.mics[0].onend();
+  x.control.reply('One');x.context.speechSynthesis.cancel=()=>{throw Error()};
+  x.click('mic');a.equal(x.mics.length,1);
+  x.context.speechSynthesis.cancel=()=>{};
+  x.click('retry-stop');a.equal(x.spoken.length,1);a.equal(x.mics.length,1);
+  x.click('mic');a.ok(!x.el('consent').hidden);a.equal(x.mics.length,1);
+  x.click('allow');a.equal(x.mics.length,2);
+});
+
+test('Late start, end and error cannot restart audio or submit text after stop failure',()=>{
+  const x=failedReadout({language:'en'}),old=x.spoken[0];
+  x.click('play');old.onstart();old.onend();old.onerror();
+  x.control.busy(true);x.control.busy(false);x.control.reply('New reply');
+  a.equal(x.spoken.length,1);a.equal(x.mics.length,0);a.equal(x.input.value,'Private draft');
+  a.match(x.el('retry-stop').textContent,/retry/i);a.ok(!x.el('auto').checked);
+  x.click('retry-stop');a.equal(x.spoken.length,1);a.ok(x.el('mic').disabled);
+  x.context.speechSynthesis.cancel=()=>{old.onend();old.onerror()};
+  x.click('retry-stop');a.equal(x.spoken.length,1);a.ok(!x.el('mic').disabled);
+  x.click('play');a.equal(x.spoken[1].text,'New reply');
+  old.onend();old.onstart();old.onerror();a.equal(x.spoken.length,2);
+});
+
+test('An incoming reply cannot speak over a readout whose cancellation failed',()=>{
+  const x=failedReadout();x.control.reply('Next');
+  a.equal(x.spoken.length,1);a.ok(x.el('mic').disabled);
+  x.control.clear();a.ok(!x.el('retry-stop').hidden);a.equal(x.input.value,'Private draft');
+  x.context.speechSynthesis.cancel=()=>{};x.click('retry-stop');
+  a.ok(x.el('play').hidden);a.equal(x.mics.length,0);
+});
+
+test('A repeated recovery click never replays audio, even across visibility changes',()=>{
+  const x=failedReadout();x.click('play');
+  const retry=x.el('retry-stop').onclick;
+  let calls=0;x.context.speechSynthesis.cancel=()=>{calls++};
+  x.context.document.hidden=true;retry();a.equal(calls,0);
+  x.context.document.hidden=false;retry();retry();
+  a.equal(calls,1);a.equal(x.mics.length,0);a.equal(x.spoken.length,1);
+  a.ok(x.el('retry-stop').hidden);a.ok(x.input.focused);
+});
+
+test('A new chat in the same page cannot bypass pending stop by switching language',()=>{
+  const x=failedReadout();x.click('play');x.control.dispose();
+  const root=new Element();
+  const next=x.context.JarvisChatVoice.attach(root,{language:'en',input:new Element(),autoRead:true,onCapture(){}});
+  next.reply('Example');a.equal(x.spoken.length,1);a.ok(root.find('chat-mic').disabled);
+  a.match(root.find('chat-voice-status').textContent,/Could not stop/);
+  x.context.speechSynthesis.cancel=()=>{};root.find('chat-retry-stop').click();
+  a.ok(!root.find('chat-mic').disabled);a.equal(x.mics.length,0);a.equal(x.spoken.length,1);
+});

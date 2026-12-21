@@ -39,6 +39,15 @@ export async function checkVoicePractice(browser,folder){
       assert.equal(await p.locator('#practiceLog strong').count(),3);
       assert.equal(await p.evaluate(()=>window.queries||0),0);
       assert.equal(await p.evaluate(()=>window.outputs.length),0);assert.equal(await count(),0);
+      await p.check('#waitForChoice');await click('simulate');await p.clock.runFor(8000);
+      assert.equal(await p.locator('#practiceLog strong').count(),1);
+      await audit(p,name+' manual turn choice');
+      await click('continueTurn');await p.clock.runFor(8000);
+      assert.equal(await p.locator('#practiceLog strong').count(),2);
+      await click('writeInstead');await p.fill('#typedWords',lines[2]);await click('sendWords');
+      await stopped();assert.equal(await count(),0);
+      assert.equal(await p.locator('#practiceLog strong').count(),3);
+      assert.equal(await p.isChecked('#waitForChoice'),false);
       await click('single');assert.equal(await p.inputValue('.chat-input'),'Draft');
       await click('guided');await click('withMic');
       assert.equal(await p.getAttribute(':focus','id'),'cancelPractice');
@@ -264,8 +273,13 @@ export async function checkVoicePractice(browser,folder){
       await expectProgress(2);await speak(lines[2]);await p.clock.runFor(2000);
       await expectProgress(3);await expired();assert.equal(await count(),3);
       await loseSecond();await changePermission('granted');await click('resumeVoice');
-      await p.waitForSelector('#startPractice');await changePermission('denied');await expired();
+      await p.waitForSelector('#startPractice');await changePermission('denied');
+      assert.ok(await p.isHidden('#startPractice'));assert.ok(await p.isHidden('#retryTurn'));
+      assert.ok(await p.isVisible('#typeInstead'));assert.ok(await field.isHidden());
       await changePermission('granted');await p.clock.runFor(1000);
+      assert.equal(await count(),5);await click('typeInstead');
+      assert.ok(await p.isHidden('#resumeVoice'));await expectProgress(1);
+      await type(lines[1]);await type(lines[2]);await expired();await expectProgress(3);
       assert.equal(await count(),5);
       console.log('PASS Chrome · '+name+' · lost permission, discarded final, typing, fresh consent, return to voice');
 
@@ -458,7 +472,8 @@ export async function checkVoicePractice(browser,folder){
       assert.ok(await write.isHidden());await speak(lines[0]);assert.ok(await write.isVisible());
       await write.evaluate(button=>{window.oldWrite=button.onclick.bind(button)});
       await p.evaluate(()=>{outputs[0].onstart();outputs[0].onend()});
-      assert.ok(await write.isHidden());await p.clock.runFor(650);
+      // The same target remains available until the next listening turn.
+      assert.ok(await write.isVisible());await p.clock.runFor(650);
       assert.ok(await write.isHidden());await speak(lines[1]);
       await p.evaluate(()=>{outputs[1].onstart();window.oldWrite()});
       assert.ok(await write.isVisible());await expectProgress(2);
@@ -489,6 +504,16 @@ export async function checkVoicePractice(browser,folder){
       await empty();
       assert.deepEqual(totals,{wrongTurn:0,afterStop:0,duplicates:0});
       assert.equal(await p.evaluate(()=>localStorage.length+sessionStorage.length),0);
+      assert.deepEqual(errors,[]);
+      await beginReadout();
+      const beforeGap=await count();
+      await p.evaluate(()=>{outputs.at(-1).onstart();outputs.at(-1).onend()});
+      await write.evaluate(button=>button.click());
+      await p.clock.runFor(700);await writingAt(1);
+      assert.equal(await count(),beforeGap);
+      await type(lines[1]);await type(lines[2]);await expired();await expectProgress(3);
+      assert.match(await text(),/after_pause=true \| keyboard_from=2/);
+      assert.doesNotMatch(await text(),/readout_skipped/);
       assert.deepEqual(errors,[]);
       console.log('Readout handoff counters · '+lang+' · '+JSON.stringify(totals));
       console.log('PASS Chrome · '+name+' · cancel active readout once, stale callbacks, no mic return, final turn, axe');
@@ -568,6 +593,13 @@ export async function checkVoicePractice(browser,folder){
       await click('startPractice');assert.equal(await count(),prior+1);
       await speak(lines[1]);await p.clock.runFor(2500);await speak(lines[2]);await p.clock.runFor(2000);
       await expired();await expectProgress(3);
+      await loseSecond();await changePermission('granted');await click('resumeVoice');
+      await p.waitForSelector('#startPractice');
+      const atConsent=await count();
+      await network(true);await network(false);
+      assert.ok(await p.isHidden('#startPractice'));assert.ok(await field.isHidden());
+      await click('typeInstead');await writingAt(1);
+      await click('stopPractice');await expired();assert.equal(await count(),atConsent);
       await loseSecond();await field.fill('PRIVATE DRAFT');await p.clock.runFor(30000);
       const beforeExpiry=await count();
       await network(true);await network(false);assert.equal(await field.inputValue(),'PRIVATE DRAFT');

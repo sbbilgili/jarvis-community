@@ -5,7 +5,7 @@ const {readFileSync}=require('node:fs');
 const {join}=require('node:path');
 const vm=require('node:vm');
 
-function page(){
+function page(language='en',engine=null){
   const elements={},timers=new Map(),inputs=[],requests=[];
   let now=0;
   class Element{
@@ -33,10 +33,14 @@ function page(){
   };
   const ctx=vm.createContext({document,window,navigator,Date:{now:()=>now},
     setTimeout(fn,ms){timers.set(fn,now+ms);return fn},clearTimeout(fn){timers.delete(fn)}});
-  for(const file of ['chat','speech','chat-panel','voice-session','practice']){
+  if(engine){
+    window.speechSynthesis=engine;
+    ctx.SpeechSynthesisUtterance=window.SpeechSynthesisUtterance=class{};
+  }
+  for(const file of ['chat','speech','chat-voice','chat-panel','voice-session','practice']){
     vm.runInContext(source(file+'.js'),ctx);
   }
-  const app=ctx.JarvisPractice.mount('en',{stopAudio(){}});
+  const app=ctx.JarvisPractice.mount(language,{stopAudio(){}});
   elements.guided.click();
   function advance(ms){
     const end=now+ms;
@@ -57,7 +61,7 @@ function page(){
     advance(2500);inputs[1].onerror({error:'no-speech'});
     elements.typeInstead.click();a.equal(elements.writing.hidden,false);
   }
-  return {e:elements,app,inputs,requests,network,advance,interrupted,timers,navigator};
+  return {grant,e:elements,app,inputs,requests,network,advance,interrupted,timers,navigator};
 }
 
 test('A disconnect while checking permission invalidates a grant even after reconnection',async()=>{
@@ -146,4 +150,236 @@ test('A network event from a previous turn cannot change a stopped or keyboard-o
   a.equal(e.typedWords.value,'PRIVATE');a.ok(e.resumeVoice.hidden);
   a.equal(e.writingHint.textContent,hint);
   p.app.stop();a.equal(p.inputs.length,2);a.equal(p.requests.length,2);
+});
+
+async function pendingReturn(){
+  const p=page();p.interrupted();
+  const wait=p.e.resumeVoice.click();p.requests[1]();await wait;
+  a.equal(p.e.practiceConsent.hidden,false);
+  return p;
+}
+
+for(const loss of ['offline','permission','late offline event','late permission event']){
+  test('Mic return offers explicit keyboard-only continuation on '+loss,async()=>{
+    const p=await pendingReturn(),{e,grant}=p,stale=e.startPractice.onclick;
+    if(loss==='offline')p.network(false);
+    if(loss==='permission'){grant.state='denied';grant.dispatchEvent(new Event('change'))}
+    if(loss==='late offline event'){p.navigator.onLine=false;stale()}
+    if(loss==='late permission event'){grant.state='prompt';stale()}
+    a.ok(e.practiceConsent.hidden);a.ok(!e.retryBox.hidden);a.ok(e.retryTurn.hidden);
+    a.ok(!e.typeInstead.hidden);a.ok(e.writing.hidden);
+    p.network(true);grant.state='granted';grant.dispatchEvent(new Event('change'));stale();
+    a.equal(p.inputs.length,2);a.equal(e.practiceLog.children.length,1);
+    e.typeInstead.click();a.ok(!e.writing.hidden);a.ok(e.resumeVoice.hidden);
+    e.resumeVoice.click();stale();a.equal(p.requests.length,2);
+    for(const prompt of ['Give an example','Summarize']){
+      e.typedWords.value=prompt;e.sendWords.click();
+    }
+    a.equal(e.practiceLog.children.length,3);a.equal(p.inputs.length,2);
+    a.equal(p.timers.size,0);a.ok(e.writing.hidden);
+  });
+}
+
+test('Return fallback cannot extend the deadline or restore a cancelled offer',async()=>{
+  for(const action of ['expiry','stop','hidden','cancel','writer']){
+    const p=await pendingReturn(),{e}=p;
+    p.advance(57499);
+    if(action==='cancel')e.cancelPractice.click();
+    p.network(false);
+    if(action==='writer'){e.typeInstead.click();e.typedWords.value='draft'}
+    if(action==='hidden')p.app.stop('hidden');
+    if(action==='stop')p.app.stop();
+    if(action==='expiry'||action==='writer')p.advance(1);
+    p.network(true);e.typeInstead.click();e.startPractice.click();
+    a.ok(e.retryBox.hidden&&e.writing.hidden&&e.practiceConsent.hidden);
+    a.equal(e.typedWords.value,'');a.equal(p.inputs.length,2);a.equal(p.timers.size,0);
+  }
+});
+
+test('A saved confirmation callback cannot approve a later mic session',async()=>{
+  const p=await pendingReturn(),{e}=p,old=e.startPractice.onclick;
+  e.cancelPractice.click();e.withMic.click();old();
+  a.equal(p.inputs.length,2);a.ok(!e.practiceConsent.hidden);
+  e.startPractice.click();a.equal(p.inputs.length,3);p.app.stop();
+});
+
+test('Typing during disconnect survives reconnection and a delayed grant',async()=>{
+  const p=page(),{e}=p;p.interrupted();
+  const wait=e.resumeVoice.click();p.network(false);p.advance(400);
+  e.typedWords.value='example';e.typedWords.oninput();
+  p.network(true);p.requests[1]();await wait;p.advance(500);
+  a.equal(e.typedWords.value,'example');a.equal(p.inputs.length,2);
+  a.ok(e.practiceConsent.hidden);a.equal(e.practiceLog.children.length,1);p.app.stop();
+});
+
+test('Turkish third turn keeps two replies and rejects stale consent after a disconnect',async()=>{
+  const p=page('tr'),{e}=p;
+  e.withMic.click();e.startPractice.click();
+  for(const phrase of ['Güneş enerjisi','Örnek ver']){
+    const mic=p.inputs.at(-1);
+    mic.onresult({results:[[{transcript:phrase}]]});mic.onend();p.advance(2500);
+  }
+  p.inputs[2].onerror({error:'no-speech'});e.typeInstead.click();
+  const wait=e.resumeVoice.click();p.requests[1]();await wait;
+  const stale=e.startPractice.onclick;
+  p.network(false);p.network(false);p.network(true);stale();
+  a.match(e.retryInfo.textContent,/Özetle/);a.equal(e.practiceLog.children.length,2);
+  e.typeInstead.click();e.typedWords.value='Özetle';e.sendWords.click();stale();
+  a.equal(e.practiceLog.children.length,3);a.equal(p.inputs.length,3);a.equal(p.timers.size,0);
+});
+
+test('A stable offline hint alone does not cancel an explicitly approved local recognizer',async()=>{
+  const p=page(),{e}=p;p.navigator.onLine=false;p.interrupted();
+  const wait=e.resumeVoice.click();p.requests[1]();await wait;
+  a.equal(p.inputs.length,2);e.startPractice.click();a.equal(p.inputs.length,3);p.app.stop();
+});
+
+for(const language of ['tr','en']){
+  test('Readout stop failure keeps the visible reply and requires separate recovery in '+language,()=>{
+    const lines=[];
+    const engine={getVoices:()=>[{lang:language,localService:true}],
+      speak:line=>lines.push(line),cancel(){throw Error('PRIVATE')}};
+    const p=page(language,engine),{e}=p;
+    e.withMic.click();e.practiceRead.checked=true;e.startPractice.click();
+    p.inputs[0].onresult({results:[[{transcript:language==='tr'?'Güneş enerjisi':'Solar energy'}]]});
+    p.inputs[0].onend();const old=lines[0];old.onstart();
+    const row=e.practiceLog.children[0];e.writeInstead.click();
+    a.ok(e.withMic.disabled);a.equal(e.practiceLog.children[0],row);
+    a.doesNotMatch(e.practiceStatus.textContent,/PRIVATE/);
+    old.onstart();old.onend();old.onerror();p.advance(1000);
+    e.withMic.click();e.startPractice.click();a.equal(p.inputs.length,1);
+    a.ok(!e.retryStop.hidden);e.retryStop.click();a.ok(e.withMic.disabled);
+    engine.cancel=()=>{old.onerror();old.onend()};e.retryStop.click();
+    a.ok(e.retryStop.hidden);a.ok(!e.withMic.disabled);
+    a.equal(p.inputs.length,1);a.equal(lines.length,1);a.equal(e.practiceLog.children[0],row);
+    e.withMic.click();a.equal(p.inputs.length,1);e.startPractice.click();
+    old.onstart();old.onend();p.advance(800);a.equal(p.inputs.length,2);
+    a.equal(lines.length,1);p.app.stop();
+  });
+}
+
+function betweenTurns(language,index=0){
+  const lines=[],engine={getVoices:()=>[{lang:language,localService:true}],
+    speak:line=>lines.push(line),cancel(){throw Error('finished audio must not be cancelled')}};
+  const p=page(language,engine),{e}=p;
+  const phrases=language==='tr'?['Güneş enerjisi','Örnek ver','Özetle']:['Solar energy','Give an example','Summarize'];
+  e.practiceTiming.checked=true;e.withMic.click();e.practiceRead.checked=true;e.startPractice.click();
+  const read=n=>{
+    const mic=p.inputs[n];mic.onresult({results:[[{transcript:phrases[n]}]]});mic.onend();
+    lines[n].onstart();
+  };
+  read(0);
+  if(index){lines[0].onend();p.advance(600);read(1)}
+  const press=e.writeInstead.onclick;
+  lines[index].onend();
+  return {...p,lines,press,phrases,read};
+}
+
+for(const language of ['tr','en']){
+  test('Keyboard choice survives readout completion during the gap in '+language,()=>{
+    for(const n of [0,1])for(const ms of [0,300,599]){
+      const p=betweenTurns(language,n),{e,lines,press,phrases}=p;
+      const row=e.practiceLog.children[0];p.advance(ms);press();press();
+      lines[n].onstart();lines[n].onend();lines[n].onerror();p.advance(1000);
+      a.equal(p.inputs.length,n+1);a.equal(lines.length,n+1);
+      a.equal(e.practiceLog.children[0],row);a.ok(!e.writing.hidden&&e.resumeVoice.hidden);
+      for(const phrase of phrases.slice(n+1)){
+        e.typedWords.value=phrase;e.sendWords.click();
+      }
+      a.equal(e.practiceLog.children.length,3);a.equal(p.timers.size,0);
+      a.match(e.timingText.value,/completed=3\/3/);
+      a.ok(e.timingText.value.includes('keyboard_from='+(n+2)));
+      a.doesNotMatch(e.timingText.value,/readout_skipped|Solar energy|Güneş enerjisi/);
+    }
+  });
+}
+
+test('A gap click at the next listening turn or during another reply stays inert',()=>{
+  const p=betweenTurns('en'),{e}=p;
+  a.ok(!e.writeInstead.hidden);a.match(e.writeInstead.textContent,/typ/i);
+  p.advance(600);a.ok(e.writeInstead.hidden);p.press();a.equal(p.inputs.length,2);
+  p.read(1);p.press();a.ok(e.writing.hidden);a.ok(!e.writeInstead.hidden);
+  p.lines[1].onend();p.press();a.ok(e.writing.hidden);
+  e.writeInstead.click();a.ok(!e.writing.hidden);p.app.stop();
+});
+
+for(const language of ['tr','en']){
+  test('Manual pacing in silent practice waits twice, then accepts typing in '+language,()=>{
+    const p=page(language),{e}=p;
+    a.ok(!e.waitForChoice.checked);e.waitForChoice.checked=true;e.practiceTiming.checked=true;
+    e.simulate.click();p.advance(15000);
+    a.equal(e.practiceLog.children.length,1);a.ok(!e.continueTurn.hidden&&!e.writeInstead.hidden);
+    const old=e.continueTurn.onclick,lateWrite=e.writeInstead.onclick;
+    old();old();p.advance(15000);old();lateWrite();
+    a.equal(e.practiceLog.children.length,2);a.ok(!e.continueTurn.hidden&&e.writing.hidden);
+    e.writeInstead.click();a.ok(!e.writing.hidden&&e.resumeVoice.hidden);
+    e.typedWords.value=language==='tr'?'Özetle':'Summarize';e.sendWords.click();
+    a.equal(e.practiceLog.children.length,3);a.match(e.timingText.value,/turn_control=manual/);
+    a.match(e.timingText.value,/completed=3\/3/);a.ok(!e.waitForChoice.checked);
+    a.equal(p.inputs.length+p.requests.length+p.timers.size,0);
+  });
+}
+
+function gatedMic(){
+  const p=page(),{e}=p;e.waitForChoice.checked=true;e.withMic.click();
+  a.match(e.practiceWarning.textContent,/separate mic choice/);
+  e.waitForChoice.checked=false;e.startPractice.click();
+  p.say=(index,phrase)=>{
+    const m=p.inputs[index];m.onresult({results:[[{transcript:phrase}]]});m.onend();p.advance(2600);
+  };
+  p.say(0,'Solar energy');return p;
+}
+
+test('Manual mic consent stays bound to the displayed turn and never auto-reopens',()=>{
+  const p=gatedMic(),{e}=p;
+  p.advance(12000);a.equal(p.inputs.length,1);
+  const next=e.continueTurn.onclick;next();next();a.equal(p.inputs.length,2);
+  p.say(1,'Give an example');next();p.advance(12000);a.equal(p.inputs.length,2);
+  e.continueTurn.click();p.say(2,'Summarize');a.equal(p.inputs.length,3);
+  a.ok(e.continueTurn.hidden&&e.writeInstead.hidden);a.equal(p.timers.size,0);
+  e.withMic.click();a.match(e.practiceWarning.textContent,/reopens the mic/);e.cancelPractice.click();
+});
+
+test('Manual keyboard handoff before the second mic ignores stale navigation and permission results',async()=>{
+  const p=gatedMic(),{e}=p;const stale=e.continueTurn.onclick;
+  e.writeInstead.click();e.typedWords.value='Draft';e.typedWords.oninput();
+  p.requests[0]();await Promise.resolve();stale();p.network(false);p.network(true);
+  a.equal(e.typedWords.value,'Draft');a.equal(p.inputs.length,1);a.ok(e.resumeVoice.hidden);
+  p.advance(57400);a.equal(e.typedWords.value,'');a.ok(e.writing.hidden);
+});
+
+test('Manual next button cannot restart a stopped, offline, hidden or expired run',()=>{
+  for(const event of ['stop','offline','hidden','expired','clear']){
+    const p=gatedMic(),{e}=p;const late=e.continueTurn.onclick;
+    if(event==='offline')p.network(false);
+    else if(event==='expired')p.advance(57400);
+    else if(event==='clear')p.app.clear();
+    else p.app.stop(event);
+    p.network(true);late();a.equal(p.inputs.length,1);a.ok(e.continueTurn.hidden);
+    p.app.stop();a.equal(p.timers.size,0);
+  }
+});
+
+test('A revoked grant blocks the next manual mic even before its change event',async()=>{
+  const p=gatedMic(),{e}=p;
+  p.requests[0]();await new Promise(r=>setImmediate(r));
+  p.grant.state='denied';e.continueTurn.click();
+  a.equal(p.inputs.length,1);a.ok(e.continueTurn.hidden);a.ok(!e.typeInstead.hidden);
+  e.typeInstead.click();a.ok(!e.writing.hidden);p.app.stop();
+});
+
+test('Manual pacing survives an interrupted mic retry without a new time budget',()=>{
+  const p=gatedMic(),{e}=p;
+  e.continueTurn.click();p.inputs[1].onerror({error:'no-speech'});
+  e.retryTurn.click();a.match(e.practiceWarning.textContent,/separate mic choice/);
+  e.startPractice.click();p.say(2,'Give an example');p.advance(10000);
+  a.equal(p.inputs.length,3);a.ok(!e.continueTurn.hidden);
+  e.writeInstead.click();a.ok(!e.writing.hidden);p.advance(44800);
+  a.ok(e.writing.hidden);a.equal(p.timers.size,0);
+});
+
+test('Manual next refuses a disconnect even if the offline event is delayed',()=>{
+  const p=gatedMic(),{e}=p;p.navigator.onLine=false;e.continueTurn.click();
+  a.equal(p.inputs.length,1);a.ok(e.continueTurn.hidden);a.ok(!e.typeInstead.hidden);
+  p.network(true);a.equal(p.inputs.length,1);p.app.stop();
 });
