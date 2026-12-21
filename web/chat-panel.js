@@ -103,7 +103,7 @@
     if(memory)heading.append(remember);
     heading.append(reset);
     form.append(row,field);
-    const audio=voice?.attach(form,{input,language,autoRead,onCapture(locked){
+    const audio=voice?.attach(form,{input,language,autoRead,authorized,onCapture(locked){
       send.disabled=busy||locked;
       for(const option of actions.children)option.disabled=busy||locked;
       if(locked)status.textContent='';

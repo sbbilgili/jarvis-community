@@ -1,4 +1,26 @@
-# Jarvis Community · v0.57.0-rc.14 · 21 Aralık 2026
+# Jarvis Community · v0.57.0-rc.15 · 21 Aralık 2026
+
+## 1–7 · Kapsam ve hata geçmişi
+
+Taban [rc.14 · 524bf6e](https://github.com/sbbilgili/jarvis-community/commit/524bf6e7400a736b07d7d0074809c03183a2607a), [önceki CI](https://github.com/sbbilgili/jarvis-community/actions/runs/50825973852). Altı yeni senaryo önce başarısız oldu. Geç metin taslağa eklenebiliyor, izin kaybından sonra mikrofon başlatılabiliyor veya durdurma çağrısı eksik kalıyordu. Testler/before15.log.
+
+web/chat-panel.js mevcut erişim kontrolünü web/chat-voice.js modülüne iletir. Dikte isteğinde, onayda, odak değişiminden sonra, tanıma başlangıcında ve sonuç veya hata geldiğinde izin denetlenir. Yetki kaybı saptanırsa panel geçici bilgileri siler ve eski ses oturumunu kapatır. Bağımsız alıştırmalar profil gerektirmez.
+
+## 8–13 · Kanıtlar
+
+Linux Node 24.24.0 · 845 eski ve altı yeni test. 851 geçti. 243 odak kontrolü alt kümedir. Testler/final15.log ve Testler/focused15.log.
+
+| Kontrol | Chat dictation retires | Beklenen ve gözlenen | Sonuç |
+|---|---|---|---|
+| J08–11 | profile, module, unreadable | Eski taslak boş, sonuç gönderilmedi, kayıtlar değişmedi | Geçti |
+| J08–11 | consent, focus | Erişim kaybında tanıyıcı başlatılmadı | Geçti |
+| J08–11 | start | Durdurma çağrıldı, eski panel yeniden dinlemedi | Geçti |
+
+## 14–20 · Teslim ve sınırlar
+
+Kontrol olay anlarındadır. Arada değişip geri gelen izin algılanmayabilir. Tarayıcının daha önce ilettiği ses geri alınamaz. Gerçek aygıtın kapandığı ölçülmedi. Ücretli işlem ve veri biçimi değişikliği yok. Fiziksel W01–W08 açık, eski W03 kısmi. Yeni klasör ve ayrı profil kullan. Geri dönüş için yalnızca bu Community terminalini Ctrl+C ile durdur ve önceki rc.14 klasöründeki BASLAT.cmd dosyasını aç.
+
+## Arşiv · v0.57.0-rc.14
 
 ## 1–7 · Kapsam ve hata geçmişi
 
@@ -416,6 +438,10 @@ b281409 tabanlı v0.57.0-rc.9, iki açık panelde dönüş özetini koordine ede
 
 6a4623f tabanlı rc.13 zamanlayıcı çalışınca geç yanıtı engeller. 840 yerel test geçti. Fiziksel W01–W08 açık. Sonraki tek iş arka plana alınan bir sekmede zamanlayıcı gecikirse 40 saniyeden sonra, fakat zamanlayıcı çalışmadan dönen yanıtı sanal saatle sınamak. Sınırdan hemen önceki geçerli yanıt korunmalı. Süreyi aşan yanıt ekrana, geçmişe veya seslendirmeye ulaşmamalı.
 
-## Sonraki tur
+### rc.14 teslimindeki plan
 
 a5c6bbe tabanlı rc.14 geciken zamanlayıcıya rağmen süreyi denetler. 845 yerel test geçti. Fiziksel W01–W08 açık. Sonraki tek iş dikte sürerken profil veya sohbet izni değişirse geç gelen tanıma sonucunu yapay mikrofonla sınamak. Yetkisi kaybolan oturumda metin görünmemeli, gönderilmemeli ve mikrofon yeniden açılmamalı.
+
+## Sonraki tur
+
+524bf6e tabanlı rc.15 dikte erişimini denetler. 851 yerel test geçti. Fiziksel W01–W08 açık. Sonraki tek iş, profil veya sohbet izni değiştikten sonra eski yanıtın sesli tekrar oynatılmasını yapay ses motoruyla sınamak. Erişim yoksa yeni okuma başlamamalı, durdurma her zaman kullanılabilmeli.
