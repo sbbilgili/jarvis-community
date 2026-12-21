@@ -1,5 +1,13 @@
 # Jarvis Community · Deneme ve geri bildirim / Practice and feedback
 
+## v0.57.0-rc.17 · Hafıza erişimi
+
+1. Windows paketini ayrı klasöre çıkar. Node 20 veya üzeriyle Jarvis-Community klasöründe terminal aç.
+2. `node --test --test-name-pattern="Chat memory restore access" tests/ui.test.cjs` çalıştır. Beş senaryo geçici verilerle çalışır.
+3. Teslimdeki Gec-Yanit.html dosyasında **Kayıt açılırken izni kaldır** düğmesine bas. Panel devre dışı kalmalı ve ses kuyruğu boş olmalı.
+
+The offline HTML simulates a returned conversation. The automated panel tests use synthetic encrypted records. Do not enter personal data.
+
 ## v0.57.0-rc.16 · Sesli yanıt erişimi
 
 1. Windows paketini ayrı klasöre çıkar. Node 20 veya üzeriyle Jarvis-Community klasöründe terminal aç.
