@@ -1,5 +1,10 @@
 # Sürüm notları / Changelog
 
+## 0.57.0-rc.22 · 21 Aralık 2026 · Ön sürüm
+
+- Sekme gizlendiğinde bekleyen yapay uyandırma sonucu silinir. Yazı korunur. Geri dönüşte deneme kendiliğinden başlamaz.
+- Added seven regression cases and simulated tab visibility changes in Turkish and English Chrome checks.
+
 ## 0.57.0-rc.21 · 21 Aralık 2026 · Ön sürüm
 
 - Tanıma simülasyonu tek denemede yalnızca ilk kesin sonucu işler. İptal, sıfırlama ve yeni deneme eski sonucu geçersiz kılar.

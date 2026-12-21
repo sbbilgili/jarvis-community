@@ -1,5 +1,11 @@
 # Jarvis Community
 
+## v0.57.0-rc.22 · Sekme değişimi / Switching tabs
+
+[Çevrimdışı metin deneyinde](web/wake.html) sekmeyi gizlemek bekleyen sonucu iptal eder. Yazı korunur. Döndüğünde Dene veya Beklet seç. [Deneme adımları](PILOT.md)
+
+Hiding the page cancels pending simulated results without restarting on return. The draft survives a tab switch. Leaving the page still clears it. No microphone, command or provider access.
+
 ## v0.57.0-rc.21 · Yinelenen seslenmeler / Duplicate wake results
 
 [Çevrimdışı metin deneyinde](web/wake.html) **İki kez ilet** ile tek denemenin iki sonucunu karşılaştır. **Beklet → İptal et → Sonucu getir** adımlarında eski sonuç ana göstergeyi değiştirmez. [Deneme adımları](PILOT.md)
@@ -660,7 +666,7 @@ Yedek Community görevlerini, varsa görev notlarını ve hatırlatıcıları i�
 
 ## Üç adımda mikrofon testi
 
-**v0.57.0-rc.21** sürümünde komut kutusunun üstündeki **Mikrofon testi** düğmesini aç. Mikrofon izni isteğe bağlıdır. Tarayıcı sesi kendi hizmetine gönderebilir. Her adım için düğmeye basıp ekranda vurgulanan cümleyi söyle. Test görevlerini değiştirmez. Başarı durumunda **3/3** görünür. Sorun yaşarsan [hata kodlarına bak](VOICE-CHECK.md).
+**v0.57.0-rc.22** sürümünde komut kutusunun üstündeki **Mikrofon testi** düğmesini aç. Mikrofon izni isteğe bağlıdır. Tarayıcı sesi kendi hizmetine gönderebilir. Her adım için düğmeye basıp ekranda vurgulanan cümleyi söyle. Test görevlerini değiştirmez. Başarı durumunda **3/3** görünür. Sorun yaşarsan [hata kodlarına bak](VOICE-CHECK.md).
 
 Ayrı deneme için ayıkladığın klasörde [web/voice.html](web/voice.html) dosyasını aç. **Sonuç raporunu incele** bölümünde her adımın kaçıncı denemede geçtiğini ve son hata kodunu görebilirsin. **Raporu indir (.txt)** ile yalnızca bu özeti kaydedersin. Söylediklerin, görevlerin ve cihaz bilgilerin özete eklenmez. Dosyadan izin alamazsan yerel paneli kullan.
 

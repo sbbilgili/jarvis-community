@@ -56,6 +56,26 @@ export async function checkWake(browser,work){
       await page.click('#deliver');assert.equal(await state(),'no');
       await page.click('#hold');await page.click('#deliver');
       assert.equal(await state(),'yes');
+      // Simulate Page Visibility transitions deterministically in headless Chrome.
+      await page.fill('#phrase','Jarvis');
+      await page.click('#hold');
+      const hidden=await page.evaluate(()=>{
+        const field=id=>document.getElementById(id);
+        Object.defineProperty(document,'hidden',{configurable:true,value:true});
+        document.dispatchEvent(new Event('visibilitychange'));
+        field('twice').click();field('hold').click();field('test').click();
+        field('deliver').onclick();
+        const snapshot=[field('screen').dataset.state,field('deliver').disabled,field('cancel').disabled];
+        delete document.hidden;
+        document.dispatchEvent(new Event('visibilitychange'));
+        return snapshot;
+      });
+      assert.deepEqual(hidden,['idle',true,true]);
+      assert.equal(await state(),'idle');
+      assert.equal(await page.inputValue('#phrase'),'Jarvis');
+      await page.press('#phrase','Enter');
+      assert.equal(await state(),'yes');
+      console.log('PASS Chrome · wake visibility simulation · '+lang);
       await page.click('#hold');await page.click(lang==='tr'?'#en':'#tr');
       assert.ok(await page.isDisabled('#deliver'));
       assert.equal(await state(),'idle');

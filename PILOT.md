@@ -1,5 +1,14 @@
 # Jarvis Community · Deneme ve geri bildirim / Practice and feedback
 
+## v0.57.0-rc.22 · Sekme görünürlüğü
+
+1. Uyandirma.html ile biten dosyayı veya kaynak klasöründeki web/wake.html dosyasını aç.
+2. Jarvis yazıp **Beklet** düğmesine bas. Başka sekmeye geç ve geri dön.
+3. Ana gösterge Hazır kalmalı. Yazı korunmalı. Sonucu getir devre dışı olmalı.
+4. Dene düğmesine bas. Yalnızca yeni deneme eşleşmeli.
+
+In English type Jarvis, choose Hold, switch tabs and return. Expect Ready, the original draft and a disabled Deliver result button. Choose Test to start again.
+
 ## v0.57.0-rc.21 · Geciken sonuçlar
 
 1. Uyandirma.html ile biten dosyayı veya kaynak klasöründeki web/wake.html dosyasını aç.

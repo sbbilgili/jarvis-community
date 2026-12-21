@@ -1,4 +1,27 @@
-# Jarvis Community · v0.57.0-rc.21 · 21 Aralık 2026
+# Jarvis Community · v0.57.0-rc.22 · 21 Aralık 2026
+
+## 1–7 · Kapsam ve hata geçmişi
+
+Taban [rc.21 · a9012e8](https://github.com/sbbilgili/jarvis-community/commit/a9012e8d0183163d9f679b939e69beef6930adad), [önceki CI](https://github.com/sbbilgili/jarvis-community/actions/runs/50854872942). Eski kodda yedi yeni senaryodan altısı başarısızdı. Sayfadan ayrılma temizliği zaten çalışıyordu. Toplu pakette Testler/before22.log kaydına bak.
+
+web/wake-demo.js artık bekleyen yapay sonucu sekme gizlenince bırakır. Görünürlük olayı gecikirse sonuç tesliminde gizlilik durumunu tekrar kontrol eder. Kullanıcının yazısı sekme değişiminde korunur. Bu seçim, ekran geri geldiğinde yazının görüneceği anlamına gelir.
+
+## 8–13 · Kanıtlar
+
+Linux Node 24.24.0 · 889 eski ve yedi yeni test. 896 geçti. 153 odak kontrolü alt kümedir. Testler/final22.log ve Testler/focused22.log.
+
+| Deney | Beklenen ve gözlenen | Sonuç |
+|---|---|---|
+| Beklet ve sekmeyi gizle | Sonuç silindi, yazı kaldı | Geçti |
+| Gizliyken sonuç veya yeni giriş | Eşleşme tetiklenmedi | Geçti |
+| Sekmeye dön | Otomatik deneme başlamadı, yeni seçim çalıştı | Geçti |
+| Sayfadan ayrıl | Taslak da temizlendi | Geçti |
+
+## 14–20 · Teslim ve sınırlar
+
+Güncel GitHub sonuçları için ilgili PR ve toplu paketteki CI kaydına bak. Görünürlük değişimi simüle edildi. Mikrofon, gerçek uyandırma, komut ve sağlayıcı kullanılmadı. Fiziksel W01–W08 açık, eski W03 kısmi. Deneyi kapatmak yeterli. Geri dönüşte ayrı klasördeki rc.21 kullanılabilir. Veri biçimi değişmedi.
+
+## Arşiv · v0.57.0-rc.21
 
 ## 1–7 · Kapsam ve hata geçmişi
 
@@ -608,6 +631,10 @@ f3f8433 tabanlı rc.19 seçim değişince yeni onay ister. 873 yerel test geçti
 
 ef2da4f tabanlı rc.20 metin deneyi içerir. 881 yerel test geçti. Fiziksel W01–W08 açık. Sonraki tek iş, çevrimdışı deneye yapay tanıma olayları eklemek. Aynı ifadenin yinelenen son sonucu yalnız bir kez gösterilmeli. İptal veya sıfırlamadan sonra gelen eski sonuç göstergeyi değiştirmemeli. Mikrofon, komut ve sağlayıcı bağlantısı açma.
 
-## Sonraki tur
+### rc.21 teslimindeki plan
 
 5a74f3a tabanlı rc.21 yapay tanıma sonuçlarını yönetir. 889 yerel test geçti. Fiziksel W01–W08 açık. Sonraki tek iş, çevrimdışı uyandırma deneyi için sekme görünürlüğünü sınamak. Sekme gizlendiğinde bekleyen deneme iptal edilmeli. Görünür olunca eski sonuç göstergeyi değiştirmemeli ve yeni deneme açık kullanıcı seçimiyle başlamalı. Mikrofon, komut ve sağlayıcı bağlantısı açma.
+
+## Sonraki tur
+
+a9012e8 tabanlı rc.22 gizlenen sekmede bekleyen denemeyi iptal eder. 896 yerel test geçti. Fiziksel W01–W08 açık. Sonraki tek iş Windows için yerel Türkçe ve İngilizce uyandırma seçeneklerini karşılaştırmak. Her seçenek için model ve kod lisanslarını, çevrimdışı çalışmayı, kaynak ihtiyacını ve donanımsız test yolunu doğrula. Kanıtı eksik olanı işaretle. Kurulum, mikrofon ve ücretli servis başlatma.
