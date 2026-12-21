@@ -1,5 +1,11 @@
 # Jarvis Community
 
+## v0.57.0-rc.9 · İki sekmede tek dönüş özeti / One catch-up summary
+
+Uyku sonrası aynı tarayıcı profilinde, aynı adreste ve aynı Jarvis alanında açık iki ana panel geri döndüğünde bir sekme sessiz özeti gösterir. Süresi gelen satırlar iki listede de görünür. Tarih veya saat değişirse yeni olay ayrı değerlendirilir. [Deneme adımları ve sınırlar](PILOT.md)
+
+With Web Locks, returning tabs sharing an origin and workspace coordinate overdue summaries by reminder ID and due time. Lists stay visible in both panels. Claims last while the owning page and occurrence remain. Normal foreground ticks, initial loads and browsers without usable locks retain per-page behavior. No new storage writes.
+
 ## v0.57.0-rc.8 · Prova süresi dolduğunda / Returning to practice
 
 [Sesli sohbet](web/talk.html) penceresine geri geldiğinde veya tarayıcı sayfayı yeniden gösterdiğinde üç turlu prova ilk 60 saniyenin dolup dolmadığını kontrol eder. Süre dolmuşsa dinlemeyi durdurur ve kalan tur için bekleyen onayı kapatır. Prova alanındaki gönderilmemiş örnek silinir. [Mikrofonsuz deneme](PILOT.md)
@@ -186,7 +192,7 @@ Esc, sekme gizleme, izin kaybı, bağlantı kesilmesi, dil veya mod değişimi v
 
 - Sekmeye döndüğünde açık alan yeniden okunur. Onay, dinleme veya pencere açıksa özet bekler. Bir zamanlayıcı beş saniyeden fazla gecikmişse yeni eklemeler de denetlenir.
 - Açılış ve geri dönüş sessizdir. Sesi açtıysan yalnızca odaktaki görünür panel normal zamanlayıcı turunda yeni gelen uyarıları yerel sesle okuyabilir. Arka planda konuşma bekleme.
-- Uyarı durumu bu sayfanın belleğindedir. F5 sonrasında veya başka bir sekmede süresi dolan kayıtlar tekrar görünebilir. Bu bir Windows sistem bildirimi veya cihazlar arası teslim garantisi sağlamaz. [Deneme adımları](PILOT.md).
+- Dönüş özeti açık sekmeler arasında Web Locks ile paylaşılır. F5 sonrasında, normal zamanlayıcı turunda veya kilit desteği yoksa uyarı yeniden görünebilir. Bu bir Windows sistem bildirimi veya cihazlar arası teslim garantisi sağlamaz. [Deneme adımları](PILOT.md).
 
 ## Kurmadan dene
 
@@ -582,7 +588,7 @@ Yedek Community görevlerini, varsa görev notlarını ve hatırlatıcıları i�
 
 ## Üç adımda mikrofon testi
 
-**v0.57.0-rc.8** sürümünde komut kutusunun üstündeki **Mikrofon testi** düğmesini aç. Mikrofon izni isteğe bağlıdır. Tarayıcı sesi kendi hizmetine gönderebilir. Her adım için düğmeye basıp ekranda vurgulanan cümleyi söyle. Test görevlerini değiştirmez. Başarı durumunda **3/3** görünür. Sorun yaşarsan [hata kodlarına bak](VOICE-CHECK.md).
+**v0.57.0-rc.9** sürümünde komut kutusunun üstündeki **Mikrofon testi** düğmesini aç. Mikrofon izni isteğe bağlıdır. Tarayıcı sesi kendi hizmetine gönderebilir. Her adım için düğmeye basıp ekranda vurgulanan cümleyi söyle. Test görevlerini değiştirmez. Başarı durumunda **3/3** görünür. Sorun yaşarsan [hata kodlarına bak](VOICE-CHECK.md).
 
 Ayrı deneme için ayıkladığın klasörde [web/voice.html](web/voice.html) dosyasını aç. **Sonuç raporunu incele** bölümünde her adımın kaçıncı denemede geçtiğini ve son hata kodunu görebilirsin. **Raporu indir (.txt)** ile yalnızca bu özeti kaydedersin. Söylediklerin, görevlerin ve cihaz bilgilerin özete eklenmez. Dosyadan izin alamazsan yerel paneli kullan.
 
@@ -751,7 +757,7 @@ The sorted list tracks the boundary between due and future times. A normal idle 
 
 ### v0.43.0 · Catch up on reminders
 
-Return to the main panel to see a count and up to three newly due titles in time order. All items remain in **Reminders** until explicitly dismissed. The panel checks the active workspace again after a timer gap or when focus returns. Pending reviews, dialogs and voice input take precedence. Opening and catching up are silent. With optional local speech enabled, only a visible, focused panel may read fresh alerts on a normal tick. Reloading or opening another tab can show the same overdue reminders again. Delivery is per page, with no OS or cross-device guarantee. [Try it](PILOT.md).
+Return to the main panel to see a count and up to three newly due titles in time order. All items remain in **Reminders** until explicitly dismissed. The panel checks the active workspace again after a timer gap or when focus returns. Pending reviews, dialogs and voice input take precedence. Opening and catching up are silent. With optional local speech enabled, only a visible, focused panel may read fresh alerts on a normal tick. Reloading or opening another tab can show the same overdue reminders again. Returning tabs can coordinate catch-up summaries with Web Locks. There is no OS or cross-device guarantee. [Try it](PILOT.md).
 
 **Try it without installing anything.** Extract the ZIP and open [web/pilot.html](web/pilot.html) locally, or choose **Try demo** in the panel. Switch to **EN**. Complete four guided steps with the same parser and task editor used by the main app. The demo never reads the saved list. Refresh to reset. See the [practice and feedback guide](PILOT.md#english).
 

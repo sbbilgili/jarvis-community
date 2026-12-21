@@ -1,5 +1,14 @@
 # Jarvis Community · Deneme ve geri bildirim / Practice and feedback
 
+## v0.57.0-rc.9 · İki sekmede sessiz dönüş
+
+1. Daha sonra Windows üzerinde ayrı bir test tarayıcı profili aç. Paketi ayrı klasörden BASLAT.cmd ile çalıştır. Aynı yerel adresi iki sekmede açıp ikisinde de Kişisel profilini seç.
+2. İlk panelde 1 ve 3 dakika sonrası için farklı başlıklı iki deneme hatırlatıcısı oluştur. Onayla ve iki listede de göründüğünü kontrol et.
+3. Bilgisayarı ilk zaman geçene kadar uyut. İkinci zamandan önce dön. Sekmelerin ikisini de sırayla öne getir. İlk hatırlatıcı her iki listede işaretlenmeli. Dönüş özeti yalnız bir sekmede, sessiz görünmeli. F5 kullanma.
+4. İkinci zamanı da uyku sırasında geçir. Yeni hatırlatıcı için tekrar tek özet beklenir. İptal edilmiş kayıt geri gelmemeli. İlk özeti gösteren sekmeyi deneme bitene kadar açık tut.
+
+Bu davranış iki açık panelin dönüş kontrolü içindir. Normal zamanlayıcı, yeni açılış veya F5 kendi özetini gösterebilir. Web Locks engellenirse her sayfa bağımsız çalışır. Ana paneli yerel sunucudan aç. Tek dosyalık önizlemeler Windows uyku testi yerine geçmez.
+
 ## v0.57.0-rc.8 · Gecikmiş zamanlayıcı
 
 1. Sesli sohbet HTML dosyasında **3 turlu prova** bölümünü aç. **Her yanıttan sonra seçimimi bekle** ve **Mikrofonsuz dene** seçeneklerini kullan.

@@ -1,5 +1,10 @@
 # Sürüm notları / Changelog
 
+## 0.57.0-rc.9 · 21 Aralık 2026 · Ön sürüm
+
+- Uyku dönüşünde aynı profil ve alandaki açık ana paneller, aynı hatırlatıcı ve zaman için sessiz özeti Web Locks ile tek sekmede gösterir. Listeler korunur. Beklerken kayıt ve yetki yeniden kontrol edilir.
+- Coordinate catch-up summaries in returning tabs. Release claims on removal or rescheduling. Keep ordinary delivery and fall back to per-panel summaries when locks are unavailable.
+
 ## 0.57.0-rc.8 · 21 Aralık 2026 · Ön sürüm
 
 - Geciken zaman aşımında pencere odağı, sayfaya dönüş veya süresi dolan seçim sayacı provayı kapatır. Yeniden deneme onayı dönüşte geçerliliğini kaybetmişse kaldırılır.

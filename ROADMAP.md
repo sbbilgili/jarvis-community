@@ -1,5 +1,9 @@
 # Jarvis Community · Yol haritası / Roadmap
 
+## 21 Aralık 2026 · 0.57.0-rc.9
+
+İki açık panelin dönüşünde yinelenen özetler ele alındı. Fiziksel Windows testi bekliyor. Sonraki tek inceleme, özet hakkını alan sekmenin işlem sırasında kapanması. Diğer sekmenin geçerli olayı kaybetmediğini ve iptal edilen kaydı göstermediğini gerçek tarayıcıda sınamak gerekiyor.
+
 ## 21 Aralık 2026 · 0.57.0-rc.8
 
 Sanal saatle geciken olaylar ve provaya dönüş sınandı. Fiziksel uyku doğrulaması açık. Sırada iki sekme aynı anda geri geldiğinde aynı hatırlatıcı için yinelenen uyarı olup olmadığını kontrol etmek var. Mevcut tek uyarı ve kilit testlerini önce incele. Yalnız eksik senaryoyu ekle.
