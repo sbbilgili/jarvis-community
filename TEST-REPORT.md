@@ -1,4 +1,30 @@
-# Jarvis Community · v0.57.0-rc.27 · 21 Aralık 2026
+# Jarvis Community · v0.57.0-rc.28 · 21 Aralık 2026
+
+## 1–7 · Kapsam ve başlangıç
+
+Taban [rc.27 · e7f6957](https://github.com/sbbilgili/jarvis-community/commit/e7f6957f542b9b292aec8fcfb445f9b5c1f1c82f), [önceki CI](https://github.com/sbbilgili/jarvis-community/actions/runs/50874143215). rc.27 süre sınırını ve iptal isteğini uygulamadı. Yedi yeni senaryo başarısız oldu. Testler/before28.log ilk koşuyu gösterir.
+
+[WAKE-EVALUATION.md](WAKE-EVALUATION.md) süre sınırını açıklar. Yapay tanıyıcı başına varsayılan 5000 ms, özel zaman aşımı denemesinde 250 ms seçildi. Gerçek bir motor veya mikrofon çalıştırılmadı. Girdi okuma süresi bu sınırın dışında. Eşzamanlı bloke olan kod zorla sonlandırılamaz. İptal sinyalini yok sayan tanıyıcının kendi kaynaklarını bırakması garanti edilmez.
+
+## 8–13 · Kanıtlar
+
+Linux Node 24.24.0 · 932 eski ve yedi yeni test. 939 geçti. 196 odak kontrolü alt kümedir. Testler/final28.log ve Testler/focused28.log. Python wave ile dokuz bağımsız biçim kontrolü Testler/audio28.log içinde. Dört komutun sonuçları Testler/batch28.log içinde.
+
+| Senaryo | Beklenen ve gözlenen | Sonuç |
+|---|---|---|
+| Ortada zaman aşımı | PCM sıfırlandı, geç başarı yok sayıldı, sonraki koşu bağımsız | Geçti |
+| Önceden iptal | Sıfır tanıyıcı çağrısı | Geçti |
+| Aynı anda iptal ve yanıt | İptal öncelikli | Geçti |
+| Beklerken iptal, geç hata | Eşzamanlı diğer grup tamamlandı | Geçti |
+| Başarı sonrası bekleme | Zamanlayıcı ve dinleyici temizlendi | Geçti |
+| Geçersiz süre | Çağrı yapılmadan reddedildi | Geçti |
+| Yanıtsız son çağrı | Puan yok, hata çıkışı 1 | Geçti |
+
+## 14–20 · Teslim ve sınırlar
+
+Güncel GitHub sonuçları için ilgili PR ve toplu paketteki CI kaydına bak. Uygulama kayıtları ve izinler değişmedi. Deneyi kapatıp ayrı klasördeki rc.27 ile devam edilebilir. W01–W08 fiziksel kabulü bekliyor, önceki W03 kısmi.
+
+## Arşiv · v0.57.0-rc.27
 
 ## 1–7 · Kapsam ve başlangıç
 
@@ -777,6 +803,10 @@ c8193d7 tabanlı rc.25 kısa WAV biçimini bellekte doğrular. 918 yerel test ge
 
 8ccd8be tabanlı rc.26 doğrulanmış sesi sahte tanıyıcıya bir kez iletir. 925 yerel test geçti. Fiziksel W01–W08 açık. Sonraki tek iş, 12 yapay WAV örneğini sahte tanıyıcı üzerinden mevcut iki dilli ölçüme bağlamak. Geçerli grupta her kimlik bir kez işlensin. Bozuk örnek veya tanıyıcı hatasında eksik puan yayımlanmasın. Gerçek model, mikrofon ve ağ kullanma.
 
-## Sonraki tur
+### rc.27 teslimindeki plan
 
 0df0a76 tabanlı rc.27 on iki yapay WAV örneğini birlikte ölçer. 932 yerel test geçti. Fiziksel W01–W08 açık. Sonraki tek iş, yanıt vermeyen yapay tanıyıcı için süre sınırı ve iptal eklemek. Süre dolunca grup puansız bitsin, geç yanıt yok sayılsın ve sonraki koşu etkilenmesin. PCM kopyası temizlensin. Gerçek model, mikrofon ve ağ kullanma.
+
+## Sonraki tur
+
+e7f6957 tabanlı rc.28 yapay tanıyıcıya süre sınırı ve iptal ekler. 939 yerel test geçti. Fiziksel W01–W08 açık. Sonraki tek iş, isteğe bağlı yerel Vosk deneyi için kurulum öncesi uygunluk kontrolü. Yalnız açıkça belirtilen konumda dil modeli ve yerel çalışma ortamı eksiklerini bildir. Eksik veya uyuşmayan modelle tanıma başlatma. Yapay klasörlerle sına. Otomatik kurulum, genel disk taraması, mikrofon ve ağ kullanma.

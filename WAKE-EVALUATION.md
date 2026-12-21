@@ -87,7 +87,7 @@ Beklenen sonuç
 
 250 ms yapay sessizlik için 44 baytlık başlık çıkarılır. Tanıyıcıya yalnızca 8000 baytlık PCM kopyası verilir. Deney yalnız tüm baytları sıfır olan örnek için boş son metin üretir. Sıfır dışı örnekte veya geçersiz girişte komut 1 ile çıkar. Gerçek konuşma algılama ya da gürültü ölçümü yapmaz. Önceki biçim denetimi için seçeneği kaldırabilirsin.
 
-The developer function recognizeStream(input, recognize) validates the complete binary stream first. The injected test callback receives an isolated PCM buffer exactly once and must return a final JSON string with one text field, synchronously or via a promise. The buffer is cleared when the callback settles. Do not retain or copy it. A rejected call or invalid output fails without retry or transcript logging. A caller must handle errors separately from a valid empty string. No timeout is provided for a callback that never settles. Only use trusted test callbacks. No model, network or microphone is started.
+The developer function recognizeStream(input, recognize) validates the complete binary stream first. The injected test callback receives an isolated PCM buffer exactly once and must return a final JSON string with one text field, synchronously or via a promise. The buffer is cleared when the callback settles. Do not retain or copy it. A rejected call or invalid output fails without retry or transcript logging. A caller must handle errors separately from a valid empty string. As of rc.28, each callback has a deadline. Only use trusted test callbacks. No model, network or microphone is started.
 
 ## rc.27 · On iki örneği birlikte sınama / Synthetic batch
 
@@ -107,4 +107,19 @@ node checks/wake-batch.cjs --fail-last
 
 The CLI builds twelve 10 ms mono PCM WAV fixtures in memory. Each nonsilent clip carries a numeric marker in the first sample. A fake recognizer maps it to a fixed transcript. The two silence cases contain zero samples throughout. This checks data flow, case identity and error handling only. It cannot measure real speech accuracy or latency.
 
-Kimlikler ve WAV biçimleri ilk çağrıdan önce kontrol edilir. Geçerli grup sırayla işlenir. Ara sonuç veya tanıyıcı hatası işlemi durdurur. Tamamlanan çağrılar geri alınmaz. Yalnızca tüm grup başarıyla biterse sayıların tamamı yayımlanır. Komut dosya okumaz, ağ bağlantısı veya mikrofon açmaz. Yanıt vermeyen tanıyıcı için henüz zaman aşımı yoktur.
+Kimlikler ve WAV biçimleri ilk çağrıdan önce kontrol edilir. Geçerli grup sırayla işlenir. Ara sonuç veya tanıyıcı hatası işlemi durdurur. Tamamlanan çağrılar geri alınmaz. Yalnızca tüm grup başarıyla biterse sayıların tamamı yayımlanır. Komut dosya okumaz, ağ bağlantısı veya mikrofon açmaz. rc.28 ile çağrı başına süre sınırı eklendi.
+
+## rc.28 · Yanıtsız tanıyıcı ve iptal / Timeout and cancellation
+
+Windows Komut İstemi'nde Node 20 veya üstüyle proje klasöründen çalıştır. İlk komutun hata kodu üretmesi beklenir. İkinci komutu ayrı çalıştır.
+
+```cmd
+node checks/wake-batch.cjs --timeout-last
+node checks/wake-batch.cjs
+```
+
+İlk komut son yapay çağrıyı yanıtsız bırakır. Bu deney için çağrı başına 250 ms kullanılır. Hata kanalında `No score: recognition timed out` görünür. Çıkış kodu 1 ve standart çıktı boştur. İkinci komut 12 çağrıyla tamamlanır. Her dilde iki eşleşme ve dört doğru ret beklenir.
+
+Both recognizeStream and evaluate accept an optional third argument `{timeoutMs, signal}`. Each recognizer call has its own 5000 ms default budget. The timer starts after WAV validation. Pass an AbortController signal to cancel the run. The callback receives (pcm, signal) for a single clip or (pcm, id, signal) for a batch. Observe the callback signal to stop work. A late fulfillment or rejection cannot publish a score. Cancellation and timeout clear the temporary PCM buffer. Normal completion removes the timer and abort listener.
+
+Sınır yalnız tanıyıcı çağrısına uygulanır. Girdi akışını bekleme süresini veya tüm grubu kapsamaz. JavaScript olay döngüsünü engelleyen eşzamanlı işlemi zorla durduramaz. İptal sinyalini dikkate almayan bir motor çalışmayı sürdürebilir. Geç sonuçlar işlenmez. Bu değerler yapay deneye aittir. Gerçek motor gecikmesi ölçülmedi.

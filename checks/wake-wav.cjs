@@ -45,20 +45,50 @@ async function checkStream(input) {
   return (await readClip(input))?.info ?? null;
 }
 
-async function recognizeStream(input, recognize) {
+async function recognizeStream(input, recognize, {timeoutMs = 5000, signal} = {}) {
+  if (!Number.isInteger(timeoutMs) || timeoutMs < 1 || timeoutMs > 2147483647) {
+    throw new RangeError('Invalid recognition timeout');
+  }
+  if (signal?.aborted) throw Error('Recognition cancelled');
   const clip = await readClip(input);
   if (!clip) throw Error('Invalid WAV');
+  if (signal?.aborted) {
+    clip.wav.fill(0);
+    throw Error('Recognition cancelled');
+  }
   // A subarray alone would expose the header through its backing ArrayBuffer.
   const pcm = Buffer.alloc(clip.wav.length - HEADER);
   clip.wav.copy(pcm, 0, HEADER);
   clip.wav.fill(0);
   const {parseFinal} = require('./wake-score.cjs');
-  try {
-    return parseFinal(await recognize(pcm));
-  } catch {
-    throw Error('Recognition failed');
-  } finally {
+  const controller = new AbortController();
+  let stopped, timer, interrupt;
+  const cancelled = new Promise(resolve => { interrupt = resolve; });
+  function stop(message) {
+    if (stopped) return;
+    stopped = message;
     pcm.fill(0);
+    interrupt();
+    controller.abort();
+  }
+  const cancel = () => stop('Recognition cancelled');
+  const expire = () => stop('Recognition timed out');
+  try {
+    signal?.addEventListener('abort', cancel, {once:true});
+    const deadline = performance.now() + timeoutMs;
+    timer = setTimeout(expire, timeoutMs);
+    // Observe late rejections too, even when the recognizer ignores cancellation.
+    const pending = recognize(pcm, controller.signal);
+    const raw = await Promise.race([pending, cancelled]);
+    if (performance.now() >= deadline) expire();
+    if (stopped) throw Error();
+    return parseFinal(raw);
+  } catch {
+    throw Error(stopped || 'Recognition failed');
+  } finally {
+    clearTimeout(timer);
+    pcm.fill(0);
+    signal?.removeEventListener('abort', cancel);
   }
 }
 
