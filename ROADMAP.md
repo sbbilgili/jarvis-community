@@ -1,5 +1,9 @@
 # Jarvis Community · Yol haritası / Roadmap
 
+## 21 Aralık 2026 · 0.57.0-rc.24
+
+B aşamasında [yapay Vosk sonuçlarının ölçümü](WAKE-EVALUATION.md) eklendi. Sonraki tek iş, çevrimdışı ölçüm öncesinde kısa WAV örneklerinin biçimini bellekte doğrulamak. Yapay PCM 16 kHz, 16 bit, mono örneği kabul et. Kesik veri, tutarsız uzunluk ve yanlış biçimi reddet. Dosya taraması, kurulum, mikrofon ve ağ yok. Dört referansın revizyonları değişmedi. Gerçek Windows uyku dönüşü ve ses kabulü açık.
+
 ## 21 Aralık 2026 · 0.57.0-rc.23
 
 B aşamasında [yerel motor karşılaştırması](WAKE-EVALUATION.md) ve metin ölçümü hazır. Sonraki tek iş, Vosk biçimindeki yapay son sonuçları ölçüm aracına bağlamak. Kısmi, bozuk ve mükerrer sonuçlar puanlanmamalı. Geçerli boş sonuç korunmalı. Kurulum, ağ ve mikrofon yok. Dört referansın son revizyonları aşağıdaki karşılaştırma ile aynı. Gerçek Windows uyku dönüşü ve ses kabulü bekliyor.

@@ -1,4 +1,28 @@
-# Jarvis Community · v0.57.0-rc.23 · 21 Aralık 2026
+# Jarvis Community · v0.57.0-rc.24 · 21 Aralık 2026
+
+## 1–7 · Kapsam ve başlangıç
+
+Taban [rc.23 · 1780126](https://github.com/sbbilgili/jarvis-community/commit/1780126e16ed782f9eda3f58a3de93268019eeff), [önceki CI](https://github.com/sbbilgili/jarvis-community/actions/runs/50861334584). rc.23 yeni komut seçeneklerini tanımadığı için yedi yeni senaryo başarısız oldu. Testler/before24.log ilk koşuyu gösterir. Mevcut eşleştirici ve sayaçlar yeniden kullanıldı.
+
+[WAKE-EVALUATION.md](WAKE-EVALUATION.md) girdi biçimini açıklar. Olay etiketi dışarıdan sağlanır. Bu turda sadece yapay, tek bölümlü sonuçlar işlendi. Motor, gerçek ses ve doğruluk ölçümü yok.
+
+## 8–13 · Kanıtlar
+
+Linux Node 24.24.0 · 903 eski ve yedi yeni test. 910 geçti. 167 odak kontrolü alt kümedir. Testler/final24.log ve Testler/focused24.log.
+
+| Yapay girdi | Beklenen ve gözlenen | Sonuç |
+|---|---|---|
+| 12 son metin, ters sıra | Her dilde iki eşleşme ve dört doğru ret | Geçti |
+| tr1 boş ve en5 Jarvis | Bir Türkçe kaçırma ve bir İngilizce yanlış uyanma | Geçti |
+| Kısmi, eksik, tekrar veya karışık alanlar | Grup reddedildi | Geçti |
+| Bozuk JSON ve uzun metin | Sabit hata, metin çıktıya yazılmadı | Geçti |
+| Türkçe kaçış dizisi ve alıntı | Doğru eşleşme ve ret | Geçti |
+
+## 14–20 · Teslim ve sınırlar
+
+Güncel GitHub sonuçları için ilgili PR ve toplu paketteki CI kaydına bak. Uygulama veri biçimi, kayıtlar ve izinler değişmedi. Aracı kapatıp ayrı klasördeki rc.23 ile devam edilebilir. W01–W08 fiziksel kabulü açık, eski W03 kısmi.
+
+## Arşiv · v0.57.0-rc.23
 
 ## 1–7 · Kapsam ve başlangıç
 
@@ -662,6 +686,10 @@ ef2da4f tabanlı rc.20 metin deneyi içerir. 881 yerel test geçti. Fiziksel W01
 
 a9012e8 tabanlı rc.22 gizlenen sekmede bekleyen denemeyi iptal eder. 896 yerel test geçti. Fiziksel W01–W08 açık. Sonraki tek iş Windows için yerel Türkçe ve İngilizce uyandırma seçeneklerini karşılaştırmak. Her seçenek için model ve kod lisanslarını, çevrimdışı çalışmayı, kaynak ihtiyacını ve donanımsız test yolunu doğrula. Kanıtı eksik olanı işaretle. Kurulum, mikrofon ve ücretli servis başlatma.
 
-## Sonraki tur
+### rc.23 teslimindeki plan
 
 8fe221e tabanlı rc.23 iki dilin yapay uyandırma hatalarını ayrı sayar. 903 yerel test geçti. Fiziksel W01–W08 açık. Sonraki tek iş, Vosk biçimindeki yapay son sonuçları ölçüm aracına bağlamak. Kısmi, bozuk ve mükerrer sonuçlar puanlanmamalı. Geçerli boş sonuç korunmalı. Kurulum, ağ ve mikrofon yok.
+
+## Sonraki tur
+
+1780126 tabanlı rc.24 yapay Vosk son metinlerini ölçer. 910 yerel test geçti. Fiziksel W01–W08 açık. Sonraki tek iş, çevrimdışı ölçüm öncesinde kısa WAV örneklerinin biçimini bellekte doğrulamak. Yapay PCM 16 kHz, 16 bit, mono örneği kabul et. Kesik veri, tutarsız uzunluk ve yanlış biçimi reddet. Dosya taraması, kurulum, mikrofon ve ağ yok.

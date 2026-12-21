@@ -51,3 +51,61 @@ test('Wake score: CLI rejects broken, oversized and invalid UTF-8 input privatel
     assert.equal(result.stderr.trim(),'Invalid results. See WAKE-EVALUATION.md');
   }
 });
+
+const vosk = () => baseline().map(({id,text}) => [id,'final',JSON.stringify({text})]);
+const submit = rows => run(JSON.stringify(rows), '--vosk');
+function reject(rows) {
+  const result = submit(rows);
+  assert.equal(result.status,1);
+  assert.equal(result.stdout,'');
+  assert.equal(result.stderr.trim(),'Invalid results. See WAKE-EVALUATION.md');
+}
+test('Vosk: synthetic template round trip preserves empty silence and order independence', () => {
+  const template = run('', '--vosk-template');
+  assert.equal(template.status,0);
+  const rows = JSON.parse(template.stdout);
+  assert.deepEqual(rows,vosk());
+  assert.deepEqual(JSON.parse(submit(rows.reverse()).stdout),{source:'vosk-format',tr:clean,en:clean});
+});
+test('Vosk: empty final is a miss on an address and a hallucination on silence is a false wake', () => {
+  const rows = vosk();
+  rows[0][2] = '{"text":""}';
+  rows[10][2] = '{"text":"Jarvis"}';
+  assert.deepEqual(JSON.parse(submit(rows).stdout),{
+    source:'vosk-format',tr:{...clean,hits:1,misses:1},en:{...clean,falseWakes:1,correctRejections:3}
+  });
+});
+test('Vosk: reject nonfinal events even when the transcript matches', () => {
+  for (const kind of ['partial','result','error']) {
+    const rows = vosk();
+    rows[0][1] = kind;
+    reject(rows);
+  }
+});
+test('Vosk: partial, ambiguous and repeated fields do not score', () => {
+  for (const raw of ['{"partial":"Jarvis"}','{"text":"Jarvis","partial":""}',
+    '{"text":"","text":"Jarvis"}','{"alternatives":[{"text":"Jarvis"}]}']) {
+    const rows = vosk();
+    rows[11][2] = raw;
+    reject(rows);
+  }
+});
+test('Vosk: reject missing, repeated or extra events as a batch', () => {
+  const rows = vosk();
+  reject(rows.slice(1));
+  reject([...rows, rows[0]]);
+  reject([rows[1],...rows.slice(1)]);
+});
+test('Vosk: malformed finals produce no transcript or partial report', () => {
+  for (const raw of ['{"text":"private phrase"', '{"text":null}', null, '{"text":"\\ud800"}', JSON.stringify({text:'a'.repeat(65)})]) {
+    const rows = vosk();
+    rows[11][2] = raw;
+    reject(rows);
+  }
+});
+test('Vosk: pretty JSON and escaped Turkish letters work without reflecting text', () => {
+  const rows = vosk();
+  rows[0][2] = '{\n  "text" : "JARV\\u0130S"\n}';
+  rows[3][2] = JSON.stringify({text:'"Jarvis", private phrase'});
+  assert.deepEqual(JSON.parse(submit(rows).stdout),{source:'vosk-format',tr:clean,en:clean});
+});

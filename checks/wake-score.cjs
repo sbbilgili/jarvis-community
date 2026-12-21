@@ -35,12 +35,30 @@ function score(rows) {
   return report;
 }
 
+// The caller supplies the event type. A text field alone cannot prove finality.
+function voskRows(events) {
+  if (!Array.isArray(events) || events.length !== cases.length) throw Error();
+  return events.map(event => {
+    if (!Array.isArray(event) || event.length !== 3) throw Error();
+    const [id, kind, raw] = event;
+    // Require exactly one text member before JSON.parse can collapse duplicate keys.
+    if (kind !== 'final' || typeof raw !== 'string' ||
+        !/^\s*\{\s*"text"\s*:\s*"(?:[^"\\]|\\.)*"\s*\}\s*$/.test(raw)) throw Error();
+    const {text} = JSON.parse(raw);
+    if (/[\uD800-\uDFFF]/u.test(text)) throw Error();
+    return {id, text};
+  });
+}
+
 module.exports = {score, baseline};
 if (require.main === module) {
   const mode = process.argv[2];
   if (!mode) console.log(JSON.stringify({source: 'synthetic', ...score(baseline())}));
   else if (mode === '--template') console.log(JSON.stringify(baseline(), null, 2));
-  else if (mode === '--stdin') {
+  else if (mode === '--vosk-template') {
+    const events = baseline().map(({id,text}) => [id, 'final', JSON.stringify({text})]);
+    console.log(JSON.stringify(events, null, 2));
+  } else if (mode === '--stdin' || mode === '--vosk') {
     (async () => {
       const chunks = [];
       let size = 0;
@@ -50,13 +68,16 @@ if (require.main === module) {
         chunks.push(chunk);
       }
       const input = new TextDecoder('utf-8', {fatal: true}).decode(Buffer.concat(chunks));
-      console.log(JSON.stringify({source: 'input', ...score(JSON.parse(input))}));
+      const data = JSON.parse(input);
+      const vosk = mode === '--vosk';
+      const report = score(vosk ? voskRows(data) : data);
+      console.log(JSON.stringify({source: vosk ? 'vosk-format' : 'input', ...report}));
     })().catch(() => {
       console.error('Invalid results. See WAKE-EVALUATION.md');
       process.exitCode = 1;
     });
   } else {
-    console.error('Use --template or --stdin');
+    console.error('Use --template, --stdin, --vosk-template or --vosk');
     process.exitCode = 1;
   }
 }

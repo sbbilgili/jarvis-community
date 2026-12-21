@@ -1,5 +1,11 @@
 # Jarvis Community
 
+## v0.57.0-rc.24 · Vosk biçimi / Simulated Vosk finals
+
+[Ölçüm kılavuzu](WAKE-EVALUATION.md) ile 12 yapay sonucu dene. Ara ve yinelenen sonuçlar puanlanmaz. Boş son metin korunur.
+
+Run `node checks/wake-score.cjs --vosk-template | node checks/wake-score.cjs --vosk` to test synthetic transcripts. No speech engine, microphone or model required.
+
 ## v0.57.0-rc.23 · Uyandırma ölçümü / Wake scoring
 
 [Üç yerel seçenek ve kullanım](WAKE-EVALUATION.md). Türkçe ve İngilizce için yanlış uyanma ile kaçırılan seslenmeleri ayrı saymak için `node checks/wake-score.cjs` çalıştır.
@@ -672,7 +678,7 @@ Yedek Community görevlerini, varsa görev notlarını ve hatırlatıcıları i�
 
 ## Üç adımda mikrofon testi
 
-**v0.57.0-rc.23** sürümünde komut kutusunun üstündeki **Mikrofon testi** düğmesini aç. Mikrofon izni isteğe bağlıdır. Tarayıcı sesi kendi hizmetine gönderebilir. Her adım için düğmeye basıp ekranda vurgulanan cümleyi söyle. Test görevlerini değiştirmez. Başarı durumunda **3/3** görünür. Sorun yaşarsan [hata kodlarına bak](VOICE-CHECK.md).
+**v0.57.0-rc.24** sürümünde komut kutusunun üstündeki **Mikrofon testi** düğmesini aç. Mikrofon izni isteğe bağlıdır. Tarayıcı sesi kendi hizmetine gönderebilir. Her adım için düğmeye basıp ekranda vurgulanan cümleyi söyle. Test görevlerini değiştirmez. Başarı durumunda **3/3** görünür. Sorun yaşarsan [hata kodlarına bak](VOICE-CHECK.md).
 
 Ayrı deneme için ayıkladığın klasörde [web/voice.html](web/voice.html) dosyasını aç. **Sonuç raporunu incele** bölümünde her adımın kaçıncı denemede geçtiğini ve son hata kodunu görebilirsin. **Raporu indir (.txt)** ile yalnızca bu özeti kaydedersin. Söylediklerin, görevlerin ve cihaz bilgilerin özete eklenmez. Dosyadan izin alamazsan yerel paneli kullan.
 
