@@ -79,6 +79,15 @@ export async function checkMemory(browser,work){
       await page.click('.mem-save');
       assert.ok(await page.evaluate(()=>document.activeElement.matches('.mem-replace')));
       assert.equal(await stored(page),encrypted);
+      if(!tr)await page.check('.mem-all');
+      await page.check('.mem-replace');
+      await page.locator('.mem-all').press('Space');
+      assert.equal(await page.isChecked('.mem-replace'),false);
+      assert.equal(await page.locator('.mem-answer').count(),tr?3:1);
+      await page.click('.mem-save');
+      assert.ok(await page.evaluate(()=>document.activeElement.matches('.mem-replace')));
+      assert.equal(await stored(page),encrypted);
+      console.log('PASS Chrome · memory selection resets consent · '+lang);
       await page.keyboard.press('Escape');
       assert.equal(await page.locator('input[type=password]').count(),0);
       await page.click('.chat-reset');

@@ -2853,3 +2853,53 @@ for(const change of ['profile','module','unreadable','close','allowed']){
     a.equal(requests,1);a.equal(spoken.length+ui.mics.length,0);
   });
 }
+
+for(const scenario of ['expand','narrow','round-trip','silent','retry','approved']){
+  test('Memory replacement consent for '+scenario,async()=>{
+    const disk=new Map(),password='example passphrase only';
+    const memory=require('../web/chat-memory.js').create({
+      language:'tr',mode:'live',crypto:require('node:crypto').webcrypto,
+      storage:{getItem:key=>disk.get(key)??null,setItem:(key,value)=>disk.set(key,value)}
+    });
+    await memory.save({password,expected:null,turns:[{question:'Old',answer:'Original'}]});
+    const original=memory.inspect();
+    const ui=screen(disk,false,profileTab('personal:editor'),async(path,options)=>{
+      if(path==='/api/status')return {ok:true,json:async()=>({ai:true})};
+      return {ok:true,json:async()=>({answer:'Reply '+JSON.parse(options.body).question})};
+    });
+    await new Promise(r=>setImmediate(r));
+    ui.click('ask');
+    const {el,mem,submit}=chatElements(ui);
+    el('input').value='One';await submit();
+    el('toggle').checked=true;el('input').value='Two';await submit();
+    el('memory').onclick();
+    const all=mem('all'),replace=mem('replace'),save=mem('save');
+    function toggle(){all.checked=!all.checked;all.onchange()}
+    function approve(){replace.checked=true;replace.onchange?.()}
+    const fill=value=>{mem('password').value=mem('repeat').value=value};
+    if(scenario==='narrow')toggle();
+    approve();fill(password);
+    if(scenario==='retry'){
+      fill('short');await save.onclick();fill(password);
+    }else if(scenario==='silent')all.checked=true;
+    else{
+      toggle();
+      if(scenario==='round-trip')toggle();
+    }
+    if(scenario==='approved'){
+      approve();
+      const writing=save.onclick();
+      const frozen=all.disabled&&replace.disabled;
+      await writing;
+      const restored=await memory.open({password,expected:memory.inspect()});
+      a.deepEqual(restored.map(p=>p.question),['One','Two']);
+      a.ok(frozen);
+    }else{
+      await save.onclick();
+      a.ok(memory.inspect()===original,'The previous encrypted copy must survive');
+      a.equal(replace.checked,false);
+      a.equal(mem('preview').children.length,all.checked?8:4);
+      a.ok(mem('status').textContent);
+    }
+  });
+}

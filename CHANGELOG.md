@@ -1,5 +1,10 @@
 # Sürüm notları / Changelog
 
+## 0.57.0-rc.19 · 21 Aralık 2026 · Ön sürüm
+
+- Kayıt kapsamı değişince veya yazma denemesi başarısız olunca üzerine yazma onayı sıfırlanır. Kayıt sırasında seçim kutuları kilitlenir.
+- Require fresh consent after a selection change or failed replacement. Check preview consistency at submission. Six new panel tests and keyboard checks in Turkish and English.
+
 ## 0.57.0-rc.18 · 21 Aralık 2026 · Ön sürüm
 
 - Hafıza paneli kapandığında bekleyen kilit isteği iptal edilir. Yazma anındaki yetki ve kayıt kontrolleri korunur.

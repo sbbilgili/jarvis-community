@@ -99,14 +99,15 @@
       const preview=node('div','preview');preview.tabIndex=0;
       preview.setAttribute('role','region');
       preview.setAttribute('aria-label',t('Kaydedilecek metin','Text to save'));
+      let previewAll;
       function refresh(){
+        previewAll=all?.checked;
         preview.replaceChildren();
         for(const pair of selected()){
           preview.append(node('strong','who',t('Sen','You')),node('div','question',pair.question),
             node('strong','who','Jarvis'),node('div','answer',pair.answer));
         }
       }
-      if(all)all.onchange=refresh;
       refresh();
       content.append(node('strong','heading',t('Kaydedilecek metin','Text to save')),preview,
         node('p','hint',t('Yeni ve benzersiz bir parola seç. Parolanı saklamıyoruz. Unutursan kayıt açılamaz.',
@@ -116,11 +117,32 @@
       const replace=exists?choice(t('Önceki kaydın üzerine yazmayı onaylıyorum.',
         'I agree to replace the existing save.'),'replace'):null;
       const submit=node('button','save primary',t('Şifrele ve kaydet','Encrypt and save'));
+      function selectionChanged(){
+        refresh();
+        if(!replace?.checked)return;
+        replace.checked=false;
+        status.textContent=t('Seçim değişti. Önizlemeyi kontrol edip yeniden onayla.',
+          'Selection changed. Review the preview and confirm again.');
+      }
+      if(all)all.onchange=selectionChanged;
       submit.onclick=()=>{
-        if(first.value!==again.value){error('mismatch');again.focus();return}
+        if(working||signal.aborted)return;
+        // Also handle a restored checkbox state without a change event.
+        if(previewAll!==all?.checked){selectionChanged();return}
         if(replace&&!replace.checked){error('confirm');replace.focus();return}
+        if(first.value!==again.value){
+          if(replace)replace.checked=false;
+          error('mismatch');again.focus();return;
+        }
         return run(submit,async()=>{
-          await memory.save({turns:selected(),password:first.value,expected,replace:!!replace?.checked,signal});
+          const controls=[all,replace].filter(Boolean);
+          for(const control of controls)control.disabled=true;
+          try{
+            await memory.save({turns:selected(),password:first.value,expected,replace:!!replace?.checked,signal});
+          }finally{
+            if(replace)replace.checked=false;
+            for(const control of controls)control.disabled=false;
+          }
           return {message:t('Seçtiğin metin bu tarayıcıda şifrelenerek kaydedildi.',
             'Selected text encrypted and saved in this browser.')};
         });

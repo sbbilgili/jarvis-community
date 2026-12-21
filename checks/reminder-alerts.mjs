@@ -471,6 +471,7 @@ async function checkStaggered(p,q,key,lang,width){
   await q.evaluate(()=>{sample.hidden=true;document.dispatchEvent(new Event('visibilitychange'))});
   await save(q,state(2,[fresh,postponed,removed,delayed]));
   await tick(p,3600);await deliver(p);
+  await p.waitForFunction(()=>document.getElementById('info').textContent==='Earlier · New');
   assert.equal(await p.textContent('#info'),'Earlier · New');
   assert.deepEqual(await speech(p),[label+'New']);
   assert.equal(await p.locator('#reminders .due').count(),2);
