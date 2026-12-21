@@ -2795,3 +2795,61 @@ for(const change of ['profile','module','during-open','unreadable','allowed']){
     a.deepEqual([...disk],before);
   });
 }
+
+for(const change of ['profile','module','unreadable','close','allowed']){
+  test('Queued chat memory replacement at '+change,async()=>{
+    const disk=new Map(),tab=profileTab('personal:editor'),spoken=[];
+    const password='synthetic replacement test';
+    const memory=require('../web/chat-memory.js').create({
+      language:'tr',mode:'live',crypto:require('node:crypto').webcrypto,
+      storage:{getItem:key=>disk.get(key)??null,setItem:(key,value)=>disk.set(key,value)}
+    });
+    await memory.save({password,expected:null,turns:[{question:'Old',answer:'Original'}]});
+    const before=[...disk];
+    let release,notify,withdrawn=false,queued=0,requests=0;
+    const ready=new Promise(resolve=>{notify=resolve});
+    const locks={request(name,options,fn){
+      if(!name.includes('.memory.'))return Promise.resolve((fn??options)({name}));
+      queued++;
+      return new Promise((resolve,reject)=>{
+        const cancel=()=>{withdrawn=true;reject(Error('cancelled'))};
+        options.signal?.addEventListener('abort',cancel,{once:true});
+        release=()=>{
+          options.signal?.removeEventListener('abort',cancel);
+          if(!withdrawn)try{resolve((fn??options)())}catch(error){reject(error)}
+        };
+        notify();
+      });
+    }};
+    const ui=screen(disk,true,tab,async path=>{
+      if(path==='/api/status')return {ok:true,json:async()=>({ai:true})};
+      requests++;return {ok:true,json:async()=>({answer:'New reply'})};
+    },Date,spoken,null,locks);
+    await new Promise(r=>setImmediate(r));
+    ui.click('ask');
+    const {el,mem,submit}=chatElements(ui);
+    el('input').value='New';await submit();el('memory').onclick();
+    const first=mem('password'),again=mem('repeat'),save=mem('save');
+    first.value=again.value=password;mem('replace').checked=true;
+    const writing=save.onclick();
+    await Promise.race([ready,writing]);
+    a.equal(queued,1);a.equal(first.value+again.value,'');
+    if(change==='profile')tab.set(profileKey,'work:editor');
+    if(change==='module')tab.set('jarvis.community.v1.modules.personal','{"version":1,"profile":"personal","enabled":[]}');
+    if(change==='unreadable')tab.get=()=>{throw Error('unavailable')};
+    if(change==='close')ui.click('close');
+    const removedBeforeRelease=withdrawn;
+    release();await writing;
+    if(change==='allowed'){
+      a.deepEqual(await memory.open({password,expected:memory.inspect()}),[{question:'New',answer:'New reply'}]);
+    }else{
+      a.deepEqual([...disk],before);
+      if(change==='close')a.ok(removedBeforeRelease);
+      else a.ok(el('form').hidden&&mem('panel').hidden);
+      delete tab.get;tab.set(profileKey,'personal:editor');tab.delete('jarvis.community.v1.modules.personal');
+      first.value=again.value=password;await save.onclick();
+      a.equal(queued,1);a.deepEqual([...disk],before);
+    }
+    a.equal(requests,1);a.equal(spoken.length+ui.mics.length,0);
+  });
+}

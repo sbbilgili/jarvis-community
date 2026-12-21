@@ -1,5 +1,9 @@
 # Jarvis Community · Yol haritası / Roadmap
 
+## 21 Aralık 2026 · 0.57.0-rc.18
+
+Bekleyen hafıza yazımında yetki ve iptal sınandı. Sonraki tek iş, açık hafıza panelinde kullanıcı üzerine yazma onayı verdikten sonra kayıt seçimi değişirse onayın yeni içeriğe taşınıp taşınmadığını sınamak. Değişen kapsam için yeniden açık onay alınmalı, eski kopya korunmalı.
+
 ## 21 Aralık 2026 · 0.57.0-rc.17
 
 B aşamasında sohbet hafızasından dönüş denetlendi. Sonraki tek iş, kullanıcı yeni bir şifreli sohbet kaydı oluşturmayı onayladıktan sonra izin değişirse bekleyen yazmayı yapay kayıtla sınamak. Önceki kopya korunmalı, eski panel yazmayı tekrar başlatamamalı. Mevcut depolama denetimlerini incele, çalışan kontrolleri tekrarlama.

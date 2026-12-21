@@ -1,4 +1,26 @@
-# Jarvis Community · v0.57.0-rc.17 · 21 Aralık 2026
+# Jarvis Community · v0.57.0-rc.18 · 21 Aralık 2026
+
+## 1–7 · Kapsam ve hata geçmişi
+
+Taban [rc.17 · b2fed65](https://github.com/sbbilgili/jarvis-community/commit/b2fed65fecb72ec00f3bb40f88e7e369ad4c4ad9), [önceki CI](https://github.com/sbbilgili/jarvis-community/actions/runs/50834702515). İlk beş deneyden dördü geçti. Profil değişimi, modül kapatma ve okunamayan oturumda yazma zaten reddedildi. Yetkili değişiklik çalıştı. Kapatma önceki kopyayı korudu ancak bekleyen istek kilit bırakılana kadar kuyrukta kaldı. Testler/before18.log.
+
+web/chat-memory.js mevcut panel iptal sinyalini Web Locks isteğine geçirir. Kilit alınırken iptal gelmesi ihtimaline karşı yazma içindeki kontrol korunur. Eski gecikme deneyi, iptal sinyalini dikkate almayan kilit taklidi ile çalışmaya devam eder. Kayıt biçimi ve profil yetkileri değişmedi.
+
+## 8–13 · Kanıtlar
+
+Linux Node 24.24.0 · 862 eski ve beş yeni test. 867 geçti. 276 odak kontrolü alt kümedir. Testler/final18.log ve Testler/focused18.log.
+
+| Kontrol | Queued chat memory replacement | Beklenen ve gözlenen | Sonuç |
+|---|---|---|---|
+| J08–11 | profile, module, unreadable | Önceki kopya aynı, eski panel ikinci yazmayı başlatamadı | Geçti |
+| J08–11 | close | Kilit bırakılmadan bekleyen istek kaldırıldı | Geçti |
+| J08–11 | allowed | Yeni kopya açıldı ve içeriği doğrulandı | Geçti |
+
+## 14–20 · Teslim ve sınırlar
+
+İptal yalnız bekleyen işlemi etkiler. Tamamlanan yazmayı geri almaz. Web Locks olmayan ortamda mevcut doğrudan kayıt yolu korunur. İki denetim arasında değişip geri gelen izin algılanmayabilir. Ücretli işlem yok. Fiziksel W01–W08 açık, eski W03 kısmi. Yeni klasör ve ayrı profil kullan. Geri dönüş için yalnızca bu Community terminalini Ctrl+C ile durdur ve önceki rc.17 klasöründeki BASLAT.cmd dosyasını aç.
+
+## Arşiv · v0.57.0-rc.17
 
 ## 1–7 · Kapsam ve hata geçmişi
 
@@ -497,6 +519,10 @@ a5c6bbe tabanlı rc.14 geciken zamanlayıcıya rağmen süreyi denetler. 845 yer
 
 0fe782e tabanlı rc.16 sesli yanıt erişimini denetler. 857 yerel test geçti. Fiziksel W01–W08 açık. Sonraki tek iş, şifreli sohbet hafızası açıldıktan sonra profil veya izin değişirse geri yüklenen yanıtın eski panele aktarılıp aktarılmadığını yapay kayıtla sınamak. Yetkisiz içerik görünmemeli, okunmamalı ve sonraki isteğe eklenmemeli. Şifreli kayıt değişmemeli.
 
-## Sonraki tur
+### rc.17 teslimindeki plan
 
 8dcd9ed tabanlı rc.17 hafıza dönüşünü denetler. 862 yerel test geçti. Fiziksel W01–W08 açık. Sonraki tek iş, kullanıcı yeni bir şifreli sohbet kaydı oluşturmayı onayladıktan sonra izin değişirse bekleyen yazmayı yapay kayıtla sınamak. Önceki kopya korunmalı, eski panel yazmayı tekrar başlatamamalı. Mevcut depolama denetimlerini incele, çalışan kontrolleri tekrarlama.
+
+## Sonraki tur
+
+b2fed65 tabanlı rc.18 kapanan hafıza panelinin kilit isteğini kuyruktan çeker. 867 yerel test geçti. Fiziksel W01–W08 açık. Sonraki tek iş, açık hafıza panelinde kullanıcı üzerine yazma onayı verdikten sonra kayıt seçimi değişirse onayın yeni içeriğe taşınıp taşınmadığını sınamak. Değişen kapsam için yeniden açık onay alınmalı, eski kopya korunmalı.

@@ -41,7 +41,11 @@
         }catch{fail('storage')}
         if(inspect()!==value)fail('storage');
       };
-      return locks?.request?locks.request(scope,write):write();
+      if(!locks?.request)return write();
+      // Withdraw a closed panel from the queue. The guard inside write still
+      // covers a grant racing with cancellation.
+      check(signal);
+      return signal?locks.request(scope,{signal},write):locks.request(scope,write);
     }
     function credentials(password){
       if(typeof password!=='string'||password.trim().length<12||password.length>128)fail('password');

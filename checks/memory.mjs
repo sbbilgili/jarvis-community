@@ -111,7 +111,35 @@ export async function panelMemory(page,calls,answer){
   assert.ok(!(await page.locator('.mem-preview').textContent()).includes('DRAFT-UNSENT'));
   await save(page);
   assert.equal(await page.inputValue('.chat-input'),'DRAFT-UNSENT');
-  await page.click('#close');await page.click('#ask');
+  const original=await stored(page);
+  await memory(page);
+  await page.fill('.mem-password',password);
+  await page.fill('.mem-repeat',password);
+  await page.check('.mem-replace');
+  const withdrawn=await page.evaluate(async()=>{
+    const scope='jarvis.community.v1.memory.live.tr';
+    return navigator.locks.request(scope,async()=>{
+      const writing=document.querySelector('.mem-save').onclick();
+      const pending=async()=>(await navigator.locks.query()).pending.some(item=>item.name===scope);
+      const end=performance.now()+10000;
+      while(!await pending()){
+        if(performance.now()>end)throw Error('Memory writer did not queue');
+        await new Promise(resolve=>setTimeout(resolve,20));
+      }
+      document.querySelector('#close').click();
+      const deadline=performance.now()+2000;
+      while(await pending()&&performance.now()<deadline)
+        await new Promise(resolve=>setTimeout(resolve,20));
+      const removed=!await pending();
+      if(removed)await writing;
+      return removed;
+    });
+  });
+  assert.ok(withdrawn);
+  assert.equal(await stored(page),original);
+  assert.equal(calls.length,count);
+  console.log('PASS Chrome · memory replacement withdrawn while another lock is held');
+  await page.click('#ask');
   assert.equal(await page.locator('.chat-answer').count(),0);
   const encrypted=await stored(page);
   for(const stage of ['before','pending']){
