@@ -12,9 +12,9 @@
     'language-not-supported','offline','network']);
   // Only turn position and the original time window carry over. Never retain a
   // recognizer, transcript, readout choice or diagnostics setting in the offer.
-  function offer(turn,begin,now){
+  function offer(turn,begin,now,returning=false){
     const issued=now();
-    let used=false;
+    let used=false,keyboardOnly=false;
     function remaining(){
       const time=now();
       if(used||!Number.isFinite(time)||!(time>=issued&&issued>=begin)||time-begin>=60000){
@@ -25,20 +25,27 @@
     // The voice and typing alternatives share one decision and one clock.
     function choice(typing){
       return Object.freeze({turn,remaining,cancel(){used=true},create(options){
-        if(!remaining())return null;
+        if(!remaining()||(!typing&&keyboardOnly))return null;
         used=true;
-        return open({...options,now},turn,begin,issued,typing);
+        return open({...options,now},turn,begin,issued,typing,keyboardOnly);
       }});
     }
-    return {voice:choice(false),keyboard:choice(true)};
+    const keyboard=choice(true),voice=choice(false);
+    if(!returning)return {voice,keyboard};
+    // Downgrade the outstanding decision in place, without renewing its clock.
+    return Object.freeze({...voice,onlyTyping(){
+      if(!remaining()||keyboardOnly)return null;
+      keyboardOnly=true;
+      return keyboard;
+    }});
   }
-  function open({listen,answer,speak,enabled,change,diagnostics=false,now=Date.now,delay=setTimeout,cancel=clearTimeout},
-                from=0,original,issued,typing=false){
+  function open({listen,answer,speak,enabled,change,diagnostics=false,waitForChoice=false,now=Date.now,delay=setTimeout,cancel=clearTimeout},
+                from=0,original,issued,typing=false,keyboardOnly=false){
     let retry=null,keyboard=null,returnTicket=null,phaseName,displayed=false;
     let started=false,closed=false,begin,deadline,pause,turn=from,current=null;
     // Timing is opt-in. Only internal phase names and relative times enter the report.
     const steps=diagnostics===true?[]:null;
-    let report=null,readoutStart=null,skippedReadout=0;
+    let report=null,readoutStart=null,skippedReadout=0,keyboardAfterPause=0;
     function elapsed(){
       const ms=now()-begin;
       return Number.isFinite(ms)&&ms>=0?Math.min(60000,Math.round(ms)):0;
@@ -72,6 +79,7 @@
           from,completed:reason==='complete'?3:from+(skippedReadout?1:0)+
             steps.filter(step=>step.phase==='pause'||step.phase==='written').length,
           ...(skippedReadout?{skippedReadout}:{}),
+          ...(keyboardAfterPause?{keyboardAfterPause}:{}),
           ...(kept?{retained:turn+1}:{}),
           ...(phaseName==='speaking'&&(reason==='timeout'||reason==='stopped')?{readoutStart}:{}),
           steps:Object.freeze(steps)});
@@ -142,9 +150,31 @@
         run('speaking',events=>speak(text,events),()=>{
           if(turn===2){end('complete');return}
           enter('pause');
-          if(!closed)pause=delay(()=>{if(valid()){turn++;next()}},600);
+          if(waitForChoice)return;
+          // A cleared timer can already be queued. Only the original gap may advance.
+          const expected=turn;
+          if(!closed&&!typing)pause=delay(()=>{
+            if(!typing&&phaseName==='pause'&&turn===expected&&valid()){turn++;next()}
+          },600);
         });
       });
+    }
+    function continueTurn(index){
+      if(!waitForChoice||typing||phaseName!=='pause'||!displayed||turn!==index||turn>=2||!valid())return false;
+      turn++;
+      next();
+      return true;
+    }
+    // The readout has finished, so the pause already counts as a completed
+    // turn. Keep its original deadline and do not cancel the audio twice.
+    function typeBetweenTurns(index){
+      if((from&&!waitForChoice)||typing||phaseName!=='pause'||!displayed||turn!==index||turn>=2||!valid())return false;
+      typing=keyboardOnly=true;
+      keyboardAfterPause=turn+1;
+      cancel(pause);pause=null;
+      turn++;
+      next();
+      return true;
     }
     // Accept the visible reply and keep this session's deadline. Invalidate
     // the device before cancelling: some engines emit synchronous callbacks.
@@ -177,8 +207,8 @@
       return true;
     }
     function requestVoice(index){
-      if(skippedReadout||!typing||phaseName!=='typing'||index!==turn||!valid())return null;
-      returnTicket=offer(turn,original,now).voice;
+      if(keyboardOnly||skippedReadout||!typing||phaseName!=='typing'||index!==turn||!valid())return null;
+      returnTicket=offer(turn,original,now,true);
       end('switch');
       return returnTicket.remaining()?returnTicket:null;
     }
@@ -196,7 +226,7 @@
       else end(interruptions.has(reason)?reason:'stopped');
     }
     return Object.freeze({start,stop,
-      writeInstead,submit,requestVoice,report:()=>report,retry:()=>retry,keyboard:()=>keyboard});
+      writeInstead,typeBetweenTurns,continueTurn,submit,requestVoice,report:()=>report,retry:()=>retry,keyboard:()=>keyboard});
   }
   return Object.freeze({create:options=>open(options)});
 });

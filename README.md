@@ -1,5 +1,41 @@
 # Jarvis Community
 
+## v0.57.0-rc.6 · Tur hızını sen seç / Choose your pace
+
+[Sesli sohbette](web/talk.html) **3 turlu prova** bölümünü aç. **Her yanıttan sonra seçimimi bekle** seçeneğiyle ilk iki yanıttan sonra mikrofon kapalı kalır. Bir sonraki turu başlatabilir veya kalanını yazabilirsin. Bekleme ilk 60 saniyeye dahildir. Seçim yalnız bu provada geçerlidir. [Mikrofonsuz deneme](PILOT.md) · [Test raporu](TEST-REPORT.md)
+
+Enable **Wait for my choice after each reply** in **3-turn practice**. Resume one turn at a time or finish by typing. Waiting counts toward the original 60 seconds. Automatic pacing remains the default.
+
+## v0.57.0-rc.5 · Turlar arasında yazıya geç / Type between turns
+
+[Sesli sohbet](web/talk.html) içindeki üç turlu mikrofon provasında yerel okuma açıksa ilk iki yanıtta **Okumayı bırak ve yaz** düğmesi görünür. Okuma bitince aynı düğme **Yazıyla devam et** olur. Sonraki dinleme başlamadan seçersen yanıt korunur ve kalan ifadeleri klavyeyle girersin. İlk 60 saniyelik süre yeniden başlamaz. [Deneme](PILOT.md) · [Kanıtlar](TEST-REPORT.md)
+
+With local readout on, the same control stays available during the 600 ms pause after either of the first two replies. Choose **Continue typing** before listening restarts to finish with the keyboard. No second audio cancellation or microphone request is needed.
+
+## v0.57.0-rc.4 · Sesli sohbet / Voice chat
+
+Tarayıcı yerel okumayı durdurma isteğinde hata verirse [sesli sohbet](web/talk.html) yeni bir mikrofon oturumu veya okuma başlatmaz. Tek komut modunda yazmaya devam edebilirsin. **Durdurmayı yeniden dene** yalnızca durdurma isteğini tekrarlar. Sesin kesildiğini kontrol et. Sesli giriş için yeniden seçim yap. [Deneme](PILOT.md) · [Test sonuçları](TEST-REPORT.md)
+
+If cancelling speech throws, manual and guided chat block further audio starts. **Retry stopping** only requests cancellation. It never starts dictation or replays a reply. A successful request cannot verify physical silence.
+
+## v0.57.0-rc.3 · Bekleyen kaydı iptal et / Cancel a queued save
+
+İş profilinde ana panelin görev veya hatırlatıcı onayı başka bir yazma işlemini beklerken İptal, Esc veya yazılı iptal ile beklemeyi sonlandırabilirsin. Aynı taslağa ait bekleyen istekler iptal sinyali alır. Yeni taslak kendi onayını bekler. Tamamlanmış kayıtlar geri alınmaz. [Kanıtlar](TEST-REPORT.md)
+
+Pending work-profile approvals now share a per-preview cancellation signal when Web Locks are available. A later preview has its own lifetime. The final identity check also protects against late grants. Personal profile concurrency is unchanged.
+
+## v0.57.0-rc.2 · Taslak onayı / Preview approval
+
+Ana panel, kişisel ve iş listelerini yazmadan hemen önce yeniden okur. Önizlemeden beri içerik değişmişse işlem durur. Güncel listeyi inceleyip yeni bir önizleme oluştur. İptal edilen taslağın düğme işlevleri başka bir taslağı kaydedemez veya kapatamaz. [Deneme](PILOT.md) · [Kanıtlar](TEST-REPORT.md)
+
+The panel checks the full list before saving, even when its revision number matches. Review the latest list and start a new preview after a conflict. This local candidate does not guarantee atomic writes across all browser tabs.
+
+## v0.57.0-rc.1 · Yerel sürüm adayı / Local release candidate
+
+Mikrofona dönüş onayı açıkken bağlantı veya izin kaybolursa önceki yanıtları koru. **Yazıyla devam et** seçilene kadar giriş bekler. Kalan turlar yalnızca yazıyla tamamlanır. [Deneme](PILOT.md) · [Test kanıtları](TEST-REPORT.md)
+
+If access changes or the connection drops during mic return confirmation, choose **Continue by typing** to finish without the mic. The original deadline stays in effect. This is an isolated candidate based on v0.56.0. Physical device checks are pending.
+
 **Türkçe** · [English](#english) · [MIT](LICENSE) · [Değişiklikler / Changes](CHANGELOG.md)
 
 Türkçe ve İngilizce görev komutlarını tarayıcıda veya Node.js içinde işle. “Görev 2’nin adını Sunum olarak değiştir” komutuyla önce bir taslak oluşur. Kullanıcı onayladığında kayıt güncellenir. Başka bir değişiklik yapıldıysa eski taslak reddedilir.
@@ -534,7 +570,7 @@ Yedek Community görevlerini, varsa görev notlarını ve hatırlatıcıları i�
 
 ## Üç adımda mikrofon testi
 
-**v0.56.0** sürümünde komut kutusunun üstündeki **Mikrofon testi** düğmesini aç. Mikrofon izni isteğe bağlıdır. Tarayıcı sesi kendi hizmetine gönderebilir. Her adım için düğmeye basıp ekranda vurgulanan cümleyi söyle. Test görevlerini değiştirmez. Başarı durumunda **3/3** görünür. Sorun yaşarsan [hata kodlarına bak](VOICE-CHECK.md).
+**v0.57.0-rc.6** sürümünde komut kutusunun üstündeki **Mikrofon testi** düğmesini aç. Mikrofon izni isteğe bağlıdır. Tarayıcı sesi kendi hizmetine gönderebilir. Her adım için düğmeye basıp ekranda vurgulanan cümleyi söyle. Test görevlerini değiştirmez. Başarı durumunda **3/3** görünür. Sorun yaşarsan [hata kodlarına bak](VOICE-CHECK.md).
 
 Ayrı deneme için ayıkladığın klasörde [web/voice.html](web/voice.html) dosyasını aç. **Sonuç raporunu incele** bölümünde her adımın kaçıncı denemede geçtiğini ve son hata kodunu görebilirsin. **Raporu indir (.txt)** ile yalnızca bu özeti kaydedersin. Söylediklerin, görevlerin ve cihaz bilgilerin özete eklenmez. Dosyadan izin alamazsan yerel paneli kullan.
 

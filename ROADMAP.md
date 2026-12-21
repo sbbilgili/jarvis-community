@@ -1,5 +1,29 @@
 # Jarvis Community · Yol haritası / Roadmap
 
+## 21 Aralık 2026 · 0.57.0-rc.6
+
+İsteğe bağlı tur geçişi yazılım testlerinden geçti. Gerçek tarayıcı ve Windows kabulü açık. Sırada bekleme sırasında kalan oturum süresini göstermek var. İlk son tarihi kullan, ekran okuyucuya her saniye anons yaptırma, çıkışta zamanlayıcı bırakma. Varsayılan otomatik akışı koru.
+
+## 21 Aralık 2026 · 0.57.0-rc.5
+
+Okuma sonrası tur aralığında yazıya geçiş yerel adayda mevcut. Sonraki tek öncelik, kısa seçim aralığında hızlı tıklama gerektirmeyen isteğe bağlı kullanıcı kontrollü tur geçişini değerlendirmek. Varsayılan akış, görünür durdurma ve toplam süre korunmalı. Fiziksel ses ve gerçek Chrome doğrulaması açık.
+
+## 21 Aralık 2026 · 0.57.0-rc.4
+
+Sesli sohbetin iki modunda başarısız durdurma sonrası kullanıcı kontrolü güçlendirildi. Sonraki küçük adım, üç turlu provada okumanın bittiği an ile sonraki dinleme arasındaki 600 ms boyunca kullanıcı klavyeye geçmek isterse seçimin nasıl korunacağını sınamak. Önceki zaman sınırı ve durdurma kuralları korunacak. Gerçek tarayıcı ve fiziksel ses ayrı ölçülecek.
+
+## 21 Aralık 2026 · 0.57.0-rc.3
+
+W01 kapsamında iptal edilen İş profili onaylarının bekleme süresi ele alındı. Gerçek Chrome doğrulaması açık. Sıradaki bağımsız iş sesli provada söz kesme ile sonradan gelen ses bildiriminin aynı yanıtı yeniden başlatmaması. Mevcut okuma kesme ve klavyeye geçme kontrollerini koru.
+
+## 21 Aralık 2026 · 0.57.0-rc.2
+
+W01 için ana panelde onay işlemleri ve eşit revizyonlu liste değişimi yapay verilerle sınandı. Sıradaki yazılım kontrolü, yazma kilidi beklerken aynı taslağın iptal edilmesi ve başka bir taslağın açılması. Chrome ve Windows kabulü ayrı tutulacak.
+
+## 21 Aralık 2026 · 0.57.0-rc.1
+
+Onay beklerken kesinti sonrası yalnız yazıya dönüş aday kopyada uygulandı. Sırada iki dilde Chrome akışını çalıştırma ve W01 için yapay verilerle kayıt güvenliği kontrolü var. Windows W03, fiziksel üç tur, uyku dönüşü ve iki sekmeli uyarı ayrı takip edilecek. Donanım ve özel bağlayıcılar kapsam dışında.
+
 16 Aralık 2026 · [Başlangıç / Baseline v0.39.0](https://github.com/sbbilgili/jarvis-community/tree/7327132aff500846777fb63465ade4165780061b)
 
 Bu sıra bir geliştirme planıdır. Yayınlanmış davranış için [sürüm notlarını](CHANGELOG.md) ve [cihaz testlerini](VOICE-CHECK.md) kontrol et. Her aşamayı ayrı, doğrulanabilir değişiklikler halinde ele alıyoruz. Windows ilk hedef. Komutlar ve onay kuralları işletim sistemi sürücülerinden ayrı kalacak.
@@ -154,7 +178,7 @@ Gerçek Windows mikrofonu, hoparlörü, kulaklığı, iki sekmede uyarı ve uyku
 
 [Dört teknik referansın](DEVICES.md) kaynak sürümleri değişmedi. XiaoZhi’deki [geç ses bildirimi](https://github.com/78/xiaozhi-esp32/issues/2469) için benimsediğimiz eski olayları reddetme kuralını izin kontrolünde de sınadık. [Windows cihaz denemesinde](VOICE-CHECK.md) mikrofona geçiş, hoparlör ve kulaklık, iki sekmede uyarı ile uyku dönüşü açık kalıyor.
 
-Sıradaki küçük deney, mikrofona dönüş onayı ekrandayken bağlantı veya izin kaybolursa eski onayı reddetmek ve kullanıcı isterse güvenli yazılı devam olanağını değerlendirmek. İptal, gizlenme ve süre sonu kesin çıkış olarak korunmalı. Onay anından sonra sayfa yenilenirse yarım metin geri yüklenmemeli.
+16 Aralık planı, mikrofona dönüş onayı ekrandayken bağlantı veya izin kaybolursa eski onayı reddetmek ve kullanıcı isterse güvenli yazılı devam olanağını değerlendirmek. İptal, gizlenme ve süre sonu kesin çıkış olarak korunmalı. Onay anından sonra sayfa yenilenirse yarım metin geri yüklenmemeli.
 
 ### Contributor priorities
 

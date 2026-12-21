@@ -1,5 +1,37 @@
 # Sürüm notları / Changelog
 
+## 0.57.0-rc.6 · 21 Aralık 2026 · Yerel aday
+
+- Üç turlu provada isteğe bağlı bekleme, tek turluk devam ve klavyeyle bitirme eklendi. İlk süre sınırı ve varsayılan otomatik geçiş korundu.
+- İzin veya bağlantı değişikliği bildirimi gecikirse devam düğmesi mevcut durumu yeniden denetler. Yeni bağımlılık veya kalıcı ayar yok.
+- Added opt-in pacing in both practice modes and checks for stale actions, permission loss and delayed offline events.
+
+## 0.57.0-rc.5 · 21 Aralık 2026 · Yerel aday
+
+- Üç turlu provanın ilk iki yanıtından sonra okuma biterken yazıya geçme seçimini koru. Eski düğmeyi sonraki turda geçersiz kıl. Zamanlama raporunda doğal bitişi kesilen okumadan ayır.
+- Keep the keyboard option through the gap after local readout. Guard queued timers and retain the original deadline. Seven additional automated tests. No new storage, provider or permission.
+
+## 0.57.0-rc.4 · 21 Aralık 2026 · Yerel aday
+
+- Konuşma sırasında yerel seslendirme durdurulamazsa yeni mikrofon ve okuma başlangıçlarını engelle. Taslağı ve görünen yanıtı koru. Türkçe ve İngilizce ayrı durdurma düğmesi ekle.
+- Share failed cancellation state within the chat page. Invalidate stale readout events and keep recovery separate from replay. Eight new automated scenarios. No new storage, provider or permission.
+
+## 0.57.0-rc.3 · 21 Aralık 2026 · Yerel aday
+
+- İş profilinde görev önizlemesi kapatılınca bekleyen kilit isteklerine iptal bildir. Eski isteğin ayrılma uyarısını başka bir sekmenin işlemi bitmeden kaldır.
+- Cancel queued requests on review dismissal, a matching storage notification or consumption of the preview. Keep the guard against stale callbacks. Seven added checks, including an optional native Node lock test. No data migration.
+
+## 0.57.0-rc.2 · 21 Aralık 2026 · Yerel aday
+
+- Ana panelde eski onay ve iptal işlevlerini geçersiz kıl. Aynı revizyonda değişmiş kişisel listeyi koru. Eski kilit hatalarının yeni taslağın açıklamasını kapatmasını engelle.
+- Bind task review actions to their draft. Recheck personal list content before writes and retain the current preview after a lock error. Eight regression tests using synthetic storage and simulated lock scheduling. No storage migration.
+
+## 0.57.0-rc.1 · 21 Aralık 2026 · Yayımlanmamış aday
+
+- Mikrofon dönüşünde izin değişirse veya bağlantı düşerse önceki onay kapatılır. Kullanıcı kalan süre içinde yazıya geçebilir. Kayıt biçimi değişmedi.
+- Bind confirmation callbacks to the displayed prompt. Retire voice at both controller and session level on a text-only fallback. Preserve the original turn and deadline. Add Turkish and English regression coverage.
+- Physical Windows and Chrome acceptance pending. No new dependencies.
+
 ## 0.56.0
 
 - İkinci girişin tamamlanmasını beklerken bağlantı kaybını [mikrofonsuz dene](PILOT.md). Önceki yanıt korunur. Bekleyen girdi atılır. Yazıyla devam için açık seçim gerekir.

@@ -700,3 +700,89 @@ test('Readout handoff detects local cancel failure and blocks the remaining chun
   const reader=ctx.JarvisChatVoice.reader('tr','a'.repeat(340),{done:()=>a.fail(),fail:()=>a.fail()});
   reader.start();a.equal(reader.stop(),false);lines[0].onend();lines[0].onerror();a.equal(lines.length,1);
 });
+
+test('Downgrading pending mic consent retires voice even before the keyboard is chosen',()=>{
+  const x=outputAt(1);x.line.fail('playback');
+  const typing=x.session.keyboard().create(x.options);typing.start();
+  const pending=typing.requestVoice(2),oldCreate=pending.create;
+  x.advance(4000);
+  const keyboard=pending.onlyTyping();
+  a.equal(pending.onlyTyping(),null);a.equal(oldCreate(x.options),null);
+  a.equal(keyboard.remaining(),55400);
+  const last=keyboard.create(x.options);last.start();
+  a.equal(last.requestVoice(2),null);a.equal(keyboard.create(x.options),null);
+  a.equal(x.inputs.length,2);last.stop();a.equal(x.timers.size,0);
+});
+
+test('Between turns a queued timer cannot reopen the mic or advance twice',()=>{
+  for(const n of [0,1])for(let ms=0;ms<600;ms++){
+    const x=outputAt(n);x.line.done();
+    const queued=[...x.timers].find(([,at])=>at===(n+1)*600)[0];
+    x.advance(ms);
+    a.equal(x.session.typeBetweenTurns(1-n),false);
+    a.equal(x.session.typeBetweenTurns(n),true);
+    queued();x.line.done();x.line.fail('playback');
+    a.equal(x.session.typeBetweenTurns(n),false);
+    a.equal(x.session.requestVoice(n+1),null);
+    a.equal(x.session.submit(n+1,'ok'),true);queued();
+    a.equal(x.session.requestVoice(2),null);x.session.stop();queued();
+    const report=x.session.report();
+    a.equal(report.completed,n+2);a.equal(report.keyboardAfterPause,n+1);
+    a.equal(report.skippedReadout,undefined);a.equal(x.inputs.length,n+1);
+    a.equal(x.outputs.length,n+1);a.equal(x.timers.size,0);
+  }
+});
+
+test('Gap handoff preserves the original deadline and the completed readout count',()=>{
+  for(const ms of [59999,60000,60001]){
+    const x=outputAt(0);x.advance(59990,false);x.line.done();x.advance(ms-59990,false);
+    a.equal(x.session.typeBetweenTurns(0),ms<60000);
+    x.advance(2);a.equal(x.session.report().reason,'timeout');
+    a.equal(x.session.report().completed,1);a.equal(x.inputs.length,1);
+  }
+});
+
+test('Gap handoff needs the visible original reply and cannot revive a stopped run',()=>{
+  for(const loss of ['hidden','stopped','offline','permission-lost','disabled','unshown']){
+    const x=outputAt(0,{shown:loss!=='unshown'});x.line.done();
+    if(loss==='disabled')x.block();
+    else if(loss!=='unshown')x.session.stop(loss);
+    a.equal(x.session.typeBetweenTurns(0),false);
+    x.session.stop();x.advance(600);a.equal(x.inputs.length,1);
+  }
+});
+
+test('Gap handoff without diagnostics finishes silently with no new report',()=>{
+  const x=rig({change(phase){x.states.push([phase]);return phase==='speaking'}});
+  x.session.start();x.inputs[0].heard('ok');x.outputs[0].done();x.advance(600);
+  x.inputs[1].heard('ok');x.outputs[1].done();
+  a.equal(x.session.typeBetweenTurns(1),true);x.advance(601);
+  a.equal(x.session.submit(2,'ok'),true);a.equal(x.session.report(),null);
+  a.equal(x.outputs.length,2);a.equal(x.inputs.length,2);a.equal(x.last(),'complete');
+});
+
+test('Opt-in turns wait for a current selection, never a timer or a repeated click',()=>{
+  const x=rig({waitForChoice:true,change:phase=>phase==='speaking'});
+  x.session.start();
+  for(let i=0;i<2;i++){
+    x.inputs[i].heard('ok');x.outputs[i].done();x.advance(8000);
+    a.equal(x.inputs.length,i+1);
+    a.equal(x.session.continueTurn(i-1),false);
+    a.equal(x.session.continueTurn(i),true);
+    a.equal(x.session.continueTurn(i),false);
+  }
+  x.inputs[2].heard('ok');x.outputs[2].done();x.advance(60000);
+  a.equal(x.inputs.length,3);a.equal(x.timers.size,0);
+});
+
+test('A manual pause shares the original deadline and rejects expired or stopped choices',()=>{
+  for(const reason of ['timeout','hidden','stopped','offline','permission-lost']){
+    const x=rig({waitForChoice:true,diagnostics:true,change:p=>p==='speaking'});
+    x.session.start();x.inputs[0].heard('ok');x.outputs[0].done();
+    x.advance(59999);a.equal(x.inputs.length,1);
+    if(reason==='timeout')x.advance(1,false);else x.session.stop(reason);
+    a.equal(x.session.continueTurn(0),false);a.equal(x.session.typeBetweenTurns(0),false);
+    a.equal(x.session.report().reason,reason);a.equal(x.session.report().completed,1);
+    a.equal(x.timers.size,0);
+  }
+});

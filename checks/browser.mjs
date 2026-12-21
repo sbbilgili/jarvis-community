@@ -400,7 +400,8 @@ async function checkVoice(browser,target,width,lang){
     await audit(page,'speech report '+lang);
     const [file]=await Promise.all([page.waitForEvent('download'),page.click('.check-download')]);
     assert.equal(await readFile(await file.path(),'utf8'),preview);
-    assert.match(file.suggestedFilename(),/^Jarvis-Community-Voice-v[\d.]+\.txt$/);
+    const {version}=JSON.parse(await readFile(new URL('../package.json',import.meta.url),'utf8'));
+    assert.equal(file.suggestedFilename(),`Jarvis-Community-Voice-v${version}.txt`);
     await page.click('.check-restart');
     await go();
     await page.click(tr?'#en':'#tr');

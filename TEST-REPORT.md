@@ -1,0 +1,189 @@
+# Jarvis Community · v0.57.0-rc.6 · 21 Aralık 2026
+
+## 1–7 · Kapsam ve hata geçmişi
+
+GitHub ana dalı v0.56.0, 5f5ed9716be8fb2ee6174e82b614253b7916ff62. Dört referansın revizyonu değişmedi. İzole taban v0.57.0-rc.5 Windows ZIP özeti e894581c10a0da8597e8e4721f2022e8a9cb9587a83d4ed3eab7dda23278ce3e kayıtla eşleşti.
+
+Önceki adayda kullanıcı yazıya geçmek için 600 ms aralıkta hızlı davranmak zorundaydı. Bekleme seçildiğinde tek giriş bekleyen iki yeni testte ikinci giriş başladı. web/voice-session.js artık seçim beklerken otomatik geçiş kurmuyor. web/talk.html, web/chat.css ve web/practice.js ile tek kullanımlık devam ve yazıya geçiş denetimleri sunuluyor. İsteğe bağlı ölçümde turn_control=manual kullanılıyor. Ses veya metin eklenmedi.
+
+İlk uygulamada bağlantı kesilmişken olay geç gelirse ikinci dinleme başlıyordu. Manual next refuses testi başarısız oldu. Başlangıçta çevrimiçi görünen oturumda devam anında çevrimdışı bilgisi varsa mikrofon kapalı tutuluyor. Tarayıcı ağ göstergesi gerçek hizmet erişimini garanti etmez. Düzeltme sonrası aynı test geçti.
+
+## 8–13 · Kanıtlar
+
+21 Aralık 2026 · Linux · Node 24.24.0 · 797 eski ve 10 yeni test. Tam koşu 807 geçti, hata ve atlama yok. Alt kümeler toplamı artırmaz. Günlükler toplu pakette Testler klasöründe.
+
+| Kontrol | Mevcut test kimliği veya belge | Ortam | Beklenen | Gözlenen | Durum | Kanıt | Kalan risk |
+|---|---|---|---|---|---|---|---|
+| 18.1/5 · J10, J12 | tests/voice-session.test.cjs | Sanal saat | Seçimsiz giriş olmasın | Eski ve süresi dolmuş seçimler reddedildi | Geçti | focused6.log | Fiziksel zamanlama |
+| J13–J14 | tests/practice.test.cjs | Yapay TR ve EN | İki bekleme ve yazıyla bitirme | Üç tur mikrofonsuz tamamlandı | Geçti | preview6.log | Gerçek klavye ve odak |
+| J12 · 18.2/1 | tests/practice.test.cjs | Sahte mikrofon | İzin kaybında, gizlenmede ve kesintide güvenli duruş | Eski düğme dinleme başlatmadı | Geçti | focused6.log | Cihaz izni |
+| Regresyon | node --test | Linux | Eski kapsam korunsun | 807/807 | Geçti | final6.log | Windows açık |
+| Önizleme | checks/build-pilot.mjs | Yapay DOM | Kaynakla eşleşme | 7 betik aynı, 30/30 kontrol | Geçti | preview6.log | Tarayıcı açık |
+
+## 14–20 · Teslim ve sınırlar
+
+93 odak testi geçti. checks/voice-practice.mjs iki dil için genişletildi ve sözdizimi kontrol edildi. Chromium çalıştırıcısı yok. Gerçek Chrome, ekran okuyucu, mikrofon, Windows ve GitHub CI doğrulanmadı. W01–W08 ertelendi. W03 önceki sürümde kısmi. GitHub'a yazılmadı. Kayıt biçimi ve bağımlılıklar değişmedi. Ayrı klasör ve ayrı profil kullan. Geri dönmek için aday terminalini Ctrl+C ile kapatıp önceki klasörden BASLAT.cmd çalıştır. Paket özeti SHA256.txt içinde. Açılan ZIP koşusu zip6.log içinde.
+
+## Arşiv · v0.57.0-rc.5
+
+## 1–7 · Kapsam ve hata geçmişi
+
+GitHub ana dalı 5f5ed9716be8fb2ee6174e82b614253b7916ff62. İzole çalışma tabanı v0.57.0-rc.4 Windows ZIP. SHA-256 c53f2af322ff5afbebaf3fe503c243502e61a95fa7341a88fcccee2a8b40ba0e paket kaydıyla eşleşti. Dört referansın revizyonu değişmedi.
+
+Eski adayda okuma bittiğinde klavye düğmesi gizleniyordu. Üç yeni denetleyici senaryosu başarısız oldu. Türkçe ve İngilizce simülasyonda bir giriş beklenirken ikinci mikrofon oturumu oluştu. Yeni sürüm aynı düğme ve aynı yanıt bağlantısını tur arasına taşıyor. Başka bir turda eski işlev geçersiz. Okuma zaten tamamlandığı için ses motoruna ikinci durdurma gönderilmiyor.
+
+web/practice.js ve web/voice-session.js güncellendi. Okuma sürerken kullanılan eski writeInstead sözleşmesi korunuyor. Yeni typeBetweenTurns yalnız görünür yanıtla, ilk oturumun ilk iki turunda ve bekleme aşamasında geçerli. Gecikmiş zamanlayıcı turu ilerletemez. İlk odak koşusunda 82/83 geçti. Bir test yardımcı işlevi faz kayıtlarını tutmadığından son durum sorgusu hata verdi. Testte faz kaydını etkinleştirip beklentiyi koruduk. Sonuç 83/83.
+
+## 8–13 · Kanıtlar
+
+21 Aralık 2026 · Linux · Node 24.24.0 · 790 önceki ve 7 yeni test. Tam koşuda 797 başarılı, 0 başarısız, 0 atlanan. Alt kümeler ve zamanlama örnekleri toplama eklenmedi. Günlükler toplu pakette Testler klasöründedir.
+
+| Kontrol | Mevcut test kimliği veya belge | Ortam | Beklenen | Gözlenen | Durum | Kanıt | Kalan risk |
+|---|---|---|---|---|---|---|---|
+| 18.1/5 · J12–J14 | tests/practice.test.cjs | Yapay TR ve EN | Aynı yanıt korunsun, ek dinleme olmasın | 0, 300 ve 599 ms seçimleri doğru turdan sürdü. Rapor 3/3 | Geçti | Keyboard choice survives | Gerçek tıklama zamanlaması |
+| J10, J13 | tests/voice-session.test.cjs | Sanal saat | Kuyruğa alınmış eski çağrı etkisiz kalsın | İki aralıkta 0–599 ms için 1.200 denemede ek giriş ve çıkış yok | Geçti | Between turns a queued timer | Fiziksel gecikme ölçülmedi |
+| J12 · Durdurma | tests/voice-session.test.cjs | Yapay olaylar | Süre uzamasın ve oturum canlanmasın | 60 saniye sınırı, iptal, izin kaybı ve gizlenme korundu | Geçti | Gap handoff | Uyku dönüşü ayrı |
+| J13 · Eski seçim | tests/practice.test.cjs | Yapay panel | Sonraki dinlemede eski seçim etkisiz | 600 ms sonrası önceki işlev reddedildi | Geçti | A gap click | Tarayıcı olay sırası |
+| Paket | checks/build-pilot.mjs | Node ve yapay DOM | Betikler aynı çalışsın | Yedi gömülü betik kaynakla eşleşti, 22 kontrol geçti | Bileşen düzeyi | Testler/preview5.log | Gerçek Chrome bekliyor |
+
+İsteğe bağlı raporda after_pause=true ve keyboard_from alanları bulunur. Tamamlanmış yanıt atlanmış okuma olarak işaretlenmez. Metin, ses veya cihaz bilgisi eklenmedi. Eski Chrome senaryosundaki anında gizleme beklentisi yeni davranış için güncellendi. Sonraki dinlemede gizlenme kontrolü korundu. checks/voice-practice.mjs sözdizimi doğrulandı, tarayıcı çalıştırıcısı bulunmadığı için bu senaryo Chrome'da yürütülmedi. 18.2 kapsamındaki diğer akışlara yeni fiziksel başarı yazılmadı.
+
+## 14–20 · Teslim ve sınırlar
+
+Yerel aday, GitHub değişmedi. Varsayılan tur aralığı 600 ms. Kullanıcı için hızlı seçim hâlâ zor olabilir. Sesle söz kesme ve gerçek hoparlör performansı doğrulanmadı. W01–W08 ertelendi, W03 önceki sürümde kısmi. Yeni klasör ve ayrı profil kullan. Geri dönüş için aday terminalini Ctrl+C ile kapatıp önceki klasörde BASLAT.cmd çalıştır. Kayıt biçimi ve bağımlılıklar değişmedi.
+
+## Arşiv · v0.57.0-rc.4
+
+## 1–7 · Sorun ve değişiklik
+
+GitHub ana dalı 5f5ed9716be8fb2ee6174e82b614253b7916ff62. Yerel rc.3 Windows paketinin SHA-256 özeti 9cde6fca6f82393440f4ace211e7e88a4d0cfaab7dfc1e354a488f2ee34ac521 ile teslim kaydı eşleşti. Dört referans revizyonu değişmedi. GitHub'a yazılmadı.
+
+Mevcut oturum testleri, başarılı ses iptalinden sonra geç gelen başlangıç, bitiş ve hata olaylarını zaten denetliyordu. Eski kodda tek komut modunda durdurma isteği hata verdiğinde mikrofon akışı veya yeni okuma başlayabiliyordu. Üç turlu provada mevcut oturum sonlanıyordu ancak sonraki mikrofon denemesini engelleyen ortak bir durum yoktu. Yapay aygıtlarla dört sohbet ve iki prova kontrolü önce başarısız oldu.
+
+web/chat-voice.js, web/practice.js ve web/talk.html değiştirildi. Durdurma hatası aynı sayfada iki sohbet modunda geçerlidir. Kullanıcı durdurmayı yeniden isteyebilir. İlk düzeltmede altı kontrol geçti. Ardından tekrar tıklamanın yanıta ses vermemesi için ayrı düğme eklendi. Dil değişimi ve tekrarlanan tıklama da sınandı. Depolama, izin veya sağlayıcı eklenmedi.
+
+## 8–13 · Doğrulama ve güvenlik
+
+Linux, Node 24.24.0, 21 Aralık 2026. Tam koşu 782 mevcut + 8 yeni = 790 başarılı. Atlanan ve başarısız test yok. İki odak dosyasında 41 kontrol, taşınabilir HTML içinden çıkarılan betiklerle 19 prova kontrolü aynı toplamın alt kümeleridir. Testler klasöründe ortam günlükleri vardır.
+
+| Kontrol | Mevcut test kimliği veya belge | Ortam | Beklenen | Gözlenen | Durum | Kanıt | Kalan risk |
+|---|---|---|---|---|---|---|---|
+| J12 · Kesilen okuma | tests/chat-voice.test.cjs | Yapay Türkçe tanıma | Önceden izin verilmiş olsa bile mikrofon başlamasın | Yeni giriş yok, taslak korundu | Geçti | Failed interruption, Failed readout | Fiziksel ses ölçülmedi |
+| J12–J14 · 18.1/5 | tests/practice.test.cjs | Yapay TR ve EN | Önceki satır korunsun, eski olay tur açmasın | İlk satır aynı, gecikmiş olaylardan ek okuma veya dinleme yok | Geçti | Readout stop failure | Gerçek zamanlama açık |
+| J13 · Tekrar | tests/chat-voice.test.cjs | Yapay motor | Kurtarma tıklaması oynatma başlatmasın | Gizli sayfa ve tekrarlı tıklamada ek çağrı yok | Geçti | A repeated recovery click | Tarayıcı odağı ayrıca incelenecek |
+| J12 · Dil değişimi | tests/chat-voice.test.cjs | Aynı bağlamda yeni sohbet | Hata durumu korunsun | Otomatik okuma engellendi, motor hata ayrıntısı gösterilmedi | Geçti | A new chat, Late start | Farklı sekmeler kapsanmıyor |
+| Paket | checks/build-pilot.mjs | Node ve yapay DOM | Gömülü kod kaynakla eşleşsin | Yedi betik eşleşti, 19 prova kontrolü geçti | Bileşen düzeyi | Testler/preview4.log | Gerçek Chrome yok |
+
+Sınır, konuşma sayfasındaki yerel motorun cancel() çağrısının istisna üretmesidir. Hata döndürmeden sesin sürmesi algılanamaz. Durdurma çağrısının hata vermemesi hoparlörün sustuğunu kanıtlamaz. Tekrar deneme yarım kalan provayı canlandırmaz. Gerçek tanıma hizmeti, sürekli dinleme, akustik yankı engelleme ve sesle söz kesme bu turda sınanmadı. 18.2/1 önceki otomatik kapsamda kaldı. Diğer ilgisiz kontroller için yeni başarı yazılmadı.
+
+## 14–20 · Teslim ve geri dönüş
+
+Yerel aday. Chromium başlatıcısının çalıştırılabilir hedefi yoktu. Gerçek Chrome ve Windows sonuçları bekliyor. W01–W08 fiziksel kabul ertelendi. Yeni klasör ve ayrı profil kullan. Geri dönüş için yalnız aday sunucusunu Ctrl+C ile kapatıp koruduğun önceki klasörden BASLAT.cmd başlat. Eski karşılaştırma toplu pakette arşiv olarak yer alır.
+
+## Arşiv · v0.57.0-rc.3
+
+## 1–7 · Kapsam ve bulgular
+
+GitHub ana dalı 5f5ed9716be8fb2ee6174e82b614253b7916ff62. İzole çalışmada rc.2 Windows ZIP özeti paket manifestiyle eşleşti (SHA-256 1fbb8544819511bfdf47dcce881c2ea1acc28c20c525c64322de59126d898be6). Ana panelde İş profili onayları incelendi. Referansların son kontrol edilen revizyonları değişmedi.
+
+rc.2 geç gelen başarılı kilit sonucunu doğru biçimde yok sayıyordu. Ancak ilk W01 koşusunda 14 kontrolden beşi başarısız oldu. Düğme, metin, Esc, depolama bildirimi ve bir taslaktan gelen iki isteğin iptalinde kilit beklemeleri sürüyordu. Yerleşik Node kilidinde eski sayfadan ayrılma uyarısı etkin kaldı. Eski görev yazılmadı.
+
+web/app.js artık bir taslağın bekleyen onaylarına aynı iptal sinyalini verir. Önce taslak geçersizleşir, sonra sinyal gönderilir. web/profiles.js isteğe bağlı sinyali Web Locks mekanizmasına iletir. Yeni önizleme ayrı sinyal alır. Geç dönen kilit yanıtında kimlik kontrolü korunur. Veri biçimi, bağımlılıklar, gerçek kullanıcı verileri ve GitHub değişmedi.
+
+## 8–13 · Doğrulama
+
+21 Aralık 2026 · Linux · Node 24.24.0 · 775 mevcut + 7 yeni = 782 test. Tam koşuda 782 başarılı, 0 başarısız ve 0 atlanan. W01 alt kümesi toplamın içindedir. Testler klasöründeki günlükler ortama göre ayrılır.
+
+| Kontrol | Mevcut test kimliği veya belge | Ortam | Beklenen | Gözlenen | Durum | Kanıt | Kalan risk |
+|---|---|---|---|---|---|---|---|
+| W01 · J10, J13 · 18.2/3 | tests/ui.test.cjs | Yapay kilit | Eski onay yeni taslağı yazmasın | Eski işlem 0 kayıt, yeni işlem kendi onayıyla 1 kayıt | Geçti | W01 late successful lock | Gerçek sekmeler bekliyor |
+| W01 · J13 | tests/ui.test.cjs | İptal sinyalini işleyen sahte kilit | İptal edilen istek ve ayrılma uyarısı kalksın | Dört iptal yolu geçti | Geçti | W01 withdraw pending | Node kilit listesi farklı davranıyor |
+| W01 · J08, J10 | tests/ui.test.cjs | Gecikmiş sahte sonuçlar | Aynı başlıkla yeni taslak bağımsız kalsın | Önceki iki istek iptal edildi, yeni onay tek kayıt oluşturdu | Geçti | W01 withdrawing two | Kişisel profil kilitsiz |
+| W01 · J13 | tests/ui.test.cjs | Yerleşik Node kilidi ve yapay panel | Başka sahip kilidi bırakmadan uyarı kalksın | Uyarı kalktı, kilit açılınca eski görev yazılmadı | Geçti | W01 native lock cancellation | Tarayıcı testi yapılmadı |
+
+İlk yerleşik kilit deneyinde anında boş kuyruk beklentisi karşılanmadı. Ayrı bir Node deneyinde iptal isteği AbortError döndürdü. Kilit hâlâ tutulurken 500 ms sonra bile query() bir bekleyen istek gösterdi. Kilit bırakılınca liste boşaldı ve iptal edilen işlev çalışmadı. Kalıcı test uyarının hemen kalkmasını, yazma olmamasını ve kilit bırakılınca kuyruğun boşalmasını denetler. Her ortamda anında kuyruktan silinme iddiası yok.
+
+## 14–20 · Teslim ve sınırlar
+
+Yerel aday. Yeni klasörde ve ayrı bir profilde kullan. Geri dönüş için aday terminalini Ctrl+C ile kapatıp sakladığın önceki sürümü başlat. Gerçek Chrome çalıştırıcısı mevcut değildi. Fiziksel Windows kabulü ve W01–W08 ertelendi. W03 önceki sürümde kısmi. Diğer 18.1 ve 18.2 senaryoları için cihaz sonucu eklenmedi. Kişisel profilin eşzamanlı yazma davranışı ve yedek içe aktarma bu değişikliğin dışında kaldı.
+
+## Arşiv · v0.57.0-rc.2
+
+## 1–7 · Kapsam ve düzeltme
+
+Ana dal 5f5ed9716be8fb2ee6174e82b614253b7916ff62 (v0.56.0). Kaynak v0.57.0-rc.1 Windows ZIP, SHA-256 f1ce7de8d30e810b1f2b0790f1b01bf91ff0a318077683b508959b3c6b3d1cfb. İzole çalışma. GitHub değişmedi. Odak ana paneldeki görev ve hatırlatıcı önizlemeleri.
+
+İlk beş yeni kontrol rc.1 üzerinde başarısız oldu. Özellikle Alpha için açılan temizleme önizlemesi, bildirim gelmeden aynı revizyonda Beta ile değiştirilen kişisel listeyi boşalttı. Gerçek kullanıcı verisi kullanılmadı. Eski düğme işlevleri de yeni taslağa etki edebiliyordu. web/app.js her iki işlemi taslak kimliğine bağladı ve kişisel listelerde de kaydetmeden önce tam içerik karşılaştırmasına geçti.
+
+Ara sürümde kilit reddi yeni önizleme bilgisinin üzerine yazdı. Hata bildirimi isteği açan taslakla sınırlandı. İlk panel koşusunda salt okunur profilin etkin olmayan düğmesinde işleyici eksikti. Pasif işleyici eklendi. İlk tam koşuda 774/775 geçti. Taslaksız yazılı onayda salt okunur mesajı kaybolmuştu. Mevcut yetki kontrolü yeniden kullanıldı. Önceki testlerin beklentileri değiştirilmedi.
+
+## 8–13 · Kanıtlar
+
+21 Aralık 2026 · Linux, Node 24.24.0 · `node --test` sonucunda 767 önceki ve 8 yeni testin tamamı geçti. 775 başarılı, 0 başarısız, 0 atlanan. Paket içindeki Testler klasöründe koşu günlükleri bulunur. Tekrarlar sayıya eklenmez.
+
+| Kontrol | Mevcut test kimliği veya belge | Ortam | Beklenen | Gözlenen | Durum | Kanıt | Kalan risk |
+|---|---|---|---|---|---|---|---|
+| J10 · 18.2/3 | W01 · tests/ui.test.cjs | Yapay panel | Eski işlem etkisiz | İptalden veya depolama olayından kalan onay ve iptal yeni taslağı değiştirmedi | Geçti | W01 a delayed approval, an old cancellation, a stale storage-event | Gerçek tarayıcı sırası |
+| J10, J13 | W01 | Yapay depolama | Eşit revizyonlu değişmiş kaydı koru | Temizleme reddedildi, değişmiş hatırlatıcı korundu | Geçti | W01 clear, typed approval | Okuma ile yazma arasında eşzamanlı değişiklik olasılığı |
+| J08, J13 · 18.2/3 | W01 | Yapay Web Locks | Tek kayıt ve yetki kontrolü | Çift onay tek revizyon, görüntüleyiciye geçişte yazma yok | Geçti | W01 overlapping approvals | Gerçek sekmeler ve kurumsal kimlik denenmedi |
+| J13 | W01 | Yapay kilit reddi | Eski hata yeni taslağı bozmasın | Yeni hedef görünür kaldı, geçerli yeniden deneme kaydetti | Geçti | W01 a rejected lock, a failed work lock | Gerçek tarayıcı kilidi bekliyor |
+| Fiziksel kabul | W01–W08 | Windows | Ayrı cihaz kanıtı | Ertelendi | Bekliyor | PILOT.md | W03 önceki sürümde kısmi |
+
+18.1 ve 18.2 diğer akışlar bu değişikliğin dışında. Chromium başlatıcısının hedefi bulunamadı. HTML paket denetimi gerçek Chrome testi sayılmaz. Karşılaştırma içerik farkında güvenli biçimde reddedebilir. Kişisel profil için tarayıcılar arası atomik kilit sağlanmadı. Yeni kayıt biçimi, sağlayıcı veya ağ izni yok.
+
+## 14–20 · Teslim ve geri dönüş
+
+Yerel aday, yayımlanmadı. Yeni klasöre çıkar. Önceki klasörü koru. Daha sonra deneme için ayrı profil kullan. Geri dönüşte aday sunucusunu kendi terminalinde Ctrl+C ile durdurup önceki klasörde BASLAT.cmd çalıştır. Gerçek kayıtlarda test yapma. Arşivdeki eski karşılaştırma önceki revizyonlara aittir.
+
+## Arşiv · v0.57.0-rc.1
+
+**Yerel sürüm adayı.** [v0.56.0 tabanı](https://github.com/sbbilgili/jarvis-community/tree/5f5ed9716be8fb2ee6174e82b614253b7916ff62) üzerine izole kopyada hazırlandı. Yeni bir GitHub revizyonu veya yayın oluşturulmadı. 16–21 Aralık v0.56.0 test kaydı ve W01–W08 kimlikleri korunuyor.
+
+## 1–7 · Değişiklik ve hata geçmişi
+
+Yazıdan mikrofona dönerken onay açıkken izin veya bağlantı kaybolduğunda önceki sürüm provayı kapatıyordu. Eski bir onay işlevi elde tutulursa daha sonraki bir onay ekranında da çalışabiliyordu. Bu davranış yapay olaylarla üretildi. Fiziksel mikrofonda izinsiz kayıt gözlemi yok.
+
+İlk 15 denetleyici testinden 6’sı eski uygulamada başarısız oldu. Dördü bağlantı veya izin değişimi ve gecikmiş olaylar, biri geri dönüş süresi, biri eski onay işlevi içindi. İlk 15 test düzeltmeden sonra geçti. Sonrasında Türkçe üçüncü tur, değişmeyen bağlantı göstergesi ve oturum katmanında eski ses hakkının geçersizleşmesi eklendi.
+
+## 8–13 · Test, güvenlik ve veri uyumluluğu
+
+Linux · Node.js 24.24.0 · yerel saat 21 Aralık 2026. Tam çalıştırma için proje kökünde `node --test` kullanıldı. 757 mevcut ve 10 yeni testten oluşan 767 test geçti. Atlanan, iptal edilen veya başarısız test yok. Alt kümeler ve farklı paketlerdeki aynı kontroller toplama eklenmedi.
+
+| Kontrol | Mevcut test kimliği veya belge | Ortam | Beklenen | Gözlenen | Durum | Kanıt | Kalan risk |
+|---|---|---|---|---|---|---|---|
+| J12–J14 · 18.1/5 | tests/practice.test.cjs | Yapay izin ve saat | Eski onay geçersiz, yazı açık seçimle | İkinci ve üçüncü tur korundu, mikrofon kendiliğinden başlamadı | Geçti | Mic return, Turkish third turn | Tarayıcı olay sırası |
+| 18.2/1 | tests/practice.test.cjs | Gecikmiş izin | Taslak korunsun | Bağlantı döndükten sonra taslak aynı | Geçti | Typing during disconnect | Gerçek hizmet denenmedi |
+| Durdurma ve süre | tests/practice.test.cjs | Sanal saat | 60 saniye uzamasın, gizlenme ve iptal sonlandırsın | Süre dolunca yazı silindi, eski onay çalışmadı | Geçti | Return fallback, saved confirmation | Gerçek uyku bekliyor |
+| Tek kullanım | tests/voice-session.test.cjs | Node | Klavyeye geçince eski ses hakkı iptal edilsin | Eski oluşturucu reddedildi, klavyeden tekrar ses açılamadı | Geçti | Downgrading pending mic consent | Cihaz katmanı yok |
+| Önizleme | checks/build-pilot.mjs | Linux | Gömülü kod bütünlüğü | 23 HTML için betik ve stil özetleri eşleşti. Sesli sohbet içinden çıkarılan kodla 17 kontrol geçti | Bileşen düzeyinde geçti | tests/practice.test.cjs | Görsel etkileşim doğrulanmadı |
+| İki dilde tarayıcı | checks/voice-practice.mjs | Chrome | İzin ve ağ kaybı sonrası yazılı devam | Senaryo güncellendi, sözdizimi kontrolü geçti. Chromium çalıştırılabilir dosyası yok | Bekliyor | checks/browser.mjs | v0.56.0 CI sonuçları adaya aktarılmadı |
+
+İlk zaman sınırı ve tamamlanan yanıtlar korunur. Yalnız yazıya dönüş kararı oturum katmanında da uygulanır. Ağ göstergesinin baştan beri çevrimdışı kalması tek başına yeni kesinti sayılmaz. Tanıma hizmetinin çevrimdışı çalışması garanti edilmez. Yeni izin, sağlayıcı, veri biçimi, kayıt veya ücretli istek eklenmedi. Açık izinle başlatılan gerçek tarayıcı tanıması dış hizmet kullanabilir.
+
+18.1/1–4 kılavuz kontrolleri ve 18.2/2–9 diğer kapsamlar için önceki kanıt sınırları korunur. Yeni tarayıcı, ticari sistem veya donanım doğrulaması yapılmadı.
+
+## 14–20 · Teslim ve sonraki aşama
+
+Windows kaynak paketi ve taşınabilir HTML dosyaları yerel adaydır. Önceki sürüm klasörünü sakla. Daha sonra gerekirse adayı ayrı klasörde, ayrı tarayıcı profiliyle çalıştır. Geri dönüşte adayın sunucusu açıksa kendi terminalinde Ctrl+C ile durdur ve önceki klasöre dön. Gerçek verileri deneme profiline aktarma.
+
+W03 eski sürümde kısmi kalıyor. W01–W08 fiziksel sonuçları ertelendi. Sırada gerçek Chrome bulunan bir test ortamında iki dilli tarayıcı denemesi ve W01 kapsamında sahte verilerle onaysız, çift veya eski kayıt kontrolleri var. Şu anda kullanıcıdan fiziksel deneme beklenmiyor.
+
+### rc.2 teslimindeki plan
+
+Taban 5f5ed97, yerel aday 0.57.0-rc.2. Taslağa bağlı onay ve eşit revizyon koruması 775 Node testiyle doğrulandı. Gerçek Chrome ve W01–W08 açık. Sonraki tek iş, kilit bekleyen onay iptal edildikten sonra yeni taslak açılırsa eski kilit başarıyla döndüğünde hiçbir kayıt oluşmadığını ve yeni taslağın yalnız kendi onayıyla bir kez kaydedildiğini sınamak. Mevcut test kapsıyorsa tekrarlama.
+
+### rc.3 teslimindeki plan
+
+5f5ed97 tabanlı v0.57.0-rc.3 adayı. W01 bekleyen kayıt iptali 782 testlik koşuda doğrulandı. Chrome uygun olduğunda iki dilli kontrolleri çalıştır. Sonraki tek bağımsız iş sesli provada kullanıcı okuma sırasında kontrolü devraldığında gecikmiş ses başlangıç, bitiş ve hata olaylarını sınamak. Mevcut kapsamı kontrol et. Yanıt kaybolmamalı, yeni mikrofon veya ikinci okuma başlamamalı, iptal edilen oturum geri gelmemeli. Fiziksel kabul ayrı kalacak.
+
+### rc.4 teslimindeki plan
+
+5f5ed97 tabanlı yerel 0.57.0-rc.4 adayı. Durdurma hatası sonrası güvenli toparlanma ve kullanıcı seçimi 790 Node testiyle sınandı. Gerçek Chrome ve W01–W08 açık. Sonraki tek öncelik üç turlu provada okuma biterken klavyeye geçme isteğinin 600 ms tur aralığında kaybolup kaybolmadığını sınamak. Yalnız doğrulanmış bir açık varsa değiştir. Eski düğme başka turu onaylamamalı. Geçerli geçişten sonra mikrofon açılmamalı, yanıt korunmalı ve süre uzamamalı.
+
+### rc.5 teslimindeki plan
+
+5f5ed97 tabanlı yerel 0.57.0-rc.5 adayı. Turlar arası yazıya geçiş 797 Node testiyle kontrol edildi. Chrome ve fiziksel kabul bekliyor. Sonraki tek öncelik hızlı seçim gerektirmeyen isteğe bağlı tur geçişi. Önce mevcut erişilebilirlik ve duraklatma davranışını ölç. Varsayılanı koru. Kullanıcı beklemeyi seçmişse yeni dinleme kendi seçimi olmadan başlamamalı, yazılı devam mümkün olmalı ve ilk süre sınırı aşılmamalı.
+
+## Sonraki tur
+
+5f5ed97 tabanlı yerel v0.57.0-rc.6 ile kullanıcı tur geçişini seçebiliyor. 807 Node testi geçti. Chrome ve fiziksel W01–W08 bekliyor. Beklerken süre fark edilmeden bitebilir. Tek sonraki iş kalan süreyi görünür kılmak. İlk 60 saniye uzamamalı, saniyelik sesli anons olmamalı, çıkışta zamanlayıcı kalmamalı ve otomatik mod değişmemeli.

@@ -1,5 +1,46 @@
 # Jarvis Community · Deneme ve geri bildirim / Practice and feedback
 
+## v0.57.0-rc.6 · Mikrofonsuz seçim deneyi
+
+1. Sesli sohbet HTML dosyasını aç. **3 turlu prova** içinde **Her yanıttan sonra seçimimi bekle** kutusunu işaretle.
+2. **Mikrofonsuz dene** düğmesine bas. İlk yanıtın ardından birkaç saniye bekle. İkinci örnek kendiliğinden başlamamalı.
+3. **Sonraki örneği göster** düğmesine bir kez bas. İkinci yanıtın ardından **Yazıyla devam et** seç. “Özetle” yazıp gönder. Toplam üç yanıt ve sıfır mikrofon isteği beklenir.
+4. Yeni provada kutu boş olmalı. Yeniden işaretleyip ilk yanıtta 60 saniyelik oturumun bitmesini beklersen eski seçimle devam edememelisin.
+
+İleride Windows üzerinde ayrı test profiliyle, tanıma hizmetinin veri koşullarını kabul ediyorsan aynı seçimi **Mikrofonla dene** ile sına. İlk yanıttan sonra mikrofon göstergesi kapanmalı. **Sonraki tur için mikrofonu aç** yalnız bir tur başlatmalı. İkinci yanıt sonrası yazıya geçince yeniden açılmamalı. Esc ile durdur. Bu fiziksel kontrol bekliyor.
+
+## v0.57.0-rc.5 · Turlar arasındaki seçim
+
+Donanımsız kontrol için `node --test tests/practice.test.cjs tests/voice-session.test.cjs` çalıştır. Sahte saat ve yapay ses olayları kullanılır. Normal mikrofonsuz örnekte gerçek okuma geçişi yoktur.
+
+Daha sonra fiziksel cihazla ayrı profilde web/talk.html aç. Yerel ses ve tarayıcı tanıması kullanılabiliyorsa 3 turlu provayı, süre raporunu ve yerel okumayı seç. Tanıma dış hizmet kullanabilir. Yalnızca örnek ifadeyi kullan. “Güneş enerjisi” yanıtının okuması biterken düğme **Yazıyla devam et** olduğunda seç. İkinci turda mikrofon açılmadan “Örnek ver” ve “Özetle” yazılabilmeli. Raporda keyboard_from=2 görünmeli. İkinci yanıttan sonra tekrarlanırsa keyboard_from=3 beklenir. Düğmeye basmadan dinleme başlamışsa bunu ayrı kaydet. Esc provayı kapatır.
+
+## v0.57.0-rc.4 · Okuma durdurulamazsa
+
+Node 20+ ile proje klasöründe `node --test tests/chat-voice.test.cjs tests/practice.test.cjs` komutunu çalıştır. Sahte ses motoru hata üretir. Testler gerçek mikrofonu veya hoparlörü kullanmaz.
+
+İleride cihaz denemesi için ayrı profilde web/talk.html aç. Örnek yanıtı yerel sesle dinlerken Okumayı durdur düğmesini seç. Yanıt ekranda kalmalı. Mikrofon kendiliğinden açılmamalı. Yalnız tarayıcı durdurma çağrısında hata verirse Durdurmayı yeniden dene görünür. Bu düğmeye basıldığında yalnız durdurma denenmeli. Tarayıcı hata vermediyse hata yolunu cihazda doğrulandı olarak işaretleme. Dil, tarayıcı, adım ve sonucu kaydet. Konuşma veya kişisel veri paylaşma.
+
+## v0.57.0-rc.3 · İptal ve gecikmiş onay
+
+Proje dizininde `node --test --test-name-pattern=W01 tests/ui.test.cjs` çalıştır. Node kilit yöneticisi bulunmayan sürümlerde yerleşik kilit kontrolü atlanır. Yapay verilerle bekleyen onayı iptal etme, aynı adla yeni önizleme açma ve eski kilit dönüşü sınanır. Beklenen sonuç eski görev için sıfır yazma, yeni görev için yalnız kendi onayından sonra bir yazmadır.
+
+Fiziksel test ertelendi. İleride ayrı test profilinde, İş alanında kilit beklemesi oluşturulduğunda önizlemeyi iptal et. Ayrılma uyarısı eski istek yüzünden devam etmemeli. Kilit bırakılınca iptal edilen görev oluşmamalı. Kilit beklemesi doğrulanmadıysa bu adımı geçmiş sayma.
+
+## v0.57.0-rc.2 · Kayıt onayı
+
+Otomatik deneme için Node 20+ ile proje klasöründe `node --test --test-name-pattern=W01 tests/ui.test.cjs` çalıştır. Gerçek tarayıcı veya kullanıcı verisi gerekmez.
+
+Fiziksel denemeyi daha sonra ayrı bir profil ve yapay görevlerle yap. Ana panelde “Görev ekle A” yazıp iptal et. “Görev ekle B” yaz. Onaydan önce listede yeni kayıt olmamalı. Onayla ve ardından “Onayla” yaz. Yalnızca B bir kez görünmeli. Aynı yerel adresi iki sekmede açarak birinde C taslağı oluştur, diğerinde D kaydet. İlk sekmede eski C onayıyla değişiklik yapılmamalı. Bu elle deneme aynı revizyonlu liste değişimini tek başına doğrulamaz.
+
+## v0.57.0-rc.1 · Onay beklerken kesinti
+
+1. Donanımsız kontrol için Node 20+ ile proje klasöründe `node --test tests/practice.test.cjs tests/voice-session.test.cjs` çalıştır. Geçici izinler, saat ve ses girdileri test içinde simüle edilir. Tarayıcı ve gerçek cihaz gerekmez.
+2. İkinci veya üçüncü turda yazıdan mikrofona dönerken onay beklenir. Bu aşamada izin veya bağlantı kaybolunca yalnız yazıyla devam seçeneği kalır. Yeniden bağlantı hiçbir yanıtı göndermez.
+3. Yazıya geçildiğinde ilk yanıtlar kalmalı, 60 saniye ilk başlangıçtan sayılmalı. Durdur, Esc, görünürlük kaybı, süre sonu ve açık iptal devam hakkını kapatır. Açıkça yeni prova başlatmak ayrı bir karardır.
+
+The silent disconnect example below exercises the older pending-input case. The new confirmation case uses simulated permissions in the automated tests.
+
 ## v0.56.0 · Bağlantı kesintisi / Connection loss
 
 1. [Sesli sohbeti](web/talk.html) veya tek dosyalık sohbet örneğini aç. **3 turlu prova → Bu prova için süreleri göster → 2. turda bağlantı kesintisini dene · Mikrofonsuz** seç. İnterneti açık bırak.

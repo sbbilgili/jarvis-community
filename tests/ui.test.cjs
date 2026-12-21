@@ -25,7 +25,7 @@ class Element {
   scrollIntoView(){}
   focus(){this.onfocus?.()}
 }
-function screen(storage=new Map(),voice=false,tab=new Map(),mockFetch=null,clock=Date,spoken=null,engine=null){
+function screen(storage=new Map(),voice=false,tab=new Map(),mockFetch=null,clock=Date,spoken=null,engine=null,locks=null){
   const elements=Object.fromEntries([...html.matchAll(/\bid="([^"]+)"/g)].map(m=>[m[1],new Element()]));
   const events={},timers=[],mics=[];
   const downloads=[];
@@ -60,6 +60,10 @@ function screen(storage=new Map(),voice=false,tab=new Map(),mockFetch=null,clock
   if(engine){
     context.speechSynthesis=engine;
     context.SpeechSynthesisUtterance=class {constructor(text){this.text=text}};
+  }
+  if(locks){
+    context.navigator={locks};
+    context.removeEventListener=(key,fn)=>{if(events[key]===fn)delete events[key]};
   }
   context.window=context;
   vm.createContext(context);
@@ -2212,4 +2216,170 @@ test('Panel sound handles a disappearing voice, broken discovery and cancellatio
   q.click('sound');q.click('clock');a.equal(q.enabled(),false);
   a.equal(q.lines.length,1);a.match(q.note(),/stopped/);
   q.click('sound');q.lines.at(-1).onend();q.click('list');a.equal(q.lines.length,3);
+});
+
+test('W01 a delayed approval from a cancelled preview cannot save its replacement',()=>{
+  const ui=screen();
+  ui.type('Görev ekle İlk');
+  const old=ui.el.confirm.onclick;
+  ui.click('cancel');ui.type('Görev ekle İkinci');old();
+  a.equal(ui.state(),null);a.equal(ui.el.draft.hidden,false);
+  const approve=ui.el.confirm.onclick;
+  approve();approve();
+  a.equal(ui.state().revision,1);a.deepEqual(ui.state().tasks.map(t=>t.title),['İkinci']);
+});
+
+test('W01 an old cancellation cannot dismiss another preview even with identical text',()=>{
+  const ui=screen();
+  ui.type('add task Alpha');const old=ui.el.cancel.onclick;
+  ui.type('Cancel');ui.type('add task Alpha');old();
+  a.equal(ui.el.draft.hidden,false);a.equal(ui.state(),null);
+  ui.type('Confirm');a.equal(ui.state().revision,1);
+});
+
+test('W01 clear rejects a different personal list with the same revision before storage notification',()=>{
+  const ui=screen(),replacement=screen();
+  for(const [view,title] of [[ui,'Alpha'],[replacement,'Beta']]){
+    view.type('add task '+title);view.click('confirm');
+  }
+  ui.click('help');ui.el.body.children.at(-1).click();
+  a.equal(ui.el.draft.hidden,false);
+  const latest=replacement.storage.get(storageKey);
+  ui.storage.set(storageKey,latest);
+  ui.click('confirm');
+  a.equal(ui.storage.get(storageKey),latest);
+  a.match(ui.el.info.textContent,/Liste değişti/);
+  ui.click('help');ui.el.body.children.at(-1).click();ui.click('confirm');
+  a.equal(ui.state().tasks.length,0);a.equal(ui.state().revision,2);
+});
+
+test('W01 typed approval rejects changed reminder content at equal revision',()=>{
+  const ui=screen();ui.type('5 dakika sonra Mola');ui.click('confirm');
+  ui.type('Görev ekle Örnek');
+  const next=ui.state();next.reminders[0].at+=1000;
+  ui.storage.set(storageKey,JSON.stringify(next));ui.type('Onayla');
+  a.deepEqual(ui.state(),next);a.equal(ui.el.draft.hidden,true);
+});
+
+test('W01 a stale storage-event callback cannot approve the next review',()=>{
+  const ui=screen(),other=screen(ui.storage);
+  ui.type('add task First');const late=ui.el.confirm.onclick;
+  other.type('add task Other');other.click('confirm');
+  ui.events.storage({key:storageKey});ui.type('add task Next');late();
+  a.deepEqual(ui.state().tasks.map(t=>t.title),['Other']);
+  ui.click('confirm');a.equal(ui.state().revision,2);
+});
+
+function queuedWorkPanel(){
+  const queue=[],db=new Map(),tab=profileTab();
+  // Intentionally allow late grants after cancellation to test the final guard.
+  const locks={request:(name,options,fn)=>new Promise((resolve,reject)=>{
+    const run=fn||options;
+    queue.push({run:()=>resolve(run()),reject,signal:options.signal});
+
+  })};
+  const ui=screen(db,false,tab,null,Date,null,null,locks);
+  return {ui,db,tab,queue};
+}
+
+test('W01 a rejected lock from a cancelled edit leaves the new review visible',async()=>{
+  const {ui,db,queue}=queuedWorkPanel();
+  ui.type('add task Alpha');ui.click('confirm');ui.click('cancel');
+  ui.type('add task Beta');
+  const before=ui.el.info.textContent;a.match(before,/Beta/);
+  queue[0].reject(Error('busy'));await new Promise(resolve=>setImmediate(resolve));
+  a.equal(ui.el.info.textContent,before);a.equal(db.has(workKey),false);
+  ui.click('confirm');queue[1].run();
+  a.equal(JSON.parse(db.get(workKey)).tasks[0].title,'Beta');
+});
+
+test('W01 overlapping approvals write once and profile changes block a queued write',async()=>{
+  const {ui,db,tab,queue}=queuedWorkPanel();
+  ui.type('add task Alpha');ui.click('confirm');ui.type('Confirm');
+  a.equal(db.has(workKey),false);queue[0].run();queue[1].run();
+  const first=db.get(workKey);a.equal(JSON.parse(first).revision,1);
+  ui.type('add task Beta');ui.click('confirm');
+  tab.set(profileKey,'work:viewer');queue[2].run();
+  await new Promise(resolve=>setImmediate(resolve));
+  a.equal(db.get(workKey),first);a.equal(db.has(storageKey),false);
+});
+
+test('W01 a failed work lock keeps the target readable for an explicit retry',async()=>{
+  const {ui,db,queue}=queuedWorkPanel();
+  ui.type('Görev ekle Kontrol');ui.click('confirm');
+  queue[0].reject(Error('private detail'));await new Promise(resolve=>setImmediate(resolve));
+  a.match(ui.el.info.textContent,/Kayıt doğrulanamadı/);a.match(ui.el.info.textContent,/Kontrol/);
+  a.doesNotMatch(ui.el.info.textContent,/private detail/);a.equal(db.has(workKey),false);
+  ui.click('confirm');queue[1].run();
+  a.equal(JSON.parse(db.get(workKey)).revision,1);
+});
+
+test('W01 late successful lock after cancel cannot save a replacement until its own approval',async()=>{
+  const {ui,db,queue}=queuedWorkPanel();
+  ui.type('add task Alpha');ui.click('confirm');ui.click('cancel');
+  ui.type('add task Beta');const preview=ui.el.info.textContent;
+  queue[0].run();await new Promise(resolve=>setImmediate(resolve));
+  a.equal(db.has(workKey),false);a.equal(ui.el.info.textContent,preview);
+  a.ok(!ui.el.draft.hidden);ui.click('confirm');queue[1].run();
+  const result=JSON.parse(db.get(workKey));
+  a.equal(result.revision,1);a.deepEqual(result.tasks.map(t=>t.title),['Beta']);
+});
+
+for(const reason of ['button','typed','escape','storage']){
+  test('W01 withdraw pending work lock on '+reason,async()=>{
+    const queue=[],db=new Map();
+    const locks={request:(name,options,fn)=>new Promise((resolve,reject)=>{
+      const entry={run:()=>resolve((fn||options)())};queue.push(entry);
+      options.signal?.addEventListener('abort',()=>{
+        queue.splice(queue.indexOf(entry),1);reject(Error('aborted'));
+      },{once:true});
+    })};
+    const ui=screen(db,false,profileTab(),null,Date,null,null,locks);
+    ui.type('Görev ekle Test');ui.click('confirm');
+    a.equal(queue.length,1);a.ok(ui.events.beforeunload);
+    if(reason==='button')ui.click('cancel');
+    if(reason==='typed')ui.type('İptal');
+    if(reason==='escape')ui.events.keydown({key:'Escape'});
+    if(reason==='storage')ui.events.storage({key:workKey});
+    const message=ui.el.info.textContent;
+    await new Promise(resolve=>setImmediate(resolve));
+    a.equal(queue.length,0);a.ok(!ui.events.beforeunload);
+    a.equal(ui.el.info.textContent,message);a.equal(db.has(workKey),false);
+  });
+}
+
+test('W01 withdrawing two queued approvals leaves a later same-title request independent',()=>{
+  const {ui,db,queue}=queuedWorkPanel();
+  ui.type('add task Sample');ui.click('confirm');ui.type('Confirm');ui.click('cancel');
+  ui.type('add task Sample');ui.click('confirm');
+  a.ok(queue[0].signal?.aborted&&queue[1].signal?.aborted);
+  a.equal(queue[2].signal.aborted,false);
+  queue[1].run();queue[0].run();a.equal(db.has(workKey),false);
+  queue[2].run();a.equal(JSON.parse(db.get(workKey)).revision,1);
+});
+
+test('W01 native lock cancellation releases the navigation guard before another owner exits',
+  {skip:!require('node:worker_threads').locks,timeout:5000},async()=>{
+    const locks=require('node:worker_threads').locks,db=new Map();
+    const ui=screen(db,false,profileTab(),null,Date,null,null,locks);
+    let release,ready;
+    const started=new Promise(resolve=>{ready=resolve});
+    const owner=locks.request(workKey,()=>new Promise(resolve=>{release=resolve;ready()}));
+    await started;
+    try{
+      ui.type('add task Old');ui.click('confirm');
+      a.ok(ui.events.beforeunload);
+      a.ok((await locks.query()).pending.some(lock=>lock.name===workKey));
+      ui.click('cancel');ui.type('add task New');
+      await new Promise(resolve=>setImmediate(resolve));
+      // Node can still list a rejected request until the owner releases.
+      a.ok(!ui.events.beforeunload);a.equal(db.has(workKey),false);
+      a.match(ui.el.info.textContent,/New/);
+    }finally{release();await owner}
+    await locks.request(workKey,()=>{});
+    a.ok(!(await locks.query()).pending.some(lock=>lock.name===workKey));
+    a.equal(db.has(workKey),false);
+    ui.click('confirm');await locks.request(workKey,()=>{});
+    const saved=JSON.parse(db.get(workKey));
+    a.equal(saved.revision,1);a.deepEqual(saved.tasks.map(t=>t.title),['New']);
 });

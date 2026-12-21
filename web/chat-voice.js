@@ -27,6 +27,17 @@
       v.lang.toLowerCase().split(/[-_]/)[0]===language);
   }
 
+  // The same page can switch between manual and guided conversation. Keep
+  // only the engine that rejected cancellation, never the reply or utterance.
+  let pendingStop=null;
+  function cancelOutput(engine){
+    try{engine.cancel();pendingStop=null;return true}
+    catch{pendingStop=engine;return false}
+  }
+  function retryStop(){
+    return !!pendingStop&&!document.hidden&&cancelOutput(pendingStop);
+  }
+
   // Both forms of practice and manual readout share the local-voice policy.
   function reader(language,text,{done,fail,started:onStart}){
     const engine=window.speechSynthesis,parts=split(text);
@@ -57,6 +68,7 @@
     }
     function start(){
       if(closed||started)return;
+      if(pendingStop)return finish('playback');
       started=true;
       try{
         voice=localVoice(engine,language);
@@ -67,7 +79,7 @@
     function stop(){
       if(closed)return;
       closed=true;
-      if(line)try{engine.cancel()}catch{return false}
+      if(line&&!cancelOutput(engine))return false
     }
     return {start,stop};
   }
@@ -83,6 +95,7 @@
     const tools=element('div','voice-tools');
     const mic=element('button','mic');
     const play=element('button','play');
+    const retry=element('button','retry-stop',t('Durdurmayı yeniden dene','Retry stopping'));
     const label=element('label','read-label');
     const auto=element('input','auto');
     auto.type='checkbox';auto.checked=canRead&&autoRead;
@@ -97,7 +110,7 @@
     const status=element('p','voice-status');
     status.setAttribute('role','status');
     consent.append(notice,deny,allow);
-    tools.append(mic,play);
+    tools.append(mic,play,retry);
     box.append(tools,consent,label,status);
     root.append(box);
     const locked=()=>disposed||waiting||document.hidden;
@@ -105,6 +118,8 @@
     const fallback=t('Ses tanıma kullanılamıyor. Yazabilirsin.','Dictation unavailable. You can type.');
     const noVoice=t('Bu dilde yerel ses bulunamadı. Yanıtı ekranda okuyabilirsin.',
                     'No local voice for this language. You can read the reply on screen.');
+    const stopWarning=t('Okuma durdurulamadı. Mikrofon kapalı. Yazmaya devam edebilirsin.',
+      'Could not stop readout. Mic off. You can keep typing.');
     function update(){
       mic.disabled=disposed||waiting||!speech.supported;
       mic.textContent=active?t('Dinlemeyi durdur','Stop listening'):
@@ -114,12 +129,22 @@
       play.textContent=playing?t('Okumayı durdur','Stop reading'):t('Yanıtı dinle','Play reply');
       auto.disabled=!canRead||disposed;
       label.hidden=!canRead;
+      retry.hidden=!pendingStop;
+      retry.disabled=!pendingStop||disposed||waiting;
+      if(pendingStop){
+        allowed=false;consent.hidden=true;mic.disabled=true;
+        auto.checked=false;auto.disabled=true;
+        play.hidden=true;play.disabled=true;
+        status.textContent=stopWarning;
+      }
       onCapture(capturing());
     }
     function stopPlayback(){
-      if(!playing)return;
+      if(!playing)return !pendingStop;
       const run=playing;
-      playing=null;run.stop();
+      playing=null;
+      if(run.stop()===false){update();return false}
+      return true;
     }
     function stop(){
       const previous=active;
@@ -139,7 +164,7 @@
     function listen(){
       if(locked()||!allowed||active||!speech.supported)return;
       consent.hidden=true;
-      stopPlayback();
+      if(!stopPlayback())return;
       const session=speech.session(locale,()=>{
         if(active===session)status.textContent=t('Dinliyorum…','Listening…');
       },choices=>{
@@ -165,7 +190,8 @@
     mic.onclick=()=>{
       if(locked()||!speech.supported)return;
       if(capturing()){stop();mic.focus();return}
-      stopPlayback();status.textContent='';
+      if(!stopPlayback())return;
+      status.textContent='';
       if(allowed){listen();return}
       consent.hidden=false;
       update();deny.focus();
@@ -178,7 +204,7 @@
     input.oninput=()=>{if(!disposed)stop()};
 
     function read(){
-      if(locked()||capturing()||!answer||!canRead)return;
+      if(pendingStop||locked()||capturing()||!answer||!canRead)return;
       const problem=t('Okuma durdu. Yanıt ekranda duruyor.','Playback stopped. The reply is still on screen.');
       function finish(message){
         if(playing!==run)return;
@@ -190,6 +216,15 @@
       run.start();
     }
     play.onclick=()=>playing?stop():read();
+    retry.onclick=()=>{
+      if(locked()||!pendingStop||retry.hidden)return;
+      if(retryStop()){
+        status.textContent=t('Durdurma isteği iletildi. Mikrofon kapalı.',
+          'Stop requested. Mic off.');
+        input.focus();
+      }
+      update();
+    };
     auto.onchange=()=>{
       if(!auto.checked&&playing)stop();
     };
@@ -211,5 +246,5 @@
       dispose(){disposed=true;clear();input.oninput=null}
     });
   }
-  globalThis.JarvisChatVoice=Object.freeze({attach,reader,localVoice});
+  globalThis.JarvisChatVoice=Object.freeze({attach,reader,localVoice,retryStop,get stopPending(){return !!pendingStop}});
 })();

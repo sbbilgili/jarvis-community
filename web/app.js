@@ -164,11 +164,13 @@ function say(text){
   if(!active&&!document.hidden)readout.say(text);
 }
 function status(){ $('mode').textContent=t(active?'listening':draft?'pending':'ready') }
+function inactiveReview(){}
 function message(heading,info='',readOut=true) {
   if(!readOut)readout.stop();
   $('headline').textContent=heading;$('info').textContent=info;$('info').scrollTop=0;
   const infoNode=$('info');
   infoNode.tabIndex=infoNode.scrollHeight>infoNode.clientHeight?0:-1;
+  if(!draft)$('confirm').onclick=$('cancel').onclick=inactiveReview;
   $('draft').hidden=!draft;$('suggestions').hidden=!!draft;status();
   if(readOut)say(heading+'. '+info);
 }
@@ -364,14 +366,32 @@ function begin(cmd){
   const origin=document.activeElement?.id;
   reviewOrigin=focusedItem('task-')||focusedItem('reminder-')||
     (['addTask','taskQuick','addReminder','reminderQuick','help','examples'].includes(origin)?origin:'text');
-  draft=d;showDraft();
+  // Bind both actions to this preview, even if the next draft looks identical.
+  draft=d;
+  const review=action=>()=>{
+    if(draft!==d)return;
+    if(active)endVoice();
+    if(draft===d)action();
+  };
+  $('confirm').onclick=review(confirm);
+  $('cancel').onclick=review(cancel);
+  showDraft();
   $('cancel').focus();
   $('answer').scrollIntoView({block:'nearest'});
+}
+// All queued approvals for one review share a cancellation signal.
+// Clear the preview first so a late grant or rejection cannot affect its successor.
+let reviewLock=null;
+function retireReview(){
+  draft=null;
+  const lock=reviewLock;
+  reviewLock=null;
+  lock?.abort();
 }
 function cancel(){
   alarmList.clearGuide();
   if(!draft) return error('nothing');
-  draft=null;message(t('cancelled'),t('unchanged'));
+  retireReview();message(t('cancelled'),t('unchanged'));
   returnFromReview();
 }
 function writeVerified(state){
@@ -386,16 +406,23 @@ function writeVerified(state){
 function confirm(){
   alarmList.clearGuide();
   const expected=draft;
-  const request=session.withTaskLock(()=>{if(expected===draft)commitTask()});
-  request?.catch(()=>error('storage'));
+  if(!expected)return commitTask();
+  // A slow lock failure belongs to the preview that requested it.
+  const failed=()=>{if(expected===draft)showDraft(t('storage'))};
+  try{
+    if(session.id==='work')reviewLock??=new AbortController();
+    const request=session.withTaskLock(()=>{if(expected===draft)commitTask()},reviewLock?.signal);
+    request?.catch(failed);
+  }catch{failed()}
 }
 function commitTask(){
   if(deny('edit'))return;
   if(!draft)return error('nothing');
-  const d=draft;draft=null;
+  const d=draft;retireReview();
   try {
     const current=read();
-    if(session.id==='work'&&JSON.stringify(data)!==JSON.stringify(current)){
+    // A replaced list can reuse the revision before its storage event arrives.
+    if(JSON.stringify(data)!==JSON.stringify(current)){
       data=current;render();return error('stale');
     }
     const out=session.id==='work'?H.command(current,d):C.apply(current,d);
@@ -425,7 +452,7 @@ window.addEventListener('storage',ev=>{
   const listening=!!active;
   if(listening)endVoice();
   const onReview=['cancel','confirm'].includes(document.activeElement?.id);
-  const pending=!!draft;draft=null;
+  const pending=!!draft;retireReview();
   try {
     const latest=read();
     // A late event must not clear a summary already shown on return.
@@ -852,7 +879,6 @@ $('addReminder').onclick=$('reminderQuick').onclick=()=>edit('remind');
 $('clock').onclick=()=>{if(active)endVoice();run('time')};
 $('list').onclick=()=>{if(active)endVoice();run('list tasks')};
 $('examples').onclick=$('help').onclick=help;$('close').onclick=close;
-$('confirm').onclick=()=>{if(active)endVoice();confirm()};$('cancel').onclick=()=>{if(active)endVoice();cancel()};
 $('ask').onclick=ask;$('microphone').onclick=listen;
 $('sound').onclick=()=>{
   if(document.hidden||$('dialog').open)return;
