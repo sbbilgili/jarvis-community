@@ -383,3 +383,43 @@ test('Manual next refuses a disconnect even if the offline event is delayed',()=
   a.equal(p.inputs.length,1);a.ok(e.continueTurn.hidden);a.ok(!e.typeInstead.hidden);
   p.network(true);a.equal(p.inputs.length,1);p.app.stop();
 });
+
+for(const lang of ['tr','en']){
+  test('Choice countdown uses the first deadline without changing status in '+lang,()=>{
+    const p=page(lang),{e}=p,clock=e.turnTime;
+    const label=n=>lang==='tr'?'Kalan süre · '+n+' sn':'Time left · '+n+' s';
+    e.waitForChoice.checked=true;e.simulate.click();p.advance(3599);
+    a.ok(clock.hidden);p.advance(1);a.ok(!clock.hidden);
+    const status=e.practiceStatus.textContent;
+    a.equal(clock.textContent,label(57));p.advance(400);
+    a.equal(clock.textContent,label(56));a.equal(e.practiceStatus.textContent,status);
+    const late=[...p.timers.keys()];
+    e.continueTurn.click();a.ok(clock.hidden);p.advance(4000);
+    a.equal(clock.textContent,label(52));
+    late.at(-1)();a.equal(p.timers.size,2);
+    p.advance(51999);a.equal(clock.textContent,label(1));p.advance(1);
+    a.ok(clock.hidden);a.equal(clock.textContent,'');a.equal(p.timers.size,0);
+    a.equal(p.inputs.length,0);
+  });
+}
+test('Choice countdown stays off in automatic practice and clears on exit',()=>{
+  const p=page(),{e}=p;e.simulate.click();p.advance(3800);
+  a.ok(e.turnTime.hidden);p.app.stop();
+  for(const exit of ['stop','type','hide','offline']){
+    const q=gatedMic(),clock=q.e.turnTime;
+    a.equal(clock.textContent,'Time left · 58 s');
+    const late=[...q.timers.keys()].at(-1);
+    if(exit==='type')q.e.writeInstead.click();
+    else if(exit==='offline')q.network(false);
+    else q.app.stop(exit==='hide'?'hidden':'stopped');
+    late();a.ok(clock.hidden);a.equal(clock.textContent,'');
+    q.app.stop();a.equal(q.timers.size,0);
+  }
+});
+test('Choice countdown does not reset after retry',()=>{
+  const p=gatedMic(),{e}=p;e.continueTurn.click();p.inputs[1].onerror({error:'no-speech'});
+  p.advance(5000);e.retryTurn.click();e.startPractice.click();p.say(2,'Give an example');
+  a.equal(e.turnTime.textContent,'Time left · 50 s');
+  e.writeInstead.click();a.ok(e.turnTime.hidden);p.advance(49800);
+  a.ok(e.writing.hidden);a.equal(p.timers.size,0);
+});

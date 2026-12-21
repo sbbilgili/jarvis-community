@@ -1,5 +1,11 @@
 # Jarvis Community
 
+## v0.57.0-rc.7 · Kalan süre / Time left
+
+[Sesli sohbet](web/talk.html) içinde **3 turlu prova → Her yanıttan sonra seçimimi bekle → Mikrofonsuz dene** yolunu izle. İlk iki yanıtın ardından görünen sayaç prova için ayrılan 60 saniyenin ne kadarının kaldığını gösterir. Yazıya geçince sayaç gizlenir, süre işlemeye devam eder. [Deneme adımları](PILOT.md)
+
+In manual practice, the timer shows the time left in the original 60-second session. A retry shares that deadline. Switching to typing hides the display. Automatic practice is unchanged.
+
 ## v0.57.0-rc.6 · Tur hızını sen seç / Choose your pace
 
 [Sesli sohbette](web/talk.html) **3 turlu prova** bölümünü aç. **Her yanıttan sonra seçimimi bekle** seçeneğiyle ilk iki yanıttan sonra mikrofon kapalı kalır. Bir sonraki turu başlatabilir veya kalanını yazabilirsin. Bekleme ilk 60 saniyeye dahildir. Seçim yalnız bu provada geçerlidir. [Mikrofonsuz deneme](PILOT.md) · [Test raporu](TEST-REPORT.md)
@@ -570,7 +576,7 @@ Yedek Community görevlerini, varsa görev notlarını ve hatırlatıcıları i�
 
 ## Üç adımda mikrofon testi
 
-**v0.57.0-rc.6** sürümünde komut kutusunun üstündeki **Mikrofon testi** düğmesini aç. Mikrofon izni isteğe bağlıdır. Tarayıcı sesi kendi hizmetine gönderebilir. Her adım için düğmeye basıp ekranda vurgulanan cümleyi söyle. Test görevlerini değiştirmez. Başarı durumunda **3/3** görünür. Sorun yaşarsan [hata kodlarına bak](VOICE-CHECK.md).
+**v0.57.0-rc.7** sürümünde komut kutusunun üstündeki **Mikrofon testi** düğmesini aç. Mikrofon izni isteğe bağlıdır. Tarayıcı sesi kendi hizmetine gönderebilir. Her adım için düğmeye basıp ekranda vurgulanan cümleyi söyle. Test görevlerini değiştirmez. Başarı durumunda **3/3** görünür. Sorun yaşarsan [hata kodlarına bak](VOICE-CHECK.md).
 
 Ayrı deneme için ayıkladığın klasörde [web/voice.html](web/voice.html) dosyasını aç. **Sonuç raporunu incele** bölümünde her adımın kaçıncı denemede geçtiğini ve son hata kodunu görebilirsin. **Raporu indir (.txt)** ile yalnızca bu özeti kaydedersin. Söylediklerin, görevlerin ve cihaz bilgilerin özete eklenmez. Dosyadan izin alamazsan yerel paneli kullan.
 

@@ -1,5 +1,9 @@
 # Jarvis Community · Yol haritası / Roadmap
 
+## 21 Aralık 2026 · 0.57.0-rc.7
+
+Seçim beklerken kalan süre görünür. Sonraki inceleme uyku dönüşünde son tarihi geçen bir provanın gecikmiş olaylarla yeniden başlamaması. Önce sanal saatle zamanlayıcı teslimini geciktir. Mevcut koruma yeterliyse yeni bir oturum sistemi ekleme.
+
 ## 21 Aralık 2026 · 0.57.0-rc.6
 
 İsteğe bağlı tur geçişi yazılım testlerinden geçti. Gerçek tarayıcı ve Windows kabulü açık. Sırada bekleme sırasında kalan oturum süresini göstermek var. İlk son tarihi kullan, ekran okuyucuya her saniye anons yaptırma, çıkışta zamanlayıcı bırakma. Varsayılan otomatik akışı koru.

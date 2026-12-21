@@ -131,6 +131,7 @@
 #practice [hidden],#demo [hidden]{display:none!important}
 #practiceMeter span{flex:1;height:4px;background:#38506a;border-radius:6px}
 #practiceMeter .filled{background:var(--a)}
+#turnTime{font-variant-numeric:tabular-nums;font-weight:600;margin-bottom:12px}
 #practiceStatus{font-weight:600;color:var(--a);margin:14px 0;overflow-wrap:anywhere}
 #practiceActions,#practiceConsent>div{flex-wrap:wrap}
 #practiceActions button,#practiceConsent button{flex-basis:140px}

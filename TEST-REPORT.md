@@ -1,4 +1,27 @@
-# Jarvis Community · v0.57.0-rc.6 · 21 Aralık 2026
+# Jarvis Community · v0.57.0-rc.7 · 21 Aralık 2026
+
+## 1–7 · Kapsam ve hata geçmişi
+
+Taban [PR 54](https://github.com/sbbilgili/jarvis-community/pull/54) sonrası ana dal 768cd63323fb1cfc0c21bc583f82d80129dfc015, v0.57.0-rc.6. Kaynak ağacı ea2d7b87d86317166e0efb6c6b8abe308de64cf6. Önceki adayın [GitHub kontrolleri](https://github.com/sbbilgili/jarvis-community/actions/runs/50799242853) sonradan geçti. Arşivdeki Chrome bekleme kaydı ilk yerel teslim anına aittir.
+
+Kullanıcı seçim yaparken sürenin ne kadar kaldığını göremiyordu. Önceki kodda dört yeni Choice countdown testi gösterge bulunamadığı için başarısız oldu. web/voice-session.js artık ilk başlangıca göre kalan milisaniyeyi salt okunur olarak bildiriyor. web/practice.js saniye değişiminde değeri yeniden hesaplıyor. web/talk.html ve web/chat.css içinde durum mesajının dışında bir sayaç var. Varsayılan otomatik akışa ek zamanlayıcı kurulmaz.
+
+## 8–13 · Kanıtlar
+
+Linux Node 24.24.0 üzerinde 807 önceki ve 4 yeni test geçti. 811/811, hata ve atlama yok. 97 odak ve 34 önizleme kontrolü bu sayının alt kümeleridir. Toplu pakette Testler dizinine bak.
+
+| Kontrol | Test veya belge | Ortam | Beklenen | Gözlenen | Durum | Kanıt | Kalan risk |
+|---|---|---|---|---|---|---|---|
+| 18.1/5 · J12–14 | tests/practice.test.cjs | TR ve EN sanal saat | Süre turda sıfırlanmasın | 3,6 saniyede 57, 8 saniyede 52, son saniyede 1 | Geçti | focused7.log | Fiziksel uyku |
+| J10, J12 | Choice countdown stays off | Yapay DOM | Otomatik modda gizli, çıkışta temiz | Durdurma, gizleme, çevrimdışı ve yazıya geçişte eski çağrı etkisiz | Geçti | focused7.log | Cihaz olayları |
+| 18.2/1 | Choice countdown does not reset | Sahte mikrofon | İlk son tarih korunsun | Yeniden denemeden sonra 50 saniye gösterildi, 60. saniyede bitti | Geçti | final7.log | Gerçek mikrofon |
+| Önizleme | Sesli sohbet HTML | Yapay DOM | Kaynakla aynı | 7 betik eşleşti, 34 kontrol geçti | Geçti | preview7.log | Ekran okuyucu |
+
+## 14–20 · Teslim ve sınırlar
+
+Chrome senaryosu iki dilde görünürlük, azalma, timer rolü, aria-live=off ve yazıya geçişi denetler. Güncel GitHub sonuçları için ilgili PR ve toplu paketteki CI kaydına bak. Otomatik erişilebilirlik kontrolü gerçek ekran okuyucu kullanımını kanıtlamaz. W01–W08 fiziksel kabulü ertelendi. W03 eski sürümde kısmi. Yeni veri, sağlayıcı, izin veya kayıt biçimi yok. Ayrı klasör ve profil kullan. Geri dönmek için aday terminalini Ctrl+C ile kapat ve önceki klasörde BASLAT.cmd çalıştır.
+
+## Arşiv · v0.57.0-rc.6
 
 ## 1–7 · Kapsam ve hata geçmişi
 
@@ -184,6 +207,10 @@ Taban 5f5ed97, yerel aday 0.57.0-rc.2. Taslağa bağlı onay ve eşit revizyon k
 
 5f5ed97 tabanlı yerel 0.57.0-rc.5 adayı. Turlar arası yazıya geçiş 797 Node testiyle kontrol edildi. Chrome ve fiziksel kabul bekliyor. Sonraki tek öncelik hızlı seçim gerektirmeyen isteğe bağlı tur geçişi. Önce mevcut erişilebilirlik ve duraklatma davranışını ölç. Varsayılanı koru. Kullanıcı beklemeyi seçmişse yeni dinleme kendi seçimi olmadan başlamamalı, yazılı devam mümkün olmalı ve ilk süre sınırı aşılmamalı.
 
-## Sonraki tur
+### rc.6 teslimindeki plan
 
 5f5ed97 tabanlı yerel v0.57.0-rc.6 ile kullanıcı tur geçişini seçebiliyor. 807 Node testi geçti. Chrome ve fiziksel W01–W08 bekliyor. Beklerken süre fark edilmeden bitebilir. Tek sonraki iş kalan süreyi görünür kılmak. İlk 60 saniye uzamamalı, saniyelik sesli anons olmamalı, çıkışta zamanlayıcı kalmamalı ve otomatik mod değişmemeli.
+
+## Sonraki tur
+
+768cd63 tabanlı v0.57.0-rc.7 ile seçim sırasında süre görünür. 811 yerel test geçti. Fiziksel W01–W08 ve ekran okuyucu bekliyor. Sonraki tek iş uyku dönüşünde geciken olayları sınamak. Saat ilk 60 saniyeyi aştığında eski seçim veya zamanlayıcı yeni dinleme başlatmamalı, sayaç temizlenmeli ve başka provaya etki etmemeli. Önce mevcut test kapsamını karşılaştır. Yalnız doğrulanan eksik için değişiklik yap.
