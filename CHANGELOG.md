@@ -1,5 +1,10 @@
 # Sürüm notları / Changelog
 
+## 0.57.0-rc.24 · 21 Aralık 2026 · Ön sürüm
+
+- Ölçüm aracı yapay Vosk son metinlerini kabul eder. Yedi test eklendi. Mevcut --stdin ve --template seçenekleri korundu.
+- Reject partial events, duplicate keys and incomplete batches before reporting counts. Preserve empty final transcripts. No recognizer or new dependency added.
+
 ## 0.57.0-rc.23 · 21 Aralık 2026 · Ön sürüm
 
 - Türkçe ve İngilizce son metinler için bağımsız ölçüm aracı ve yedi test eklendi. Uygulamanın mikrofon davranışı değişmedi.

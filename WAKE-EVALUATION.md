@@ -32,3 +32,23 @@ Her dilde 1 ve 2 doğrudan seslenme, 3 adın cümlede geçmesi, 4 komut, 5 sessi
 Örneğin tr2 sonucunu boş ve en4 sonucunu Jarvis yap. Türkçede bir kaçırma ve İngilizcede bir yanlış uyanma görülmeli. Kimlikler beklenen davranışı sabitler. Sistem yalnız son metne mevcut web/wake.js kuralını uygular. Komut yürütmez. Kaynak sesin doğruluğunu veya etiketin doğru klibe bağlandığını doğrulayamaz.
 
 Gerçek karşılaştırmada aynı izinli klipleri ağ kapalıyken her adayda kullan. Dil, model sürümü, CPU, bellek, ilk yükleme ve sonuç gecikmesini kaydet. Sessizlik ve arka plan konuşmasında yanlış uyanmaları ayrıca süre başına ölç. Bu küçük yapay kümeden gerçek hata oranı çıkarma.
+
+## rc.24 · Vosk biçiminde yapay sonuçlar / Simulated Vosk finals
+
+Node 20 veya üstüyle kaynak klasöründe çalıştır. Windows için Komut İstemi (cmd.exe) kullanabilirsin.
+
+```sh
+node checks/wake-score.cjs --vosk-template | node checks/wake-score.cjs --vosk
+```
+
+Beklenen çıktı her dilde iki isabet, dört doğru ret ve sıfır hata. Bu komut şablondaki hazır metinleri sınar. Vosk veya model indirmez, mikrofon açmaz.
+
+The outer array contains 12 Jarvis test events. Each event is a tuple of case ID, event kind and the raw JSON string from a simulated final call. The ID and kind come from the test harness. See the [Vosk C API](https://github.com/alphacep/vosk-api/blob/master/src/vosk_api.h) for the distinction between partial and final calls.
+
+```json
+["tr1", "final", "{\"text\":\"Jarvis\"}"]
+```
+
+Bu satır tek bir örnek. Tam giriş için --vosk-template kullan. Her kimlik bir defa geçmeli. Ara sonuç, hata, eksik veya yinelenen kimlik bütün grubu geçersiz kılar. Başarısız bir çağrıyı boş metne dönüştürme. Geçerli boş son metin sessizlik örneğinde doğru ret, doğrudan seslenmede kaçırma sayılır.
+
+Yalnızca tek text alanı olan varsayılan kısa JSON metni kabul edilir. Kelime zamanlamaları, alternatifler ve birden fazla bölüm içeren kayıtlar kapsam dışı. Girdi sınırları --stdin ile aynı. Çıktıda vosk-format giriş biçimini belirtir. Olayı gönderenin final etiketini doğru verdiği varsayılır. Araç gerçek bir motorun çalıştığını kanıtlayamaz.

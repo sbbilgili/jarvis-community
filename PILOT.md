@@ -1,5 +1,9 @@
 # Jarvis Community · Deneme ve geri bildirim / Practice and feedback
 
+## v0.57.0-rc.24 · Yapay son sonuçlar
+
+Windows Komut İstemi'nde kaynak klasöründen `node checks/wake-score.cjs --vosk-template | node checks/wake-score.cjs --vosk` çalıştır. Her dilde iki isabet ve dört doğru ret bekle. [Kapsam ve sınırlar](WAKE-EVALUATION.md). HTML örnekleri önceki davranışı korur.
+
 ## v0.57.0-rc.23 · Donanımsız ölçüm
 
 Kaynak klasöründe Node 20 veya üstüyle `node checks/wake-score.cjs` çalıştır. Her dilde iki doğru eşleşme, dört doğru ret ve sıfır hata beklenir. [Hata ekleme deneyi](WAKE-EVALUATION.md). HTML deneyi aynı kaldı.
