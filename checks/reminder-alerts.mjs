@@ -469,7 +469,14 @@ async function checkStaggered(p,q,key,lang,width){
     },tab===p);
   }
   await q.evaluate(()=>{sample.hidden=true;document.dispatchEvent(new Event('visibilitychange'))});
-  await save(q,state(2,[fresh,postponed,removed,delayed]));
+  // The test holds storage events, but the new value must already be
+  // readable in the other renderer before we advance its synthetic clock.
+  const publish=async items=>{
+    await save(q,items);
+    await p.waitForFunction(({key,value})=>sample.delay&&localStorage.getItem(key)===value,
+      {key,value:JSON.stringify(items)});
+  };
+  await publish(state(2,[fresh,postponed,removed,delayed]));
   await tick(p,3600);await deliver(p);
   await p.waitForFunction(()=>document.getElementById('info').textContent==='Earlier · New');
   assert.equal(await p.textContent('#info'),'Earlier · New');
@@ -479,7 +486,7 @@ async function checkStaggered(p,q,key,lang,width){
   await audit(p,name);
   await tick(p,5500);
   const latest=state(3,[fresh,postponed,delayed]);
-  await save(q,latest);
+  await publish(latest);
   await tick(p,6300);await tick(q,6500);
   assert.equal(await p.locator('#reminder-4-dismiss').count(),0);
   await p.evaluate(()=>{sample.focus=false});
