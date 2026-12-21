@@ -1,4 +1,30 @@
-# Jarvis Community · v0.57.0-rc.9 · 21 Aralık 2026
+# Jarvis Community · v0.57.0-rc.10 · 21 Aralık 2026
+
+## 1–7 · Kapsam ve hata geçmişi
+
+Taban [v0.57.0-rc.9 · 2364695](https://github.com/sbbilgili/jarvis-community/commit/2364695f7be06d2eec344eec18e969afc75ce95e), kaynak ağacı 99e03dd8c320b97e96396be1d43ebdc215ffbc0a. [Önceki CI](https://github.com/sbbilgili/jarvis-community/actions/runs/50809438872) geçti.
+
+Seçim kilidi beklerken liste değişti ve depolama bildirimi gecikti. Önceki sürüm eski özeti reddetti ancak bir sonraki zamanlayıcıya kadar güncel özet ve satırlar bekledi. Kalıcı veri kaybı gözlenmedi. İlk dört senaryonun üçü başarısız oldu. Bekleyen onay koruması geçti. Testler/before10.log ilk koşunun özetidir.
+
+web/app.js değişmiş listeyi tespit ettiğinde kilit bırakıldıktan sonra bir kez daha okur. Yeni veri de değişirse beklemeyi normal zamanlayıcı devralır. Ek okuma aynı yetki, görünürlük ve taslak kontrollerinden geçer. Beşinci senaryo bu sınırı doğrular.
+
+## 8–13 · Kanıtlar
+
+Linux Node 24.24.0. 820 önceki ve 5 yeni senaryo. Tam koşu 825/825, hata ve atlama yok. 192 odak kontrolü alt kümedir. Testler/final10.log ve Testler/focused10.log toplu pakette.
+
+| Kontrol | Mevcut test kimliği veya belge | Ortam | Beklenen | Gözlenen | Durum | Kanıt | Kalan risk |
+|---|---|---|---|---|---|---|---|
+| 18.2/4 · J12–13 | Wake handoff keeps the live | Yapay kilit | Kalan kayıt gecikmesin | Sonraki zamanlayıcı olmadan yalnız Beta | Geçti | focused10.log | Fiziksel uyku |
+| J12–13 | Wake handoff clears | Gecikmiş bildirim | İptal sonrası satır yok | Sıfır gecikmiş satır ve kilit | Geçti | focused10.log | Tarayıcı farkları |
+| J13 | Wake handoff leaves | Sanal saat | Ertelenen kayıt erken görünmesin | Yeni zamanda gösterildi | Geçti | focused10.log | Gerçek saat değişimi |
+| J08–11 | Wake handoff keeps an active | Yapay onay | Onay korunmalı | Kullanıcı iptal edince güncel özet geldi | Geçti | focused10.log | Fiziksel etkileşim |
+| J12–13 | Wake handoff retries | Değişen liste | Ek denetim sınırlı | İki seçimden sonra normal tur devraldı | Geçti | focused10.log | Sürekli düzenlemede gecikme |
+
+## 14–20 · Teslim ve sınırlar
+
+Aynı kökende Web Locks kullanan açık sayfalar kapsamda. Zaten teslim edilen özeti başka ekrana taşıma veya tarayıcı kapalıyken işletim sistemi bildirimi yok. Kilit API'si çalışmazsa önceki sayfa bazlı davranış korunur. W01–W08 ve fiziksel uyku bekliyor. W03 eski sürümde kısmi. Yeni izin veya veri biçimi yok. Ayrı klasör ve profil kullan. Önceki sürüme dönüş için terminali Ctrl+C ile durdurup önceki klasörde BASLAT.cmd çalıştır. PILOT.md adımları içerir.
+
+## Arşiv · v0.57.0-rc.9
 
 ## 1–7 · Kapsam ve hata geçmişi
 
@@ -271,6 +297,10 @@ Taban 5f5ed97, yerel aday 0.57.0-rc.2. Taslağa bağlı onay ve eşit revizyon k
 
 d59ec8b tabanlı v0.57.0-rc.8 ile geciken zaman aşımı ve tekrar onayı sınandı. 816 yerel test geçti. Fiziksel W01–W08 bekliyor. Tek sonraki iş iki sekmede uyku dönüşü sonrası aynı hatırlatıcıyı sınamak. Aynı profil ve aynı oluşum için en fazla bir uyarı görülmeli, farklı profiller veya sonraki planlı oluşumlar engellenmemeli. Önce mevcut testleri incele.
 
-## Sonraki tur
+### rc.9 teslimindeki plan
 
 b281409 tabanlı v0.57.0-rc.9, iki açık panelde dönüş özetini koordine eder. 820 yerel test geçti. Fiziksel W01–W08 bekliyor. Tek sonraki iş kilit sahibi sekme seçim sırasında kapanırsa geçerli uyarının diğer sekmede kaybolmadığını ve iptal edilen kaydın geri gelmediğini sınamak. Mevcut testleri koru.
+
+## Sonraki tur
+
+2364695 tabanlı v0.57.0-rc.10 ile kapanan sekmeden sonra değişen liste bir kez daha okunur. 825 yerel test geçti. Fiziksel W01–W08 bekliyor. Sıradaki tek iş sesli sohbet sağlayıcısının iptal sonrası geç yanıtını sahte sağlayıcıyla sınamak. Eski yanıt yeni konuşmaya yazılmamalı, seslendirilmemeli veya yeniden mikrofon açmamalı. Mevcut korumaları ve testleri önce incele.

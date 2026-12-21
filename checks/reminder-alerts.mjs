@@ -91,6 +91,7 @@ export async function checkReminderAlerts(browser,origin){
       await checkStaggered(p,q,key,lang,width);
       await checkPanelSound(p,key,lang,width);
       await checkWakePair(p,q,key,lang);
+      await checkOwnerClose(p,q,key,lang);
       assert.deepEqual(errors,[]);
       console.log('PASS Chrome · '+name);
     }finally{await ctx.close()}
@@ -597,4 +598,48 @@ async function checkWakePair(p,q,key,lang){
   await resume(12000,'Wake A',first);
   await resume(24000,'Wake B',await save(2,'Wake B',20000));
   console.log('PASS Chrome · two-tab wake, one summary and rescheduled occurrence · '+lang);
+}
+
+// Close a real owner after the browser has granted its occurrence lock,
+// before the application can publish a summary. No timer or storage event
+// is delivered to rescue the survivor. Only the queued request can do it.
+async function checkOwnerClose(survivor,owner,key,lang){
+  const group='jarvis.reminders.personal.main';
+  const live={id:11,title:'Survivor',at:2000};
+  const removed={id:12,title:'Cancelled',at:2200};
+  const state={revision:3,nextId:13,tasks:[],reminders:[live,removed]};
+  await owner.evaluate(([k,v])=>localStorage.setItem(k,v),[key,JSON.stringify(state)]);
+  await Promise.all([owner.reload(),survivor.reload()]);
+  await owner.evaluate(group=>{
+    const request=navigator.locks.request.bind(navigator.locks);
+    navigator.locks.request=(name,...args)=>{
+      if(name===group+'.11.2000'){
+        return request(name,args[0],()=>new Promise(()=>{}));
+      }
+      return request(name,...args);
+    };
+    sample.time=14000;sample.tick();
+  },group);
+  await survivor.waitForFunction(async group=>{
+    const {held}=await navigator.locks.query();
+    return [group,group+'.11.2000',group+'.12.2200'].every(name=>held.some(l=>l.name===name));
+  },group);
+  assert.doesNotMatch(await owner.textContent('#info'),/Survivor|Cancelled/);
+  await survivor.evaluate(()=>{
+    sample.delay=true;
+    // Ignore automatic focus notifications on close to isolate the lock handoff.
+    window.addEventListener('focus',e=>e.stopImmediatePropagation(),true);
+    sample.time=14000;sample.tick();
+  });
+  await survivor.waitForFunction(async group=>
+    (await navigator.locks.query()).pending.some(l=>l.name===group),group);
+  const updated=JSON.stringify({...state,revision:4,reminders:[live]});
+  await owner.evaluate(([k,v])=>localStorage.setItem(k,v),[key,updated]);
+  await owner.close();
+  await survivor.waitForFunction(()=>document.getElementById('info').textContent==='Survivor');
+  assert.equal(await survivor.locator('#reminders .due').count(),1);
+  assert.equal(await survivor.locator('#reminder-12-dismiss').count(),0);
+  assert.equal(await survivor.evaluate(k=>localStorage.getItem(k),key),updated);
+  assert.deepEqual(await survivor.evaluate(()=>sample.spoken),[]);
+  console.log('PASS Chrome · owner closed while selecting, only live reminder delivered · '+lang);
 }

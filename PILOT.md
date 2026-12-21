@@ -1,5 +1,14 @@
 # Jarvis Community · Deneme ve geri bildirim / Practice and feedback
 
+## v0.57.0-rc.10 · Dönüş sırasında sekme kapatma
+
+1. Windows denemesi için ayrı bir tarayıcı profili kullan. BASLAT.cmd ile açılan aynı yerel adresi iki sekmede aç. İkisinde de aynı Jarvis profilini seç.
+2. İki örnek hatırlatıcı ekle. Birini iptal et ve ikincisini beklet. Süre dolmadan bilgisayarı uykuya al.
+3. Geri dönerken ilk sekmeyi kapat ve diğerine geç. İptal edilen kayıt görünmemeli. Geçerli kayıt listede kalmalı. Önceden gösterilen özetin yeniden teslimi garanti edilmez.
+4. İşletim sistemi ve tarayıcı sürümünü, zamanı, görünen başlıkları ve sekmenin ne zaman kapandığını kaydet. Gerçek kilit sırasını elle tutturmak zordur. checks/reminder-alerts.mjs bunu iki Chrome sayfasıyla kontrollü biçimde sınar.
+
+Bu test yeni bir kayıt biçimi gerektirmez. Gerçek kullanıcı verileriyle deneme yapma.
+
 ## v0.57.0-rc.9 · İki sekmede sessiz dönüş
 
 1. Daha sonra Windows üzerinde ayrı bir test tarayıcı profili aç. Paketi ayrı klasörden BASLAT.cmd ile çalıştır. Aynı yerel adresi iki sekmede açıp ikisinde de Kişisel profilini seç.

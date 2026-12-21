@@ -2459,3 +2459,56 @@ test('Wake tabs fall back to panel delivery when browser coordination is denied'
   s.at(8000);p.events.focus();await s.flush();a.equal(p.el.info.textContent,'Alpha');
   p.click('clock');p.events.focus();await s.flush();a.notEqual(p.el.info.textContent,'Alpha');
 });
+
+// The other page closes while this one is queued. No storage event or timer
+// tick follows its release, so the current wake must finish the handoff.
+function queuedWake(){
+  const s=wakeTabs(),group='jarvis.reminders.personal.main';
+  s.save([firstAlarm,secondAlarm]);s.held.add(group);
+  const panel=s.open();s.at(12000);panel.events.focus();
+  return {...s,panel,release:()=>s.held.delete(group)};
+}
+test('Wake handoff keeps the live reminder after a queued cancellation without another tick',async()=>{
+  const s=queuedWake();s.save([secondAlarm]);const raw=[...s.db];
+  s.release();await s.flush();
+  a.equal(s.panel.el.info.textContent,'Beta');
+  a.equal(s.panel.el.reminders.children.length,1);a.deepEqual([...s.db],raw);
+  s.panel.click('clock');s.panel.events.focus();await s.flush();
+  a.notEqual(s.panel.el.info.textContent,'Beta');
+});
+test('Wake handoff clears stale rows when all reminders were cancelled before close',async()=>{
+  const s=queuedWake();s.save([]);s.release();await s.flush();
+  a.doesNotMatch(s.panel.el.info.textContent,/Alpha|Beta/);
+  a.equal(s.panel.el.reminders.children.filter(row=>row.className?.includes('due')).length,0);
+  a.equal(s.held.size,0);
+});
+test('Wake handoff leaves a postponed reminder eligible at the new time',async()=>{
+  const s=queuedWake();s.save([{...firstAlarm,at:18000}]);
+  s.release();await s.flush();
+  a.equal(s.panel.el.reminders.children.length,1);
+  a.doesNotMatch(s.panel.el.info.textContent,/Alpha|Beta/);
+  s.at(18000);s.panel.timers[0]();await s.flush();
+  a.equal(s.panel.el.info.textContent,'Alpha');
+});
+test('Wake handoff keeps an active confirmation intact until the user cancels it',async()=>{
+  const s=queuedWake();s.save([secondAlarm]);s.panel.type('Görev ekle Test');
+  const preview=s.panel.el.info.textContent;
+  s.release();await s.flush();
+  a.equal(s.panel.el.info.textContent,preview);a.equal(s.panel.el.draft.hidden,false);
+  s.panel.click('cancel');s.panel.timers[0]();await s.flush();
+  a.equal(s.panel.el.info.textContent,'Beta');
+});
+test('Wake handoff retries only once under continuing changes, then recovers on a normal tick',async()=>{
+  const s=wakeTabs();s.save([firstAlarm]);let requests=0;
+  const locks={request(name,options,fn){
+    if(fn)return Promise.resolve(fn(null));
+    requests++;
+    if(requests<=3)s.save([{...firstAlarm,title:'Update '+requests}]);
+    return Promise.resolve(options({name}));
+  }};
+  const panel=s.open(new Map(),locks);s.at(8000);panel.events.focus();await s.flush();
+  a.equal(requests,2);a.doesNotMatch(panel.el.info.textContent,/Alpha|Update/);
+  // Normal timer delivery after the list settles and locks are available.
+  locks.request=(name,options,fn)=>fn?fn({name}):Promise.resolve(options({name}));
+  panel.timers[0]();await s.flush();a.equal(panel.el.info.textContent,'Update 2');
+});

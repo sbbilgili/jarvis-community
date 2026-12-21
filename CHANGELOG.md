@@ -1,5 +1,10 @@
 # Sürüm notları / Changelog
 
+## 0.57.0-rc.10 · 21 Aralık 2026 · Ön sürüm
+
+- Dönüş özeti beklerken liste değişirse bir sonraki zamanlayıcıyı beklemeden bir kez daha oku. Taslakları ve profil sınırlarını koru.
+- Recheck changed reminder batches once outside the selection lock. Added delayed delivery tests and a two-page Chrome owner-close scenario. No new storage or permissions.
+
 ## 0.57.0-rc.9 · 21 Aralık 2026 · Ön sürüm
 
 - Uyku dönüşünde aynı profil ve alandaki açık ana paneller, aynı hatırlatıcı ve zaman için sessiz özeti Web Locks ile tek sekmede gösterir. Listeler korunur. Beklerken kayıt ve yetki yeniden kontrol edilir.
