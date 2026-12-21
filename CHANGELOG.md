@@ -1,5 +1,10 @@
 # Sürüm notları / Changelog
 
+## 0.57.0-rc.23 · 21 Aralık 2026 · Ön sürüm
+
+- Türkçe ve İngilizce son metinler için bağımsız ölçüm aracı ve yedi test eklendi. Uygulamanın mikrofon davranışı değişmedi.
+- Compare local speech recognition candidates against the same twelve labeled cases. Reject incomplete batches and report counts per language.
+
 ## 0.57.0-rc.22 · 21 Aralık 2026 · Ön sürüm
 
 - Sekme gizlendiğinde bekleyen yapay uyandırma sonucu silinir. Yazı korunur. Geri dönüşte deneme kendiliğinden başlamaz.

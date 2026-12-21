@@ -1,0 +1,34 @@
+# Çevrimdışı uyandırma seçenekleri · 21 Aralık 2026
+
+Windows x64 için ilk ölçüm adayı **Vosk small**. İki dilde ayrı, küçük modelleri var. Önce yalnız seçilen dili yüklemeyi değerlendir. Türkçe modelin Jarvis sözcüğünü söyleyiş farklarıyla tanıyıp tanımadığı açık. Bir sözcüğü zorla tek olası sonuç yapmak sessizliği veya farklı bir cümleyi yanlış uyanmaya çevirebilir.
+
+| Aday | Kod ve ağırlıklar | Windows, çevrimdışı yol ve kaynaklar | Karar |
+|---|---|---|---|
+| [Vosk API](https://github.com/alphacep/vosk-api) | Kod Apache-2.0. [small-tr-0.3 ve small-en-us-0.15](https://alphacephei.com/vosk/models) ayrı ayrı Apache-2.0 | [Yerel PCM, 16 kHz, mono, 16 bit](https://alphacephei.com/vosk/install). Model dosyaları sırasıyla 35 ve 40 MB. Küçük modeller için tipik bellek yaklaşık 300 MB. | Kısa dosyalardan son metni ölç. Windows x64 bağlayıcısı ve bağımlılıkları ayrıca sınanmalı. Genel konuşma tanıyıcıdır. |
+| [whisper.cpp](https://github.com/ggml-org/whisper.cpp) | Kod MIT. [Orijinal Whisper ağırlıkları MIT](https://github.com/openai/whisper). Dönüştürülmüş dosyanın kökenini ayrıca denetle. | Windows MSVC veya MinGW ile yerel WAV. Çok dilli tiny yaklaşık 75 MiB disk ve 273 MB bellek. [Türkçe desteği](https://github.com/openai/whisper/blob/main/whisper/tokenizer.py) için tiny.en kullanma. | İkinci karşılaştırma adayı. Türkçe ve İngilizce kısa kliplerde gecikme ile sessizliğe verilen yanıtı ölç. Sürekli çalıştırma kararı açık. |
+| [openWakeWord](https://github.com/dscripka/openWakeWord) | Kod Apache-2.0. Hazır ağırlıklar CC BY-NC-SA 4.0 | Windows ONNX Runtime ile yerel 16 kHz WAV. Hazır Hey Jarvis İngilizce. Windows bellek ölçümü eksik. | Hazır modeli ticari hedef nedeniyle dağıtma. Eşik tabanlı algılama ayrı ölçüm ister. İngilizce sonucu Türkçeye genelleme. |
+
+Sayılar yayımlanan tahminlerdir. Jarvis üzerinde hiçbir motor kurulmadı. CPU, gecikme, doğruluk, Windows ARM64 ve paket bağımlılıkları doğrulanmadı. İlk kurulum ve model temini ayrı izin gerektiren bu çalışmanın dışında kaldı. Dağıtımdan önce dosya kaynağını, bildirimleri, bağımlılıkları ve test seslerinin kullanım haklarını doğrula.
+
+## Donanımsız ölçüm / Offline scoring
+
+Run from the source root with Node 20 or later. No microphone, model or network required. The default input is synthetic. The template lists fixed case IDs and reference phrases. For each ID replace only text with the final transcript. Use an empty string for a completed no-speech result. Never substitute an empty string for a failed run. Pipe the complete array as UTF-8 JSON to --stdin. Output contains aggregate counts only.
+
+```sh
+node checks/wake-score.cjs
+node checks/wake-score.cjs --template
+node checks/wake-score.cjs --template | node checks/wake-score.cjs --stdin
+```
+
+Her dilde 1 ve 2 doğrudan seslenme, 3 adın cümlede geçmesi, 4 komut, 5 sessizlik, 6 benzer sesli sözcüktür. Örnekler aynı sırada olmak zorunda değil. Girdi tam 12 sonuç, en fazla 8192 bayt ve her metin en fazla 64 UTF-16 birimi olmalı. Eksik, tekrar eden veya ek kimlikler raporu geçersiz kılar. Özel konuşma veya müşteri kaydı kullanma.
+
+| Sayaç | Anlamı |
+|---|---|
+| hits | Doğru uyanma |
+| misses | Kaçan seslenme |
+| falseWakes | Yanlış uyanma |
+| correctRejections | Doğru ret |
+
+Örneğin tr2 sonucunu boş ve en4 sonucunu Jarvis yap. Türkçede bir kaçırma ve İngilizcede bir yanlış uyanma görülmeli. Kimlikler beklenen davranışı sabitler. Sistem yalnız son metne mevcut web/wake.js kuralını uygular. Komut yürütmez. Kaynak sesin doğruluğunu veya etiketin doğru klibe bağlandığını doğrulayamaz.
+
+Gerçek karşılaştırmada aynı izinli klipleri ağ kapalıyken her adayda kullan. Dil, model sürümü, CPU, bellek, ilk yükleme ve sonuç gecikmesini kaydet. Sessizlik ve arka plan konuşmasında yanlış uyanmaları ayrıca süre başına ölç. Bu küçük yapay kümeden gerçek hata oranı çıkarma.

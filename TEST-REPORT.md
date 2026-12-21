@@ -1,4 +1,27 @@
-# Jarvis Community · v0.57.0-rc.22 · 21 Aralık 2026
+# Jarvis Community · v0.57.0-rc.23 · 21 Aralık 2026
+
+## 1–7 · Kapsam ve başlangıç
+
+Taban [rc.22 · 8fe221e](https://github.com/sbbilgili/jarvis-community/commit/8fe221eaf1024467aaf8bcd962ac2c49e3449d9d), [önceki CI](https://github.com/sbbilgili/jarvis-community/actions/runs/50857961054). Eski sürümde toplu ölçüm aracı yoktu. İlk çağrı MODULE_NOT_FOUND verdi. Testler/before23.log bu eksikliği gösterir. Çalışan metin eşleştiricisi korundu.
+
+[WAKE-EVALUATION.md](WAKE-EVALUATION.md) seçenekleri ve sınırları açıklar. Vosk ilk ölçüm adayı. Model ve ses kurulumu yapılmadı. Donanım hızına veya tanıma doğruluğuna dair sonuç yok.
+
+## 8–13 · Kanıtlar
+
+Linux Node 24.24.0 · 896 eski ve yedi yeni test. 903 geçti. 160 odak kontrolü alt kümedir. Testler/final23.log ve Testler/focused23.log.
+
+| Yapay girdi | Beklenen ve gözlenen | Sonuç |
+|---|---|---|
+| Referans metinleri, ters sıra | Dil başına iki eşleşme ve dört doğru ret | Geçti |
+| tr2 boş ve en4 yalnız Jarvis | Bir Türkçe kaçırma ve bir İngilizce yanlış uyanma | Geçti |
+| Eksik, fazla, yinelenen veya etiketi değiştirilmiş kayıt | Rapor verilmedi | Geçti |
+| Bozuk JSON, UTF-8 veya boyut aşımı | Sabit hata, girdi çıktıya yazılmadı | Geçti |
+
+## 14–20 · Teslim ve sınırlar
+
+Güncel GitHub sonuçları için ilgili PR ve toplu paketteki CI kaydına bak. Veri biçimi ve izinler değişmedi. Aracı kapatıp ayrı klasördeki rc.22 ile devam edilebilir. Yeni kontrol fiziksel ses testi değildir. W01–W08 fiziksel kabulü açık, önceki W03 kısmi.
+
+## Arşiv · v0.57.0-rc.22
 
 ## 1–7 · Kapsam ve hata geçmişi
 
@@ -635,6 +658,10 @@ ef2da4f tabanlı rc.20 metin deneyi içerir. 881 yerel test geçti. Fiziksel W01
 
 5a74f3a tabanlı rc.21 yapay tanıma sonuçlarını yönetir. 889 yerel test geçti. Fiziksel W01–W08 açık. Sonraki tek iş, çevrimdışı uyandırma deneyi için sekme görünürlüğünü sınamak. Sekme gizlendiğinde bekleyen deneme iptal edilmeli. Görünür olunca eski sonuç göstergeyi değiştirmemeli ve yeni deneme açık kullanıcı seçimiyle başlamalı. Mikrofon, komut ve sağlayıcı bağlantısı açma.
 
-## Sonraki tur
+### rc.22 teslimindeki plan
 
 a9012e8 tabanlı rc.22 gizlenen sekmede bekleyen denemeyi iptal eder. 896 yerel test geçti. Fiziksel W01–W08 açık. Sonraki tek iş Windows için yerel Türkçe ve İngilizce uyandırma seçeneklerini karşılaştırmak. Her seçenek için model ve kod lisanslarını, çevrimdışı çalışmayı, kaynak ihtiyacını ve donanımsız test yolunu doğrula. Kanıtı eksik olanı işaretle. Kurulum, mikrofon ve ücretli servis başlatma.
+
+## Sonraki tur
+
+8fe221e tabanlı rc.23 iki dilin yapay uyandırma hatalarını ayrı sayar. 903 yerel test geçti. Fiziksel W01–W08 açık. Sonraki tek iş, Vosk biçimindeki yapay son sonuçları ölçüm aracına bağlamak. Kısmi, bozuk ve mükerrer sonuçlar puanlanmamalı. Geçerli boş sonuç korunmalı. Kurulum, ağ ve mikrofon yok.

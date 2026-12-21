@@ -1,5 +1,9 @@
 # Jarvis Community · Yol haritası / Roadmap
 
+## 21 Aralık 2026 · 0.57.0-rc.23
+
+B aşamasında [yerel motor karşılaştırması](WAKE-EVALUATION.md) ve metin ölçümü hazır. Sonraki tek iş, Vosk biçimindeki yapay son sonuçları ölçüm aracına bağlamak. Kısmi, bozuk ve mükerrer sonuçlar puanlanmamalı. Geçerli boş sonuç korunmalı. Kurulum, ağ ve mikrofon yok. Dört referansın son revizyonları aşağıdaki karşılaştırma ile aynı. Gerçek Windows uyku dönüşü ve ses kabulü bekliyor.
+
 ## 21 Aralık 2026 · 0.57.0-rc.22
 
 B aşamasında sekme değişiminde bekleyen yapay sonuç iptal ediliyor. Sonraki tek iş Windows için yerel Türkçe ve İngilizce uyandırma seçeneklerini karşılaştırmak. Her seçenek için model ve kod lisanslarını, çevrimdışı çalışmayı, kaynak ihtiyacını ve donanımsız test yolunu doğrula. Kanıtı eksik olanı işaretle. Kurulum, mikrofon ve ücretli servis başlatma.
