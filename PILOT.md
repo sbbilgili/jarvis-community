@@ -1,5 +1,14 @@
 # Jarvis Community · Deneme ve geri bildirim / Practice and feedback
 
+## v0.57.0-rc.8 · Gecikmiş zamanlayıcı
+
+1. Sesli sohbet HTML dosyasında **3 turlu prova** bölümünü aç. **Her yanıttan sonra seçimimi bekle** ve **Mikrofonsuz dene** seçeneklerini kullan.
+2. İlk yanıtı gördüğünde bekle. Daha sonra fiziksel Windows denemesi yaparken bilgisayarı en az 65 saniye uykuya al ve geri dön. Tarayıcı penceresine odaklan.
+3. Devam düğmesiyle sayaç kapanmış olmalı. Gizlenme nedeniyle erken kapanma olursa bunu ayrıca kaydet. Zaman aşımı kanıtı için 60 saniyelik sınır mesajını ara.
+4. Yeni bir mikrofonsuz prova başlat. Önceki provanın gecikmiş olayı yeni provayı kapatmamalı. Bu denemede mikrofon izni gerekmez.
+
+Otomatik tekrar için `node --test --test-name-pattern=Wake tests/practice.test.cjs` çalıştır. Fiziksel uyku ve donanım kapatma sonuçları ayrıca kaydedilir.
+
 ## v0.57.0-rc.7 · Kalan süreyi mikrofonsuz dene
 
 1. Sesli sohbet önizlemesinde **3 turlu prova** seç. **Her yanıttan sonra seçimimi bekle** kutusunu işaretle ve **Mikrofonsuz dene** düğmesine bas.

@@ -1,5 +1,9 @@
 # Jarvis Community · Yol haritası / Roadmap
 
+## 21 Aralık 2026 · 0.57.0-rc.8
+
+Sanal saatle geciken olaylar ve provaya dönüş sınandı. Fiziksel uyku doğrulaması açık. Sırada iki sekme aynı anda geri geldiğinde aynı hatırlatıcı için yinelenen uyarı olup olmadığını kontrol etmek var. Mevcut tek uyarı ve kilit testlerini önce incele. Yalnız eksik senaryoyu ekle.
+
 ## 21 Aralık 2026 · 0.57.0-rc.7
 
 Seçim beklerken kalan süre görünür. Sonraki inceleme uyku dönüşünde son tarihi geçen bir provanın gecikmiş olaylarla yeniden başlamaması. Önce sanal saatle zamanlayıcı teslimini geciktir. Mevcut koruma yeterliyse yeni bir oturum sistemi ekleme.

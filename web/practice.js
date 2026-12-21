@@ -19,7 +19,7 @@
     const typingHint=t('Enter ile gönder. Yalnızca bu örneğin ifadesi kabul edilir.',
       'Press Enter to submit. Only the current example is accepted.');
     let retry=null;
-    const version='0.57.0-rc.7';
+    const version='0.57.0-rc.8';
     const meter=Array.from(get('practiceMeter').children);
     const ordinaryIntro=get('intro').textContent;
     let active=null,disposed=false,permission=null;
@@ -453,8 +453,8 @@
             // Recompute from the session clock so delayed callbacks never add time.
             function refreshTime(){
               if(!current())return;
-              const ms=run.session.remainingMs();
-              if(!ms){clock.hidden=true;clock.textContent='';return}
+              const ms=run.session.checkDeadline();
+              if(!ms)return;
               const seconds=Math.ceil(ms/1000);
               clock.textContent=t('Kalan süre · '+seconds+' sn','Time left · '+seconds+' s');
               clock.hidden=false;
@@ -588,7 +588,17 @@
 
     stopButton.onclick=stop;
     clear();
-    return {stop,clear,dispose(){clear();mode(false);disposed=true}};
+    function checkOnReturn(){
+      if(active)active.session.checkDeadline();
+      else if(retry&&!retry.ticket.remaining())expire(retry);
+    }
+    window.addEventListener('focus',checkOnReturn);
+    window.addEventListener('pageshow',checkOnReturn);
+    return {stop,clear,dispose(){
+      window.removeEventListener('focus',checkOnReturn);
+      window.removeEventListener('pageshow',checkOnReturn);
+      clear();mode(false);disposed=true;
+    }};
   }
   globalThis.JarvisPractice=Object.freeze({mount});
 })();

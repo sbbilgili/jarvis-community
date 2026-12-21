@@ -61,7 +61,7 @@ function page(language='en',engine=null){
     advance(2500);inputs[1].onerror({error:'no-speech'});
     elements.typeInstead.click();a.equal(elements.writing.hidden,false);
   }
-  return {grant,e:elements,app,inputs,requests,network,advance,interrupted,timers,navigator};
+  return {jump(ms){now+=ms},wake(type="focus"){window.dispatchEvent(new Event(type))},grant,e:elements,app,inputs,requests,network,advance,interrupted,timers,navigator};
 }
 
 test('A disconnect while checking permission invalidates a grant even after reconnection',async()=>{
@@ -422,4 +422,49 @@ test('Choice countdown does not reset after retry',()=>{
   a.equal(e.turnTime.textContent,'Time left · 50 s');
   e.writeInstead.click();a.ok(e.turnTime.hidden);p.advance(49800);
   a.ok(e.writing.hidden);a.equal(p.timers.size,0);
+});
+
+// Move wall time without delivering the scheduled callbacks, as on resume.
+test('Wake countdown callback alone closes an expired choice and leaves a new practice intact',()=>{
+  const p=gatedMic(),{e}=p,late=[...p.timers.keys()];
+  const next=e.continueTurn.onclick,write=e.writeInstead.onclick;
+  p.jump(57400);late.at(-1)();
+  a.ok(e.continueTurn.hidden&&e.turnTime.hidden&&e.stopPractice.hidden);
+  a.match(e.practiceStatus.textContent,/60-second/);a.equal(p.timers.size,0);
+  e.simulate.click();const status=e.practiceStatus.textContent;
+  next();write();for(const callback of late)callback();
+  a.equal(e.practiceStatus.textContent,status);a.equal(p.inputs.length,1);
+  p.advance(12500);a.equal(e.practiceLog.children.length,3);a.equal(p.timers.size,0);
+});
+test('Wake focus closes a listening mic before delayed events arrive',()=>{
+  const p=page(),{e}=p;e.withMic.click();e.startPractice.click();
+  const mic=p.inputs[0],late=mic.onresult;
+  let aborts=0;mic.abort=()=>{aborts++};
+  p.jump(61000);p.wake();p.wake();
+  a.equal(aborts,1);a.ok(e.stopPractice.hidden);
+  late.call(mic,{results:[[{transcript:'Solar energy'}]]});
+  a.equal(e.practiceLog.children.length,0);a.equal(p.timers.size,0);
+});
+test('Wake pageshow expires an outstanding retry confirmation before timers run',()=>{
+  const p=gatedMic(),{e}=p;e.continueTurn.click();
+  p.inputs[1].onerror({error:'no-speech'});e.retryTurn.click();
+  const approve=e.startPractice.onclick;
+  p.jump(60000);p.wake('pageshow');
+  a.ok(e.practiceConsent.hidden&&e.retryBox.hidden);a.equal(p.timers.size,0);
+  approve();a.equal(p.inputs.length,2);
+});
+test('Wake before expiry keeps the choice and the first deadline, then clears typed input',()=>{
+  const p=gatedMic(),{e}=p;
+  p.jump(57399);p.wake();a.ok(!e.continueTurn.hidden);
+  e.writeInstead.click();e.typedWords.value='Draft';
+  p.jump(1);p.wake();a.ok(e.writing.hidden);a.equal(e.typedWords.value,'');
+  a.equal(p.inputs.length,1);a.equal(p.timers.size,0);
+});
+test('Wake late manual and automatic transitions cannot reopen the mic without a focus event',()=>{
+  const p=gatedMic(),next=p.e.continueTurn.onclick;
+  p.jump(60000);next();a.equal(p.inputs.length,1);a.equal(p.timers.size,0);
+  const q=page(),{e}=q;e.withMic.click();e.startPractice.click();
+  q.inputs[0].onresult({results:[[{transcript:'Solar energy'}]]});q.inputs[0].onend();
+  q.advance(1900);const auto=[...q.timers.keys()].at(-1);
+  q.jump(61000);auto();a.equal(q.inputs.length,1);a.equal(q.timers.size,0);
 });
