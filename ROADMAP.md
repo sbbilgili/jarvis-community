@@ -1,5 +1,9 @@
 # Jarvis Community · Yol haritası / Roadmap
 
+## 21 Aralık 2026 · 0.57.0-rc.20
+
+B aşamasında doğrudan seslenme için bağımsız metin deneyi hazır. Sonraki tek iş, çevrimdışı deneye yapay tanıma olayları eklemek. Aynı ifadenin yinelenen son sonucu yalnız bir kez gösterilmeli. İptal veya sıfırlamadan sonra gelen eski sonuç göstergeyi değiştirmemeli. Mikrofon, komut ve sağlayıcı bağlantısı açma.
+
 ## 21 Aralık 2026 · 0.57.0-rc.19
 
 Hafızada üzerine yazma onayı seçilen konuşmalara bağlandı. B aşamasında sıradaki tek iş çevrimdışı Jarvis uyandırma deneyi. Önce mevcut tetikleme kodunu incele. Türkçe ve İngilizce yapay girdilerle doğrudan seslenme ile cümle içinde geçen adı ayır. Yalnız deneme göstergesi değişsin. Mikrofon açma, komut yürütme veya sağlayıcı çağrısı yapma. Gerçek akustik tanıma ayrı ölçüm gerektirir.

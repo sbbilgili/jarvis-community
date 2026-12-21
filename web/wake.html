@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Jarvis · Seslenme deneyi</title>
+<link rel="stylesheet" href="wake.css">
+</head>
+<body>
+<header><strong>JARVIS <span>COMMUNITY</span></strong>
+<div><button id="tr" lang="tr" aria-pressed="true">Türkçe</button><button id="en" lang="en" aria-pressed="false">English</button></div></header>
+<main>
+<div class="tag" id="tag"></div>
+<h1 id="title"></h1><p id="intro"></p>
+<section aria-labelledby="title">
+<div id="screen">
+<svg viewBox="0 0 240 148" aria-hidden="true">
+<g fill="none" stroke="currentColor" stroke-width="1.4">
+<circle cx="120" cy="74" r="67" opacity=".25" stroke-dasharray="2 5"/>
+<circle cx="120" cy="74" r="57" stroke-dasharray="54 9 16 100"/>
+<circle cx="120" cy="74" r="48" opacity=".3"/>
+<path d="M10 74h43m134 0h43" opacity=".5"/>
+<path stroke-width="5" stroke-linecap="round" d="M90 71v6m10-15v24m10-33v42m10-51v60m10-47v34m10-26v18m10-12v6"/>
+</g></svg>
+<div role="status" aria-live="polite" aria-atomic="true"><strong id="result"></strong><p id="detail"></p></div>
+</div>
+<div class="entry">
+<label id="label" for="phrase"></label>
+<input id="phrase" type="text" autocomplete="off" spellcheck="false" placeholder="Hey, Jarvis!" dir="auto">
+<label class="option"><input id="partial" type="checkbox"><span id="partialLabel"></span></label>
+<div class="actions"><button id="test"></button><button id="clear"></button></div>
+<h2 id="examples"></h2><div id="samples"></div>
+</div>
+</section>
+<footer><span id="privacy"></span><span>v0.57.0-rc.20</span></footer>
+</main>
+<script src="wake.js"></script>
+<script src="wake-demo.js"></script>
+</body>
+</html>
