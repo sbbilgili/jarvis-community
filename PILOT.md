@@ -1,5 +1,13 @@
 # Jarvis Community · Deneme ve geri bildirim / Practice and feedback
 
+## v0.57.0-rc.14 · Geciken zamanlayıcı
+
+1. Windows paketini yeni bir klasöre çıkar. Node 20 veya üzeriyle Jarvis-Community klasöründe terminal aç.
+2. `node --test --test-name-pattern="Delayed chat timer" tests/ui.test.cjs` çalıştır. Beş otomatik senaryo sanal saat kullanır.
+3. Teslimdeki Gec-Yanit.html dosyasında **Zamanlayıcıyı geciktir** düğmesine bas. Önceki soru korunmalı, ses kuyruğu boş olmalı. Gerçek hesap veya mikrofon gerekmez.
+
+Offline simulation. The response returns after 40,001 ms on a fake clock before the timer fires. Check that the draft survives and the late reply stays silent.
+
 ## v0.57.0-rc.13 · Zaman aşımı
 
 1. ZIP’i yeni bir klasöre çıkar. Node 20 veya üzeriyle Jarvis-Community klasöründe terminal aç.

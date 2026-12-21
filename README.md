@@ -1,5 +1,11 @@
 # Jarvis Community
 
+## v0.57.0-rc.14 · Geciken zamanlayıcı / Delayed timer
+
+Ana panel yanıt başlıkları geldiğinde ve JSON okunduğunda geçen süreyi kontrol eder. Zamanlayıcı gecikse bile 40 saniyeye ulaşan yanıt sohbete veya sese aktarılmaz. Taslak korunur. [Çevrimdışı deneme](PILOT.md)
+
+Chat checks elapsed time at headers and after parsing JSON. A delayed timer can no longer admit a reply at or beyond 40 seconds. A suspended page may still take longer to become interactive. No automatic retry.
+
 ## v0.57.0-rc.13 · Sohbet zaman aşımı / Chat timeout
 
 Ana panelde 40 saniyelik zamanlayıcı çalıştığında soru kutusu yeniden açılır. Taslak ve önceki geçerli konuşma korunur. Geç yanıt okunmaz veya geçmişe eklenmez. Otomatik tekrar yok. Önceki bağlamı kullanmak için yeniden seç. [Çevrimdışı deneme](PILOT.md)
@@ -612,7 +618,7 @@ Yedek Community görevlerini, varsa görev notlarını ve hatırlatıcıları i�
 
 ## Üç adımda mikrofon testi
 
-**v0.57.0-rc.13** sürümünde komut kutusunun üstündeki **Mikrofon testi** düğmesini aç. Mikrofon izni isteğe bağlıdır. Tarayıcı sesi kendi hizmetine gönderebilir. Her adım için düğmeye basıp ekranda vurgulanan cümleyi söyle. Test görevlerini değiştirmez. Başarı durumunda **3/3** görünür. Sorun yaşarsan [hata kodlarına bak](VOICE-CHECK.md).
+**v0.57.0-rc.14** sürümünde komut kutusunun üstündeki **Mikrofon testi** düğmesini aç. Mikrofon izni isteğe bağlıdır. Tarayıcı sesi kendi hizmetine gönderebilir. Her adım için düğmeye basıp ekranda vurgulanan cümleyi söyle. Test görevlerini değiştirmez. Başarı durumunda **3/3** görünür. Sorun yaşarsan [hata kodlarına bak](VOICE-CHECK.md).
 
 Ayrı deneme için ayıkladığın klasörde [web/voice.html](web/voice.html) dosyasını aç. **Sonuç raporunu incele** bölümünde her adımın kaçıncı denemede geçtiğini ve son hata kodunu görebilirsin. **Raporu indir (.txt)** ile yalnızca bu özeti kaydedersin. Söylediklerin, görevlerin ve cihaz bilgilerin özete eklenmez. Dosyadan izin alamazsan yerel paneli kullan.
 
