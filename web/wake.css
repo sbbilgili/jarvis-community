@@ -1,0 +1,35 @@
+*{box-sizing:border-box}
+body{background:#081322;color:#f1f6ff;font:1rem/1.55 system-ui,sans-serif;margin:0;padding:0 5vw}
+header,main{max-width:1000px;margin:auto}
+header,footer,.actions,#samples{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap}
+header,footer{justify-content:space-between;padding:1.4rem 0}
+header{border-bottom:1px solid #29435a;letter-spacing:.1em}
+header span,.tag{color:#74eed7}
+.tag,h2{letter-spacing:.12em;font-size:.82rem;font-weight:700;text-transform:uppercase}
+main{padding-top:clamp(1.8rem,6vw,5rem)}
+h1{font-size:clamp(2rem,5vw,3.6rem);line-height:1.1;letter-spacing:-.04em;margin:.6rem 0}
+p,footer,.option{color:#bfd0e5}
+#intro{max-width:68ch;margin:1rem 0 2rem}
+section{display:grid;grid-template-columns:2fr 3fr;border:1px solid #36526c;border-radius:22px;background:#102239}
+#screen,.entry{padding:clamp(1rem,3vw,2.5rem);min-width:0}
+#screen{text-align:center;background:radial-gradient(ellipse at 50% 32%,#173b59,transparent 68%);color:#94caff;align-content:center}
+#screen[data-state=yes]{color:#75f6cc;background:radial-gradient(ellipse at 50% 32%,#125246,transparent 70%)}
+#screen[data-state=no]{color:#ffcf88}
+svg{width:100%;max-width:265px}
+#result{display:block;font-size:1.55rem;margin-top:.65rem}
+#detail{margin:.3rem 0;min-height:3.1em}
+button,input{font:inherit;color:inherit}
+button{border:1px solid #587592;border-radius:12px;background:#132a43;cursor:pointer;padding:.55rem .85rem;min-height:44px}
+button:hover{background:#24435f}
+button[aria-pressed=true],#test{background:#80efd6;color:#08202c;font-weight:700;border-color:transparent}
+header button+button{margin-left:.4rem}
+:focus-visible{outline:3px solid #ffcc76;outline-offset:3px}
+#phrase{margin:.55rem 0;width:100%;background:#071523;border:1px solid #7390ae;border-radius:10px;padding:.8rem}
+#phrase::placeholder{color:#a1b5cc}
+.option{display:flex;align-items:center;gap:.6rem;padding:.45rem 0 1.2rem}
+#partial{width:1.2rem;height:1.2rem;accent-color:#80efd6}
+#test{flex:1}
+h2{margin:1.65rem 0 .65rem}
+#samples button{font-size:.9rem}
+footer{font-size:.9rem}
+@media(max-width:700px){section{grid-template-columns:1fr}svg{max-width:150px}#detail{min-height:0}#intro{margin-bottom:1rem}header{padding:1rem 0}}

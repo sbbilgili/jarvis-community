@@ -1,5 +1,15 @@
 # Jarvis Community · Deneme ve geri bildirim / Practice and feedback
 
+## v0.57.0-rc.20 · Çevrimdışı seslenme deneyi
+
+1. Uyandirma.html ile biten dosyayı indirip tarayıcıda aç. Kaynak pakette web/wake.html dosyasını da açabilirsin. Mikrofon izni gerekmez.
+2. Türkçe seç. “Merhaba, Jarvis!” yazıp Enter tuşuna bas. “Seslenme algılandı” görünmeli.
+3. “İfade henüz tamamlanmadı” kutusunu işaretleyip Dene düğmesine bas. “Eksik ifade” görünmeli.
+4. Kutuyu temizle. “Jarvis dedi.” ve “Jarvis, sil.” örneklerinde eşleşme olmamalı.
+5. English seç. “Hello Jarvis!” kabul edilmeli, “I said Jarvis.” reddedilmeli. Reset girdiyi silmeli.
+
+The indicator accepts Jarvis and Hey Jarvis in both languages, Merhaba Jarvis in Turkish and Hello Jarvis in English. It allows one optional comma after the greeting and one final period, question mark or exclamation mark. Use ordinary spaces. A pasted phrase cannot establish who spoke or grant permission.
+
 ## v0.57.0-rc.19 · Seçim değişikliğinde onay
 
 1. Windows paketini ayrı klasöre çıkar. Node 20 veya üzeriyle Jarvis-Community klasöründe terminal aç.

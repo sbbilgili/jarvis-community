@@ -1,4 +1,28 @@
-# Jarvis Community · v0.57.0-rc.19 · 21 Aralık 2026
+# Jarvis Community · v0.57.0-rc.20 · 21 Aralık 2026
+
+## 1–7 · Kapsam ve hata geçmişi
+
+Taban [rc.19 · ef2da4f](https://github.com/sbbilgili/jarvis-community/commit/ef2da4f9d35f7e4994c51b7c76847f66e1c359a2), [önceki CI](https://github.com/sbbilgili/jarvis-community/actions/runs/50844030914). Önceki sürümde bağımsız metin eşleştirici ve dağıtılabilir uyandırma sayfası yoktu. İlk sekiz deney bu eksik bileşenler nedeniyle başarısız oldu. Testler/before20.log.
+
+web/wake.js tamamlanmış tek metinden doğru veya yanlış döndürür. web/wake-demo.js bu sonucu gösterir. Ana ses oturumu, görevler ve komut yorumlayıcısı değişmedi. Kişisel içerik girmeden PILOT.md adımlarını uygula.
+
+## 8–13 · Kanıtlar
+
+Linux Node 24.24.0 · 873 eski ve sekiz yeni test. 881 geçti. 138 odak kontrolü alt kümedir. Testler/final20.log ve Testler/focused20.log.
+
+| Deney | Beklenen ve gözlenen | Sonuç |
+|---|---|---|
+| Türkçe ve İngilizce | Ad ve desteklenen selamlamalar eşleşti | Geçti |
+| Alıntı, üçüncü şahıs, ek komut | Eşleşme olmadı | Geçti |
+| Yarım ifade, biçim hatası, gizli karakter | Geçersiz girdi reddedildi | Geçti |
+| Art arda deneme | Önceki sonuç sonraki denemeye taşınmadı | Geçti |
+| Taşınabilir sayfa | Üretim tekrarlanabilir, dış bağlantılar kapalı | Geçti |
+
+## 14–20 · Teslim ve sınırlar
+
+Metin, konuşmacı kimliğini veya niyetini kanıtlamaz. Tek başına Jarvis yazılması eşleşir. Deney gerçek ses tanıma, mikrofon, uyku dönüşü veya akustik yanlış tetikleme ölçümü içermez. Hiçbir eşleşme kullanıcı onayı sayılmaz. Fiziksel W01–W08 açık, eski W03 kısmi. Örneği kapatmak yeterli. Geri dönüşte ayrı klasördeki rc.19 korunabilir. Kayıt biçimi değişmedi.
+
+## Arşiv · v0.57.0-rc.19
 
 ## 1–7 · Kapsam ve hata geçmişi
 
@@ -553,6 +577,10 @@ a5c6bbe tabanlı rc.14 geciken zamanlayıcıya rağmen süreyi denetler. 845 yer
 
 b2fed65 tabanlı rc.18 kapanan hafıza panelinin kilit isteğini kuyruktan çeker. 867 yerel test geçti. Fiziksel W01–W08 açık. Sonraki tek iş, açık hafıza panelinde kullanıcı üzerine yazma onayı verdikten sonra kayıt seçimi değişirse onayın yeni içeriğe taşınıp taşınmadığını sınamak. Değişen kapsam için yeniden açık onay alınmalı, eski kopya korunmalı.
 
-## Sonraki tur
+### rc.19 teslimindeki plan
 
 f3f8433 tabanlı rc.19 seçim değişince yeni onay ister. 873 yerel test geçti. Fiziksel W01–W08 açık. B aşamasında sıradaki tek iş çevrimdışı Jarvis uyandırma deneyi. Önce mevcut tetikleme kodunu incele. Türkçe ve İngilizce yapay girdilerle doğrudan seslenme ile cümle içinde geçen adı ayır. Yalnız deneme göstergesi değişsin. Mikrofon açma, komut yürütme veya sağlayıcı çağrısı yapma. Gerçek akustik tanıma ayrı ölçüm gerektirir.
+
+## Sonraki tur
+
+ef2da4f tabanlı rc.20 metin deneyi içerir. 881 yerel test geçti. Fiziksel W01–W08 açık. Sonraki tek iş, çevrimdışı deneye yapay tanıma olayları eklemek. Aynı ifadenin yinelenen son sonucu yalnız bir kez gösterilmeli. İptal veya sıfırlamadan sonra gelen eski sonuç göstergeyi değiştirmemeli. Mikrofon, komut ve sağlayıcı bağlantısı açma.

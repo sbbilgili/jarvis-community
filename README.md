@@ -1,5 +1,11 @@
 # Jarvis Community
 
+## v0.57.0-rc.20 · Jarvis’e seslenme / Wake phrase exercise
+
+[Çevrimdışı metin deneyini](web/wake.html) kaynak klasöründen aç. **Merhaba, Jarvis!** ile **Jarvis dedi.** ifadelerini karşılaştır. Yalnızca gösterge değişir. Mikrofon, arka planda dinleme, veri kaydı ve komut yürütme yok. [Deneme adımları](PILOT.md)
+
+Open web/wake.html locally or run `npm run build:pilot` and open the standalone Uyandirma.html file in dist with the version prefix. Compare “Hello, Jarvis!” with “I said Jarvis.” Only a visual indicator changes. No microphone, provider, storage or command access. Text matching cannot measure acoustic accuracy.
+
 ## v0.57.0-rc.19 · Kayıt seçimi / Memory selection
 
 Mevcut kaydın üzerine yazarken son yanıt ile tüm konuşmalar arasında geçiş yaparsan onay sıfırlanır. Önizlemeyi kontrol edip yeniden onayla. Kayıt sürerken seçim sabit kalır. [Çevrimdışı deneme](PILOT.md)
@@ -648,7 +654,7 @@ Yedek Community görevlerini, varsa görev notlarını ve hatırlatıcıları i�
 
 ## Üç adımda mikrofon testi
 
-**v0.57.0-rc.19** sürümünde komut kutusunun üstündeki **Mikrofon testi** düğmesini aç. Mikrofon izni isteğe bağlıdır. Tarayıcı sesi kendi hizmetine gönderebilir. Her adım için düğmeye basıp ekranda vurgulanan cümleyi söyle. Test görevlerini değiştirmez. Başarı durumunda **3/3** görünür. Sorun yaşarsan [hata kodlarına bak](VOICE-CHECK.md).
+**v0.57.0-rc.20** sürümünde komut kutusunun üstündeki **Mikrofon testi** düğmesini aç. Mikrofon izni isteğe bağlıdır. Tarayıcı sesi kendi hizmetine gönderebilir. Her adım için düğmeye basıp ekranda vurgulanan cümleyi söyle. Test görevlerini değiştirmez. Başarı durumunda **3/3** görünür. Sorun yaşarsan [hata kodlarına bak](VOICE-CHECK.md).
 
 Ayrı deneme için ayıkladığın klasörde [web/voice.html](web/voice.html) dosyasını aç. **Sonuç raporunu incele** bölümünde her adımın kaçıncı denemede geçtiğini ve son hata kodunu görebilirsin. **Raporu indir (.txt)** ile yalnızca bu özeti kaydedersin. Söylediklerin, görevlerin ve cihaz bilgilerin özete eklenmez. Dosyadan izin alamazsan yerel paneli kullan.
 

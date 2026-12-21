@@ -1,5 +1,10 @@
 # Sürüm notları / Changelog
 
+## 0.57.0-rc.20 · 21 Aralık 2026 · Ön sürüm
+
+- Türkçe ve İngilizce metinle çevrimdışı seslenme deneyi eklendi. Eksik, alıntılanmış ve komut eklenmiş örnekler göstergeyi etkinleştirmez.
+- Added a standalone text-only wake phrase exercise, eight automated tests and two offline Chrome scenarios. No acoustic model or live assistant integration.
+
 ## 0.57.0-rc.19 · 21 Aralık 2026 · Ön sürüm
 
 - Kayıt kapsamı değişince veya yazma denemesi başarısız olunca üzerine yazma onayı sıfırlanır. Kayıt sırasında seçim kutuları kilitlenir.

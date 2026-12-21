@@ -2,6 +2,7 @@
 // Test-only driver. No microphone permission, persistent profile or API key is needed.
 import assert from 'node:assert/strict';
 import {checkKeyboard,audit} from './keyboard.mjs';
+import {checkWake} from './wake.mjs';
 import {checkChat} from './chat.mjs';
 import {checkPacks,checkSavedPacks} from './packs.mjs';
 import {checkProfiles} from './profiles.mjs';
@@ -435,6 +436,7 @@ try {
   }
   await checkKeyboard(browser,file,portable);
   await checkPacks(browser,work,file,manifest);
+  await checkWake(browser,work);
   await checkChat(browser,work);
   const meter = join(work,'input.html');
   await writeFile(meter,await buildLevel());
