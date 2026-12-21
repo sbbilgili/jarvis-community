@@ -307,8 +307,9 @@ function renderAlarms(now){
 }
 // Timers and storage events can both arrive late. Check the saved workspace
 // before delivering a batch. Never consume an alert during a review or input.
-let lastTick=Date.now(),retryReturn=false;
+let lastTick=Date.now(),retryReturn=false,checkingReturn=false;
 function checkAlarms(returning=false){
+  if(checkingReturn)return;
   const now=Date.now(),previousTick=lastTick;
   returning=returning||retryReturn||now<lastTick||now-lastTick>5000;
   lastTick=now;
@@ -323,6 +324,27 @@ function checkAlarms(returning=false){
   if(invalid||JSON.stringify(latest)!==JSON.stringify(data)){
     data=latest;invalid=false;drawText();render(now);home();
   }else alarmList.update(now);
+  if(returning&&persistent){
+    let locks;
+    try{locks=globalThis.navigator?.locks}catch{/* Per-panel fallback. */}
+    if(locks?.request){
+      const items=data.reminders.filter(r=>alarms.pending(r,now));
+      if(!items.length){pendingAlarm=false;return}
+      const snapshot=data;
+      const valid=()=>{
+        if(document.hidden||draft||active||$('dialog').open||invalid||data!==snapshot||
+          !session.can('read')||Date.now()<now)return false;
+        try{return JSON.stringify(read())===JSON.stringify(snapshot)}catch{return false}
+      };
+      checkingReturn=true;
+      retryReturn=true;
+      const deliver=()=>{retryReturn=false;announceAlarms(now)};
+      alarms.catchUp(locks,session.id+'.'+(session.space?.id||'main'),items,valid,deliver)
+        .catch(()=>{if(valid())deliver()})
+        .finally(()=>{checkingReturn=false});
+      return;
+    }
+  }
   announceAlarms(now,!returning&&document.hasFocus?.()===true?previousTick:now);
 }
 function announceAlarms(now,speakAfter=now){

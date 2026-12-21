@@ -2383,3 +2383,79 @@ test('W01 native lock cancellation releases the navigation guard before another 
     const saved=JSON.parse(db.get(workKey));
     a.equal(saved.revision,1);a.deepEqual(saved.tasks.map(t=>t.title),['New']);
 });
+
+// Separate panel contexts share only the synthetic storage and origin lock manager.
+function wakeTabs(){
+  let now=1000;
+  const db=new Map(),held=new Set(),queue=[];
+  const locks={request(name,options,cb){
+    if(typeof options==='function'){cb=options;options={}}
+    return new Promise((resolve,reject)=>queue.push(()=>{
+      if(held.has(name)){
+        if(options.ifAvailable)resolve(cb(null));
+        else queue.push(()=>locks.request(name,options,cb).then(resolve,reject));
+        return;
+      }
+      held.add(name);
+      Promise.resolve(cb({name})).finally(()=>held.delete(name)).then(resolve,reject);
+    }));
+  }};
+  const save=(items,key=storageKey)=>db.set(key,JSON.stringify({revision:1,nextId:20,tasks:[],reminders:items}));
+  const open=(tab=new Map(),manager=locks)=>screen(db,false,tab,null,class extends Date{
+    static now(){return now}
+  },null,null,manager);
+  async function flush(){
+    for(let i=0;i<20;i++){
+      for(const step of queue.splice(0))step();
+      await new Promise(r=>setImmediate(r));
+      if(!queue.length)return;
+    }
+    a.fail('lock queue did not drain');
+  }
+  return {save,open,db,held,flush,at:t=>{now=t}};
+}
+test('Wake tabs show one silent summary per occurrence and preserve both lists and later alarms',async()=>{
+  const s=wakeTabs();s.save([firstAlarm,secondAlarm]);const tabs=[s.open(),s.open()];
+  const raw=[...s.db];s.at(12000);
+  for(const tab of tabs){tab.events.focus();tab.events.visibilitychange();tab.timers[0]()}
+  await s.flush();
+  const count=label=>tabs.filter(t=>t.el.info.textContent===label).length;
+  a.equal(count('Alpha · Beta'),1);
+  for(const tab of tabs){
+    a.equal(tab.el.reminders.children.filter(row=>row.className.includes('due')).length,2);
+    tab.click('clock');tab.events.focus();
+  }
+  await s.flush();a.equal(count('Alpha · Beta'),0);a.deepEqual([...s.db],raw);
+  a.ok([...s.held].every(n=>!n.includes('Alpha')&&!n.includes('Beta')));
+  s.save([{...firstAlarm,at:16000}]);s.at(18000);
+  for(const tab of [...tabs].reverse())tab.events.pageshow({persisted:true});
+  await s.flush();a.equal(count('Alpha'),1);
+  s.save([]);for(const tab of tabs)tab.events.focus();
+  await s.flush();a.equal(s.held.size,0);
+});
+test('Wake tabs keep Personal and Work independent across editor and viewer modes',async()=>{
+  const s=wakeTabs();s.save([firstAlarm]);s.save([firstAlarm],workKey);
+  const personal=s.open(),work=[s.open(profileTab()),s.open(profileTab('work:viewer'))];
+  const before=[...s.db];s.at(8500);
+  for(const tab of [personal,...work])tab.timers[0]();
+  await s.flush();a.equal(personal.el.info.textContent,'Alpha');
+  a.equal(work.filter(t=>t.el.info.textContent==='Alpha').length,1);
+  a.deepEqual([...s.db],before);
+});
+test('Wake tabs recheck cancellation, profile and pending review after a delayed lock',async()=>{
+  for(const change of ['removed','switched','review','hidden']){
+    const s=wakeTabs();s.save([firstAlarm]);const tab=new Map(),p=s.open(tab);
+    s.at(8000);p.events.focus();
+    if(change==='removed')s.save([]);
+    if(change==='switched')tab.set(profileKey,'work:editor');
+    if(change==='review')p.type('Görev ekle Test');
+    if(change==='hidden')p.document.hidden=true;
+    await s.flush();a.notEqual(p.el.info.textContent,'Alpha');a.equal(s.held.size,0);
+    if(change==='review')a.equal(p.el.draft.hidden,false);
+  }
+});
+test('Wake tabs fall back to panel delivery when browser coordination is denied',async()=>{
+  const s=wakeTabs();s.save([firstAlarm]);const p=s.open(new Map(),{request:()=>Promise.reject(Error('denied'))});
+  s.at(8000);p.events.focus();await s.flush();a.equal(p.el.info.textContent,'Alpha');
+  p.click('clock');p.events.focus();await s.flush();a.notEqual(p.el.info.textContent,'Alpha');
+});

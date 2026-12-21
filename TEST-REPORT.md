@@ -1,4 +1,30 @@
-# Jarvis Community · v0.57.0-rc.8 · 21 Aralık 2026
+# Jarvis Community · v0.57.0-rc.9 · 21 Aralık 2026
+
+## 1–7 · Kapsam ve hata geçmişi
+
+Taban v0.57.0-rc.8, [ana dal b281409](https://github.com/sbbilgili/jarvis-community/commit/b281409c044e7514c94c7e0fdf335794dcc96b59), kaynak ağacı 48cebcfc4f5e2b23b036c9e479c016e8c3a56ed9. [Önceki CI](https://github.com/sbbilgili/jarvis-community/actions/runs/50805330788) geçti.
+
+rc.8 iki panelde aynı özeti iki kez gösteriyordu. İki profil senaryosunda da bir yerine iki özet gözlendi. Gecikmiş kilit deneyi sırasında kaldırılan hatırlatıcı için eski özet görünüyordu. Kilit yokken tek panel davranışı zaten çalışıyordu. İlk koşu 1/4, düzeltme sonrası 4/4. Testler/before9.log ve Testler/focused9.log kayıtlarına bak.
+
+web/app.js dönüş anında kaydı yeniden okur. Yetki, görünürlük, bekleyen işlem ve veri eşleşmesini kilit bekledikten sonra tekrar kontrol eder. web/reminder-alerts.js profil ve alan bazında seçimi sıralar. Her hatırlatıcı kimliği ve planlanan zaman için geçici kilit alır. Başlık kilit adına girmez. Kilit adı profil, varsa alan kimliği, hatırlatıcı numarası ve zaman içerir. Bu, aynı kökendeki kodlara karşı bir yetki sınırı sağlamaz. Yeni kalıcı kayıt veya dış çağrı yok.
+
+## 8–13 · Kanıtlar
+
+Linux Node 24.24.0. Önceki 816 ve 4 yeni test. Tam koşu 820/820, hata ve atlama yok. 187 odak kontrolü alt kümedir. Testler/final9.log ve Testler/focused9.log toplu pakette.
+
+| Kontrol | Mevcut test kimliği veya belge | Ortam | Beklenen | Gözlenen | Durum | Kanıt | Kalan risk |
+|---|---|---|---|---|---|---|---|
+| 18.2/4 · J12–13 | Wake tabs show one | İki sanal panel | Tek özet ve iki liste | Tek özet, yeni zamanda tekrar bir özet | Geçti | focused9.log | Fiziksel uyku |
+| J12–13 | Wake tabs keep Personal | Yapay profil | Alanlar bağımsız | Kişisel ve İş birer özet, görüntüleyici kaydı değiştirmedi | Geçti | focused9.log | Farklı cihaz kapsam dışı |
+| J08–11 | Wake tabs recheck | Bekletilmiş kilit | Geçersiz özet yok | İptal, profil değişimi, taslak ve gizleme korundu | Geçti | focused9.log | Sekme kapanması |
+| J13 | Wake tabs fall back | Reddedilen kilit | Yerel uyarı korunsun | Panel bir kez gösterdi | Geçti | focused9.log | Sekmeler tekrarlayabilir |
+| 18.2/4 | Yerleşik kilit tekrarı | Node 24 | Silme sonrası kilit kalmasın | 50 tekrarda birer özet ve sıfır kalan kilit | Geçti | native9.log | Gerçek cihaz açık |
+
+## 14–20 · Teslim ve sınırlar
+
+Özet sahibi sayfa açık kaldığı ve kayıt aynı zamanda durduğu sürece dönüş talepleri eşgüdümlüdür. Normal zamanlayıcı, ilk yükleme ve F5 ayrı çalışır. Kilit desteği yoksa veya reddedilirse aynı uyarı farklı sekmelerde görülebilir. Cihazlar arası bildirim kapsam dışıdır. Windows W01–W08 ve fiziksel uyku bekliyor. W03 önceki sürümde kısmi. Ayrı klasör ve profil kullan. Önceki sürüme dönüş için terminali Ctrl+C ile durdur ve önceki klasörden BASLAT.cmd çalıştır. Kayıt biçimi aynı. PILOT.md adımları içerir.
+
+## Arşiv · v0.57.0-rc.8
 
 ## 1–7 · Kapsam ve hata geçmişi
 
@@ -241,6 +267,10 @@ Taban 5f5ed97, yerel aday 0.57.0-rc.2. Taslağa bağlı onay ve eşit revizyon k
 
 768cd63 tabanlı v0.57.0-rc.7 ile seçim sırasında süre görünür. 811 yerel test geçti. Fiziksel W01–W08 ve ekran okuyucu bekliyor. Sonraki tek iş uyku dönüşünde geciken olayları sınamak. Saat ilk 60 saniyeyi aştığında eski seçim veya zamanlayıcı yeni dinleme başlatmamalı, sayaç temizlenmeli ve başka provaya etki etmemeli. Önce mevcut test kapsamını karşılaştır. Yalnız doğrulanan eksik için değişiklik yap.
 
-## Sonraki tur
+### rc.8 teslimindeki plan
 
 d59ec8b tabanlı v0.57.0-rc.8 ile geciken zaman aşımı ve tekrar onayı sınandı. 816 yerel test geçti. Fiziksel W01–W08 bekliyor. Tek sonraki iş iki sekmede uyku dönüşü sonrası aynı hatırlatıcıyı sınamak. Aynı profil ve aynı oluşum için en fazla bir uyarı görülmeli, farklı profiller veya sonraki planlı oluşumlar engellenmemeli. Önce mevcut testleri incele.
+
+## Sonraki tur
+
+b281409 tabanlı v0.57.0-rc.9, iki açık panelde dönüş özetini koordine eder. 820 yerel test geçti. Fiziksel W01–W08 bekliyor. Tek sonraki iş kilit sahibi sekme seçim sırasında kapanırsa geçerli uyarının diğer sekmede kaybolmadığını ve iptal edilen kaydın geri gelmediğini sınamak. Mevcut testleri koru.

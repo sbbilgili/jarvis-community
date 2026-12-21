@@ -81,6 +81,7 @@ export async function checkReminderAlerts(browser,origin){
         sample.hidden=false;document.dispatchEvent(new Event('visibilitychange'));
         window.dispatchEvent(new Event('focus'));sample.tick();
       });
+      await p.waitForFunction(()=>document.getElementById('info').textContent==='New');
       assert.equal(await p.textContent('#info'),'New');
       assert.equal(await p.locator('#reminders .due').count(),1);
       assert.equal(await p.evaluate(()=>sample.spoken.length),1);
@@ -89,6 +90,7 @@ export async function checkReminderAlerts(browser,origin){
       await ctx.setOffline(false);
       await checkStaggered(p,q,key,lang,width);
       await checkPanelSound(p,key,lang,width);
+      await checkWakePair(p,q,key,lang);
       assert.deepEqual(errors,[]);
       console.log('PASS Chrome · '+name);
     }finally{await ctx.close()}
@@ -485,6 +487,7 @@ async function checkStaggered(p,q,key,lang,width){
     window.dispatchEvent(new Event('focus'));
   });
   await deliver(q);
+  await q.waitForFunction(()=>document.getElementById('info').textContent==='Earlier · New');
   assert.equal(await q.textContent('#info'),'Earlier · New');
   assert.deepEqual(await speech(q),[]);
   await tick(q,8400);await tick(p,9100);
@@ -562,4 +565,36 @@ async function checkPanelSound(p,key,lang,width){
     confirmations:lines.length,replayed:lines.filter(t=>/Earlier|New/.test(t)).length
   }));
   console.log('PASS Chrome · '+name);
+}
+
+// Real same-origin Web Locks, simulated clock and visibility. Wait behind both
+// selection requests rather than using a fixed sleep to infer delivery.
+async function checkWakePair(p,q,key,lang){
+  const tabs=[p,q];
+  const save=async(revision,title,at)=>{
+    const raw=JSON.stringify({revision,nextId:12,tasks:[],reminders:[{id:10,title,at}]});
+    await p.evaluate(([key,raw])=>localStorage.setItem(key,raw),[key,raw]);
+    return raw;
+  };
+  const first=await save(1,'Wake A',2000);
+  await Promise.all(tabs.map(tab=>tab.reload()));
+  async function resume(time,title,raw){
+    await Promise.all(tabs.map(tab=>tab.evaluate(t=>{
+      sample.delay=true;sample.hidden=true;sample.time=t;
+      sample.tick();sample.hidden=false;
+      document.dispatchEvent(new Event('visibilitychange'));
+      window.dispatchEvent(new Event('focus'));sample.tick();
+    },time)));
+    await Promise.all(tabs.map(tab=>tab.evaluate(()=>navigator.locks.request('jarvis.reminders.personal.main',()=>{}))));
+    const summaries=await Promise.all(tabs.map(tab=>tab.textContent('#info')));
+    assert.equal(summaries.filter(s=>s===title).length,1);
+    for(const tab of tabs){
+      assert.equal(await tab.locator('#reminders .due').count(),1);
+      assert.equal(await tab.evaluate(k=>localStorage.getItem(k),key),raw);
+      assert.deepEqual(await tab.evaluate(()=>sample.spoken),[]);
+    }
+  }
+  await resume(12000,'Wake A',first);
+  await resume(24000,'Wake B',await save(2,'Wake B',20000));
+  console.log('PASS Chrome · two-tab wake, one summary and rescheduled occurrence · '+lang);
 }
