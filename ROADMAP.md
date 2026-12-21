@@ -1,5 +1,9 @@
 # Jarvis Community · Yol haritası / Roadmap
 
+## 21 Aralık 2026 · 0.57.0-rc.25
+
+B aşamasında [kısa WAV denetimi](WAKE-EVALUATION.md) hazır. Sonraki tek iş, doğrulanmış WAV verisini bellekte sahte bir tanıyıcıya bağlamak. Geçersiz örnekte çağrı sayısı sıfır, geçerli örnekte bir olmalı. Başlığı aktarma. Tanıyıcı hatasını sessizlik sayma. Gerçek model, mikrofon veya ağ kullanma. Dört referansın revizyonları değişmedi. Gerçek Windows uyku dönüşü ve ses kabulü açık.
+
 ## 21 Aralık 2026 · 0.57.0-rc.24
 
 B aşamasında [yapay Vosk sonuçlarının ölçümü](WAKE-EVALUATION.md) eklendi. Sonraki tek iş, çevrimdışı ölçüm öncesinde kısa WAV örneklerinin biçimini bellekte doğrulamak. Yapay PCM 16 kHz, 16 bit, mono örneği kabul et. Kesik veri, tutarsız uzunluk ve yanlış biçimi reddet. Dosya taraması, kurulum, mikrofon ve ağ yok. Dört referansın revizyonları değişmedi. Gerçek Windows uyku dönüşü ve ses kabulü açık.

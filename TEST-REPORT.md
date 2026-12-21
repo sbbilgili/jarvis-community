@@ -1,4 +1,29 @@
-# Jarvis Community · v0.57.0-rc.24 · 21 Aralık 2026
+# Jarvis Community · v0.57.0-rc.25 · 21 Aralık 2026
+
+## 1–7 · Kapsam ve başlangıç
+
+Taban [rc.24 · c8193d7](https://github.com/sbbilgili/jarvis-community/commit/c8193d7cd82f503a757c6f3f5c850e644320e4fd), [önceki CI](https://github.com/sbbilgili/jarvis-community/actions/runs/50863908986). Önceki sürümde denetim komutu bulunmadığı için yapay sessizlik örneğiyle ilk çağrı başarısız oldu. Testler/before25.log ilk koşuyu gösterir.
+
+[WAKE-EVALUATION.md](WAKE-EVALUATION.md) kabul edilen dar biçimi açıklar. Deney için 10 saniyelik bir sınır ve 44 baytlık standart başlık seçildi. Ek bilgi bölümleri desteklenmiyor. Aynı uzunluktaki bozuk ses içeriğini yalnız başlık bilgisiyle saptamak mümkün değil.
+
+## 8–13 · Kanıtlar
+
+Linux Node 24.24.0 · 910 eski ve sekiz yeni test. 918 geçti. 175 odak kontrolü alt kümedir. Testler/final25.log ve Testler/focused25.log. Python wave ile üretilen dokuz ayrı örnek Testler/audio25.log içinde. Paket açıldıktan sonra sonuçlar Testler/audiozip25.log içinde.
+
+| Yapay girdi | Beklenen ve gözlenen | Sonuç |
+|---|---|---|
+| 250 ms sessizlik | 4000 çerçeve, yalnız teknik bilgiler | Geçti |
+| 1 ve 160000 çerçeve | Kabul | Geçti |
+| 160001 çerçeve, stereo, 8 bit ve 8 kHz | Ret | Geçti |
+| Kesik, fazladan bayt, tutarsız bildirim | Ret | Geçti |
+| Başlıkta tek tek değişen 352 bit | Her değişiklik reddedildi | Geçti |
+| Parçalı ve yarıda hata veren akış | Tam akış kabul edildi, hata rapor üretmedi | Geçti |
+
+## 14–20 · Teslim ve sınırlar
+
+Güncel GitHub sonuçları için ilgili PR ve toplu paketteki CI kaydına bak. Uygulama kayıtları, veri biçimi ve izinler değişmedi. Denetimi kapatıp ayrı klasördeki rc.24 ile devam edilebilir. Mikrofon veya tanıyıcı çalıştırılmadı. W01–W08 fiziksel kabulü açık, eski W03 kısmi.
+
+## Arşiv · v0.57.0-rc.24
 
 ## 1–7 · Kapsam ve başlangıç
 
@@ -690,6 +715,10 @@ a9012e8 tabanlı rc.22 gizlenen sekmede bekleyen denemeyi iptal eder. 896 yerel 
 
 8fe221e tabanlı rc.23 iki dilin yapay uyandırma hatalarını ayrı sayar. 903 yerel test geçti. Fiziksel W01–W08 açık. Sonraki tek iş, Vosk biçimindeki yapay son sonuçları ölçüm aracına bağlamak. Kısmi, bozuk ve mükerrer sonuçlar puanlanmamalı. Geçerli boş sonuç korunmalı. Kurulum, ağ ve mikrofon yok.
 
-## Sonraki tur
+### rc.24 teslimindeki plan
 
 1780126 tabanlı rc.24 yapay Vosk son metinlerini ölçer. 910 yerel test geçti. Fiziksel W01–W08 açık. Sonraki tek iş, çevrimdışı ölçüm öncesinde kısa WAV örneklerinin biçimini bellekte doğrulamak. Yapay PCM 16 kHz, 16 bit, mono örneği kabul et. Kesik veri, tutarsız uzunluk ve yanlış biçimi reddet. Dosya taraması, kurulum, mikrofon ve ağ yok.
+
+## Sonraki tur
+
+c8193d7 tabanlı rc.25 kısa WAV biçimini bellekte doğrular. 918 yerel test geçti. Fiziksel W01–W08 açık. Sonraki tek iş, doğrulanmış WAV verisini bellekte sahte bir tanıyıcıya bağlamak. Geçersiz örnekte çağrı sayısı sıfır, geçerli örnekte bir olmalı. Başlığı aktarma. Tanıyıcı hatasını sessizlik sayma. Gerçek model, mikrofon veya ağ kullanma.

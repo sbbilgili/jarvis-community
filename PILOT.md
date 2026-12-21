@@ -1,5 +1,9 @@
 # Jarvis Community · Deneme ve geri bildirim / Practice and feedback
 
+## v0.57.0-rc.25 · Ses örneği biçimi
+
+[Deneme adımları](WAKE-EVALUATION.md) ile yapay sessizlik örneğinde 4000 çerçeve ve 250 ms bekle. Kaynak klasöründe `node --test tests/wake-wav.test.cjs` ile dosya seçmeden de kontrol edebilirsin. HTML örnekleri değişmedi.
+
 ## v0.57.0-rc.24 · Yapay son sonuçlar
 
 Windows Komut İstemi'nde kaynak klasöründen `node checks/wake-score.cjs --vosk-template | node checks/wake-score.cjs --vosk` çalıştır. Her dilde iki isabet ve dört doğru ret bekle. [Kapsam ve sınırlar](WAKE-EVALUATION.md). HTML örnekleri önceki davranışı korur.
