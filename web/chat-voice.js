@@ -39,7 +39,7 @@
   }
 
   // Both forms of practice and manual readout share the local-voice policy.
-  function reader(language,text,{done,fail,started:onStart}){
+  function reader(language,text,{done,fail,started:onStart,authorized=()=>true}){
     const engine=window.speechSynthesis,parts=split(text);
     let started=false,closed=false,voice,line;
     function finish(code){
@@ -51,6 +51,10 @@
       if(closed)return;
       if(document.hidden)return finish('stopped');
       if(!parts.length)return finish();
+      // A completed utterance no longer needs cancellation. Checking access
+      // can retire the panel and synchronously stop this reader.
+      line=null;
+      if(!authorized())return finish('stopped');
       try{
         const part=new SpeechSynthesisUtterance(parts.shift());
         line=part;part.voice=voice;part.lang=voice.lang;
@@ -205,13 +209,13 @@
     input.oninput=()=>{if(!disposed)stop()};
 
     function read(){
-      if(pendingStop||locked()||capturing()||!answer||!canRead)return;
+      if(pendingStop||locked()||capturing()||!answer||!canRead||!authorized())return;
       const problem=t('Okuma durdu. Yanıt ekranda duruyor.','Playback stopped. The reply is still on screen.');
       function finish(message){
         if(playing!==run)return;
         playing=null;status.textContent=message;update();
       }
-      const run=reader(language,answer,{done:()=>finish(''),fail:code=>finish(code==='no-voice'?noVoice:problem)});
+      const run=reader(language,answer,{authorized,done:()=>finish(''),fail:code=>finish(code==='no-voice'?noVoice:problem)});
       playing=run;update();
       status.textContent=t('Yanıt okunuyor…','Reading the reply…');
       run.start();

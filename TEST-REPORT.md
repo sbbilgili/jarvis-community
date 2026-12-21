@@ -1,4 +1,27 @@
-# Jarvis Community · v0.57.0-rc.15 · 21 Aralık 2026
+# Jarvis Community · v0.57.0-rc.16 · 21 Aralık 2026
+
+## 1–7 · Kapsam ve hata geçmişi
+
+Taban [rc.15 · 0fe782e](https://github.com/sbbilgili/jarvis-community/commit/0fe782ee7393159709f3a5d939e3536a398c398c), [önceki CI](https://github.com/sbbilgili/jarvis-community/actions/runs/50828710382). Altı yeni deneyin ilk koşusunda beş erişim kontrolü başarısız oldu. Durdurma zaten çalışıyordu. Testler/before16.log.
+
+web/chat-voice.js tekrar oynatmada ve ses seçimi sonrasında her parça için mevcut sohbet erişimini denetler. Biten parçanın bağlantısı temizlenir. Böylece erişim kaybında panel kapanırken tamamlanmış parça için gereksiz iptal çağrısı yapılmaz. Durdurma ve bağımsız alıştırmalar korunur.
+
+## 8–13 · Kanıtlar
+
+Linux Node 24.24.0 · 851 eski ve altı yeni test. 857 geçti. 249 odak kontrolü alt kümedir. Testler/final16.log ve Testler/focused16.log.
+
+| Kontrol | Chat readout access | Beklenen ve gözlenen | Sonuç |
+|---|---|---|---|
+| J08–11 | profile, module, unreadable | Yeni ses yok, geçici sohbet boş, kalıcı kayıtlar aynı | Geçti |
+| J08–11 | voice-selection | Ses seçilirken değişen erişim ilk parçayı engelledi | Geçti |
+| J08–11 | next-part | Sadece ilk parça başladı, yinelenen bitiş olayı etkisiz | Geçti |
+| J08–11 | stop | İzin değişmesine rağmen iptal çağrısı bir kez yapıldı | Geçti |
+
+## 14–20 · Teslim ve sınırlar
+
+Denetim işlem anlarında yapılır. Tarayıcıya iletilmiş parça durdurulana veya bitene kadar duyulabilir. Fiziksel hoparlör sınanmadı. Ücretli işlem ve veri biçimi değişikliği yok. Fiziksel W01–W08 açık, eski W03 kısmi. Yeni klasör ve ayrı profil kullan. Geri dönüş için yalnızca bu Community terminalini Ctrl+C ile durdur ve önceki rc.15 klasöründeki BASLAT.cmd dosyasını aç.
+
+## Arşiv · v0.57.0-rc.15
 
 ## 1–7 · Kapsam ve hata geçmişi
 
@@ -442,6 +465,10 @@ b281409 tabanlı v0.57.0-rc.9, iki açık panelde dönüş özetini koordine ede
 
 a5c6bbe tabanlı rc.14 geciken zamanlayıcıya rağmen süreyi denetler. 845 yerel test geçti. Fiziksel W01–W08 açık. Sonraki tek iş dikte sürerken profil veya sohbet izni değişirse geç gelen tanıma sonucunu yapay mikrofonla sınamak. Yetkisi kaybolan oturumda metin görünmemeli, gönderilmemeli ve mikrofon yeniden açılmamalı.
 
-## Sonraki tur
+### rc.15 teslimindeki plan
 
 524bf6e tabanlı rc.15 dikte erişimini denetler. 851 yerel test geçti. Fiziksel W01–W08 açık. Sonraki tek iş, profil veya sohbet izni değiştikten sonra eski yanıtın sesli tekrar oynatılmasını yapay ses motoruyla sınamak. Erişim yoksa yeni okuma başlamamalı, durdurma her zaman kullanılabilmeli.
+
+## Sonraki tur
+
+0fe782e tabanlı rc.16 sesli yanıt erişimini denetler. 857 yerel test geçti. Fiziksel W01–W08 açık. Sonraki tek iş, şifreli sohbet hafızası açıldıktan sonra profil veya izin değişirse geri yüklenen yanıtın eski panele aktarılıp aktarılmadığını yapay kayıtla sınamak. Yetkisiz içerik görünmemeli, okunmamalı ve sonraki isteğe eklenmemeli. Şifreli kayıt değişmemeli.

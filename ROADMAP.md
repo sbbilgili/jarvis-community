@@ -1,5 +1,9 @@
 # Jarvis Community · Yol haritası / Roadmap
 
+## 21 Aralık 2026 · 0.57.0-rc.16
+
+B aşamasında sesli yanıt tekrarında ve parçalar arasında erişim kontrolü eklendi. Sonraki tek iş, şifreli sohbet hafızası açıldıktan sonra profil veya izin değişirse geri yüklenen yanıtın eski panele aktarılıp aktarılmadığını yapay kayıtla sınamak. Yetkisiz içerik görünmemeli, okunmamalı ve sonraki isteğe eklenmemeli. Şifreli kayıt değişmemeli.
+
 ## 21 Aralık 2026 · 0.57.0-rc.15
 
 B aşamasında sohbet diktesinin izin denetimi güçlendirildi. Sonraki tek iş, profil veya sohbet izni değiştikten sonra eski yanıtın sesli tekrar oynatılmasını yapay ses motoruyla sınamak. Erişim yoksa yeni okuma başlamamalı, durdurma her zaman kullanılabilmeli.

@@ -162,6 +162,41 @@ async function simulated(browser){
     assert.equal(await stored(),before);
     assert.ok(await page.locator('#draft').isHidden());
     assert.deepEqual(errors,[]);
+    for(const stage of ['replay','next-part']){
+      await page.click('#ask');
+      const check=await page.evaluate(async stage=>{
+        const field=key=>document.querySelector('.chat-'+key);
+        const key=stage==='replay'?'jarvis.community.v1.context':'jarvis.community.v1.modules.personal';
+        const previous=sessionStorage.getItem(key),original=window.fetch;
+        const speech=outputs.length,mics=inputs.length;
+        let requests=0;
+        window.fetch=async path=>{
+          if(path!=='/api/ask')throw Error('Unexpected request');
+          requests++;
+          return {ok:true,json:async()=>({answer:'Sample reply '.repeat(30)})};
+        };
+        try{
+          field('auto').checked=false;
+          field('input').value='Sample';
+          await field('form').onsubmit(new Event('submit'));
+          if(stage==='next-part')field('play').click();
+          sessionStorage.setItem(key,stage==='replay'?'work:editor':
+            JSON.stringify({version:1,profile:'personal',enabled:[]}));
+          if(stage==='replay')field('play').click();
+          else outputs[speech].onend();
+          return {requests,mics:inputs.length-mics,speech:outputs.length-speech,
+            blocked:field('form').hidden&&field('play').hidden&&!field('log').children.length};
+        }finally{
+          window.fetch=original;
+          if(previous===null)sessionStorage.removeItem(key);else sessionStorage.setItem(key,previous);
+        }
+      },stage);
+      assert.deepEqual(check,{requests:1,mics:0,speech:stage==='replay'?0:1,blocked:true});
+      await page.click('#close');
+      assert.equal(await stored(),before);
+      assert.equal(calls.length,6);
+      console.log('PASS Chrome · readout access change · '+stage);
+    }
     for(const delayed of [false,true]){
       await page.click('#ask');
       const expired=await page.evaluate(async delayed=>{

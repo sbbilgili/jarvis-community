@@ -1,5 +1,10 @@
 # Sürüm notları / Changelog
 
+## 0.57.0-rc.16 · 21 Aralık 2026 · Ön sürüm
+
+- Erişim kaybı algılandığında eski sohbet yanıtı tekrar okunmaz ve uzun yanıtın sonraki parçası başlamaz. Durdurma için izin aranmaz.
+- Check chat access before replay and each new utterance, including after local voice selection. Six simulated regressions and two Chrome scenarios.
+
 ## 0.57.0-rc.15 · 21 Aralık 2026 · Ön sürüm
 
 - Dikte izni verilirken, mikrofon açılırken ve sonuç dönerken sohbet erişimi doğrulanır. Eski panel yetki kaybında kapatılır.
