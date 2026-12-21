@@ -760,14 +760,26 @@ async function askOpenAI(payload,signal){
     stop=()=>{reject(Error('cancelled'));timer.abort()};
   });
   signal.addEventListener('abort',stop,{once:true});
-  const timeout=setTimeout(stop,40000);
+  const limit=40000;
+  const deadline=performance.now()+limit;
+  const timeout=setTimeout(stop,limit);
+  // A background tab may run the timer after the network callback.
+  function checkDeadline(){
+    if(timer.signal.aborted)throw Error('cancelled');
+    if(performance.now()>=deadline){
+      timer.abort();
+      throw Error('timeout');
+    }
+  }
   async function request(){
     const response=await fetch('/api/ask',{method:'POST',signal:timer.signal,
       headers:{'Content-Type':'application/json','X-Jarvis-Intent':intent},
       body:JSON.stringify(payload)});
-    if(timer.signal.aborted)throw Error('cancelled');
+    checkDeadline();
     if(!response.ok)throw Object.assign(Error('request'),{status:response.status});
-    return (await response.json()).answer;
+    const body=await response.json();
+    checkDeadline();
+    return body.answer;
   }
   try{
     return await Promise.race([request(),cancelled]);

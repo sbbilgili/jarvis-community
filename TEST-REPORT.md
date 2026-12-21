@@ -1,4 +1,26 @@
-# Jarvis Community · v0.57.0-rc.13 · 21 Aralık 2026
+# Jarvis Community · v0.57.0-rc.14 · 21 Aralık 2026
+
+## 1–7 · Kapsam ve hata geçmişi
+
+Taban [rc.13 · a5c6bbe](https://github.com/sbbilgili/jarvis-community/commit/a5c6bbe0170ee884693000eb4d17501604c0600f), [önceki CI](https://github.com/sbbilgili/jarvis-community/actions/runs/50822421888). Zamanlayıcı çağrısını bekletip saati ilerlettik. İlk koşuda dört geç yanıt kabul edildi, geçerli yanıt doğru işlendi. Testler/before14.log.
+
+web/app.js içindeki askOpenAI, mevcut iptal mekanizmasına ek olarak performance.now() ile geçen süreyi başlıklar geldiğinde ve JSON okunduktan sonra denetler. Sınır dahil 40 saniyeyi dolduran istek iptal edilir.
+
+## 8–13 · Kanıtlar
+
+Linux Node 24.24.0 · 840 eski ve beş yeni test. 845 geçti. 237 odak kontrolü alt kümedir. Testler/final14.log ve Testler/focused14.log.
+
+| Kontrol | Delayed chat timer | Beklenen ve gözlenen | Sonuç |
+|---|---|---|---|
+| J08–11 | headers 40000 ve 41000 ms | Gövde açılmadı, yeni isteğe eski bağlam eklenmedi | Geçti |
+| J08–11 | body 40000 ve 40001 ms | Taslak korundu, ses ve mikrofon çağrısı yok | Geçti |
+| J08–11 | 39999 ms | Geçerli yanıt bir kez seslendirildi | Geçti |
+
+## 14–20 · Teslim ve sınırlar
+
+Saat, sağlayıcı ve ses yapay. Gerçek sekme askıya alma ve işletim sistemi uykusu sınanmadı. Sayfa duraklatılırsa kutu hemen açılamayabilir. Uzak işlemin durması garanti edilmez. Ücretli işlem ve veri biçimi değişikliği yok. Fiziksel W01–W08 açık, eski W03 kısmi. Yeni klasör ve ayrı profil kullan. Geri dönüş için yalnızca bu Community terminalini Ctrl+C ile durdur ve önceki rc.13 klasöründeki BASLAT.cmd dosyasını aç.
+
+## Arşiv · v0.57.0-rc.13
 
 ## 1–7 · Kapsam ve hata geçmişi
 
@@ -390,6 +412,10 @@ b281409 tabanlı v0.57.0-rc.9, iki açık panelde dönüş özetini koordine ede
 
 98b905f tabanlı v0.57.0-rc.12 bekleyen sohbet yanıtının profil ve modül iznini denetliyor. 836 yerel test geçti. Fiziksel W01–W08 açık. Sonraki tek iş zaman aşımından sonra dönen sağlayıcı yanıtını sahte saat ve sağlayıcıyla sınamak. İptal sinyali yok sayılsa bile geç yanıt ekrana, geçmişe veya seslendirmeye ulaşmamalı. Otomatik tekrar ve ücretli işlem başlatma.
 
-## Sonraki tur
+### rc.13 teslimindeki plan
 
 6a4623f tabanlı rc.13 zamanlayıcı çalışınca geç yanıtı engeller. 840 yerel test geçti. Fiziksel W01–W08 açık. Sonraki tek iş arka plana alınan bir sekmede zamanlayıcı gecikirse 40 saniyeden sonra, fakat zamanlayıcı çalışmadan dönen yanıtı sanal saatle sınamak. Sınırdan hemen önceki geçerli yanıt korunmalı. Süreyi aşan yanıt ekrana, geçmişe veya seslendirmeye ulaşmamalı.
+
+## Sonraki tur
+
+a5c6bbe tabanlı rc.14 geciken zamanlayıcıya rağmen süreyi denetler. 845 yerel test geçti. Fiziksel W01–W08 açık. Sonraki tek iş dikte sürerken profil veya sohbet izni değişirse geç gelen tanıma sonucunu yapay mikrofonla sınamak. Yetkisi kaybolan oturumda metin görünmemeli, gönderilmemeli ve mikrofon yeniden açılmamalı.

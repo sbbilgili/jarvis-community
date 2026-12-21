@@ -1,5 +1,10 @@
 # Sürüm notları / Changelog
 
+## 0.57.0-rc.14 · 21 Aralık 2026 · Ön sürüm
+
+- Zamanlayıcı geciktiğinde geç dönen başlık ve yanıt gövdesi artık kabul edilmiyor. Sınırdan hemen önce tamamlanan yanıt korunuyor.
+- Enforce the chat deadline using a monotonic clock at both response boundaries. Five simulated panel tests and one additional Chrome scenario.
+
 ## 0.57.0-rc.13 · 21 Aralık 2026 · Ön sürüm
 
 - Sohbet zamanlayıcısı çalışınca iptali yok sayan isteği bekleme sona erer. Sonradan dönen gövde veya hata yeni soruyu değiştiremez.

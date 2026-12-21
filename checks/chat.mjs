@@ -162,37 +162,47 @@ async function simulated(browser){
     assert.equal(await stored(),before);
     assert.ok(await page.locator('#draft').isHidden());
     assert.deepEqual(errors,[]);
-    await page.click('#ask');
-    const expired=await page.evaluate(async()=>{
-      const field=key=>document.querySelector('.chat-'+key);
-      const original=window.fetch,schedule=window.setTimeout;
-      const mics=inputs.length,speech=outputs.length;
-      let expire,release,signal,requests=0;
-      window.setTimeout=(fn,ms,...args)=>{
-        if(ms!==40000)return schedule(fn,ms,...args);
-        expire=fn;return 0;
-      };
-      window.fetch=async(path,options)=>{
-        if(path!=='/api/ask')throw Error('Unexpected request');
-        requests++;signal=options.signal;
-        return {ok:true,json:()=>new Promise(resolve=>{release=resolve})};
-      };
-      try{
-        field('auto').checked=true;field('input').value='Expired';
-        const pending=field('form').onsubmit(new Event('submit'));
-        await Promise.resolve();
-        expire();
-        await new Promise(resolve=>schedule(resolve,0));
-        const free=!field('input').disabled;
-        release({answer:'Too late'});await pending;
-        return {requests,free,aborted:signal.aborted,draft:field('input').value,
-          messages:field('log').children.length,mics:inputs.length-mics,speech:outputs.length-speech};
-      }finally{window.fetch=original;window.setTimeout=schedule}
-    });
-    assert.deepEqual(expired,{requests:1,free:true,aborted:true,draft:'Expired',messages:0,mics:0,speech:0});
-    await page.click('#close');
-    assert.equal(await stored(),before);
-    console.log('PASS Chrome · chat deadline · uncooperative response body');
+    for(const delayed of [false,true]){
+      await page.click('#ask');
+      const expired=await page.evaluate(async delayed=>{
+        const field=key=>document.querySelector('.chat-'+key);
+        const original=window.fetch,schedule=window.setTimeout;
+        const mics=inputs.length,speech=outputs.length;
+        let expire,release,signal,requests=0,elapsed=0;
+        const clock=Object.getOwnPropertyDescriptor(performance,'now');
+        if(delayed)Object.defineProperty(performance,'now',{configurable:true,value:()=>elapsed});
+        window.setTimeout=(fn,ms,...args)=>{
+          if(ms!==40000)return schedule(fn,ms,...args);
+          expire=fn;return 0;
+        };
+        window.fetch=async(path,options)=>{
+          if(path!=='/api/ask')throw Error('Unexpected request');
+          requests++;signal=options.signal;
+          return {ok:true,json:()=>new Promise(resolve=>{release=resolve})};
+        };
+        try{
+          field('auto').checked=true;field('input').value='Expired';
+          const pending=field('form').onsubmit(new Event('submit'));
+          await Promise.resolve();
+          if(delayed)elapsed=40001;else expire();
+          await new Promise(resolve=>schedule(resolve,0));
+          const waiting=field('input').disabled;
+          release({answer:'Too late'});await pending;
+          return {requests,waiting,free:!field('input').disabled,aborted:signal.aborted,draft:field('input').value,
+            messages:field('log').children.length,mics:inputs.length-mics,speech:outputs.length-speech};
+        }finally{
+          window.fetch=original;window.setTimeout=schedule;
+          if(delayed){
+            if(clock)Object.defineProperty(performance,'now',clock);
+            else delete performance.now;
+          }
+        }
+      },delayed);
+      assert.deepEqual(expired,{requests:1,waiting:delayed,free:true,aborted:true,draft:'Expired',messages:0,mics:0,speech:0});
+      await page.click('#close');
+      assert.equal(await stored(),before);
+      console.log('PASS Chrome · chat deadline · '+(delayed?'delayed timer':'uncooperative response body'));
+    }
     // Hold the response body in the test page. No provider request leaves it.
     for(const mode of ['profile','module']){
       await page.click('#ask');
