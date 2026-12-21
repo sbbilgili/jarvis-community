@@ -35,22 +35,27 @@ function score(rows) {
   return report;
 }
 
+function parseFinal(raw) {
+  // Require exactly one text member before JSON.parse can collapse duplicate keys.
+  if (typeof raw !== 'string' || Buffer.byteLength(raw) > 8192 ||
+    !/^\s*\{\s*"text"\s*:\s*"(?:[^"\\]|\\.)*"\s*\}\s*$/.test(raw)) throw Error();
+  const {text} = JSON.parse(raw);
+  if (text.length > 64 || /[\uD800-\uDFFF]/u.test(text)) throw Error();
+  return text;
+}
+
 // The caller supplies the event type. A text field alone cannot prove finality.
 function voskRows(events) {
   if (!Array.isArray(events) || events.length !== cases.length) throw Error();
   return events.map(event => {
     if (!Array.isArray(event) || event.length !== 3) throw Error();
     const [id, kind, raw] = event;
-    // Require exactly one text member before JSON.parse can collapse duplicate keys.
-    if (kind !== 'final' || typeof raw !== 'string' ||
-        !/^\s*\{\s*"text"\s*:\s*"(?:[^"\\]|\\.)*"\s*\}\s*$/.test(raw)) throw Error();
-    const {text} = JSON.parse(raw);
-    if (/[\uD800-\uDFFF]/u.test(text)) throw Error();
-    return {id, text};
+    if (kind !== 'final') throw Error();
+    return {id, text: parseFinal(raw)};
   });
 }
 
-module.exports = {score, baseline};
+module.exports = {score, baseline, parseFinal};
 if (require.main === module) {
   const mode = process.argv[2];
   if (!mode) console.log(JSON.stringify({source: 'synthetic', ...score(baseline())}));

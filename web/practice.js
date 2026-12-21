@@ -19,7 +19,7 @@
     const typingHint=t('Enter ile gönder. Yalnızca bu örneğin ifadesi kabul edilir.',
       'Press Enter to submit. Only the current example is accepted.');
     let retry=null;
-    const version='0.57.0-rc.25';
+    const version='0.57.0-rc.26';
     const meter=Array.from(get('practiceMeter').children);
     const ordinaryIntro=get('intro').textContent;
     let active=null,disposed=false,permission=null;

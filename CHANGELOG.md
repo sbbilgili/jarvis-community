@@ -1,5 +1,10 @@
 # Sürüm notları / Changelog
 
+## 0.57.0-rc.26 · 21 Aralık 2026 · Ön sürüm
+
+- WAV denetimi geçince sahte tanıyıcıya başlıksız bir kopya veriliyor. Hata ile boş son metin ayrıldı. Yedi test eklendi.
+- Reuse the final transcript parser and clear the temporary PCM copy on success or failure. Existing format checks remain available.
+
 ## 0.57.0-rc.25 · 21 Aralık 2026 · Ön sürüm
 
 - Kısa ses örneklerinin biçimini ve uzunluğunu bellekte denetleyen komut ve sekiz test eklendi. Uygulamanın izinleri değişmedi.

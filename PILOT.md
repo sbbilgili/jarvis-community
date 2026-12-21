@@ -1,5 +1,9 @@
 # Jarvis Community · Deneme ve geri bildirim / Practice and feedback
 
+## v0.57.0-rc.26 · Tanıyıcıya aktarım
+
+[Deneme adımlarında](WAKE-EVALUATION.md) 250 ms yapay sessizlik için tek çağrı, 8000 PCM baytı ve boş son metin bekle. Örnek dosya olmadan `node --test tests/wake-wav.test.cjs` komutuyla da sınayabilirsin. HTML örnekleri aynı davranışı korur.
+
 ## v0.57.0-rc.25 · Ses örneği biçimi
 
 [Deneme adımları](WAKE-EVALUATION.md) ile yapay sessizlik örneğinde 4000 çerçeve ve 250 ms bekle. Kaynak klasöründe `node --test tests/wake-wav.test.cjs` ile dosya seçmeden de kontrol edebilirsin. HTML örnekleri değişmedi.
