@@ -203,6 +203,31 @@ async function simulated(browser){
       assert.equal(await stored(),before);
       console.log('PASS Chrome · chat deadline · '+(delayed?'delayed timer':'uncooperative response body'));
     }
+    for(const stage of ['consent','result']){
+      await page.click('#ask');
+      await page.click('.chat-mic');
+      const check=await page.evaluate(stage=>{
+        const field=key=>document.querySelector('.chat-'+key);
+        const key=stage==='consent'?'jarvis.community.v1.context':'jarvis.community.v1.modules.personal';
+        const previous=sessionStorage.getItem(key),mics=inputs.length,speech=outputs.length;
+        try{
+          if(stage==='result')field('allow').click();
+          sessionStorage.setItem(key,stage==='consent'?'work:editor':
+            JSON.stringify({version:1,profile:'personal',enabled:[]}));
+          if(stage==='consent')field('allow').click();
+          else window.sayToChat('Restricted dictation');
+          return {mics:inputs.length-mics,speech:outputs.length-speech,
+            blocked:field('form').hidden&&field('mic').disabled&&field('input').value===''};
+        }finally{
+          if(previous===null)sessionStorage.removeItem(key);else sessionStorage.setItem(key,previous);
+        }
+      },stage);
+      assert.deepEqual(check,{mics:stage==='consent'?0:1,speech:0,blocked:true});
+      await page.click('#close');
+      assert.equal(await stored(),before);
+      assert.equal(calls.length,6);
+      console.log('PASS Chrome · dictation access change · '+stage);
+    }
     // Hold the response body in the test page. No provider request leaves it.
     for(const mode of ['profile','module']){
       await page.click('#ask');

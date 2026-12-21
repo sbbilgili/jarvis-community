@@ -2677,3 +2677,36 @@ test('Delayed chat timer accepts a complete answer one millisecond before expiry
   a.equal(x.el('log').children.at(-1).children[1].textContent,'In time');
   a.equal(x.timers.size,0);a.ok(!req.signal.aborted);
 });
+for(const change of ['profile','module','unreadable','consent','focus','start']){
+  test('Chat dictation retires the panel on lost access at '+change,async()=>{
+    const x=await pendingChat(change==='profile'?'en':'tr');
+    const {el,tab,ui}=x,before=[...x.disk];
+    const revoke=()=>tab.set(profileKey,'personal:editor');
+    el('input').value='Private draft';
+    el('mic').onclick();
+    if(change==='consent')revoke();
+    if(change==='focus')el('mic').onfocus=revoke;
+    el('allow').onclick();
+    const expected=['consent','focus'].includes(change)?0:1;
+    a.equal(ui.mics.length,expected);
+    if(expected){
+      const mic=ui.mics[0];
+      if(change==='start'){
+        let stopped=false;mic.abort=()=>{stopped=true};
+        revoke();mic.onstart();a.ok(stopped);
+      }else{
+        mic.onstart();
+        if(change==='profile')revoke();
+        if(change==='module')tab.set('jarvis.community.v1.modules.work','{"version":1,"profile":"work","enabled":[]}');
+        if(change==='unreadable')tab.get=()=>{throw Error('unavailable')};
+      }
+      hear(mic,'Private result');mic.onend();
+    }
+    a.equal(el('input').value,'');
+    a.ok(el('form').hidden&&el('mic').disabled);
+    delete tab.get;tab.set(profileKey,'work:editor');tab.delete('jarvis.community.v1.modules.work');
+    el('mic').onclick();el('allow').onclick();await x.submit();
+    a.equal(ui.mics.length,expected);a.equal(x.requests.length+x.spoken.length,0);
+    a.deepEqual([...x.disk],before);
+  });
+}

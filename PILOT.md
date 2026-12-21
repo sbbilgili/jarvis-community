@@ -1,5 +1,13 @@
 # Jarvis Community · Deneme ve geri bildirim / Practice and feedback
 
+## v0.57.0-rc.15 · Dikte izni
+
+1. Windows paketini yeni klasöre çıkar. Node 20 veya üzeriyle Jarvis-Community klasöründe terminal aç.
+2. `node --test --test-name-pattern="Chat dictation retires" tests/ui.test.cjs` çalıştır. Altı senaryo yapay mikrofon kullanır.
+3. Teslimdeki Gec-Yanit.html dosyasında **Dikte iznini kaldır** düğmesine bas. Panel devre dışı kalmalı. Geç gelen metin taslağa yazılmamalı.
+
+Offline simulation only. The fake recognizer returns text after local access is revoked. Restoring access must not restart capture in the old panel.
+
 ## v0.57.0-rc.14 · Geciken zamanlayıcı
 
 1. Windows paketini yeni bir klasöre çıkar. Node 20 veya üzeriyle Jarvis-Community klasöründe terminal aç.

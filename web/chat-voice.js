@@ -84,7 +84,7 @@
     return {start,stop};
   }
 
-  function attach(root,{language,input,autoRead=false,onCapture}){
+  function attach(root,{language,input,autoRead=false,authorized=()=>true,onCapture}){
     const speech=globalThis.JarvisSpeech;
     const synthesizer=window.speechSynthesis;
     const canRead=!!(synthesizer&&window.SpeechSynthesisUtterance);
@@ -154,7 +154,7 @@
       update();
     }
     function complete(session,message){
-      if(disposed||active!==session)return false;
+      if(disposed||active!==session||!authorized())return false;
       active=null;
       update();
       if(document.hidden)return false;
@@ -166,7 +166,7 @@
       consent.hidden=true;
       if(!stopPlayback())return;
       const session=speech.session(locale,()=>{
-        if(active===session)status.textContent=t('Dinliyorum…','Listening…');
+        if(active===session&&authorized())status.textContent=t('Dinliyorum…','Listening…');
       },choices=>{
         if(!complete(session,''))return;
         const next=[input.value.trimEnd(),choices[0]].filter(Boolean).join(' ');
@@ -185,10 +185,11 @@
       active=session;update();
       status.textContent=t('Mikrofon açılıyor…','Starting microphone…');
       mic.focus();
-      session.start();
+      // Focus handlers can change the active profile before capture starts.
+      if(active===session&&authorized())session.start();
     }
     mic.onclick=()=>{
-      if(locked()||!speech.supported)return;
+      if(locked()||!speech.supported||!authorized())return;
       if(capturing()){stop();mic.focus();return}
       if(!stopPlayback())return;
       status.textContent='';
@@ -197,7 +198,7 @@
       update();deny.focus();
     };
     allow.onclick=()=>{
-      if(locked()||consent.hidden)return;
+      if(locked()||consent.hidden||!authorized())return;
       allowed=true;listen();
     };
     deny.onclick=()=>{stop();mic.focus()};

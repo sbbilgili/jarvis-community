@@ -1,5 +1,10 @@
 # Sürüm notları / Changelog
 
+## 0.57.0-rc.15 · 21 Aralık 2026 · Ön sürüm
+
+- Dikte izni verilirken, mikrofon açılırken ve sonuç dönerken sohbet erişimi doğrulanır. Eski panel yetki kaybında kapatılır.
+- Reuse the chat access check during dictation. Reject late transcripts and prevent stale consent from starting capture. Six simulated regressions and two Chrome scenarios.
+
 ## 0.57.0-rc.14 · 21 Aralık 2026 · Ön sürüm
 
 - Zamanlayıcı geciktiğinde geç dönen başlık ve yanıt gövdesi artık kabul edilmiyor. Sınırdan hemen önce tamamlanan yanıt korunuyor.
