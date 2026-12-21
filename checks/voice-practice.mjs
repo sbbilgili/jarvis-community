@@ -56,6 +56,17 @@ export async function checkVoicePractice(browser,folder){
       await stopped();assert.equal(await count(),0);
       assert.equal(await p.locator('#practiceLog strong').count(),3);
       assert.equal(await p.isChecked('#waitForChoice'),false);
+      // Change wall time without firing timers, then deliver a resume signal.
+      for(const event of ['focus','pageshow']){
+        await p.check('#waitForChoice');await click('simulate');await p.clock.runFor(5000);
+        assert.ok(await clock.isVisible());
+        await p.clock.setSystemTime(new Date(await p.evaluate(()=>Date.now()+61000)));
+        await p.evaluate(type=>window.dispatchEvent(new Event(type)),event);
+        await stopped();assert.ok(await clock.isHidden());
+        assert.ok(await p.isHidden('#continueTurn'));
+        assert.match(await p.innerText('#practiceStatus'),/60/);
+        assert.equal(await count(),0);
+      }
       await click('single');assert.equal(await p.inputValue('.chat-input'),'Draft');
       await click('guided');await click('withMic');
       assert.equal(await p.getAttribute(':focus','id'),'cancelPractice');

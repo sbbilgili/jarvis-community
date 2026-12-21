@@ -97,11 +97,16 @@
       const time=now();
       return Number.isFinite(time)&&time>=begin?Math.max(0,60000-(time-original)):0;
     }
+    // A resumed page may receive focus before its scheduled timeout.
+    function checkDeadline(){
+      const left=remainingMs();
+      if(started&&!closed&&!left)end('timeout');
+      return left;
+    }
     function valid(){
       if(closed)return false;
-      const time=now(),age=time-original;
-      if(!Number.isFinite(age)||time<begin||age>=60000)end('timeout');
-      else if(!enabled())end('stopped');
+      checkDeadline();
+      if(!closed&&!enabled())end('stopped');
       return !closed;
     }
     function run(phase,factory,receive){
@@ -231,7 +236,7 @@
       if(closed){keyboard?.cancel();returnTicket?.cancel()}
       else end(interruptions.has(reason)?reason:'stopped');
     }
-    return Object.freeze({start,stop,remainingMs,
+    return Object.freeze({start,stop,remainingMs,checkDeadline,
       writeInstead,typeBetweenTurns,continueTurn,submit,requestVoice,report:()=>report,retry:()=>retry,keyboard:()=>keyboard});
   }
   return Object.freeze({create:options=>open(options)});

@@ -1,4 +1,30 @@
-# Jarvis Community · v0.57.0-rc.7 · 21 Aralık 2026
+# Jarvis Community · v0.57.0-rc.8 · 21 Aralık 2026
+
+## 1–7 · Kapsam ve hata geçmişi
+
+Taban v0.57.0-rc.7, [ana dal d59ec8b](https://github.com/sbbilgili/jarvis-community/commit/d59ec8baa4f14be44bb5e15f7ef974efde176a7a), kaynak ağacı 13b5a69a3ccdbc69da80d0aa00dee117f9fdd241. [Önceki CI](https://github.com/sbbilgili/jarvis-community/actions/runs/50801984101) geçti.
+
+Sanal duvar saati ilerletildi, zamanlayıcılar bekletildi. Önceki adayda manuel ve otomatik geçişin koruması yeni dinlemeyi zaten engelledi. Diğer dört senaryoda seçim düğmesi, aktif dinleme, bekleyen tekrar onayı veya geçici yazı alanı zamanlayıcı teslimine kadar açık kaldı. İlk sonuç 1/5. Testler/before8.log ilk koşunun özetini içerir.
+
+web/voice-session.js içindeki checkDeadline aynı bitiş anını kullanır. web/practice.js odağa ve pageshow olayına döndüğünde etkin oturumu veya bekleyen teklifi denetler. Sayaç sıfıra ulaşırsa mevcut kapanış yolunu çalıştırır. Panel kaldırıldığında dinleyiciler ayrılır. Yeni izin, harici servis, veri biçimi ya da sürekli çalışan ek zamanlayıcı yok.
+
+## 8–13 · Kanıtlar
+
+Linux Node 24.24.0 · 811 önceki ve 5 yeni senaryo. Tam koşu 816/816, hata ve atlama yok. 102 odak ve 39 önizleme kontrolü alt kümedir. Testler/final8.log ve Testler/preview8.log toplu pakettedir. Yedi gömülü betik kaynakla eşleşti.
+
+| Kontrol | Mevcut test kimliği veya belge | Ortam | Beklenen | Gözlenen | Durum | Kanıt | Kalan risk |
+|---|---|---|---|---|---|---|---|
+| J12 · 18.1/5 | Wake countdown callback | Sanal saat | Eski seçim kapanmalı | Yeni prova 3 tur bitti | Geçti | focused8.log | Gerçek zamanlama |
+| J10, J13 | Wake focus | Sahte mikrofon | İki odak olayında bir kez durmalı | Bir iptal, geç sonuç atıldı | Geçti | focused8.log | Donanım göstergesi |
+| J12 · 18.2/1 | Wake pageshow | Yeniden deneme | Süresi geçmiş onay etkisiz | Yeni giriş açılmadı | Geçti | focused8.log | Gerçek sayfa dönüşü |
+| J14 | Wake before expiry | Yapay DOM | Sınırdan önce geçerli, sınırda kapanmalı | 59.999 ms seçim korundu, 60.000 ms yazı alanı temizlendi | Geçti | focused8.log | Fiziksel uyku |
+| J13 | Wake late manual | Sanal olaylar | Ek dinleme olmasın | Her modda bir giriş | Önce ve sonra geçti | before8.log ve focused8.log | Tarayıcı sırası |
+
+## 14–20 · Teslim ve sınırlar
+
+Pencere odağı veya sayfaya dönüş sinyali yoksa denetim ilk ilgili zamanlayıcıya veya olaya bağlıdır. İşletim sistemi uyurken kod yürütme garantisi yoktur. W01–W08 fiziksel kabulü, gerçek mikrofon ve uyku dönüşü bekliyor. W03 önceki sürümde kısmi. Ayrı klasör ve profil kullan. Adayı Ctrl+C ile durdurup önceki klasörden BASLAT.cmd çalıştırarak geri dön. Kayıt biçimi korunur. PILOT.md mikrofonsuz adımları içerir.
+
+## Arşiv · v0.57.0-rc.7
 
 ## 1–7 · Kapsam ve hata geçmişi
 
@@ -211,6 +237,10 @@ Taban 5f5ed97, yerel aday 0.57.0-rc.2. Taslağa bağlı onay ve eşit revizyon k
 
 5f5ed97 tabanlı yerel v0.57.0-rc.6 ile kullanıcı tur geçişini seçebiliyor. 807 Node testi geçti. Chrome ve fiziksel W01–W08 bekliyor. Beklerken süre fark edilmeden bitebilir. Tek sonraki iş kalan süreyi görünür kılmak. İlk 60 saniye uzamamalı, saniyelik sesli anons olmamalı, çıkışta zamanlayıcı kalmamalı ve otomatik mod değişmemeli.
 
-## Sonraki tur
+### rc.7 teslimindeki plan
 
 768cd63 tabanlı v0.57.0-rc.7 ile seçim sırasında süre görünür. 811 yerel test geçti. Fiziksel W01–W08 ve ekran okuyucu bekliyor. Sonraki tek iş uyku dönüşünde geciken olayları sınamak. Saat ilk 60 saniyeyi aştığında eski seçim veya zamanlayıcı yeni dinleme başlatmamalı, sayaç temizlenmeli ve başka provaya etki etmemeli. Önce mevcut test kapsamını karşılaştır. Yalnız doğrulanan eksik için değişiklik yap.
+
+## Sonraki tur
+
+d59ec8b tabanlı v0.57.0-rc.8 ile geciken zaman aşımı ve tekrar onayı sınandı. 816 yerel test geçti. Fiziksel W01–W08 bekliyor. Tek sonraki iş iki sekmede uyku dönüşü sonrası aynı hatırlatıcıyı sınamak. Aynı profil ve aynı oluşum için en fazla bir uyarı görülmeli, farklı profiller veya sonraki planlı oluşumlar engellenmemeli. Önce mevcut testleri incele.

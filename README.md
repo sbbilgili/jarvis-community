@@ -1,5 +1,11 @@
 # Jarvis Community
 
+## v0.57.0-rc.8 · Prova süresi dolduğunda / Returning to practice
+
+[Sesli sohbet](web/talk.html) penceresine geri geldiğinde veya tarayıcı sayfayı yeniden gösterdiğinde üç turlu prova ilk 60 saniyenin dolup dolmadığını kontrol eder. Süre dolmuşsa dinlemeyi durdurur ve kalan tur için bekleyen onayı kapatır. Prova alanındaki gönderilmemiş örnek silinir. [Mikrofonsuz deneme](PILOT.md)
+
+On window focus or page restore, practice checks its original deadline even if the timeout is delayed. Expired practice stops listening and clears the temporary practice input and pending retry. Start a fresh practice to try again.
+
 ## v0.57.0-rc.7 · Kalan süre / Time left
 
 [Sesli sohbet](web/talk.html) içinde **3 turlu prova → Her yanıttan sonra seçimimi bekle → Mikrofonsuz dene** yolunu izle. İlk iki yanıtın ardından görünen sayaç prova için ayrılan 60 saniyenin ne kadarının kaldığını gösterir. Yazıya geçince sayaç gizlenir, süre işlemeye devam eder. [Deneme adımları](PILOT.md)
@@ -576,7 +582,7 @@ Yedek Community görevlerini, varsa görev notlarını ve hatırlatıcıları i�
 
 ## Üç adımda mikrofon testi
 
-**v0.57.0-rc.7** sürümünde komut kutusunun üstündeki **Mikrofon testi** düğmesini aç. Mikrofon izni isteğe bağlıdır. Tarayıcı sesi kendi hizmetine gönderebilir. Her adım için düğmeye basıp ekranda vurgulanan cümleyi söyle. Test görevlerini değiştirmez. Başarı durumunda **3/3** görünür. Sorun yaşarsan [hata kodlarına bak](VOICE-CHECK.md).
+**v0.57.0-rc.8** sürümünde komut kutusunun üstündeki **Mikrofon testi** düğmesini aç. Mikrofon izni isteğe bağlıdır. Tarayıcı sesi kendi hizmetine gönderebilir. Her adım için düğmeye basıp ekranda vurgulanan cümleyi söyle. Test görevlerini değiştirmez. Başarı durumunda **3/3** görünür. Sorun yaşarsan [hata kodlarına bak](VOICE-CHECK.md).
 
 Ayrı deneme için ayıkladığın klasörde [web/voice.html](web/voice.html) dosyasını aç. **Sonuç raporunu incele** bölümünde her adımın kaçıncı denemede geçtiğini ve son hata kodunu görebilirsin. **Raporu indir (.txt)** ile yalnızca bu özeti kaydedersin. Söylediklerin, görevlerin ve cihaz bilgilerin özete eklenmez. Dosyadan izin alamazsan yerel paneli kullan.
 

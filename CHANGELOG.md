@@ -1,5 +1,10 @@
 # Sürüm notları / Changelog
 
+## 0.57.0-rc.8 · 21 Aralık 2026 · Ön sürüm
+
+- Geciken zaman aşımında pencere odağı, sayfaya dönüş veya süresi dolan seçim sayacı provayı kapatır. Yeniden deneme onayı dönüşte geçerliliğini kaybetmişse kaldırılır.
+- Recheck the original practice deadline on focus, pageshow and countdown updates. Retain automatic and manual turn guards. Added five simulated regressions and bilingual browser checks.
+
 ## 0.57.0-rc.7 · 21 Aralık 2026 · Ön sürüm
 
 - Seçim beklerken Türkçe ve İngilizce kalan süre göstergesi eklendi. Zamanlayıcı tur değişiminde temizlenir. Yeniden deneme oturumu uzatmaz.
