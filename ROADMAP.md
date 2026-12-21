@@ -1,5 +1,9 @@
 # Jarvis Community · Yol haritası / Roadmap
 
+## 21 Aralık 2026 · 0.57.0-rc.27
+
+B aşamasında [12 yapay WAV örneğinin toplu ölçümü](WAKE-EVALUATION.md) hazır. Sonraki tek iş, yanıt vermeyen yapay tanıyıcı için süre sınırı ve iptal eklemek. Süre dolunca grup puansız bitsin, geç yanıt yok sayılsın ve sonraki koşu etkilenmesin. PCM kopyası temizlensin. Gerçek model, mikrofon ve ağ kullanma. Dört referansın revizyonları rc.26 ile aynı. Fiziksel Windows kontrolleri açık.
+
 ## 21 Aralık 2026 · 0.57.0-rc.26
 
 B aşamasında [sahte tanıyıcıya PCM aktarımı](WAKE-EVALUATION.md) hazır. Sonraki tek iş, 12 yapay WAV örneğini sahte tanıyıcı üzerinden mevcut iki dilli ölçüme bağlamak. Geçerli grupta her kimlik bir kez işlensin. Bozuk örnek veya tanıyıcı hatasında eksik puan yayımlanmasın. Gerçek model, mikrofon ve ağ kullanma.

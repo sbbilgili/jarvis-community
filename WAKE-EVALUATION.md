@@ -88,3 +88,23 @@ Beklenen sonuç
 250 ms yapay sessizlik için 44 baytlık başlık çıkarılır. Tanıyıcıya yalnızca 8000 baytlık PCM kopyası verilir. Deney yalnız tüm baytları sıfır olan örnek için boş son metin üretir. Sıfır dışı örnekte veya geçersiz girişte komut 1 ile çıkar. Gerçek konuşma algılama ya da gürültü ölçümü yapmaz. Önceki biçim denetimi için seçeneği kaldırabilirsin.
 
 The developer function recognizeStream(input, recognize) validates the complete binary stream first. The injected test callback receives an isolated PCM buffer exactly once and must return a final JSON string with one text field, synchronously or via a promise. The buffer is cleared when the callback settles. Do not retain or copy it. A rejected call or invalid output fails without retry or transcript logging. A caller must handle errors separately from a valid empty string. No timeout is provided for a callback that never settles. Only use trusted test callbacks. No model, network or microphone is started.
+
+## rc.27 · On iki örneği birlikte sınama / Synthetic batch
+
+Kaynak klasöründe Node 20 veya üstü ile aşağıdaki komutları tek tek çalıştır. Dosya seçmen gerekmez.
+
+```cmd
+node checks/wake-batch.cjs
+node checks/wake-batch.cjs --errors
+node checks/wake-batch.cjs --fail-last
+```
+
+| Deney | Beklenen çıktı |
+|---|---|
+| Normal | 12 çağrı. Her dilde iki eşleşme ve dört doğru ret |
+| --errors | tr2 boş döner, Türkçede bir kaçırma. en4 yalnız Jarvis döner, İngilizcede bir yanlış uyanma |
+| --fail-last | Son çağrı hata verir. Standart çıktı boş kalır. Hata kanalında genel uyarı ve çıkış kodu 1 beklenir |
+
+The CLI builds twelve 10 ms mono PCM WAV fixtures in memory. Each nonsilent clip carries a numeric marker in the first sample. A fake recognizer maps it to a fixed transcript. The two silence cases contain zero samples throughout. This checks data flow, case identity and error handling only. It cannot measure real speech accuracy or latency.
+
+Kimlikler ve WAV biçimleri ilk çağrıdan önce kontrol edilir. Geçerli grup sırayla işlenir. Ara sonuç veya tanıyıcı hatası işlemi durdurur. Tamamlanan çağrılar geri alınmaz. Yalnızca tüm grup başarıyla biterse sayıların tamamı yayımlanır. Komut dosya okumaz, ağ bağlantısı veya mikrofon açmaz. Yanıt vermeyen tanıyıcı için henüz zaman aşımı yoktur.
