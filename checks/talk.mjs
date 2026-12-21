@@ -93,6 +93,35 @@ export async function checkTalk(browser,work){
       assert.ok(await page.evaluate(()=>window.inputs.at(-1).cancelled));
       await page.reload();
       assert.equal(await starts(),0);assert.equal(await page.evaluate(()=>localStorage.length+sessionStorage.length),0);
+      // Resolve the fake provider, then clear after the model but before the
+      // panel gets to render. Only the second request may speak.
+      const handoff=await page.evaluate(async language=>{
+        const root=document.createElement('div'),queue=[];
+        document.body.append(root);
+        const panel=JarvisChatPanel.mount(root,{language,voice:JarvisChatVoice,autoRead:true,
+          respond:()=>new Promise(resolve=>queue.push(resolve))});
+        const get=key=>root.querySelector('.chat-'+key);
+        const send=text=>{
+          panel.input.value=text;
+          return get('form').onsubmit(new Event('submit'));
+        };
+        const old=send('First');
+        queue[0]('Old answer');await Promise.resolve();
+        get('reset').click();
+        const fresh=send('Second');await old;
+        const pending=[panel.input.value,panel.input.disabled,get('log').children.length,outputs.length];
+        queue[1]('Current answer');await fresh;
+        const answer=get('answer').lastChild.textContent;
+        get('log').addEventListener('focus',()=>panel.clear(),{once:true});
+        panel.input.focus();
+        const cleared=send('Third');queue[2]('Cleared on focus');await cleared;
+        const result={pending,answer,spoken:outputs.map(line=>line.text),mics:inputs.length,
+          cleared:get('log').hidden&&get('play').hidden};
+        panel.dispose();root.remove();return result;
+      },lang);
+      assert.deepEqual(handoff,{pending:['Second',true,0,0],answer:'Current answer',
+        spoken:['Current answer'],mics:0,cleared:true});
+      console.log('PASS Chrome · mock provider reset before render and during focus · '+lang);
       assert.deepEqual(errors,[]);
       console.log('PASS Chrome · voice chat · '+lang+' · '+width+'px · consent, 3 turns, local playback, Escape, language reset, axe');
     }finally{await page.close()}

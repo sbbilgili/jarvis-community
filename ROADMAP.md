@@ -1,5 +1,9 @@
 # Jarvis Community · Yol haritası / Roadmap
 
+## 21 Aralık 2026 · 0.57.0-rc.11
+
+B aşaması başladı. Sahte sağlayıcı ile yanıtın ekrana ve sese aktarılması arasındaki iptal sınırı denetlendi. Sonraki tek inceleme, yanıt beklenirken aktif profil veya sohbet modülü izni geçersiz olursa içeriğin ekrana, seslendirmeye veya sonraki bağlama girip girmediği. Gönderim öncesi yetki testlerini koru. Önce sahte sağlayıcıyla kanıt topla. Yeni sağlayıcı veya ücretli hizmet eklenmedi.
+
 ## 21 Aralık 2026 · 0.57.0-rc.10
 
 Özet seçimi sırasında diğer sekme kapanır ve liste değişirse tek ek okuma yapılır. Sonraki adım B aşamasında sesli sohbetin sağlayıcı sınırlarını gözden geçirmek. İlk deneyde sahte sağlayıcı iptalden sonra yanıt döndürürse eski yanıt yeni konuşmaya girmemeli. Mevcut korumaları önce ölç. Fiziksel Windows ve ses denemelerini ayrıca izle.

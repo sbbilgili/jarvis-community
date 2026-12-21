@@ -1,5 +1,14 @@
 # Jarvis Community · Deneme ve geri bildirim / Practice and feedback
 
+## v0.57.0-rc.11 · Geç yanıtı çevrimdışı sınama
+
+1. Kaynak paketi ayrı klasöre çıkar. Node.js 20 veya üzeriyle proje klasöründe bir terminal aç.
+2. `node --test --test-name-pattern="Provider handoff" tests/chat-voice.test.cjs` komutunu çalıştır. Altı senaryo geçmeli. Gerçek sağlayıcı, ses aygıtı veya API anahtarı gerekmez.
+3. İptalden sonra gelen yanıtı ve yanıt hazırlandıktan hemen sonraki temizlemeyi ayrı değerlendir. İkinci sorunun metni korunmalı, yalnız güncel yanıt bir kez okuma isteği oluşturmalı. İlk yanıt tekrar oynatılamamalı.
+4. Daha sonra gerçek Windows'ta SesliSohbet HTML örneğinde yerel bir konu yaz, yanıtı temizle ve yeni bir taslak gir. Eski yanıtın oynatma düğmesi kalmamalı. Bu elle kontrol milisaniyelik olay sırasını kanıtlamaz. Ücretli canlı deneme gerekmez.
+
+Yerel temizleme işlemi daha önce dışarı gönderilmiş içeriği geri alamaz.
+
 ## v0.57.0-rc.10 · Dönüş sırasında sekme kapatma
 
 1. Windows denemesi için ayrı bir tarayıcı profili kullan. BASLAT.cmd ile açılan aynı yerel adresi iki sekmede aç. İkisinde de aynı Jarvis profilini seç.
