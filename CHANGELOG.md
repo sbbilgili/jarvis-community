@@ -1,5 +1,10 @@
 # Sürüm notları / Changelog
 
+## 0.57.0-rc.21 · 21 Aralık 2026 · Ön sürüm
+
+- Tanıma simülasyonu tek denemede yalnızca ilk kesin sonucu işler. İptal, sıfırlama ve yeni deneme eski sonucu geçersiz kılar.
+- Added a one-shot callback per synthetic wake attempt, eight automated cases and two offline Chrome event checks. No acoustic detection or assistant action.
+
 ## 0.57.0-rc.20 · 21 Aralık 2026 · Ön sürüm
 
 - Türkçe ve İngilizce metinle çevrimdışı seslenme deneyi eklendi. Eksik, alıntılanmış ve komut eklenmiş örnekler göstergeyi etkinleştirmez.

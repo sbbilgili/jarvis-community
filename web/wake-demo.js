@@ -9,22 +9,63 @@
     get('result').textContent=result;
     get('detail').textContent=detail;
   }
+  let held=null,updates=0;
+  const events=JarvisWakeEvents(matched=>{
+    updates++;
+    if(matched){
+      show('yes',t('Seslenme algılandı','Direct address'),t('Yalnızca gösterge değişti.','Only this indicator changed.'));
+    }else show('no',t('Eşleşme yok','No match'),t('Yalnızca adı veya selamlamayla birlikte adı dene.','Try the name alone or with a greeting.'));
+  });
+  function cancel(){
+    events.cancel();
+    get('cancel').disabled=true;
+    get('report').textContent='';
+  }
   function idle(){
+    cancel();
     show('idle',t('Hazır','Ready'),t('Bir örnek seç veya metin yaz.','Choose an example or type a phrase.'));
   }
   function test(){
+    cancel();
     const text=input.value;
     if(!text.trim()||text.length>64){
       show('no',t('Metni kontrol et','Check the text'),t('1–64 karakter yaz.','Enter 1–64 characters.'));return;
     }
+    const receive=events.begin(lang);
+    receive({text,final:!partial.checked});
     if(partial.checked){
       show('no',t('Eksik ifade','Partial phrase'),t('Yalnızca tamamlanmış ifadeler değerlendirilir.','Only final phrases qualify.'));return;
     }
-    if(JarvisWake({text,language:lang,final:true})){
-      show('yes',t('Seslenme algılandı','Direct address'),t('Yalnızca gösterge değişti.','Only this indicator changed.'));
-    }else show('no',t('Eşleşme yok','No match'),t('Yalnızca adı veya selamlamayla birlikte adı dene.','Try the name alone or with a greeting.'));
   }
+  // Retain only the synthetic callback so a tester can deliver it after reset.
+  const sample=Object.freeze({text:'Jarvis',final:true});
+  get('twice').onclick=()=>{
+    cancel();
+    const receive=events.begin(lang);
+    updates=0;receive(sample);receive(sample);
+    get('report').textContent=t('2 sonuç · Gösterge güncellemesi: ','2 results · Indicator updates: ')+updates;
+  };
+  get('hold').onclick=()=>{
+    idle();
+    held=events.begin(lang);
+    held({text:'Jar',final:false});
+    get('deliver').disabled=get('cancel').disabled=false;
+    get('report').textContent=t('Sonuç bekliyor. İptal et veya sonucu getir.','Result pending. Cancel or deliver it.');
+  };
+  get('cancel').onclick=()=>{
+    idle();
+    get('report').textContent=t('İptal edildi. Eski sonucu şimdi getirebilirsin.','Cancelled. You can now deliver the old result.');
+  };
+  get('deliver').onclick=()=>{
+    if(!held)return;
+    const receive=held;
+    held=null;get('deliver').disabled=get('cancel').disabled=true;
+    updates=0;receive(sample);
+    get('report').textContent=updates?t('Sonuç bir kez işlendi.','Result handled once.'):
+      t('Eski sonuç yok sayıldı.','Stale result ignored.');
+  };
   function reset(){input.value='';partial.checked=false;idle()}
+  function drop(){held=null;get('deliver').disabled=true;reset()}
   function select(language){
     lang=language;document.documentElement.lang=lang;
     for(const id of ['tr','en'])get(id).setAttribute('aria-pressed',String(id===lang));
@@ -35,6 +76,10 @@
         'Compare calling Jarvis with mentioning the name in a sentence. This exercise never listens or runs commands.'),
       label:t('Deneme metni','Test phrase'),partialLabel:t('İfade henüz tamamlanmadı','This phrase is still incomplete'),
       test:t('Dene','Test'),clear:t('Sıfırla','Reset'),examples:t('Örnekleri dene','Try examples'),
+      eventsTitle:t('Tanıma simülasyonu','Recognition simulation'),
+      hint:t('Örnek ifade “Jarvis”. Beklet, ardından iptal et veya sıfırla. Sonucu getirince ana gösterge değişmemeli.',
+        'Sample phrase “Jarvis”. Hold it, then cancel or reset. Delivering the old result should leave the main indicator unchanged.'),
+      twice:t('İki kez ilet','Deliver twice'),hold:t('Beklet','Hold'),cancel:t('İptal et','Cancel'),deliver:t('Sonucu getir','Deliver result'),
       privacy:t('Mikrofon kapalı · Veri kaydedilmez veya gönderilmez','Microphone off · No data saved or sent')
     };
     document.title='Jarvis · '+copy.title;
@@ -45,12 +90,12 @@
       button.onclick=()=>{input.value=text;test()};
       get('samples').append(button);
     }
-    reset();
+    drop();
   }
   get('tr').onclick=()=>select('tr');get('en').onclick=()=>select('en');
   get('test').onclick=test;get('clear').onclick=()=>{reset();input.focus()};
   input.oninput=partial.onchange=idle;
-  input.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing)test()};
-  window.addEventListener('pagehide',reset);
+  input.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing&&!e.repeat)test()};
+  window.addEventListener('pagehide',drop);
   select(lang);
 })();

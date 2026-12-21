@@ -27,7 +27,7 @@ export const buildTalk=()=>bundle('talk',['chat.js','speech.js','chat-voice.js',
 export const buildMemory=()=>bundle('memory',['chat.js','chat-memory.js','memory-panel.js','chat-panel.js','chat-demo.js'],['chat']);
 export const buildBuilder=()=>bundle('builder',['commands.js','extensions.js','builder.js']);
 export const buildChat=()=>bundle('chat',['chat.js','chat-panel.js','chat-demo.js']);
-export const buildWake=()=>bundle('wake',['wake.js','wake-demo.js']);
+export const buildWake=()=>bundle('wake',['wake.js','wake-events.js','wake-demo.js']);
 export const buildLevel=()=>bundle('level',['input-meter.js','level.js']);
 export const buildVoice=()=>bundle('voice',['commands.js','extensions.js','speech.js','voice-check.js','voice.js'],['level','voice-check']);
 async function bundle(page,files,styles=[page]){

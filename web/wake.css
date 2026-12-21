@@ -33,3 +33,9 @@ h2{margin:1.65rem 0 .65rem}
 #samples button{font-size:.9rem}
 footer{font-size:.9rem}
 @media(max-width:700px){section{grid-template-columns:1fr}svg{max-width:150px}#detail{min-height:0}#intro{margin-bottom:1rem}header{padding:1rem 0}}
+.events{display:block;margin-top:1rem;padding:1.4rem 2rem}
+.events h2{margin:0;color:#80efd6}
+.events p{margin:.5rem 0 1rem}
+.events #report{color:#f1f6ff;margin-bottom:0;min-height:1.55em}
+button:disabled{color:#aebcce;border-color:#425872;background:#102239;cursor:default}
+@media(max-width:700px){.events{padding:1rem}.events button{flex:auto}}
