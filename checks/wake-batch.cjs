@@ -20,7 +20,7 @@ function simulate(pcm) {
   return JSON.stringify({text});
 }
 
-async function evaluate(rows, recognize) {
+async function evaluate(rows, recognize, options) {
   const pending = new Set(cases.map(row => row.id));
   if (!Array.isArray(rows) || rows.length !== pending.size) throw Error('Invalid batch');
   const batch = [];
@@ -31,9 +31,10 @@ async function evaluate(rows, recognize) {
   }
   const results = [];
   for (const {id,wav} of batch) {
-    const text = await recognizeStream([wav], pcm => recognize(pcm,id));
+    const text = await recognizeStream([wav], (pcm,signal) => recognize(pcm,id,signal), options);
     results.push({id,text});
   }
+  if (options?.signal?.aborted) throw Error('Recognition cancelled');
   return score(results);
 }
 
@@ -42,18 +43,20 @@ if (require.main === module) {
   const mode = process.argv[2];
   let calls = 0;
   async function run() {
-    if (![undefined,'--errors','--fail-last'].includes(mode) || process.argv.length > 3) throw Error();
+    if (![undefined,'--errors','--fail-last','--timeout-last'].includes(mode) || process.argv.length > 3) throw Error();
     const report = await evaluate(fixtures(), (pcm,id) => {
       calls++;
+      if (mode === '--timeout-last' && calls === cases.length) return new Promise(() => {});
       if (mode === '--fail-last' && calls === cases.length) throw Error();
       if (mode === '--errors' && id === 'tr2') return '{"text":""}';
       if (mode === '--errors' && id === 'en4') return '{"text":"Jarvis"}';
       return simulate(pcm);
-    });
+    }, mode === '--timeout-last' ? {timeoutMs:250} : undefined);
     console.log(JSON.stringify({source:'simulation',calls,...report}));
   }
-  run().catch(() => {
-    console.error('No score: simulation failed');
+  run().catch(error => {
+    console.error(error.message === 'Recognition timed out'
+      ? 'No score: recognition timed out' : 'No score: simulation failed');
     process.exitCode = 1;
   });
 }

@@ -1,5 +1,10 @@
 # Sürüm notları / Changelog
 
+## 0.57.0-rc.28 · 21 Aralık 2026 · Ön sürüm
+
+- Yanıt vermeyen yapay tanıyıcı için çağrı başına zaman aşımı ve iptal desteği eklendi. Yedi yeni senaryo kaydedildi.
+- Stop a batch without partial scores on timeout or cancellation. Clear temporary PCM and ignore late results. The new --timeout-last simulation intentionally exits with code 1.
+
 ## 0.57.0-rc.27 · 21 Aralık 2026 · Ön sürüm
 
 - On iki yapay WAV örneği mevcut iki dilli ölçüme bağlandı. Yedi test eklendi. WAV örneği üreten kod ortak kullanıma alındı.

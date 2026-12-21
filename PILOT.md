@@ -1,5 +1,9 @@
 # Jarvis Community · Deneme ve geri bildirim / Practice and feedback
 
+## v0.57.0-rc.28 · Yanıtsız son çağrı
+
+Kaynak klasöründe `node checks/wake-batch.cjs --timeout-last` çalıştır. Hata kodu 1 ve boş puan çıktısı bekle. Sonra `node checks/wake-batch.cjs` çalıştır. 12 çağrı tamamlanmalı. [Süre sınırları](WAKE-EVALUATION.md).
+
 ## v0.57.0-rc.27 · Toplu ölçüm
 
 Kaynak klasöründe `node checks/wake-batch.cjs` çalıştır. Her dilde iki doğru eşleşme ile dört doğru ret bekle. [Hata senaryoları](WAKE-EVALUATION.md). HTML önizlemelerinin davranışı değişmedi.
