@@ -1,5 +1,14 @@
 # Jarvis Community · Deneme ve geri bildirim / Practice and feedback
 
+## v0.57.0-rc.7 · Kalan süreyi mikrofonsuz dene
+
+1. Sesli sohbet önizlemesinde **3 turlu prova** seç. **Her yanıttan sonra seçimimi bekle** kutusunu işaretle ve **Mikrofonsuz dene** düğmesine bas.
+2. İlk yanıttan sonra kalan saniyelerin azaldığını kontrol et. **Sonraki örneği göster** ile ikinci yanıta geç. Sayaç daha düşük bir değerle geri gelmeli.
+3. **Yazıyla devam et** seç. Gösterge gizlenmeli. “Özetle” yazıp gönder. Yeni provada kutuyu boş bırakırsan sayaç görünmemeli.
+4. Bekleme açıkken tekrar dene. Seçim yapmadan ilk 60 saniyeyi doldur. Sayaç ve devam düğmesi kapanmalı.
+
+Daha sonra Windows ekran okuyucusuyla odağın değişmediğini ve her saniyenin kendiliğinden okunmadığını kontrol et. Bu manuel kontrol bekliyor.
+
 ## v0.57.0-rc.6 · Mikrofonsuz seçim deneyi
 
 1. Sesli sohbet HTML dosyasını aç. **3 turlu prova** içinde **Her yanıttan sonra seçimimi bekle** kutusunu işaretle.

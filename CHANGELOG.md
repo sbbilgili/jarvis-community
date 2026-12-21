@@ -1,5 +1,10 @@
 # Sürüm notları / Changelog
 
+## 0.57.0-rc.7 · 21 Aralık 2026 · Ön sürüm
+
+- Seçim beklerken Türkçe ve İngilizce kalan süre göstergesi eklendi. Zamanlayıcı tur değişiminde temizlenir. Yeniden deneme oturumu uzatmaz.
+- Show remaining session time during manual pauses without sending once-per-second live announcements. No new permissions, storage or dependencies.
+
 ## 0.57.0-rc.6 · 21 Aralık 2026 · Yerel aday
 
 - Üç turlu provada isteğe bağlı bekleme, tek turluk devam ve klavyeyle bitirme eklendi. İlk süre sınırı ve varsayılan otomatik geçiş korundu.

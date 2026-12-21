@@ -91,6 +91,12 @@
       try{device?.stop?.()}catch{/* Already disconnected. */}
       change(reason,turn);
     }
+    // A read-only view. Only the original session deadline can end a turn.
+    function remainingMs(){
+      if(!started||closed)return 0;
+      const time=now();
+      return Number.isFinite(time)&&time>=begin?Math.max(0,60000-(time-original)):0;
+    }
     function valid(){
       if(closed)return false;
       const time=now(),age=time-original;
@@ -225,7 +231,7 @@
       if(closed){keyboard?.cancel();returnTicket?.cancel()}
       else end(interruptions.has(reason)?reason:'stopped');
     }
-    return Object.freeze({start,stop,
+    return Object.freeze({start,stop,remainingMs,
       writeInstead,typeBetweenTurns,continueTurn,submit,requestVoice,report:()=>report,retry:()=>retry,keyboard:()=>keyboard});
   }
   return Object.freeze({create:options=>open(options)});

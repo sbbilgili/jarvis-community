@@ -14,11 +14,12 @@
     const typeInstead=get('typeInstead'),writing=get('writing'),words=get('typedWords');
     const voiceButton=get('resumeVoice'),hintText=get('writingHint');
     const writeButton=get('writeInstead'),proceed=get('continueTurn');
+    const clock=get('turnTime');
     const wait=get('waitForChoice'),turnChoice=get('turnChoice');
     const typingHint=t('Enter ile gönder. Yalnızca bu örneğin ifadesi kabul edilir.',
       'Press Enter to submit. Only the current example is accepted.');
     let retry=null;
-    const version='0.57.0-rc.6';
+    const version='0.57.0-rc.7';
     const meter=Array.from(get('practiceMeter').children);
     const ordinaryIntro=get('intro').textContent;
     let active=null,disposed=false,permission=null;
@@ -440,6 +441,8 @@
         change(state,n,text){
           if(active!==run)return;
           index=run.index=n;
+          clearTimeout(run.tick);
+          clock.hidden=true;clock.textContent='';
           run.between=state==='pause';
           if(document.activeElement===proceed&&!document.hidden)stopButton.focus();
           proceed.hidden=true;proceed.onclick=null;
@@ -447,6 +450,17 @@
             const entry=log.children[0];
             const current=()=>active===run&&run.between&&run.index===n&&!disposed&&!document.hidden&&
               !get('practice').hidden&&!log.hidden&&log.children.length===n+1&&log.children[0]===entry;
+            // Recompute from the session clock so delayed callbacks never add time.
+            function refreshTime(){
+              if(!current())return;
+              const ms=run.session.remainingMs();
+              if(!ms){clock.hidden=true;clock.textContent='';return}
+              const seconds=Math.ceil(ms/1000);
+              clock.textContent=t('Kalan süre · '+seconds+' sn','Time left · '+seconds+' s');
+              clock.hidden=false;
+              run.tick=setTimeout(refreshTime,ms%1000||1000);
+            }
+            refreshTime();
             proceed.hidden=writeButton.hidden=false;
             proceed.textContent=simulated?t('Sonraki örneği göster','Show next example'):
               t('Sonraki tur için mikrofonu aç','Use mic for next turn');
