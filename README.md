@@ -1,5 +1,11 @@
 # Jarvis Community
 
+## v0.57.0-rc.16 · Sesli yanıt erişimi / Readout access
+
+Ana panel tekrar okuma isteğinde ve her ses parçası öncesinde sohbet erişimini doğrular. Erişim kaybı algılanırsa geçici sohbet temizlenir ve eski panel devre dışı kalır. Devam eden okumayı durdurmak için izin gerekmez. [Çevrimdışı deneme](PILOT.md)
+
+Chat checks local access before replay and each utterance. The user can still stop playback. A segment already handed to the browser may continue until stopped or finished.
+
 ## v0.57.0-rc.15 · Dikte erişimi / Dictation access
 
 Ana panel dikte başlatılırken ve sonuç döndüğünde profil ile sohbet iznini kontrol eder. Erişim doğrulanamazsa geçici taslak ve sohbet temizlenir. İzinleri kontrol et ve pencereyi yeniden aç. [Çevrimdışı deneme](PILOT.md)
@@ -624,7 +630,7 @@ Yedek Community görevlerini, varsa görev notlarını ve hatırlatıcıları i�
 
 ## Üç adımda mikrofon testi
 
-**v0.57.0-rc.15** sürümünde komut kutusunun üstündeki **Mikrofon testi** düğmesini aç. Mikrofon izni isteğe bağlıdır. Tarayıcı sesi kendi hizmetine gönderebilir. Her adım için düğmeye basıp ekranda vurgulanan cümleyi söyle. Test görevlerini değiştirmez. Başarı durumunda **3/3** görünür. Sorun yaşarsan [hata kodlarına bak](VOICE-CHECK.md).
+**v0.57.0-rc.16** sürümünde komut kutusunun üstündeki **Mikrofon testi** düğmesini aç. Mikrofon izni isteğe bağlıdır. Tarayıcı sesi kendi hizmetine gönderebilir. Her adım için düğmeye basıp ekranda vurgulanan cümleyi söyle. Test görevlerini değiştirmez. Başarı durumunda **3/3** görünür. Sorun yaşarsan [hata kodlarına bak](VOICE-CHECK.md).
 
 Ayrı deneme için ayıkladığın klasörde [web/voice.html](web/voice.html) dosyasını aç. **Sonuç raporunu incele** bölümünde her adımın kaçıncı denemede geçtiğini ve son hata kodunu görebilirsin. **Raporu indir (.txt)** ile yalnızca bu özeti kaydedersin. Söylediklerin, görevlerin ve cihaz bilgilerin özete eklenmez. Dosyadan izin alamazsan yerel paneli kullan.
 

@@ -1,5 +1,14 @@
 # Jarvis Community · Deneme ve geri bildirim / Practice and feedback
 
+## v0.57.0-rc.16 · Sesli yanıt erişimi
+
+1. Windows paketini ayrı klasöre çıkar. Node 20 veya üzeriyle Jarvis-Community klasöründe terminal aç.
+2. `node --test --test-name-pattern="Chat readout access" tests/ui.test.cjs` çalıştır. Altı senaryo yapay ses motoru kullanır.
+3. Teslimdeki Gec-Yanit.html dosyasında **İzinsiz tekrarı dene** düğmesine bas. Başlatılan parça sayısı sıfır olmalı.
+4. **Parçalar arasında izni kaldır** düğmesine bas. İlk parça başlatılır, ikincisi engellenir.
+
+Offline simulation. Expect zero utterances on denied replay and one when access changes between segments.
+
 ## v0.57.0-rc.15 · Dikte izni
 
 1. Windows paketini yeni klasöre çıkar. Node 20 veya üzeriyle Jarvis-Community klasöründe terminal aç.

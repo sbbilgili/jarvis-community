@@ -2514,7 +2514,7 @@ test('Wake handoff retries only once under continuing changes, then recovers on 
 });
 
 // Hold the response body after the request has passed the real app permission check.
-async function pendingChat(language='tr'){
+async function pendingChat(language='tr',readout=null){
   const tab=profileTab(),disk=new Map(),spoken=[],requests=[];
   let release;
   const mock=async(path,options)=>{
@@ -2522,7 +2522,7 @@ async function pendingChat(language='tr'){
     requests.push(JSON.parse(options.body));
     return {ok:true,json:()=>new Promise(resolve=>{release=answer=>resolve({answer})})};
   };
-  const ui=screen(disk,true,tab,mock,Date,spoken);
+  const ui=screen(disk,true,tab,mock,Date,spoken,readout);
   await new Promise(r=>setImmediate(r));
   ui.click(language);ui.click('ask');
   const {el,submit}=chatElements(ui);
@@ -2708,5 +2708,44 @@ for(const change of ['profile','module','unreadable','consent','focus','start'])
     el('mic').onclick();el('allow').onclick();await x.submit();
     a.equal(ui.mics.length,expected);a.equal(x.requests.length+x.spoken.length,0);
     a.deepEqual([...x.disk],before);
+  });
+}
+for(const change of ['profile','module','unreadable','voice-selection','next-part','stop']){
+  test('Chat readout access at '+change,async()=>{
+    const lines=[];
+    let cancels=0;
+    const engine={
+      getVoices(){
+        if(change==='voice-selection')revoke();
+        return [{lang:'tr-TR',localService:true}];
+      },
+      speak(line){lines.push(line)},
+      cancel(){cancels++}
+    };
+    const x=await pendingChat('tr',engine);
+    function revoke(){x.tab.set(profileKey,'personal:editor')}
+    const before=[...x.disk];
+    x.el('auto').checked=false;
+    await (await x.start('Question'))('Private reply '.repeat(28));
+    const play=()=>x.el('play').onclick();
+    const active=change==='next-part'||change==='stop';
+    if(active){play();a.equal(lines.length,1)}
+    if(change==='module')x.tab.set('jarvis.community.v1.modules.work','{"version":1,"profile":"work","enabled":[]}');
+    else if(change==='unreadable')x.tab.get=()=>{throw Error('unavailable')};
+    else if(change!=='voice-selection')revoke();
+    if(change==='next-part')lines[0].onend();
+    else play();
+    if(change==='stop'){
+      a.equal(cancels,1);
+      lines[0].onend();a.equal(lines.length,1);
+      return;
+    }
+    a.equal(lines.length,active?1:0);
+    a.ok(x.el('form').hidden&&x.el('play').hidden);
+    a.equal(x.el('log').children.length,0);
+    delete x.tab.get;x.tab.set(profileKey,'work:editor');x.tab.delete('jarvis.community.v1.modules.work');
+    play();lines[0]?.onend();
+    a.equal(lines.length,active?1:0);a.equal(x.requests.length,1);
+    a.equal(x.ui.mics.length,0);a.deepEqual([...x.disk],before);
   });
 }
