@@ -1,4 +1,28 @@
-# Jarvis Community · v0.57.0-rc.25 · 21 Aralık 2026
+# Jarvis Community · v0.57.0-rc.26 · 21 Aralık 2026
+
+## 1–7 · Kapsam ve başlangıç
+
+Taban [rc.25 · 8ccd8be](https://github.com/sbbilgili/jarvis-community/commit/8ccd8be0fc718726eeec5081320afd38a04957a6), [önceki CI](https://github.com/sbbilgili/jarvis-community/actions/runs/50866692703). Önceki sürüm aktarım işlevini desteklemediği için yedi yeni senaryonun tamamı başarısız oldu. Testler/before26.log ilk koşuyu gösterir.
+
+[WAKE-EVALUATION.md](WAKE-EVALUATION.md) aktarım sözleşmesini açıklar. Mevcut WAV denetimi ve son metin ayrıştırıcısı kullanıldı. Yalnız güvenilir yapay tanıyıcılarla çalışır. Yanıt vermeyen bir tanıyıcı için zaman aşımı uygulanmadı. Geçici kopya çağrı sonuçlandığında sıfırlanır. Tanıyıcının alabileceği başka kopyalar bu kapsamın dışındadır.
+
+## 8–13 · Kanıtlar
+
+Linux Node 24.24.0 · 918 eski ve yedi yeni test. 925 geçti. 182 odak kontrolü alt kümedir. Testler/final26.log ve Testler/focused26.log. Python wave ile üretilen dokuz biçim örneği Testler/audio26.log içinde. Paket açıldıktan sonra sonuçlar Testler/audiozip26.log içinde.
+
+| Yapay girdi | Beklenen ve gözlenen | Sonuç |
+|---|---|---|
+| 250 ms sıfır örnek | Tek çağrı, 8000 bayt, boş son metin | Geçti |
+| Kesik veya fazla uzun WAV | Sıfır çağrı | Geçti |
+| İki eşzamanlı örnek | Baytlar karışmadı | Geçti |
+| Doğrudan hata veya reddedilen asenkron çağrı | Genel hata, tekrar yok, kopya sıfırlandı | Geçti |
+| Kısmi veya geçersiz son metin | Hata, sessizlik sayılmadı | Geçti |
+
+## 14–20 · Teslim ve sınırlar
+
+Güncel GitHub sonuçları için ilgili PR ve toplu paketteki CI kaydına bak. Uygulama kayıtları ve izinler değişmedi. Deneyi kapatıp ayrı klasördeki rc.25 ile devam edilebilir. Mikrofon veya gerçek tanıyıcı kullanılmadı. W01–W08 fiziksel kabulü açık, eski W03 kısmi.
+
+## Arşiv · v0.57.0-rc.25
 
 ## 1–7 · Kapsam ve başlangıç
 
@@ -719,6 +743,10 @@ a9012e8 tabanlı rc.22 gizlenen sekmede bekleyen denemeyi iptal eder. 896 yerel 
 
 1780126 tabanlı rc.24 yapay Vosk son metinlerini ölçer. 910 yerel test geçti. Fiziksel W01–W08 açık. Sonraki tek iş, çevrimdışı ölçüm öncesinde kısa WAV örneklerinin biçimini bellekte doğrulamak. Yapay PCM 16 kHz, 16 bit, mono örneği kabul et. Kesik veri, tutarsız uzunluk ve yanlış biçimi reddet. Dosya taraması, kurulum, mikrofon ve ağ yok.
 
-## Sonraki tur
+### rc.25 teslimindeki plan
 
 c8193d7 tabanlı rc.25 kısa WAV biçimini bellekte doğrular. 918 yerel test geçti. Fiziksel W01–W08 açık. Sonraki tek iş, doğrulanmış WAV verisini bellekte sahte bir tanıyıcıya bağlamak. Geçersiz örnekte çağrı sayısı sıfır, geçerli örnekte bir olmalı. Başlığı aktarma. Tanıyıcı hatasını sessizlik sayma. Gerçek model, mikrofon veya ağ kullanma.
+
+## Sonraki tur
+
+8ccd8be tabanlı rc.26 doğrulanmış sesi sahte tanıyıcıya bir kez iletir. 925 yerel test geçti. Fiziksel W01–W08 açık. Sonraki tek iş, 12 yapay WAV örneğini sahte tanıyıcı üzerinden mevcut iki dilli ölçüme bağlamak. Geçerli grupta her kimlik bir kez işlensin. Bozuk örnek veya tanıyıcı hatasında eksik puan yayımlanmasın. Gerçek model, mikrofon ve ağ kullanma.

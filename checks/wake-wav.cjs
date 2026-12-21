@@ -27,25 +27,61 @@ function inspectWav(bytes) {
   return {sampleRate: RATE, channels: 1, bits: 16, frames, durationMs: frames * 1000 / RATE};
 }
 
-async function checkStream(input) {
+async function readClip(input) {
   // Bound memory even when the stream is fragmented or the header lies.
   const bytes = Buffer.alloc(MAX_BYTES);
   let offset = 0;
   for await (const chunk of input) {
-    if (chunk.length > MAX_BYTES - offset) return null;
+    if (!(chunk instanceof Uint8Array) || chunk.length > MAX_BYTES - offset) return null;
     bytes.set(chunk, offset);
     offset += chunk.length;
   }
-  return inspectWav(bytes.subarray(0, offset));
+  const wav = bytes.subarray(0, offset);
+  const info = inspectWav(wav);
+  return info ? {wav, info} : null;
 }
 
-module.exports = {inspectWav, checkStream};
+async function checkStream(input) {
+  return (await readClip(input))?.info ?? null;
+}
+
+async function recognizeStream(input, recognize) {
+  const clip = await readClip(input);
+  if (!clip) throw Error('Invalid WAV');
+  // A subarray alone would expose the header through its backing ArrayBuffer.
+  const pcm = Buffer.alloc(clip.wav.length - HEADER);
+  clip.wav.copy(pcm, 0, HEADER);
+  clip.wav.fill(0);
+  const {parseFinal} = require('./wake-score.cjs');
+  try {
+    return parseFinal(await recognize(pcm));
+  } catch {
+    throw Error('Recognition failed');
+  } finally {
+    pcm.fill(0);
+  }
+}
+
+async function simulateSilence(input) {
+  let calls = 0, pcmBytes = 0;
+  const text = await recognizeStream(input, pcm => {
+    calls++;
+    pcmBytes = pcm.length;
+    if (pcm.some(value => value !== 0)) throw Error();
+    return '{"text":""}';
+  });
+  return {source:'simulation', calls, pcmBytes, emptyFinal:text === ''};
+}
+
+module.exports = {inspectWav, checkStream, recognizeStream};
 if (require.main === module) {
-  checkStream(process.stdin).then(report => {
+  const simulate = process.argv[2] === '--simulate-silence';
+  const run = simulate ? simulateSilence : checkStream;
+  run(process.stdin).then(report => {
     if (!report) throw Error();
     console.log(JSON.stringify(report));
   }).catch(() => {
-    console.error('Unsupported or invalid wake WAV');
+    console.error(simulate ? 'Simulation failed' : 'Unsupported or invalid wake WAV');
     process.exitCode = 1;
   });
 }

@@ -1,5 +1,11 @@
 # Jarvis Community
 
+## v0.57.0-rc.26 · Yapay sessizlik / Simulated silence
+
+[Ölçüm kılavuzundaki](WAKE-EVALUATION.md) deneyi Windows Komut İstemi'nde `node checks/wake-wav.cjs --simulate-silence < Sessizlik-rc26.wav` ile çalıştır. Geçerli sessizlik ve işlem hatası ayrı sonuçlar verir.
+
+This developer check passes validated PCM to a fake recognizer once and reports counts only. Use an all-zero fixture. No real speech detection, microphone or model is involved.
+
 ## v0.57.0-rc.25 · Kısa WAV denetimi / Short WAV check
 
 [Ölçüm kılavuzu](WAKE-EVALUATION.md) kısa, tek kanallı 16 kHz ve 16 bit PCM örnekleri için yerel denetimi açıklar. Windows Komut İstemi'nde `node checks/wake-wav.cjs < sample.wav` çalıştır.
@@ -684,7 +690,7 @@ Yedek Community görevlerini, varsa görev notlarını ve hatırlatıcıları i�
 
 ## Üç adımda mikrofon testi
 
-**v0.57.0-rc.25** sürümünde komut kutusunun üstündeki **Mikrofon testi** düğmesini aç. Mikrofon izni isteğe bağlıdır. Tarayıcı sesi kendi hizmetine gönderebilir. Her adım için düğmeye basıp ekranda vurgulanan cümleyi söyle. Test görevlerini değiştirmez. Başarı durumunda **3/3** görünür. Sorun yaşarsan [hata kodlarına bak](VOICE-CHECK.md).
+**v0.57.0-rc.26** sürümünde komut kutusunun üstündeki **Mikrofon testi** düğmesini aç. Mikrofon izni isteğe bağlıdır. Tarayıcı sesi kendi hizmetine gönderebilir. Her adım için düğmeye basıp ekranda vurgulanan cümleyi söyle. Test görevlerini değiştirmez. Başarı durumunda **3/3** görünür. Sorun yaşarsan [hata kodlarına bak](VOICE-CHECK.md).
 
 Ayrı deneme için ayıkladığın klasörde [web/voice.html](web/voice.html) dosyasını aç. **Sonuç raporunu incele** bölümünde her adımın kaçıncı denemede geçtiğini ve son hata kodunu görebilirsin. **Raporu indir (.txt)** ile yalnızca bu özeti kaydedersin. Söylediklerin, görevlerin ve cihaz bilgilerin özete eklenmez. Dosyadan izin alamazsan yerel paneli kullan.
 

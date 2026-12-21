@@ -1,5 +1,11 @@
 # Jarvis Community · Yol haritası / Roadmap
 
+## 21 Aralık 2026 · 0.57.0-rc.26
+
+B aşamasında [sahte tanıyıcıya PCM aktarımı](WAKE-EVALUATION.md) hazır. Sonraki tek iş, 12 yapay WAV örneğini sahte tanıyıcı üzerinden mevcut iki dilli ölçüme bağlamak. Geçerli grupta her kimlik bir kez işlensin. Bozuk örnek veya tanıyıcı hatasında eksik puan yayımlanmasın. Gerçek model, mikrofon ve ağ kullanma.
+
+[Zhilly-PC 14618c5](https://github.com/sacriphanius/Zhilly-PC/blob/14618c55a5d162bc8247e80acb0836f8a076d7e9/README.md) belgeleri beklemede bağlantının kapalı tutulmasını ve istekle bağlantıyı tarif ediyor. Gelecekte isteğe bağlı sağlayıcıları denerken beklemede sıfır ağ çağrısı ölç. Uyanma tek başına dışarı veri gönderme izni sağlamasın. Uzak araç çalıştırma eklenmedi. GPLv3 dosyası mevcut. Kod veya varlık alınmadı. Diğer üç referans önceki tabloda kayıtlı revizyonlarda. Fiziksel Windows kontrolleri açık.
+
 ## 21 Aralık 2026 · 0.57.0-rc.25
 
 B aşamasında [kısa WAV denetimi](WAKE-EVALUATION.md) hazır. Sonraki tek iş, doğrulanmış WAV verisini bellekte sahte bir tanıyıcıya bağlamak. Geçersiz örnekte çağrı sayısı sıfır, geçerli örnekte bir olmalı. Başlığı aktarma. Tanıyıcı hatasını sessizlik sayma. Gerçek model, mikrofon veya ağ kullanma. Dört referansın revizyonları değişmedi. Gerçek Windows uyku dönüşü ve ses kabulü açık.

@@ -70,3 +70,21 @@ Beklenen çıktı
 The checker reads binary standard input only. It accepts a canonical 44-byte RIFF/WAVE header with one 16-byte PCM fmt chunk followed directly by one data chunk. Samples must be 16 kHz, 16-bit mono, little-endian. The permitted range is one frame through 160,000 frames (10 seconds). The clip buffer is capped at 320,044 bytes. No file discovery, playback, microphone, recognizer or upload occurs.
 
 Bu deney için 10 saniyeyi bellek üst sınırı olarak seçtik. Ek bilgi bölümleri içeren geçerli WAV dosyaları da bu dar biçimin dışında kalır. Ret durumunda araç 1 koduyla çıkar ve standart çıktıya veri yazmaz. Kaynağı değiştirmez. Başarılı sonuç yalnız biçimi ve bildirilen uzunlukları doğrular. Konuşma, kimlik veya ses kalitesi hakkında karar vermez. Sessizlik de geçerli bir örnek olabilir. Metin ölçümü ayrı çalışır.
+
+## rc.26 · Yapay sessizlik aktarımı / Simulated silence
+
+Windows Komut İstemi'nde Node 20 veya üstüyle çalıştır. Toplu paketteki Sessizlik-rc26.wav dosyasını Jarvis-Community klasörüne kopyala. O klasörde şu komutu kullan.
+
+```cmd
+node checks/wake-wav.cjs --simulate-silence < Sessizlik-rc26.wav
+```
+
+Beklenen sonuç
+
+```json
+{"source":"simulation","calls":1,"pcmBytes":8000,"emptyFinal":true}
+```
+
+250 ms yapay sessizlik için 44 baytlık başlık çıkarılır. Tanıyıcıya yalnızca 8000 baytlık PCM kopyası verilir. Deney yalnız tüm baytları sıfır olan örnek için boş son metin üretir. Sıfır dışı örnekte veya geçersiz girişte komut 1 ile çıkar. Gerçek konuşma algılama ya da gürültü ölçümü yapmaz. Önceki biçim denetimi için seçeneği kaldırabilirsin.
+
+The developer function recognizeStream(input, recognize) validates the complete binary stream first. The injected test callback receives an isolated PCM buffer exactly once and must return a final JSON string with one text field, synchronously or via a promise. The buffer is cleared when the callback settles. Do not retain or copy it. A rejected call or invalid output fails without retry or transcript logging. A caller must handle errors separately from a valid empty string. No timeout is provided for a callback that never settles. Only use trusted test callbacks. No model, network or microphone is started.
