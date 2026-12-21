@@ -52,3 +52,21 @@ The outer array contains 12 Jarvis test events. Each event is a tuple of case ID
 Bu satır tek bir örnek. Tam giriş için --vosk-template kullan. Her kimlik bir defa geçmeli. Ara sonuç, hata, eksik veya yinelenen kimlik bütün grubu geçersiz kılar. Başarısız bir çağrıyı boş metne dönüştürme. Geçerli boş son metin sessizlik örneğinde doğru ret, doğrudan seslenmede kaçırma sayılır.
 
 Yalnızca tek text alanı olan varsayılan kısa JSON metni kabul edilir. Kelime zamanlamaları, alternatifler ve birden fazla bölüm içeren kayıtlar kapsam dışı. Girdi sınırları --stdin ile aynı. Çıktıda vosk-format giriş biçimini belirtir. Olayı gönderenin final etiketini doğru verdiği varsayılır. Araç gerçek bir motorun çalıştığını kanıtlayamaz.
+
+## rc.25 · Kısa WAV denetimi / Short WAV check
+
+Yalnızca kullanma iznin olan kısa bir örneği seç. Toplu paketteki Sessizlik-rc25.wav yapay olarak üretilmiş 250 ms sessizliktir. Deneme için bu dosyayı Jarvis-Community klasörüne kopyala ve Windows Komut İstemi'nde o klasörden çalıştır.
+
+```cmd
+node checks/wake-wav.cjs < Sessizlik-rc25.wav
+```
+
+Beklenen çıktı
+
+```json
+{"sampleRate":16000,"channels":1,"bits":16,"frames":4000,"durationMs":250}
+```
+
+The checker reads binary standard input only. It accepts a canonical 44-byte RIFF/WAVE header with one 16-byte PCM fmt chunk followed directly by one data chunk. Samples must be 16 kHz, 16-bit mono, little-endian. The permitted range is one frame through 160,000 frames (10 seconds). The clip buffer is capped at 320,044 bytes. No file discovery, playback, microphone, recognizer or upload occurs.
+
+Bu deney için 10 saniyeyi bellek üst sınırı olarak seçtik. Ek bilgi bölümleri içeren geçerli WAV dosyaları da bu dar biçimin dışında kalır. Ret durumunda araç 1 koduyla çıkar ve standart çıktıya veri yazmaz. Kaynağı değiştirmez. Başarılı sonuç yalnız biçimi ve bildirilen uzunlukları doğrular. Konuşma, kimlik veya ses kalitesi hakkında karar vermez. Sessizlik de geçerli bir örnek olabilir. Metin ölçümü ayrı çalışır.
