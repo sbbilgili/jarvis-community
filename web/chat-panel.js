@@ -142,8 +142,10 @@
       memoryBox.hidden=false;
       memoryView=memory.mount(memoryBox,{
         language,mode:live?'live':audio?'practice':'sample',
-        turns:chat.recent(),hasDraft:!!input.value,
+        turns:chat.recent(),hasDraft:!!input.value,authorized,
         exit(message,pairs){
+          // Access can change while a saved conversation is opening.
+          if(!authorized())return;
           leaveMemory();
           if(pairs&&chat.restore(pairs)){
             render();audio?.reply(pairs.at(-1).answer,{silent:true});
@@ -258,7 +260,7 @@
         t('Sohbet temizlendi.','Chat cleared.');
     };
     render();
-    return {input,clear,back:()=>{if(memoryView){leaveMemory();remember.focus()}},stopAudio:()=>audio?.stop(),dispose(){
+    return {input,clear,back:()=>{if(memoryView&&authorized()){leaveMemory();remember.focus()}},stopAudio:()=>audio?.stop(),dispose(){
       disposed=true;
       clear();
       audio?.dispose();panel.remove();

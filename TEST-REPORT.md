@@ -1,4 +1,28 @@
-# Jarvis Community · v0.57.0-rc.16 · 21 Aralık 2026
+# Jarvis Community · v0.57.0-rc.17 · 21 Aralık 2026
+
+## 1–7 · Kapsam ve hata geçmişi
+
+Taban [rc.16 · 8dcd9ed](https://github.com/sbbilgili/jarvis-community/commit/8dcd9ed6ef150aa07cffbaca60bb73c5d18c6233), [önceki CI](https://github.com/sbbilgili/jarvis-community/actions/runs/50831449015). İlk beş deneyden dördü başarısız oldu. Sohbet modülü açma öncesinde veya sırasında kapatılınca kayıtlı iki mesaj göründü. Profil değişiminde ve okunamayan oturumda depolama denetimi içeriği korudu ancak panel açık kaldı. Yetkili geri yükleme geçti. Testler/before17.log.
+
+web/memory-panel.js işlem öncesinde ve hata dönüşünde, web/chat-panel.js hafızadan dönüşte mevcut erişim denetimini çağırır. İzin doğrulanamazsa geçici sohbet, parola alanı ve eski panel temizlenir. Şifreli depolama kodu aynı kalır.
+
+## 8–13 · Kanıtlar
+
+Linux Node 24.24.0 · 857 eski ve beş yeni test. 862 geçti. 271 odak kontrolü alt kümedir. Testler/final17.log ve Testler/focused17.log.
+
+| Kontrol | Chat memory restore access | Beklenen ve gözlenen | Sonuç |
+|---|---|---|---|
+| J08–11 | profile, unreadable | Eski panel devre dışı, kayıt değişmedi | Geçti |
+| J08–11 | module, during-open | Mesaj gösterilmedi, ses başlamadı, yeni soru geçmiş olmadan gitti | Geçti |
+| J08–11 | allowed | Kayıtlı yanıt açıldı, otomatik paylaşım ve ses yok | Geçti |
+
+HTML örneğindeki yapay ses motorunda stop eksikti. İlk çalışmada on senaryo geçti, biri hata verdi. Örnek düzeltildi ve on bir senaryo geçti. Testler/demoBefore17.log ve Testler/provider17.log.
+
+## 14–20 · Teslim ve sınırlar
+
+Denetim işlem anlarında yapılır. Arada değişip geri gelen izin algılanmayabilir. Sunucu hesabı izolasyonu bu çalışmanın dışında. Ücretli işlem ve veri biçimi değişikliği yok. Fiziksel W01–W08 açık, eski W03 kısmi. Yeni klasör ve ayrı profil kullan. Geri dönüş için yalnızca bu Community terminalini Ctrl+C ile durdur ve önceki rc.16 klasöründeki BASLAT.cmd dosyasını aç.
+
+## Arşiv · v0.57.0-rc.16
 
 ## 1–7 · Kapsam ve hata geçmişi
 
@@ -469,6 +493,10 @@ a5c6bbe tabanlı rc.14 geciken zamanlayıcıya rağmen süreyi denetler. 845 yer
 
 524bf6e tabanlı rc.15 dikte erişimini denetler. 851 yerel test geçti. Fiziksel W01–W08 açık. Sonraki tek iş, profil veya sohbet izni değiştikten sonra eski yanıtın sesli tekrar oynatılmasını yapay ses motoruyla sınamak. Erişim yoksa yeni okuma başlamamalı, durdurma her zaman kullanılabilmeli.
 
-## Sonraki tur
+### rc.16 teslimindeki plan
 
 0fe782e tabanlı rc.16 sesli yanıt erişimini denetler. 857 yerel test geçti. Fiziksel W01–W08 açık. Sonraki tek iş, şifreli sohbet hafızası açıldıktan sonra profil veya izin değişirse geri yüklenen yanıtın eski panele aktarılıp aktarılmadığını yapay kayıtla sınamak. Yetkisiz içerik görünmemeli, okunmamalı ve sonraki isteğe eklenmemeli. Şifreli kayıt değişmemeli.
+
+## Sonraki tur
+
+8dcd9ed tabanlı rc.17 hafıza dönüşünü denetler. 862 yerel test geçti. Fiziksel W01–W08 açık. Sonraki tek iş, kullanıcı yeni bir şifreli sohbet kaydı oluşturmayı onayladıktan sonra izin değişirse bekleyen yazmayı yapay kayıtla sınamak. Önceki kopya korunmalı, eski panel yazmayı tekrar başlatamamalı. Mevcut depolama denetimlerini incele, çalışan kontrolleri tekrarlama.

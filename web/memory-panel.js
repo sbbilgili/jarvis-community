@@ -7,7 +7,7 @@
     if(tag==='button')el.type='button';
     return el;
   }
-  function mount(root,{language,mode,turns,hasDraft,exit,storage}){
+  function mount(root,{language,mode,turns,hasDraft,exit,storage,authorized=()=>true}){
     const t=(tr,en)=>language==='tr'?tr:en;
     const cancel=new AbortController();
     const signal=cancel.signal;
@@ -46,7 +46,7 @@
       status.textContent=Object.hasOwn(errors,code)?errors[code]:errors.storage;
     }
     async function run(button,action){
-      if(working||signal.aborted)return;
+      if(working||signal.aborted||!authorized())return;
       working=true;button.disabled=true;
       status.textContent=t('İşleniyor…','Working…');
       try{
@@ -56,7 +56,7 @@
         const {message,pairs}=await result;
         if(!signal.aborted)exit(message,pairs);
       }catch(e){
-        if(signal.aborted)return;
+        if(signal.aborted||!authorized())return;
         working=false;button.disabled=false;
         for(const field of fields)field.disabled=false;
         error(e.message);
@@ -77,7 +77,7 @@
       return checkbox;
     }
     function deletion(){
-      if(working||signal.aborted)return;
+      if(working||signal.aborted||!authorized())return;
       wipe();fields=[];content.replaceChildren();status.textContent='';
       const prompt=node('p','delete-note',t(
         'Bu dil ve moddaki şifreli kopya kalıcı olarak silinecek. Ekrandaki konuşma ve görevler korunur.',

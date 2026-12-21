@@ -30,7 +30,7 @@ function screen(storage=new Map(),voice=false,tab=new Map(),mockFetch=null,clock
   const events={},timers=[],mics=[];
   const downloads=[];
   const context={
-    Date:clock,performance,crypto:require('node:crypto').webcrypto,AbortController,AbortSignal,fetch:mockFetch,TextDecoder,TextEncoder,Blob,URL:{createObjectURL:blob=>{downloads.push(blob);return 'blob:local'},revokeObjectURL(){}},
+    Date:clock,performance,atob,btoa,crypto:require('node:crypto').webcrypto,AbortController,AbortSignal,fetch:mockFetch,TextDecoder,TextEncoder,Blob,URL:{createObjectURL:blob=>{downloads.push(blob);return 'blob:local'},revokeObjectURL(){}},
     location:{origin:mockFetch?'http://127.0.0.1:48321':'null',reload(){events.reloaded=true}},innerHeight:900,
     sessionStorage:{getItem:k=>tab.get(k)??null,setItem:(k,v)=>tab.set(k,v)},
     localStorage:{get length(){return storage.size},key:i=>[...storage.keys()][i]??null,getItem:key=>storage.get(key)??null,setItem:(key,val)=>storage.set(key,val),removeItem:key=>storage.delete(key)},
@@ -725,7 +725,7 @@ function chatElements(ui){
     }
   }
   const el=key=>find(body,'chat-'+key);
-  return {el,submit:()=>el('form').onsubmit({preventDefault(){}})};
+  return {el,mem:key=>find(body,'mem-'+key),submit:()=>el('form').onsubmit({preventDefault(){}})};
 }
 test('Three Turkish spoken turns require review, preserve the presentation topic and keep tasks untouched',async()=>{
   const ui=screen(new Map(),true);
@@ -2747,5 +2747,51 @@ for(const change of ['profile','module','unreadable','voice-selection','next-par
     play();lines[0]?.onend();
     a.equal(lines.length,active?1:0);a.equal(x.requests.length,1);
     a.equal(x.ui.mics.length,0);a.deepEqual([...x.disk],before);
+  });
+}
+
+for(const change of ['profile','module','during-open','unreadable','allowed']){
+  test('Chat memory restore access at '+change,async()=>{
+    const disk=new Map(),tab=profileTab('personal:editor'),spoken=[],requests=[];
+    const password='synthetic panel passphrase';
+    const saved={question:'Saved question',answer:'Saved reply'};
+    const memory=require('../web/chat-memory.js').create({
+      language:'tr',mode:'live',crypto:require('node:crypto').webcrypto,
+      storage:{getItem:key=>disk.get(key)??null,setItem:(key,value)=>disk.set(key,value)}
+    });
+    await memory.save({password,expected:null,turns:[saved]});
+    const ui=screen(disk,true,tab,async(path,options)=>{
+      if(path==='/api/status')return {ok:true,json:async()=>({ai:true})};
+      requests.push(JSON.parse(options.body));
+      return {ok:true,json:async()=>({answer:'New reply'})};
+    },Date,spoken);
+    await new Promise(r=>setImmediate(r));
+    ui.click('ask');
+    const {el,mem,submit}=chatElements(ui),before=[...disk];
+    el('auto').checked=true;el('memory').onclick();
+    const field=mem('password');field.value=password;
+    const disable=()=>tab.set('jarvis.community.v1.modules.personal','{"version":1,"profile":"personal","enabled":[]}');
+    if(change==='profile')tab.set(profileKey,'work:editor');
+    if(change==='module')disable();
+    if(change==='unreadable')tab.get=()=>{throw Error('unavailable')};
+    const opened=mem('load').onclick();
+    if(change==='during-open')disable();
+    await opened;
+    a.equal(field.value,'');a.equal(spoken.length+requests.length+ui.mics.length,0);
+    a.deepEqual([...disk],before);
+    if(change==='allowed'){
+      a.equal(el('log').children.at(-1).children[1].textContent,saved.answer);
+      a.equal(el('toggle').checked,false);
+      return;
+    }
+    a.equal(el('log').children.length,0);
+    a.ok(mem('panel').hidden&&el('form').hidden&&el('play').hidden);
+    delete tab.get;tab.set(profileKey,'personal:editor');tab.delete('jarvis.community.v1.modules.personal');
+    el('play').onclick();el('toggle').checked=true;el('input').value='Old';await submit();
+    a.equal(spoken.length+requests.length,0);
+    ui.click('close');ui.click('ask');
+    const fresh=chatElements(ui);fresh.el('input').value='New';await fresh.submit();
+    a.deepEqual(requests,[{question:'New',language:'tr'}]);
+    a.deepEqual([...disk],before);
   });
 }

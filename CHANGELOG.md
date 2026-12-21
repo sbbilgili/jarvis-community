@@ -1,5 +1,10 @@
 # Sürüm notları / Changelog
 
+## 0.57.0-rc.17 · 21 Aralık 2026 · Ön sürüm
+
+- Yerel izin değiştiğinde hafızadan dönen eski mesajların sohbete aktarılması engellendi. Kayıt biçimi aynı kaldı.
+- Revalidate chat access before memory operations, on error and when returning to chat. Five panel regressions and two Chrome scenarios use synthetic records.
+
 ## 0.57.0-rc.16 · 21 Aralık 2026 · Ön sürüm
 
 - Erişim kaybı algılandığında eski sohbet yanıtı tekrar okunmaz ve uzun yanıtın sonraki parçası başlamaz. Durdurma için izin aranmaz.

@@ -113,6 +113,34 @@ export async function panelMemory(page,calls,answer){
   assert.equal(await page.inputValue('.chat-input'),'DRAFT-UNSENT');
   await page.click('#close');await page.click('#ask');
   assert.equal(await page.locator('.chat-answer').count(),0);
+  const encrypted=await stored(page);
+  for(const stage of ['before','pending']){
+    await memory(page);
+    await page.fill('.mem-password',password);
+    const result=await page.evaluate(async stage=>{
+      const key=stage==='before'?'jarvis.community.v1.context':'jarvis.community.v1.modules.personal';
+      const previous=sessionStorage.getItem(key),speech=outputs.length,mics=inputs.length;
+      const field=name=>document.querySelector('.'+name);
+      const pass=field('mem-password');
+      try{
+        if(stage==='before')sessionStorage.setItem(key,'work:editor');
+        const opening=field('mem-load').onclick();
+        if(stage==='pending')sessionStorage.setItem(key,
+          JSON.stringify({version:1,profile:'personal',enabled:[]}));
+        await opening;
+        return {speech:outputs.length-speech,mics:inputs.length-mics,empty:pass.value==='',
+          blocked:field('mem-panel').hidden&&field('chat-form').hidden&&field('chat-play').hidden,
+          messages:field('chat-log').children.length};
+      }finally{
+        if(previous===null)sessionStorage.removeItem(key);else sessionStorage.setItem(key,previous);
+      }
+    },stage);
+    assert.deepEqual(result,{speech:0,mics:0,empty:true,blocked:true,messages:0});
+    assert.equal(await stored(page),encrypted);
+    assert.equal(calls.length,count);
+    await page.click('#close');await page.click('#ask');
+    console.log('PASS Chrome · chat memory access change · '+stage);
+  }
   await page.check('.chat-auto');
   const spoken=await page.evaluate(()=>window.outputs.length);
   await memory(page);await restore(page);
