@@ -16,6 +16,8 @@ Linux Node 24.24.0 · 867 eski ve altı yeni test. 873 geçti. 282 odak kontrol�
 | J08–11 | silent, retry | Değişim olayı yokken ve geçersiz parola sonrası eski onay kullanılamadı | Geçti |
 | J08–11 | approved | İki çift geri okunarak doğrulandı, yazma sırasında seçim kilitli | Geçti |
 
+İlk [PR koşusunda](https://github.com/sbbilgili/jarvis-community/actions/runs/50840731725) iki sekmeli İngilizce hatırlatıcı deneyi ilk sekmede beklenen özet yerine başlangıç iletisini gördü. İlk sekmede de ikinci sekme gibi beklenen özetin görünmesini sınırlı süre bekliyoruz. Beklenen metin, ses ve bildirim sayıları korunuyor. Hatırlatıcı uygulama kodu değişmedi.
+
 ## 14–20 · Teslim ve sınırlar
 
 Deneme kayıtları geçicidir. Onay yerel arayüze aittir. Ücretli işlem yok. Fiziksel W01–W08 açık, eski W03 kısmi. Yeni klasör ve ayrı profil kullan. Geri dönüş için yalnızca bu Community terminalini Ctrl+C ile durdur ve önceki rc.18 klasöründeki BASLAT.cmd dosyasını aç.
