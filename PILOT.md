@@ -1,5 +1,13 @@
 # Jarvis Community · Deneme ve geri bildirim / Practice and feedback
 
+## v0.57.0-rc.13 · Zaman aşımı
+
+1. ZIP’i yeni bir klasöre çıkar. Node 20 veya üzeriyle Jarvis-Community klasöründe terminal aç.
+2. `node --test --test-name-pattern="Chat deadline" tests/ui.test.cjs` çalıştır. Dört otomatik senaryo sanal zamanla çalışır.
+3. Teslimdeki Gec-Yanit.html dosyasını açıp **Süreyi doldur** düğmesine bas. Eski taslak korunmalı ve ses kuyruğu boş kalmalı. Gerçek hesap veya mikrofon gerekmez.
+
+Offline simulation only. The fake timer fires while the body is pending. Check that the draft survives and the late reply stays silent.
+
 ## v0.57.0-rc.12 · Sohbetin erişim denetimi
 
 1. Windows kaynak paketini ayrı bir klasöre çıkar. Node.js 20 veya üzeriyle proje klasöründe terminal aç.

@@ -1,4 +1,27 @@
-# Jarvis Community · v0.57.0-rc.12 · 21 Aralık 2026
+# Jarvis Community · v0.57.0-rc.13 · 21 Aralık 2026
+
+## 1–7 · Kapsam ve hata geçmişi
+
+Taban [rc.12 · 6a4623f](https://github.com/sbbilgili/jarvis-community/commit/6a4623f6474cbd35959b2d6488f9f01d405e5205), [önceki CI](https://github.com/sbbilgili/jarvis-community/actions/runs/50818610997). Dört yeni Chat deadline deneyi ilk koşuda başarısız oldu. İptal sinyali tek başına beklemeyi sonlandırmıyordu. Testler/before13.log.
+
+web/app.js içindeki askOpenAI, yanıtın tamamını ve iptali Promise.race ile bekler. İptal önce gerçekleşirse gelen başlıkların gövdesi açılmaz. Başlamış JSON okumasının sonradan dönmesi paneli etkilemez. Zamanlayıcı ve dinleyici temizlenir.
+
+## 8–13 · Kanıtlar
+
+Linux Node 24.24.0 · 836 eski ve dört yeni test. 840 geçti. 232 odak kontrolü alt kümedir. Testler/final13.log ve Testler/focused13.log.
+
+| Kontrol | Chat deadline senaryosu | Beklenen ve gözlenen | Sonuç |
+|---|---|---|---|
+| J08–11 | headers | Geç başlıklar için JSON okunmadı | Geçti |
+| J08–11 | body | Taslak korundu, ses ve mikrofon çağrısı yok | Geçti |
+| J08–11 | stalled body | Yeni istek yalnızca önceki geçerli çifti izinle aldı | Geçti |
+| J08–11 | late provider error | Geç hata tekrar isteği oluşturmadı | Geçti |
+
+## 14–20 · Teslim ve sınırlar
+
+Sahte sağlayıcı ve zamanlayıcı kullanıldı. Zamanlayıcının arka planda gecikmesi açık risk. Uzak işlemin durduğu garanti edilmez. Ücretli işlem veya veri biçimi değişikliği yok. Fiziksel W01–W08 bekliyor, eski W03 kısmi. Yeni klasör ve ayrı tarayıcı profili kullan. Geri dönüş için yalnızca bu Community terminalini Ctrl+C ile durdur ve koruduğun rc.12 klasöründeki BASLAT.cmd dosyasını aç.
+
+## Arşiv · v0.57.0-rc.12
 
 ## 1–7 · Kapsam ve hata geçmişi
 
@@ -363,6 +386,10 @@ b281409 tabanlı v0.57.0-rc.9, iki açık panelde dönüş özetini koordine ede
 
 6fa0a9e tabanlı v0.57.0-rc.11 temizlenen sohbetin bekleyen panel ve ses güncellemelerini engeller. 831 yerel test geçti. Fiziksel W01–W08 bekliyor. Tek sonraki iş, bekleyen yanıt sırasında sohbet yetkisi veya profil geçersizleşirse eski içeriğin ekrana, seslendirmeye ve sonraki bağlama ulaşmadığını sahte sağlayıcıyla sınamak. Gönderim öncesi denetimleri tekrarlama.
 
-## Sonraki tur
+### rc.12 teslimindeki plan
 
 98b905f tabanlı v0.57.0-rc.12 bekleyen sohbet yanıtının profil ve modül iznini denetliyor. 836 yerel test geçti. Fiziksel W01–W08 açık. Sonraki tek iş zaman aşımından sonra dönen sağlayıcı yanıtını sahte saat ve sağlayıcıyla sınamak. İptal sinyali yok sayılsa bile geç yanıt ekrana, geçmişe veya seslendirmeye ulaşmamalı. Otomatik tekrar ve ücretli işlem başlatma.
+
+## Sonraki tur
+
+6a4623f tabanlı rc.13 zamanlayıcı çalışınca geç yanıtı engeller. 840 yerel test geçti. Fiziksel W01–W08 açık. Sonraki tek iş arka plana alınan bir sekmede zamanlayıcı gecikirse 40 saniyeden sonra, fakat zamanlayıcı çalışmadan dönen yanıtı sanal saatle sınamak. Sınırdan hemen önceki geçerli yanıt korunmalı. Süreyi aşan yanıt ekrana, geçmişe veya seslendirmeye ulaşmamalı.
