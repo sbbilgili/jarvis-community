@@ -56,7 +56,7 @@
     if(tag==='button')el.type='button';
     return el;
   }
-  function mount(root,{language,respond,voice,autoRead=false,memory}){
+  function mount(root,{language,respond,voice,autoRead=false,memory,canChat=()=>true}){
     const i=language==='en'?1:0;
     const t=(tr,en)=>i?en:tr;
     const live=typeof respond==='function';
@@ -118,8 +118,23 @@
       for(const item of visible)item.hidden=false;
       visible=[];
     }
+    // Standalone exercises have no profile. In the main panel a lost grant
+    // retires this view even if the same profile is later selected again.
+    let retired=false;
+    function authorized(){
+      if(disposed||retired)return false;
+      try{if(canChat()===true)return true}catch{/* Unreadable session. */}
+      retired=true;
+      clear();
+      audio?.dispose();
+      form.hidden=actions.hidden=remember.hidden=reset.hidden=true;
+      status.textContent=t(
+        'Yanıt alınamadı. Sohbet erişimi değişti. Pencereyi kapatıp profil ve izinleri kontrol et.',
+        'No reply. Chat access changed. Close this dialog and check your profile and permissions.');
+      return false;
+    }
     remember.onclick=()=>{
-      if(!memory||disposed||busy||memoryView)return;
+      if(!memory||busy||memoryView||!authorized())return;
       audio?.stop();
       include.checked=false;sendLabel();
       visible=Array.from(panel.children).filter(item=>!item.hidden);
@@ -191,7 +206,7 @@
       reset.textContent=value?t('Durdur ve temizle','Stop and clear'):t('Sohbeti temizle','Clear chat');
     }
     async function submit(raw,useHistory){
-      if(disposed||busy||memoryView||audio?.capturing)return;
+      if(busy||memoryView||audio?.capturing||!authorized())return;
       if(!raw.trim()){input.focus();return}
       if(!live&&useHistory&&sectionFor(raw,i)<0){
         status.textContent=t('“Giriş”, “örnek ver”, “kapanış” veya “özetle” diyebilirsin.',
@@ -205,7 +220,7 @@
       setBusy(true);
       status.textContent=live?t('Yanıt bekleniyor…','Waiting for reply…'):'';
       const result=await chat.send(raw,useHistory);
-      if(disposed||submitted!==generation||result.status==='stale')return;
+      if(submitted!==generation||result.status==='stale'||!authorized())return;
       setBusy(false);
       if(result.status!=='ok'){
         include.checked=false;sendLabel();
@@ -221,7 +236,7 @@
         t('Bir bölüm seç veya yeni konu için sohbeti temizle.','Choose a section or clear the chat to start a new topic.');
       if(live||audio)log.focus();
       else actions.children[0].focus();
-      if(submitted===generation)audio?.reply(result.answer);
+      if(submitted===generation&&authorized())audio?.reply(result.answer);
     }
     form.onsubmit=event=>{
       event.preventDefault();
@@ -234,7 +249,7 @@
       render();
     }
     reset.onclick=()=>{
-      if(disposed)return;
+      if(disposed||retired)return;
       const interrupted=busy;
       clear();input.focus();
       status.textContent=interrupted&&live?

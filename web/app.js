@@ -774,6 +774,7 @@ function ask(){
   const body=dialog(t('ask'));
   if(!ai)body.append(node('p','',t('aiIntro')));
   chatWindow=globalThis.JarvisChatPanel.mount(body,{
+    canChat:()=>session.can('chat'),
     language:lang,respond:ai?askOpenAI:null,voice:globalThis.JarvisChatVoice,autoRead:readout.enabled,
     memory:{mount:(root,options)=>globalThis.JarvisMemoryPanel.mount(root,{...options,storage:db})}
   });

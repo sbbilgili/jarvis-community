@@ -1,5 +1,9 @@
 # Jarvis Community · Yol haritası / Roadmap
 
+## 21 Aralık 2026 · 0.57.0-rc.12
+
+B aşamasında ana panelin etkin profili ve sohbet izni yanıt dönüşünde yeniden denetleniyor. Sonraki tek inceleme, zaman aşımından sonra iptal sinyalini dikkate almayan bir sağlayıcının geç yanıtı. Sahte sağlayıcı ve sanal saat kullan. Süresi dolan yanıt geçmişe, ekrana veya seslendirmeye girmemeli. Mevcut zaman aşımı ve iptal denetimlerini önce incele. Canlı sağlayıcı ekleme.
+
 ## 21 Aralık 2026 · 0.57.0-rc.11
 
 B aşaması başladı. Sahte sağlayıcı ile yanıtın ekrana ve sese aktarılması arasındaki iptal sınırı denetlendi. Sonraki tek inceleme, yanıt beklenirken aktif profil veya sohbet modülü izni geçersiz olursa içeriğin ekrana, seslendirmeye veya sonraki bağlama girip girmediği. Gönderim öncesi yetki testlerini koru. Önce sahte sağlayıcıyla kanıt topla. Yeni sağlayıcı veya ücretli hizmet eklenmedi.
