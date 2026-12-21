@@ -1,5 +1,14 @@
 # Jarvis Community · Deneme ve geri bildirim / Practice and feedback
 
+## v0.57.0-rc.12 · Sohbetin erişim denetimi
+
+1. Windows kaynak paketini ayrı bir klasöre çıkar. Node.js 20 veya üzeriyle proje klasöründe terminal aç.
+2. `node --test --test-name-pattern="Pending chat" tests/ui.test.cjs` çalıştır. Beş senaryo geçmeli. Denemeler gerçek hesap, API anahtarı veya mikrofon kullanmaz.
+3. Profil değişimi, kapatılan sohbet modülü ve okunamayan oturumda geçici geçmiş ve taslak temizlenmeli. Reddedilen yanıtın oynatma düğmesi görünmemeli. Eski pencere izin geri geldiğinde de kullanılamamalı.
+4. İzinler doğrulandıktan sonra pencereyi kapatıp yeni bir sohbet aç. Yeni istek önceki geçmişi taşımamalı. Bu adım otomatik olarak sahte sağlayıcıyla sınanır. Ücretli istek gönderme.
+
+Önceki gönderimlerin sağlayıcı tarafındaki durumunu yerel temizleme değiştirmez. Bu senaryolar yerel oturum denetimini kapsar. Fiziksel hoparlör ve mikrofon ayrıca sınanır.
+
 ## v0.57.0-rc.11 · Geç yanıtı çevrimdışı sınama
 
 1. Kaynak paketi ayrı klasöre çıkar. Node.js 20 veya üzeriyle proje klasöründe bir terminal aç.

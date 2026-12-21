@@ -1,5 +1,10 @@
 # Sürüm notları / Changelog
 
+## 0.57.0-rc.12 · 21 Aralık 2026 · Ön sürüm
+
+- Ana panele gelen sohbet yanıtı için profil ve modül izni yeniden doğrulanır. Erişim kaybında geçici sohbet temizlenir ve eski pencere devre dışı kalır.
+- Recheck local chat permissions after a pending response and before readout. Prevent the retired panel from sending its old context even if access returns. Five new panel regressions and two Chrome scenarios.
+
 ## 0.57.0-rc.11 · 21 Aralık 2026 · Ön sürüm
 
 - Temizlenen sohbetin bekleyen yanıtı, hatası ve seslendirme isteği yeni konuşmadan ayrıldı. Yeni yazı ve gönderim durumu korunuyor.

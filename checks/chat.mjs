@@ -162,6 +162,43 @@ async function simulated(browser){
     assert.equal(await stored(),before);
     assert.ok(await page.locator('#draft').isHidden());
     assert.deepEqual(errors,[]);
+    // Hold the response body in the test page. No provider request leaves it.
+    for(const mode of ['profile','module']){
+      await page.click('#ask');
+      const check=await page.evaluate(async mode=>{
+        const field=key=>document.querySelector('.chat-'+key);
+        const key=mode==='profile'?'jarvis.community.v1.context':'jarvis.community.v1.modules.personal';
+        const previous=sessionStorage.getItem(key),original=window.fetch;
+        const mics=inputs.length,speech=outputs.length;
+        let release,requests=0;
+        window.fetch=async path=>{
+          if(path!=='/api/ask')throw Error('Unexpected request');
+          requests++;
+          return {ok:true,json:()=>new Promise(resolve=>{release=resolve})};
+        };
+        try{
+          field('auto').checked=true;
+          field('input').value='Sample';
+          const pending=field('form').onsubmit(new Event('submit'));
+          await Promise.resolve();
+          sessionStorage.setItem(key,mode==='profile'?'work:editor':
+            JSON.stringify({version:1,profile:'personal',enabled:[]}));
+          release({answer:'Restricted answer'});await pending;
+          return {requests,mics:inputs.length-mics,speech:outputs.length-speech,
+            messages:field('log').children.length,blocked:field('form').hidden&&
+              field('play').hidden&&field('memory').hidden&&field('input').value===''};
+        }finally{
+          window.fetch=original;
+          if(previous===null)sessionStorage.removeItem(key);else sessionStorage.setItem(key,previous);
+        }
+      },mode);
+      assert.deepEqual(check,{requests:1,mics:0,speech:0,messages:0,blocked:true});
+      await page.click('#close');
+      assert.equal(await stored(),before);
+      assert.equal(calls.length,6);
+      console.log('PASS Chrome · pending chat access change · '+mode);
+    }
+    assert.deepEqual(errors,[]);
     console.log('PASS Chrome · chat · 1280px · mock provider, opt-in, reset, Escape, task isolation, axe');
   }finally{server.close();await page.close()}
 }

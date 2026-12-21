@@ -2512,3 +2512,68 @@ test('Wake handoff retries only once under continuing changes, then recovers on 
   locks.request=(name,options,fn)=>fn?fn({name}):Promise.resolve(options({name}));
   panel.timers[0]();await s.flush();a.equal(panel.el.info.textContent,'Update 2');
 });
+
+// Hold the response body after the request has passed the real app permission check.
+async function pendingChat(language='tr'){
+  const tab=profileTab(),disk=new Map(),spoken=[],requests=[];
+  let release;
+  const mock=async(path,options)=>{
+    if(path==='/api/status')return {ok:true,json:async()=>({ai:true})};
+    requests.push(JSON.parse(options.body));
+    return {ok:true,json:()=>new Promise(resolve=>{release=answer=>resolve({answer})})};
+  };
+  const ui=screen(disk,true,tab,mock,Date,spoken);
+  await new Promise(r=>setImmediate(r));
+  ui.click(language);ui.click('ask');
+  const {el,submit}=chatElements(ui);
+  el('auto').checked=true;
+  async function start(text){
+    el('input').value=text;
+    const sent=submit();
+    await new Promise(r=>setImmediate(r));
+    return async answer=>{release(answer);await sent};
+  }
+  return {tab,disk,spoken,requests,ui,el,submit,start,resolve:text=>release(text)};
+}
+for(const change of ['profile','module','unreadable']){
+  test('Pending chat rejects a reply after losing access via '+change,async()=>{
+    const x=await pendingChat(change==='profile'?'en':'tr');
+    const before=[...x.disk]; // language selection can already be stored
+    const finish=await x.start('Question');
+    a.equal(x.requests.length,1);
+    if(change==='profile')x.tab.set(profileKey,'personal:editor');
+    if(change==='module')x.tab.set('jarvis.community.v1.modules.work','{"version":1,"profile":"work","enabled":[]}');
+    if(change==='unreadable')x.tab.get=()=>{throw Error('unavailable')};
+    await finish('Restricted answer');
+    a.equal(x.el('log').children.length,0);a.ok(x.el('play').hidden);
+    a.equal(x.spoken.length+x.ui.mics.length,0);
+    a.equal(x.el('input').value,'');a.ok(x.el('form').hidden);
+    a.deepEqual([...x.disk],before);a.equal(x.requests.length,1);
+  });
+}
+test('Pending chat cannot forward rejected context after permission returns',async()=>{
+  const x=await pendingChat();
+  await (await x.start('First'))('Earlier reply');
+  x.el('toggle').checked=true;
+  const finish=await x.start('Second');
+  a.equal(x.requests[1].history[0].answer,'Earlier reply');
+  x.tab.set(profileKey,'work:viewer');await finish('Denied');
+  x.tab.set(profileKey,'work:editor');
+  x.el('toggle').checked=true;x.el('input').value='Old panel';const stale=x.submit();
+  await new Promise(r=>setImmediate(r));
+  a.equal(x.requests.length,2);await stale;
+  x.ui.click('close');x.ui.click('ask');
+  const fresh=chatElements(x.ui);fresh.el('input').value='Fresh';
+  const sent=fresh.submit();await new Promise(r=>setImmediate(r));
+  a.equal(x.requests.length,3);a.equal(x.requests[2].history,undefined);
+  x.resolve('Accepted');await sent;
+  a.equal(fresh.el('log').children.at(-1).children[1].textContent,'Accepted');
+  x.ui.click('close');
+});
+test('Pending chat rechecks permission on focus before speaking',async()=>{
+  const x=await pendingChat('en');
+  x.el('log').onfocus=()=>x.tab.set(profileKey,'work:viewer');
+  await (await x.start('Question'))('Private answer');
+  a.equal(x.spoken.length,0);a.ok(x.el('play').hidden);
+  a.equal(x.el('log').children.length,0);
+});

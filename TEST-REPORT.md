@@ -1,4 +1,32 @@
-# Jarvis Community · v0.57.0-rc.11 · 21 Aralık 2026
+# Jarvis Community · v0.57.0-rc.12 · 21 Aralık 2026
+
+## 1–7 · Kapsam ve hata geçmişi
+
+Taban [v0.57.0-rc.11 · 98b905f](https://github.com/sbbilgili/jarvis-community/commit/98b905fbba7d0009a533d1ef938ba15de889272c), kaynak ağacı bc1a06b5da230e3d439a74f8a1c856740409770b. [Önceki CI](https://github.com/sbbilgili/jarvis-community/actions/runs/50815062584) geçti. Dört referansın son revizyonu değişmedi.
+
+Gönderim öncesi denetim çalışıyordu. Yanıt gövdesi bekletildiğinde profil, rol veya sohbet izni değişebiliyordu. İlk beş deney başarısız oldu. Eski panelde içeriğin görünmesi, seslendirme çağrısı veya eski panelin tekrar kullanılabilmesi gözlendi. Testler/before12.log ilk sonuçları içerir.
+
+web/app.js paneli mevcut session.can('chat') kontrolüne bağlar. web/chat-panel.js gönderim, hafıza açılışı, yanıt dönüşü ve seslendirme öncesinde denetim yapar. Doğrulama başarısızsa geçici mesajlar ve taslak temizlenir, ses denetimleri kapatılır ve eski panel devre dışı kalır. Bağımsız yerel örnekler kendi mevcut profil gerektirmeyen akışını korur.
+
+İlk tekrar koşusunda beş yeni ve bir eski testin beşi geçti. İngilizce dil tercihi zaten saklandığı için boş depolama varsayımı hatalıydı. Dil ayarından sonraki tüm kayıtları alıp yanıt sonrasıyla karşılaştırdık. Altı kontrol geçti. Testler/interim12.log ve Testler/focused12.log kayıtlarına bak.
+
+## 8–13 · Kanıtlar
+
+Linux Node 24.24.0 · 831 önceki ve 5 yeni test, 836/836 geçti. 249 odak kontrolü alt kümedir. Testler/final12.log tam koşuyu içerir. Sağlayıcı, ses motoru ve mikrofon yapaydır.
+
+| Kontrol | Mevcut test kimliği veya belge | Ortam | Beklenen | Gözlenen | Durum | Kanıt | Kalan risk |
+|---|---|---|---|---|---|---|---|
+| J08–11 | Pending chat · profile | İş → Kişisel | Eski içerik görünmesin | Geçici mesaj yok, kayıtlar aynı | Geçti | focused12.log | Sunucu hesapları ayrı |
+| J08–11 | Pending chat · module | Sahte istek | İzin kaybında oynatma yok | Okuma ve yeni dinleme sıfır | Geçti | focused12.log | Fiziksel ses |
+| J08–11 | Pending chat · unreadable | Oturum okuma hatası | Erişim reddedilsin | Panel kapalı, ek istek yok | Geçti | focused12.log | Tarayıcı ayarları |
+| J12–14 | Pending chat cannot forward | Rol değişimi | Eski geçmiş taşınmasın | Eski panel gönderemedi, yeni istek geçmişsiz | Geçti | focused12.log | Önceden iletilen içerik |
+| J12–14 | Pending chat rechecks | Odak olayı | Ses öncesi tekrar denetim | Mesaj temizlendi ve ses isteği yok | Geçti | focused12.log | Donanım açık |
+
+## 14–20 · Teslim ve sınırlar
+
+Bu denetim yerel profil ve modül durumunu belirtilen işlem anlarında okur. Arada değişip eski değerine dönen bir tercih algılanmayabilir. Sürekli hesap doğrulaması veya işletmeler arası sunucu izolasyonu sağlamaz. Önceden iletilen istek geri alınamaz. Yeni kalıcı kayıt, bağımlılık veya ücretli çağrı yok. Fiziksel W01–W08 ve ses aygıtları bekliyor. W03 eski sürümde kısmi. Ayrı klasör ve profil kullan. Önceki sürüme dönüş için terminali Ctrl+C ile durdurup önceki klasörde BASLAT.cmd çalıştır.
+
+## Arşiv · v0.57.0-rc.11
 
 ## 1–7 · Kapsam ve hata geçmişi
 
@@ -331,6 +359,10 @@ b281409 tabanlı v0.57.0-rc.9, iki açık panelde dönüş özetini koordine ede
 
 2364695 tabanlı v0.57.0-rc.10 ile kapanan sekmeden sonra değişen liste bir kez daha okunur. 825 yerel test geçti. Fiziksel W01–W08 bekliyor. Sıradaki tek iş sesli sohbet sağlayıcısının iptal sonrası geç yanıtını sahte sağlayıcıyla sınamak. Eski yanıt yeni konuşmaya yazılmamalı, seslendirilmemeli veya yeniden mikrofon açmamalı. Mevcut korumaları ve testleri önce incele.
 
-## Sonraki tur
+### rc.11 teslimindeki plan
 
 6fa0a9e tabanlı v0.57.0-rc.11 temizlenen sohbetin bekleyen panel ve ses güncellemelerini engeller. 831 yerel test geçti. Fiziksel W01–W08 bekliyor. Tek sonraki iş, bekleyen yanıt sırasında sohbet yetkisi veya profil geçersizleşirse eski içeriğin ekrana, seslendirmeye ve sonraki bağlama ulaşmadığını sahte sağlayıcıyla sınamak. Gönderim öncesi denetimleri tekrarlama.
+
+## Sonraki tur
+
+98b905f tabanlı v0.57.0-rc.12 bekleyen sohbet yanıtının profil ve modül iznini denetliyor. 836 yerel test geçti. Fiziksel W01–W08 açık. Sonraki tek iş zaman aşımından sonra dönen sağlayıcı yanıtını sahte saat ve sağlayıcıyla sınamak. İptal sinyali yok sayılsa bile geç yanıt ekrana, geçmişe veya seslendirmeye ulaşmamalı. Otomatik tekrar ve ücretli işlem başlatma.
