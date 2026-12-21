@@ -93,3 +93,57 @@ test('Wake events: invalid language cannot start or retain a pending attempt',()
   a.throws(()=>events.begin('xx'),TypeError);old(final('Jarvis'));
   a.deepEqual(seen,[]);
 });
+
+// Run the actual page scripts without audio or browser permissions.
+function wakePage(hidden=false){
+  const listeners={},elements={};
+  const element=()=>({value:'',children:[],dataset:{},focus(){},setAttribute(){},
+    replaceChildren(){this.children=[]},append(child){this.children.push(child)}});
+  const addEventListener=(type,fn)=>{listeners[type]=fn};
+  const document={hidden,documentElement:{},addEventListener,createElement:element,
+    getElementById:id=>elements[id]??=element()};
+  const vm=require('node:vm');
+  const context=vm.createContext({window:{addEventListener},document});
+  for(const file of ['wake.js','wake-events.js','wake-demo.js'])
+    vm.runInContext(readFileSync(join(__dirname,'../web',file),'utf8'),context);
+  return {el:elements,document,listeners,state:()=>elements.screen.dataset.state,
+    hide(value){document.hidden=value;listeners.visibilitychange?.()}};
+}
+test('Wake visibility: a pending result cannot cross a hidden interval',()=>{
+  const p=wakePage();p.el.hold.onclick();
+  p.hide(true);p.hide(false);p.el.deliver.onclick();
+  a.equal(p.state(),'idle');a.ok(p.el.deliver.disabled&&p.el.cancel.disabled);
+});
+test('Wake visibility: an old match clears but the editable draft survives',()=>{
+  const p=wakePage();p.el.phrase.value='Jarvis';p.el.test.onclick();a.equal(p.state(),'yes');
+  p.hide(true);p.hide(false);
+  a.equal(p.state(),'idle');a.equal(p.el.phrase.value,'Jarvis');
+  p.el.test.onclick();a.equal(p.state(),'yes');
+});
+test('Wake visibility: hidden keyboard and button starts stay inactive',()=>{
+  const p=wakePage(true);p.el.phrase.value='Jarvis';
+  p.el.phrase.onkeydown({key:'Enter'});a.equal(p.state(),'idle');
+  p.el.twice.onclick();a.equal(p.state(),'idle');
+  p.el.hold.onclick();p.hide(false);p.el.deliver.onclick();a.equal(p.state(),'idle');
+});
+test('Wake visibility: hidden examples cannot replace the draft',()=>{
+  const p=wakePage();p.el.phrase.value='draft';p.hide(true);
+  p.el.samples.children[0].onclick();a.equal(p.el.phrase.value,'draft');
+  a.equal(p.state(),'idle');
+});
+test('Wake visibility: a result arriving before the visibility event is discarded',()=>{
+  const p=wakePage();p.el.hold.onclick();p.document.hidden=true;
+  p.el.deliver.onclick();p.hide(false);p.el.deliver.onclick();
+  a.equal(p.state(),'idle');a.ok(p.el.deliver.disabled);
+});
+test('Wake visibility: repeated hide and return never resume a pending attempt',()=>{
+  const p=wakePage();p.el.en.onclick();p.el.hold.onclick();
+  for(let i=0;i<3;i++){p.hide(true);p.hide(false)}
+  a.ok(p.el.deliver.disabled);a.equal(p.state(),'idle');
+  p.el.hold.onclick();p.el.deliver.onclick();a.equal(p.state(),'yes');
+});
+test('Wake visibility: page departure clears the draft and stale callback',()=>{
+  const p=wakePage();p.el.phrase.value='Jarvis';p.el.hold.onclick();
+  p.listeners.pagehide();p.hide(false);p.el.deliver.onclick();
+  a.equal(p.el.phrase.value,'');a.equal(p.state(),'idle');a.ok(p.el.deliver.disabled);
+});
