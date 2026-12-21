@@ -1,5 +1,15 @@
 # Jarvis Community · Deneme ve geri bildirim / Practice and feedback
 
+## v0.57.0-rc.21 · Geciken sonuçlar
+
+1. Uyandirma.html ile biten dosyayı veya kaynak klasöründeki web/wake.html dosyasını aç.
+2. **İki kez ilet** düğmesine bas. İki sonuç için bir gösterge güncellemesi görünmeli.
+3. **Beklet → İptal et → Sonucu getir** yolunu izle. Ana gösterge Hazır kalmalı. Aynı deneyi İptal et yerine Sıfırla ile tekrarla.
+4. **Beklet → Jarvis dedi. → Sonucu getir** yolunda Eşleşme yok korunmalı.
+5. **Beklet → Sonucu getir** yolunda yeni deneme kabul edilmeli. Beklerken dili değiştirdiğinde ise eski deneme bırakılır.
+
+In English try Deliver twice, then Hold → Reset → Deliver result. The old result is ignored. Hold → Deliver result should work as a new attempt. These examples simulate recognition callbacks using fixed text.
+
 ## v0.57.0-rc.20 · Çevrimdışı seslenme deneyi
 
 1. Uyandirma.html ile biten dosyayı indirip tarayıcıda aç. Kaynak pakette web/wake.html dosyasını da açabilirsin. Mikrofon izni gerekmez.

@@ -37,6 +37,29 @@ export async function checkWake(browser,work){
       await audit(page,'offline wake text '+lang);
       await page.click('#clear');
       assert.equal(await state(),'idle');assert.equal(await page.inputValue('#phrase'),'');
+      await page.evaluate(()=>{
+        window.changes=0;
+        new MutationObserver(records=>{window.changes+=records.length})
+          .observe(document.getElementById('screen'),{attributes:true,attributeFilter:['data-state']});
+      });
+      await page.press('#twice','Enter');
+      assert.equal(await state(),'yes');
+      assert.equal(await page.evaluate(()=>window.changes),1);
+      for(const action of ['cancel','clear']){
+        await page.click('#hold');await page.click('#'+action);
+        const count=await page.evaluate(()=>window.changes);
+        await page.click('#deliver');
+        assert.equal(await state(),'idle');
+        assert.equal(await page.evaluate(()=>window.changes),count);
+      }
+      await page.click('#hold');await samples.nth(2).click();
+      await page.click('#deliver');assert.equal(await state(),'no');
+      await page.click('#hold');await page.click('#deliver');
+      assert.equal(await state(),'yes');
+      await page.click('#hold');await page.click(lang==='tr'?'#en':'#tr');
+      assert.ok(await page.isDisabled('#deliver'));
+      assert.equal(await state(),'idle');
+      console.log('PASS Chrome · duplicate and stale wake events · '+lang);
       assert.deepEqual(errors,[]);
       console.log('PASS Chrome · offline wake text · '+width+'px · '+lang);
     }finally{await page.close()}

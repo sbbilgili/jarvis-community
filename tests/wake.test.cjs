@@ -42,3 +42,54 @@ test('Wake: portable page is reproducible and isolated',async()=>{
   a.match(html,/connect-src 'none'/);
   a.doesNotMatch(html,/<script[^>]+src=|getUserMedia|SpeechRecognition|speechSynthesis|localStorage|sessionStorage|fetch\(|XMLHttpRequest|WebSocket|JarvisCommands|innerHTML/);
 });
+
+function exercise(notify){
+  return require('../web/wake-events.js')(notify);
+}
+const final=text=>({text,final:true});
+test('Wake events: duplicate final updates the indicator once',()=>{
+  const seen=[],send=exercise(value=>seen.push(value)).begin('tr');
+  send(final('Merhaba Jarvis'));send(final('Merhaba Jarvis'));send(final('Başka'));
+  a.deepEqual(seen,[true]);
+});
+test('Wake events: a negative final cannot be replaced by a late match',()=>{
+  const seen=[],send=exercise(value=>seen.push(value)).begin('en');
+  send(final('I said Jarvis'));send(final('Hello Jarvis'));
+  a.deepEqual(seen,[false]);
+});
+test('Wake events: partial text waits for a final and language stays bound',()=>{
+  const seen=[],send=exercise(value=>seen.push(value)).begin('tr');
+  for(const event of [null,{}, {text:'Jarvis',final:false},{text:'Jarvis',final:1}])send(event);
+  a.deepEqual(seen,[]);
+  send({...final('Hello Jarvis'),language:'en'});
+  a.deepEqual(seen,[false]);
+});
+test('Wake events: cancel and reset reject callbacks even after restart',()=>{
+  const seen=[],events=exercise(value=>seen.push(value));
+  const stale=events.begin('tr');
+  events.cancel();events.cancel();stale(final('Jarvis'));
+  const current=events.begin('en');stale(final('Jarvis'));current(final('Hello Jarvis'));
+  a.deepEqual(seen,[true]);
+});
+test('Wake events: a newer attempt supersedes an unfinished one',()=>{
+  const seen=[],events=exercise(value=>seen.push(value));
+  const old=events.begin('en'),current=events.begin('tr');
+  old(final('Jarvis'));current(final('Jarvis dedi.'));old(final('Jarvis'));
+  a.deepEqual(seen,[false]);
+});
+test('Wake events: independent attempts can repeat the same word',()=>{
+  const seen=[],events=exercise(value=>seen.push(value));
+  for(let i=0;i<3;i++)events.begin('tr')(final('Jarvis'));
+  a.deepEqual(seen,[true,true,true]);
+});
+test('Wake events: consume before notifying the display',()=>{
+  let count=0;
+  const send=exercise(()=>{if(++count===1)send(final('Jarvis'))}).begin('tr');
+  send(final('Jarvis'));a.equal(count,1);
+});
+test('Wake events: invalid language cannot start or retain a pending attempt',()=>{
+  const seen=[],events=exercise(value=>seen.push(value));
+  const old=events.begin('tr');
+  a.throws(()=>events.begin('xx'),TypeError);old(final('Jarvis'));
+  a.deepEqual(seen,[]);
+});

@@ -1,5 +1,9 @@
 # Jarvis Community · Yol haritası / Roadmap
 
+## 21 Aralık 2026 · 0.57.0-rc.21
+
+B aşamasında yinelenen ve geciken yapay tanıma sonuçları ayrıldı. Sonraki tek iş, çevrimdışı uyandırma deneyi için sekme görünürlüğünü sınamak. Sekme gizlendiğinde bekleyen deneme iptal edilmeli. Görünür olunca eski sonuç göstergeyi değiştirmemeli ve yeni deneme açık kullanıcı seçimiyle başlamalı. Mikrofon, komut ve sağlayıcı bağlantısı açma.
+
 ## 21 Aralık 2026 · 0.57.0-rc.20
 
 B aşamasında doğrudan seslenme için bağımsız metin deneyi hazır. Sonraki tek iş, çevrimdışı deneye yapay tanıma olayları eklemek. Aynı ifadenin yinelenen son sonucu yalnız bir kez gösterilmeli. İptal veya sıfırlamadan sonra gelen eski sonuç göstergeyi değiştirmemeli. Mikrofon, komut ve sağlayıcı bağlantısı açma.

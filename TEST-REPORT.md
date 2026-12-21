@@ -1,4 +1,27 @@
-# Jarvis Community · v0.57.0-rc.20 · 21 Aralık 2026
+# Jarvis Community · v0.57.0-rc.21 · 21 Aralık 2026
+
+## 1–7 · Kapsam ve hata geçmişi
+
+Taban [rc.20 · 5a74f3a](https://github.com/sbbilgili/jarvis-community/commit/5a74f3a41a0d8092f9fccc8c835c58263ec23237), [önceki CI](https://github.com/sbbilgili/jarvis-community/actions/runs/50850479628). İlk koşuda sekiz eski metin testi geçti. Sekiz yeni test olay modülü bulunmadığı için kaldı. Testler/before21.log.
+
+web/wake-events.js her deneme için ayrı bir sonuç işlevi üretir. İlk kesin sonuç göstergeye iletilmeden önce deneme kapatılır. Metin geçmişi veya zaman tabanlı tekrar engeli tutulmaz. web/wake-demo.js yalnız simülasyonda eski işlevi elle çağırarak gecikmeyi gösterir. Ana sohbet, gerçek ses oturumu ve görevler değişmedi.
+
+## 8–13 · Kanıtlar
+
+Linux Node 24.24.0 · 881 eski ve sekiz yeni test. 889 geçti. 146 odak kontrolü alt kümedir. Testler/final21.log ve Testler/focused21.log.
+
+| Deney | Beklenen ve gözlenen | Sonuç |
+|---|---|---|
+| Tekrar, çelişen sonuç, gösterim sırasında tekrar | İlk kesin sonuç tek kez işlendi | Geçti |
+| Yarım ifade ve dil | Yarım sonuç işlenmedi, olay dili başlangıç seçimini değiştirmedi | Geçti |
+| İptal, yeni deneme ve geçersiz dil | Önceki deneme sonucu etkisiz kaldı | Geçti |
+| Aynı metinle bağımsız denemeler | Her yeni deneme kabul edildi | Geçti |
+
+## 14–20 · Teslim ve sınırlar
+
+Kimlik aynı denemenin geri çağrısına bağlıdır. Ayrı başlatılan iki deneme bağımsızdır. Sonuç yalnızca görseldir, onay vermez. Gerçek mikrofon, arka plan dinleme ve akustik yanlış tetikleme sınanmadı. Fiziksel W01–W08 açık, eski W03 kısmi. Deneyi kapatmak yeterli. Geri dönüşte ayrı klasördeki rc.20 kullanılabilir. Veri biçimi değişmedi.
+
+## Arşiv · v0.57.0-rc.20
 
 ## 1–7 · Kapsam ve hata geçmişi
 
@@ -581,6 +604,10 @@ b2fed65 tabanlı rc.18 kapanan hafıza panelinin kilit isteğini kuyruktan çeke
 
 f3f8433 tabanlı rc.19 seçim değişince yeni onay ister. 873 yerel test geçti. Fiziksel W01–W08 açık. B aşamasında sıradaki tek iş çevrimdışı Jarvis uyandırma deneyi. Önce mevcut tetikleme kodunu incele. Türkçe ve İngilizce yapay girdilerle doğrudan seslenme ile cümle içinde geçen adı ayır. Yalnız deneme göstergesi değişsin. Mikrofon açma, komut yürütme veya sağlayıcı çağrısı yapma. Gerçek akustik tanıma ayrı ölçüm gerektirir.
 
-## Sonraki tur
+### rc.20 teslimindeki plan
 
 ef2da4f tabanlı rc.20 metin deneyi içerir. 881 yerel test geçti. Fiziksel W01–W08 açık. Sonraki tek iş, çevrimdışı deneye yapay tanıma olayları eklemek. Aynı ifadenin yinelenen son sonucu yalnız bir kez gösterilmeli. İptal veya sıfırlamadan sonra gelen eski sonuç göstergeyi değiştirmemeli. Mikrofon, komut ve sağlayıcı bağlantısı açma.
+
+## Sonraki tur
+
+5a74f3a tabanlı rc.21 yapay tanıma sonuçlarını yönetir. 889 yerel test geçti. Fiziksel W01–W08 açık. Sonraki tek iş, çevrimdışı uyandırma deneyi için sekme görünürlüğünü sınamak. Sekme gizlendiğinde bekleyen deneme iptal edilmeli. Görünür olunca eski sonuç göstergeyi değiştirmemeli ve yeni deneme açık kullanıcı seçimiyle başlamalı. Mikrofon, komut ve sağlayıcı bağlantısı açma.
