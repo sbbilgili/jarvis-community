@@ -1,5 +1,9 @@
 # Jarvis Community · Deneme ve geri bildirim / Practice and feedback
 
+## v0.57.0-rc.23 · Donanımsız ölçüm
+
+Kaynak klasöründe Node 20 veya üstüyle `node checks/wake-score.cjs` çalıştır. Her dilde iki doğru eşleşme, dört doğru ret ve sıfır hata beklenir. [Hata ekleme deneyi](WAKE-EVALUATION.md). HTML deneyi aynı kaldı.
+
 ## v0.57.0-rc.22 · Sekme görünürlüğü
 
 1. Uyandirma.html ile biten dosyayı veya kaynak klasöründeki web/wake.html dosyasını aç.
