@@ -1,5 +1,13 @@
 # Jarvis Community · Deneme ve geri bildirim / Practice and feedback
 
+## v0.57.0-rc.18 · Kayıt beklerken kapatma
+
+1. Windows paketini ayrı klasöre çıkar. Node 20 veya üzeriyle Jarvis-Community klasöründe terminal aç.
+2. `node --test --test-name-pattern="Queued chat memory replacement" tests/ui.test.cjs` çalıştır. Beş senaryo geçici kayıtlar kullanır.
+3. Teslimdeki Gec-Yanit.html dosyasında **Beklerken kapat** düğmesine bas. İlk kayıt korunmalı ve bekleyen işlem kuyruktan çıkmalı.
+
+The offline example uses Web Crypto with temporary data and a simulated lock. The Chrome check uses the browser lock manager. No personal passphrase is required.
+
 ## v0.57.0-rc.17 · Hafıza erişimi
 
 1. Windows paketini ayrı klasöre çıkar. Node 20 veya üzeriyle Jarvis-Community klasöründe terminal aç.

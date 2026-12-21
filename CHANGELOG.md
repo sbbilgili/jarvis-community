@@ -1,5 +1,10 @@
 # Sürüm notları / Changelog
 
+## 0.57.0-rc.18 · 21 Aralık 2026 · Ön sürüm
+
+- Hafıza paneli kapandığında bekleyen kilit isteği iptal edilir. Yazma anındaki yetki ve kayıt kontrolleri korunur.
+- Pass the panel cancellation signal to Web Locks. Cover queued replacement, access changes, cancellation and successful replacement using synthetic data.
+
 ## 0.57.0-rc.17 · 21 Aralık 2026 · Ön sürüm
 
 - Yerel izin değiştiğinde hafızadan dönen eski mesajların sohbete aktarılması engellendi. Kayıt biçimi aynı kaldı.

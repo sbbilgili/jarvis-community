@@ -1,5 +1,11 @@
 # Jarvis Community
 
+## v0.57.0-rc.18 · Bekleyen hafıza kaydı / Queued memory saves
+
+Başka bir sekme kayıt kilidini tutarken hafıza panelini kapatırsan bekleyen istek Web Locks kuyruğundan çekilir. Tamamlanmış kayıtlar geri alınmaz. [Çevrimdışı deneme](PILOT.md)
+
+Closing the memory panel withdraws a pending Web Locks request. The existing write guard still checks cancellation and the previous snapshot when the lock is granted. Browsers without Web Locks retain their existing direct storage path.
+
 ## v0.57.0-rc.17 · Hafızadan dönüş / Restoring chat memory
 
 Ana panel kayıt açılırken ve kayıtlı sohbet panele aktarılmadan önce erişimi doğrular. Erişim değişmişse eski panel devre dışı kalır. Şifreli kayıt korunur. Profil ve izinleri kontrol ettikten sonra sohbeti yeniden aç. [Çevrimdışı deneme](PILOT.md)
@@ -636,7 +642,7 @@ Yedek Community görevlerini, varsa görev notlarını ve hatırlatıcıları i�
 
 ## Üç adımda mikrofon testi
 
-**v0.57.0-rc.17** sürümünde komut kutusunun üstündeki **Mikrofon testi** düğmesini aç. Mikrofon izni isteğe bağlıdır. Tarayıcı sesi kendi hizmetine gönderebilir. Her adım için düğmeye basıp ekranda vurgulanan cümleyi söyle. Test görevlerini değiştirmez. Başarı durumunda **3/3** görünür. Sorun yaşarsan [hata kodlarına bak](VOICE-CHECK.md).
+**v0.57.0-rc.18** sürümünde komut kutusunun üstündeki **Mikrofon testi** düğmesini aç. Mikrofon izni isteğe bağlıdır. Tarayıcı sesi kendi hizmetine gönderebilir. Her adım için düğmeye basıp ekranda vurgulanan cümleyi söyle. Test görevlerini değiştirmez. Başarı durumunda **3/3** görünür. Sorun yaşarsan [hata kodlarına bak](VOICE-CHECK.md).
 
 Ayrı deneme için ayıkladığın klasörde [web/voice.html](web/voice.html) dosyasını aç. **Sonuç raporunu incele** bölümünde her adımın kaçıncı denemede geçtiğini ve son hata kodunu görebilirsin. **Raporu indir (.txt)** ile yalnızca bu özeti kaydedersin. Söylediklerin, görevlerin ve cihaz bilgilerin özete eklenmez. Dosyadan izin alamazsan yerel paneli kullan.
 

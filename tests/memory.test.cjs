@@ -147,7 +147,7 @@ test('Memory exercise is reproducible, versioned and isolated from provider, mic
 test('A delayed storage lock rechecks cancellation and never resurrects a deleted snapshot',async()=>{
   let perform,notify;
   const ready=new Promise(resolve=>{notify=resolve});
-  const {memory,save}=setup({locks:{request:(key,fn)=>new Promise((resolve,reject)=>{
+  const {memory,save}=setup({locks:{request:(key,options,fn)=>new Promise((resolve,reject)=>{
     perform=()=>{try{resolve(fn())}catch(error){reject(error)}};notify();
   })}});
   const controller=new AbortController();
