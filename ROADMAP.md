@@ -1,5 +1,9 @@
 # Jarvis Community · Yol haritası / Roadmap
 
+## 21 Aralık 2026 · 0.57.0-rc.13
+
+B aşamasında zamanlayıcı çalıştıktan sonra gelen yanıtlar engellendi. Sonraki tek iş arka plana alınan bir sekmede zamanlayıcı gecikirse 40 saniyeden sonra, fakat zamanlayıcı çalışmadan dönen yanıtı sanal saatle sınamak. Sınırdan hemen önceki geçerli yanıt korunmalı. Süreyi aşan yanıt ekrana, geçmişe veya seslendirmeye ulaşmamalı.
+
 ## 21 Aralık 2026 · 0.57.0-rc.12
 
 B aşamasında ana panelin etkin profili ve sohbet izni yanıt dönüşünde yeniden denetleniyor. Sonraki tek inceleme, zaman aşımından sonra iptal sinyalini dikkate almayan bir sağlayıcının geç yanıtı. Sahte sağlayıcı ve sanal saat kullan. Süresi dolan yanıt geçmişe, ekrana veya seslendirmeye girmemeli. Mevcut zaman aşımı ve iptal denetimlerini önce incele. Canlı sağlayıcı ekleme.

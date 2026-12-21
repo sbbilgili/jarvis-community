@@ -25,7 +25,7 @@ class Element {
   scrollIntoView(){}
   focus(){this.onfocus?.()}
 }
-function screen(storage=new Map(),voice=false,tab=new Map(),mockFetch=null,clock=Date,spoken=null,engine=null,locks=null){
+function screen(storage=new Map(),voice=false,tab=new Map(),mockFetch=null,clock=Date,spoken=null,engine=null,locks=null,clockTimers={}){
   const elements=Object.fromEntries([...html.matchAll(/\bid="([^"]+)"/g)].map(m=>[m[1],new Element()]));
   const events={},timers=[],mics=[];
   const downloads=[];
@@ -38,7 +38,7 @@ function screen(storage=new Map(),voice=false,tab=new Map(),mockFetch=null,clock
       querySelector:()=>new Element(),querySelectorAll:q=>q.startsWith('#')&&elements[q.slice(1)]?[elements[q.slice(1)]]:[],createElement:()=>new Element(),
       addEventListener(){},createElementNS:()=>new Element()},
     Option:class extends Element{},matchMedia:()=>({matches:true}),addEventListener:(k,fn)=>{events[k]=fn},
-    setInterval:fn=>timers.push(fn),setTimeout:fn=>timers.push(fn),clearTimeout(){},window:null
+    setInterval:fn=>timers.push(fn),setTimeout:fn=>timers.push(fn),clearTimeout(){},...clockTimers,window:null
   };
   for(const [id,el] of Object.entries(elements)){
     el.id=id;
@@ -2576,4 +2576,74 @@ test('Pending chat rechecks permission on focus before speaking',async()=>{
   await (await x.start('Question'))('Private answer');
   a.equal(x.spoken.length,0);a.ok(x.el('play').hidden);
   a.equal(x.el('log').children.length,0);
+});
+async function timedChat(stage){
+  const requests=[],spoken=[],timers=new Set();
+  const mock=async(path,options)=>{
+    if(path==='/api/status')return {ok:true,json:async()=>({ai:true})};
+    const req={signal:options.signal,payload:JSON.parse(options.body)};
+    requests.push(req);
+    const body=new Promise((resolve,reject)=>Object.assign(req,{resolve,reject}));
+    const response={ok:true,json(){req.read=true;return body}};
+    if(stage==='headers')await new Promise(resolve=>{req.headers=resolve});
+    return response;
+  };
+  const ui=screen(new Map(),true,profileTab(),mock,Date,spoken,null,null,{
+    setTimeout(fn,ms){if(ms===40000)timers.add(fn);return fn},
+    clearTimeout(fn){timers.delete(fn)}
+  });
+  const tick=()=>new Promise(r=>setImmediate(r));
+  await tick();ui.click('ask');
+  const {el,submit}=chatElements(ui);
+  el('auto').checked=true;
+  async function send(text){
+    el('input').value=text;
+    const sent=submit();await tick();
+    const req=requests.at(-1);
+    req.finish=answer=>{req.headers?.();req.resolve({answer});return sent};
+    return req;
+  }
+  async function expire(){
+    a.equal(timers.size,1);
+    [...timers][0]();await tick();
+    a.ok(requests.at(-1).signal.aborted);
+  }
+  return {ui,spoken,el,send,expire,timers,requests,tick};
+}
+for(const stage of ['headers','body']){
+  test('Chat deadline discards late '+stage+' even when abort is ignored',async()=>{
+    const x=await timedChat(stage),req=await x.send('Expired');
+    await x.expire();await req.finish('Too late');await x.tick();
+    a.equal(x.el('log').children.length,0);
+    a.equal(x.el('input').value,'Expired');
+    a.equal(x.spoken.length+x.ui.mics.length,0);
+    a.equal(x.requests.length,1);a.equal(x.timers.size,0);
+    if(stage==='headers')a.ok(!req.read);
+  });
+}
+test('Chat deadline releases a stalled body and isolates the next question',async()=>{
+  const x=await timedChat('body');
+  await (await x.send('One')).finish('First');
+  x.el('toggle').checked=true;
+  const old=await x.send('Expired');
+  await x.expire();
+  a.equal(x.el('input').disabled,false);
+  a.equal(x.el('toggle').checked,false);
+  a.equal(x.requests.length,2);
+  x.el('toggle').checked=true;
+  const current=await x.send('Next');
+  a.deepEqual(current.payload.history,[{question:'One',answer:'First'}]);
+  await old.finish('Too late');await x.tick();
+  a.equal(x.el('input').value,'Next');a.ok(x.el('input').disabled);
+  await current.finish('Current');
+  a.equal(x.el('log').children.at(-1).children[1].textContent,'Current');
+  a.deepEqual(x.spoken,['First','Current']);a.equal(x.timers.size,0);
+});
+test('Chat deadline absorbs a late provider error without retry',async()=>{
+  const x=await timedChat('body'),req=await x.send('Expired');
+  await x.expire();
+  a.equal(x.timers.size,0);
+  req.reject({status:429});await x.tick();
+  a.equal(x.requests.length,1);a.equal(x.el('input').disabled,false);
+  a.equal(x.spoken.length,0);
 });

@@ -754,15 +754,23 @@ async function askOpenAI(payload,signal){
   if(!session.can('chat'))throw Error('disabled');
   const intent=payload.history?'follow-up':'single-question';
   const timer=new AbortController();
-  const stop=()=>timer.abort();
+  // Some transports ignore abort, even while response.json() is pending.
+  let stop;
+  const cancelled=new Promise((_,reject)=>{
+    stop=()=>{reject(Error('cancelled'));timer.abort()};
+  });
   signal.addEventListener('abort',stop,{once:true});
   const timeout=setTimeout(stop,40000);
-  try{
+  async function request(){
     const response=await fetch('/api/ask',{method:'POST',signal:timer.signal,
       headers:{'Content-Type':'application/json','X-Jarvis-Intent':intent},
       body:JSON.stringify(payload)});
+    if(timer.signal.aborted)throw Error('cancelled');
     if(!response.ok)throw Object.assign(Error('request'),{status:response.status});
     return (await response.json()).answer;
+  }
+  try{
+    return await Promise.race([request(),cancelled]);
   }finally{
     clearTimeout(timeout);
     signal.removeEventListener('abort',stop);

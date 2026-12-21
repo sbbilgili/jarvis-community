@@ -1,5 +1,10 @@
 # Sürüm notları / Changelog
 
+## 0.57.0-rc.13 · 21 Aralık 2026 · Ön sürüm
+
+- Sohbet zamanlayıcısı çalışınca iptali yok sayan isteği bekleme sona erer. Sonradan dönen gövde veya hata yeni soruyu değiştiremez.
+- Bound the wait for both response headers and JSON. Keep the draft, clear history consent and never retry automatically. Four simulated panel tests and one Chrome scenario.
+
 ## 0.57.0-rc.12 · 21 Aralık 2026 · Ön sürüm
 
 - Ana panele gelen sohbet yanıtı için profil ve modül izni yeniden doğrulanır. Erişim kaybında geçici sohbet temizlenir ve eski pencere devre dışı kalır.
