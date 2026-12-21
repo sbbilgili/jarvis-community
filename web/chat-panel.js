@@ -61,7 +61,7 @@
     const t=(tr,en)=>i?en:tr;
     const live=typeof respond==='function';
     const chat=globalThis.JarvisChat.create(language,live?respond:plan);
-    let busy=false,disposed=false;
+    let busy=false,disposed=false,generation=0;
     const panel=node('section','chat-panel');
     const label=t('Sohbet','Chat');
     panel.setAttribute('aria-label',label);
@@ -199,10 +199,13 @@
         input.focus();
         return;
       }
+      // The model can finish before this panel resumes its await. A reset
+      // in that gap must also retire the pending UI and readout updates.
+      const submitted=generation;
       setBusy(true);
       status.textContent=live?t('Yanıt bekleniyor…','Waiting for reply…'):'';
       const result=await chat.send(raw,useHistory);
-      if(disposed||result.status==='stale')return;
+      if(disposed||submitted!==generation||result.status==='stale')return;
       setBusy(false);
       if(result.status!=='ok'){
         include.checked=false;sendLabel();
@@ -218,13 +221,14 @@
         t('Bir bölüm seç veya yeni konu için sohbeti temizle.','Choose a section or clear the chat to start a new topic.');
       if(live||audio)log.focus();
       else actions.children[0].focus();
-      audio?.reply(result.answer);
+      if(submitted===generation)audio?.reply(result.answer);
     }
     form.onsubmit=event=>{
       event.preventDefault();
       if(!form.hidden)return submit(input.value,live?include.checked:chat.recent().length>0);
     };
     function clear(){
+      generation++;
       leaveMemory();chat.clear();audio?.clear();
       setBusy(false);input.value='';status.textContent='';
       render();

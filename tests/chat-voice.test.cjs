@@ -9,6 +9,7 @@ class Element{
   constructor(){this.children=[];this.value='';this.hidden=false;this.disabled=false;this.textContent=''}
   setAttribute(key,value){this[key]=value}
   append(...items){this.children.push(...items)}
+  replaceChildren(...items){this.children=items}
   focus(){this.focused=true}
   click(){if(!this.disabled)return this.onclick?.()}
   find(cls){return this.className===cls?this:this.children.map(el=>el.find(cls)).find(Boolean)}
@@ -215,4 +216,66 @@ test('A new chat in the same page cannot bypass pending stop by switching langua
   a.match(root.find('chat-voice-status').textContent,/Could not stop/);
   x.context.speechSynthesis.cancel=()=>{};root.find('chat-retry-stop').click();
   a.ok(!root.find('chat-mic').disabled);a.equal(x.mics.length,0);a.equal(x.spoken.length,1);
+});
+
+// Use the real panel, conversation model and audio controls with an in-memory
+// provider. Its promises share the model's realm to control microtask order.
+function providerPanel(language){
+  const x=setup({language}),root=new Element(),queue=[];
+  Object.assign(x.context,{AbortController,queue});
+  for(const file of ['chat.js','chat-panel.js'])
+    vm.runInContext(readFileSync(join(__dirname,'../web',file),'utf8'),x.context,{filename:file});
+  const respond=vm.runInContext('(payload,signal)=>new Promise((resolve,reject)=>queue.push({payload,signal,resolve,reject}))',x.context);
+  const panel=x.context.JarvisChatPanel.mount(root,{language,respond,voice:x.context.JarvisChatVoice,autoRead:true});
+  const el=key=>root.find('chat-'+key);
+  const send=question=>{
+    panel.input.value=question;
+    return el('form').onsubmit({preventDefault(){}});
+  };
+  return {...x,queue,panel,el,send};
+}
+for(const lang of ['tr','en']){
+  test('Provider handoff ignores a cleared success before rendering in '+lang,async()=>{
+    const x=providerPanel(lang),old=x.send('First');
+    x.queue[0].resolve('Old answer');
+    await Promise.resolve(); // model settled, panel continuation still queued
+    x.el('reset').click();
+    const next=x.send('Second');
+    await old;
+    a.equal(x.spoken.length,0);a.equal(x.mics.length,0);
+    a.equal(x.panel.input.value,'Second');a.ok(x.panel.input.disabled);
+    a.equal(x.el('log').children.length,0);a.ok(x.el('play').hidden);
+    a.equal(x.queue[1].payload.history,undefined);
+    x.queue[1].resolve('Current answer');await next;
+    a.deepEqual(x.spoken.map(u=>u.text),['Current answer']);
+    a.equal(x.el('log').children.length,2);a.equal(x.mics.length,0);
+  });
+}
+test('Provider handoff ignores a cleared error before the next render',async()=>{
+  const x=providerPanel('en'),old=x.send('First');
+  x.queue[0].reject({status:429});await Promise.resolve();
+  x.panel.clear();const next=x.send('Second');
+  await old;a.ok(x.panel.input.disabled);a.match(x.el('status').textContent,/Waiting/);
+  x.queue[1].resolve('Valid');await next;a.equal(x.spoken.length,1);
+});
+test('Provider handoff cannot expose a cleared answer through replay or erase a draft',async()=>{
+  const x=providerPanel('tr');x.el('auto').checked=false;
+  const old=x.send('First');x.queue[0].resolve('Old answer');await Promise.resolve();
+  x.el('reset').click();x.panel.input.value='New draft';await old;
+  a.equal(x.panel.input.value,'New draft');a.ok(x.el('play').hidden);
+  x.el('play').click();a.equal(x.spoken.length+x.mics.length,0);
+});
+test('Provider handoff discards a response arriving after abort during a newer request',async()=>{
+  const x=providerPanel('en'),old=x.send('First');x.el('reset').click();
+  a.ok(x.queue[0].signal.aborted);
+  const next=x.send('New');x.queue[0].resolve('Stale');await old;
+  a.equal(x.spoken.length+x.mics.length,0);a.equal(x.panel.input.value,'New');
+  x.queue[1].resolve('Valid');await next;a.equal(x.spoken.length,1);
+});
+test('Provider handoff does not play an answer if focus clears the panel during render',async()=>{
+  const x=providerPanel('en');
+  x.el('log').focus=()=>x.panel.clear();
+  const pending=x.send('Question');x.queue[0].resolve('Old answer');await pending;
+  a.equal(x.el('log').children.length,0);
+  a.equal(x.spoken.length+x.mics.length,0);a.ok(x.el('play').hidden);
 });

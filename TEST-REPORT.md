@@ -1,4 +1,30 @@
-# Jarvis Community · v0.57.0-rc.10 · 21 Aralık 2026
+# Jarvis Community · v0.57.0-rc.11 · 21 Aralık 2026
+
+## 1–7 · Kapsam ve hata geçmişi
+
+Taban [v0.57.0-rc.10 · 6fa0a9e](https://github.com/sbbilgili/jarvis-community/commit/6fa0a9e32e5ce16146b4f97fa84c7c15b56ee264), kaynak ağacı 15ae07ca7a8762f389a3a240c1bc063bec68c779. [Önceki CI](https://github.com/sbbilgili/jarvis-community/actions/runs/50812170670) geçti. Dört referans revizyonu değişmedi.
+
+İlk beş deneyin birinde mevcut model iptalden sonra gelen sonucu zaten reddetti. Diğer dört deneyde model işlemi tamamlamış, panel henüz yanıtı göstermemişti. Bu arada sohbet temizlenince eski başarı seslendirmeye ulaşabiliyor, taslağı silebiliyor veya hata yeni bekleme durumunu değiştirebiliyordu. Testler/before11.log ilk sonuçları gösterir. İlk düzeltme bu beş kontrolü geçirdi. Ek odak deneyinde panel odağı devrederken sohbet temizlendi ve artık görünmeyen yanıt için okuma başlatıldı. Testler/focusBefore11.log bu başarısızlığı gösterir.
+
+web/chat-panel.js temizlemede konuşma sayacını artırır. Gönderim anındaki değer yanıt işlenmeden ve seslendirme çağrısından önce karşılaştırılır. Sayaç yalnız açık panelin belleğinde kalır. Mevcut iptal mekanizması ve kayıt biçimi korunur. Son koşuda altı senaryo geçti.
+
+## 8–13 · Kanıtlar
+
+Linux Node 24.24.0 · 825 önceki ve 6 yeni senaryo, 831/831 geçti. 139 odak kontrolü alt kümedir. İstekler bellek içi sahte sağlayıcıya verildi. Gerçek mikrofon, ses motoru, anahtar veya ücretli çağrı kullanılmadı. Testler/final11.log ve Testler/focused11.log toplu pakette.
+
+| Kontrol | Mevcut test kimliği veya belge | Ortam | Beklenen | Gözlenen | Durum | Kanıt | Kalan risk |
+|---|---|---|---|---|---|---|---|
+| 18.2/1 · J12–14 | Provider handoff ignores a cleared success | TR ve EN yapay panel | Eski yanıt okunmasın | İkinci soru korundu, tek güncel okuma ve sıfır mikrofon | Geçti | focused11.log | Gerçek hoparlör |
+| J12–14 | Provider handoff ignores a cleared error | Sahte 429 | Yeni istek beklemede | Gönderim durumu ve bekleme metni korundu | Geçti | focused11.log | Canlı servis yok |
+| J13–14 | Provider handoff cannot expose | Otomatik okuma kapalı | Taslak kalsın | Eski oynatma yok, taslak korundu | Geçti | focused11.log | Cihaz etkileşimi |
+| J12 | Provider handoff discards | İptali görmezden gelen sağlayıcı | İptal sonrası sonuç etkisiz | Önce ve sonra geçti | Geçti | before11.log | Dış isteğin maliyeti |
+| J12–14 | Provider handoff does not play | Odak sırasında temizleme | Ses başlatılmasın | Ek denetimle sıfır okuma | Geçti | focusBefore11.log ve focused11.log | Fiziksel test açık |
+
+## 14–20 · Teslim ve sınırlar
+
+Bu değişiklik yerel paneli korur. Daha önce iletilen bir isteğin uzaktaki işlemesini veya ücretini geri alamaz. Gerçek sağlayıcı, mikrofon, hoparlör ve fiziksel Windows W01–W08 bekliyor. W03 eski sürümde kısmi. Yeni izin, bağımlılık ya da kayıt biçimi yok. Ayrı klasör ve profil kullan. Geri dönüş için aday terminalini Ctrl+C ile durdurup önceki klasörde BASLAT.cmd çalıştır. PILOT.md çevrimdışı adımları içerir.
+
+## Arşiv · v0.57.0-rc.10
 
 ## 1–7 · Kapsam ve hata geçmişi
 
@@ -301,6 +327,10 @@ d59ec8b tabanlı v0.57.0-rc.8 ile geciken zaman aşımı ve tekrar onayı sınan
 
 b281409 tabanlı v0.57.0-rc.9, iki açık panelde dönüş özetini koordine eder. 820 yerel test geçti. Fiziksel W01–W08 bekliyor. Tek sonraki iş kilit sahibi sekme seçim sırasında kapanırsa geçerli uyarının diğer sekmede kaybolmadığını ve iptal edilen kaydın geri gelmediğini sınamak. Mevcut testleri koru.
 
-## Sonraki tur
+### rc.10 teslimindeki plan
 
 2364695 tabanlı v0.57.0-rc.10 ile kapanan sekmeden sonra değişen liste bir kez daha okunur. 825 yerel test geçti. Fiziksel W01–W08 bekliyor. Sıradaki tek iş sesli sohbet sağlayıcısının iptal sonrası geç yanıtını sahte sağlayıcıyla sınamak. Eski yanıt yeni konuşmaya yazılmamalı, seslendirilmemeli veya yeniden mikrofon açmamalı. Mevcut korumaları ve testleri önce incele.
+
+## Sonraki tur
+
+6fa0a9e tabanlı v0.57.0-rc.11 temizlenen sohbetin bekleyen panel ve ses güncellemelerini engeller. 831 yerel test geçti. Fiziksel W01–W08 bekliyor. Tek sonraki iş, bekleyen yanıt sırasında sohbet yetkisi veya profil geçersizleşirse eski içeriğin ekrana, seslendirmeye ve sonraki bağlama ulaşmadığını sahte sağlayıcıyla sınamak. Gönderim öncesi denetimleri tekrarlama.

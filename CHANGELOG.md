@@ -1,5 +1,10 @@
 # Sürüm notları / Changelog
 
+## 0.57.0-rc.11 · 21 Aralık 2026 · Ön sürüm
+
+- Temizlenen sohbetin bekleyen yanıtı, hatası ve seslendirme isteği yeni konuşmadan ayrıldı. Yeni yazı ve gönderim durumu korunuyor.
+- Ignore stale panel updates between provider completion and rendering. Recheck before readout if a focus event clears the chat. Added six mock-provider cases and bilingual browser checks.
+
 ## 0.57.0-rc.10 · 21 Aralık 2026 · Ön sürüm
 
 - Dönüş özeti beklerken liste değişirse bir sonraki zamanlayıcıyı beklemeden bir kez daha oku. Taslakları ve profil sınırlarını koru.

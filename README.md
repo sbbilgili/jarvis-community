@@ -1,5 +1,11 @@
 # Jarvis Community
 
+## v0.57.0-rc.11 · Temizlenen sohbetler / Cleared conversations
+
+**Durdur ve temizle** seçildiğinde, sağlayıcının hazırladığı ancak panelin henüz göstermediği yanıt da geçersiz olur. Önceki yanıt yeni taslağı silemez, seslendirilemez veya yeniden dinleme düğmesinde kalamaz. [Çevrimdışı test](PILOT.md)
+
+Clearing the chat also invalidates replies already processed but waiting for the panel to render. An old success or error cannot unlock the next request. Clearing locally cannot undo a request already sent to a provider or guarantee cancellation of charges.
+
 ## v0.57.0-rc.10 · Sekme kapanınca / Closing a reminder tab
 
 Dönüş özetini hazırlayan sekme kapanırken hatırlatıcı listesi değiştiyse bekleyen panel listeyi bir kez daha kontrol eder. İptal edilen kayıtları çıkarır, ertelenenleri yeni saatine bırakır. Açık bir onay penceresini değiştirmez. [Deneme adımları](PILOT.md)
@@ -594,7 +600,7 @@ Yedek Community görevlerini, varsa görev notlarını ve hatırlatıcıları i�
 
 ## Üç adımda mikrofon testi
 
-**v0.57.0-rc.10** sürümünde komut kutusunun üstündeki **Mikrofon testi** düğmesini aç. Mikrofon izni isteğe bağlıdır. Tarayıcı sesi kendi hizmetine gönderebilir. Her adım için düğmeye basıp ekranda vurgulanan cümleyi söyle. Test görevlerini değiştirmez. Başarı durumunda **3/3** görünür. Sorun yaşarsan [hata kodlarına bak](VOICE-CHECK.md).
+**v0.57.0-rc.11** sürümünde komut kutusunun üstündeki **Mikrofon testi** düğmesini aç. Mikrofon izni isteğe bağlıdır. Tarayıcı sesi kendi hizmetine gönderebilir. Her adım için düğmeye basıp ekranda vurgulanan cümleyi söyle. Test görevlerini değiştirmez. Başarı durumunda **3/3** görünür. Sorun yaşarsan [hata kodlarına bak](VOICE-CHECK.md).
 
 Ayrı deneme için ayıkladığın klasörde [web/voice.html](web/voice.html) dosyasını aç. **Sonuç raporunu incele** bölümünde her adımın kaçıncı denemede geçtiğini ve son hata kodunu görebilirsin. **Raporu indir (.txt)** ile yalnızca bu özeti kaydedersin. Söylediklerin, görevlerin ve cihaz bilgilerin özete eklenmez. Dosyadan izin alamazsan yerel paneli kullan.
 
