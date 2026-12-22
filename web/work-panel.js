@@ -113,7 +113,7 @@ globalThis.JarvisWorkPanel=function(options){
   popup.setAttribute('aria-labelledby','dialogTitle');
   popup.onclose=()=>{if(!popup.open)popup.replaceChildren()};
   const foot=element('footer');
-  foot.append(element('span','Jarvis Community  /  v0.57.0-rc.52'),element('span',demo?
+  foot.append(element('span','Jarvis Community  /  v0.57.0-rc.53'),element('span',demo?
     t('Geçici örnek veriler','Temporary sample data'):t('Yerel kayıt · Şifresiz','Local storage · Unencrypted')));
   const area=element('div'),reportHost=element('div');
   area.id='workTasks';reportHost.id='projectReport';reportHost.hidden=true;
@@ -260,6 +260,8 @@ globalThis.JarvisWorkPanel=function(options){
 
   function edit(old,prefill){
     if(!editable||!state||popup.open||add.disabled)return;
+    // A detached card may still reference the task from before another tab's edit.
+    if(old&&!state.tasks.includes(old))return;
     const base=state;
     const h=element('h2',old?t('Görevi düzenle','Edit task'):labels.add);
     h.id='dialogTitle';
@@ -277,7 +279,12 @@ globalThis.JarvisWorkPanel=function(options){
     alert.setAttribute('role','alert');
     const actions=element('div','','actions'),preview=element('button',t('Önizle','Preview'),'primary');
     preview.type='submit';preview.id='preview';
-    const cancel=()=>button(labels.cancel,()=>popup.close(),'cancel');
+    // The dialog is reused. Check the actual controls, not just its open flag.
+    const active=el=>popup.open&&popup.contains(el)&&!el.disabled;
+    const cancel=()=>{
+      const control=button(labels.cancel,()=>{if(active(control))popup.close()},'cancel');
+      return control;
+    };
     if(old){
       const remove=button(t('Görevi sil','Delete task'),()=>showReview(true),'erase');
       remove.id='deleteTask';
@@ -292,7 +299,7 @@ globalThis.JarvisWorkPanel=function(options){
     popup.showModal();name.focus();
     form.onsubmit=e=>{e.preventDefault();showReview(false)};
     function showReview(deleting){
-      if(form.hidden||!popup.open)return;
+      if(form.hidden||!active(form))return;
       alert.textContent='';
       let pending;
       try{
@@ -309,10 +316,11 @@ globalThis.JarvisWorkPanel=function(options){
       }
       const buttons=element('div','','actions'),abort=cancel();
       const revise=button(labels.edit,()=>{
+        if(!active(revise)||review.hidden)return;
         review.hidden=true;form.hidden=false;alert.textContent='';name.focus();
       });
       const approve=button(deleting?t('Silmeyi onayla','Confirm deletion'):t('Onayla','Confirm'),async()=>{
-        if(approve.disabled||review.hidden||!popup.open)return;
+        if(review.hidden||!active(approve))return;
         approve.disabled=abort.disabled=revise.disabled=true;
         popup.oncancel=e=>e.preventDefault();
         try{

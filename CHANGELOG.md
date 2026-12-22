@@ -1,5 +1,10 @@
 # Sürüm notları / Changelog
 
+## 0.57.0-rc.53 · 22 Aralık 2026 · Ön sürüm
+
+- İş panelinde güncelliğini yitirmiş görev kartları ve kapatılmış önizlemelerin onay, düzeltme ve iptal düğmeleri devre dışı kaldı. Depolama biçimi değişmedi.
+- Added three W01 regression tests and extended the two-tab Chrome scenario to verify one fresh write after a peer edit.
+
 ## 0.57.0-rc.52 · 22 Aralık 2026 · Ön sürüm
 
 - Bağlantı kesintisi ve ifade uyuşmazlığı hangi sırayla oluşursa oluşsun, iki bilgi de yazı alanında görünür. Düzenleme düzeltme uyarısını kaldırır.

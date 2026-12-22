@@ -1,5 +1,9 @@
 # Jarvis Community · Yol haritası / Roadmap
 
+## 22 Aralık 2026 · 0.57.0-rc.53
+
+W01 görev düzenlemede eski önizleme ve kart olayları engellendi. Sıradaki W01 kontrolü, görev silme onayı beklerken diğer sekmede görev yeniden adlandırıldığında eski silme isteğini sınamak. Yeni başlık korunmalı, yeni onay olmadan silme ve geçmiş kaydı oluşmamalı. Var olan testleri karşılaştır. Fiziksel ses, Windows uyku dönüşü ve iki sekmede tek uyarı ayrıca açık.
+
 ## 22 Aralık 2026 · 0.57.0-rc.52
 
 Üçüncü turdaki bağlantı ve ifade uyarıları birlikte korunuyor. Gerçek mikrofon, Windows uyku dönüşü ve iki sekmede tek uyarı hâlâ açık. W01 için iki sekmede aynı yapay görev değiştiğinde önceki onayı denetle. Var olan kapsamı karşılaştır. Eski onay kaydı değiştirmemeli, yeni geçerli onay bir kez uygulanmalı.

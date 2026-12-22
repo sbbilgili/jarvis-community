@@ -1,5 +1,11 @@
 # Jarvis Community
 
+## v0.57.0-rc.53 · İş panelinde görev onayı / Work board approvals
+
+Görev başka bir sekmede değişirse güncel kartı açıp yeniden incele. Kapatılan veya değiştirilen önizlemenin düğmeleri artık yeni pencereye müdahale edemez. [Deneme adımları](PILOT.md).
+
+Only the displayed review can approve a task. A retired card cannot reopen an outdated draft after a peer refresh.
+
 ## v0.57.0-rc.52 · Çevrimdışı düzeltme / Offline corrections
 
 [Üç turlu provada](PILOT.md) bağlantı kesildiğinde yanlış ifade gönderirsen iki uyarıyı birlikte görürsün. Yazıyı düzeltip kendin gönder. Bağlantı geri geldiğinde mikrofon kapalı kalır.

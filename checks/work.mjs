@@ -122,13 +122,14 @@ export async function checkWork(browser,origin,folder){
 
       const other=await ctx.newPage();
       await choose(other);
+      await page.evaluate(()=>{window.oldEdit=document.querySelector('.change').onclick});
       await page.click('.change');await page.fill('#taskName','Old draft');await page.click('#preview');
       await other.click('.change');await other.fill('#taskName','New value');
       await other.click('#preview');await other.click('#approve');
       await other.waitForSelector('#taskEditor',{state:'hidden'});
       await other.waitForSelector('article h3:text("New value")');
       await page.waitForSelector('article h3:text("New value")');
-      const after=await saved();
+      let after=await saved();
       assert.equal(JSON.parse(after).tasks[0].title,'New value');
       await page.click('#approve');
       const conflict=page.locator('#taskEditor[open] [role="alert"]:not(:empty)');
@@ -138,6 +139,23 @@ export async function checkWork(browser,origin,folder){
       assert.equal(await saved(),after);
       await page.keyboard.press('Escape');
       await page.waitForSelector('article h3:text("New value")');
+      await page.evaluate(()=>window.oldEdit());
+      assert.ok(await page.isHidden('#taskEditor'));
+      await page.click('.change');await page.fill('#taskName','Cancelled');await page.click('#preview');
+      await page.evaluate(()=>{window.oldApproval=document.querySelector('#approve').onclick});
+      await page.keyboard.press('Escape');await page.waitForSelector('#taskEditor',{state:'hidden'});
+      await page.click('.change');await page.fill('#taskName','Current');await page.click('#preview');
+      await page.evaluate(()=>window.oldApproval());
+      assert.equal(await saved(),after);assert.ok(await page.isVisible('#approve'));
+      await page.evaluate(async()=>{
+        const confirm=document.querySelector('#approve').onclick;
+        await Promise.all([confirm(),confirm()]);
+      });
+      const revision=JSON.parse(after).revision;
+      after=await saved();assert.equal(JSON.parse(after).revision,revision+1);
+      assert.equal(JSON.parse(after).tasks[0].title,'Current');
+      await other.waitForSelector('article h3:text("Current")');
+      console.log('PASS Chrome · '+name+' · W01 retired controls and one fresh write');
       await other.close();
       await page.evaluate(()=>sessionStorage.setItem('jarvis.community.v1.context','work:viewer'));
       await page.reload();

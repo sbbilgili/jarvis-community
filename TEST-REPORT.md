@@ -1,4 +1,20 @@
-# Jarvis Community · v0.57.0-rc.52 · 22 Aralık 2026
+# Jarvis Community · v0.57.0-rc.53 · 22 Aralık 2026
+
+## W01 · 18.1 / 21.1 · Görev düzenleme
+
+[rc.52 · ce213c0](https://github.com/sbbilgili/jarvis-community/commit/ce213c0b8e474fc778627806dd4e531d492ef751) üzerinde üç yeni test başarısız oldu. Mevcut Chrome testi açık önizlemenin diğer sekmeyle çakışmasını kapsıyordu. Yeni testler eski düğme işleyicilerini doğrudan çağırır. Bu deney fiziksel kullanıcı tıklamasının aynı sonucu doğurduğunu göstermez.
+
+| İşlem | Önce | Düzeltme sonrası |
+|---|---|---|
+| Diğer sekmenin kaydından sonra eski kartı çağır | Eski görev açıldı | Kart yok sayıldı. Yeni kart güncel başlığı gösterdi |
+| İptal edilmiş onayı yeni pencere açıkken çağır | İptal edilen başlık yazıldı | Sıfır yazma. Güncel onay iki kez çağrıldığında bir yazma |
+| Aynı penceredeki ilk önizlemeyi değiştir | Eski iptal yeni incelemeyi kapattı | Eski iptal ve onay etkisiz. Yeni başlık bir kez yazıldı |
+
+web/work-panel.js görev nesnesini güncel listeyle, düğmeyi açık pencereyle eşleştirir. Kayıt anında sürüm ve yetki kontrolleri korunur. tests/work-review.test.cjs gerçek panel ve görev koduyla geçici DOM kullanır. Linux Node 24.24.0 üzerinde 242 odak testi ve 1103 tam test geçti. 1100 önceki, 3 yeni, hata ve atlama yok. Tekrar için node --test tests/work-review.test.cjs ve node --test çalıştır. checks/work.mjs iki sekmeli TR ve EN senaryosunu içerir. [Deneme](PILOT.md).
+
+Fiziksel W01–W08 açık, W03 geçmiş sürümde kısmi. Mikrofon, uyku dönüşü ve iki sekmede tek uyarı ayrıca bekliyor. Zhilly-PC 14618c5, Zhilly 73ab431, halilozat/jarvis 7e189de ve xiaozhi-esp32 caf76ef değişmedi. Önceki karşılaştırma korundu.
+
+## Arşiv · v0.57.0-rc.52
 
 ## Kapsam ve kontrol · 18.1 / 21.1
 
@@ -1339,6 +1355,10 @@ d4eb839 tabanlı rc.50 önceki provadan kalan yazı olaylarını engeller. 1090 
 
 72e95a0 tabanlı rc.51 üçüncü tur girişini korur. 1096 Node testi geçti. Gerçek ses, uyku dönüşü ve iki sekme kabulü açık. Üç turlu provada üçüncü tur yazılırken bağlantı kesilir ve yanlış ifade gönderilirse çevrimdışı uyarısının kaybolup kaybolmadığını sına. Eksikse bağlantı ve düzeltme bilgisini birlikte göster. Bağlantı dönünce kendiliğinden dinleme veya gönderim olmasın. Süreyi koru. TR ve EN sahte sağlayıcıyla doğrula.
 
-## Sonraki tur
+## Önceki hedef · rc.52
 
 rc.52 bağlantı ve düzeltme uyarılarını korur. W01 için iki sekmede aynı yapay görev değiştiğinde önceki onayı denetle. Var olan kapsamı karşılaştır. Eski onay kaydı değiştirmemeli, yeni geçerli onay bir kez uygulanmalı.
+
+## Sonraki tur
+
+rc.53 görev düzenleme onayını korur. Sıradaki W01 kontrolü, görev silme onayı beklerken diğer sekmede görev yeniden adlandırıldığında eski silme isteğini sınamak. Yeni başlık korunmalı, yeni onay olmadan silme ve geçmiş kaydı oluşmamalı. Var olan testleri karşılaştır.
