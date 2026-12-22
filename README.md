@@ -1,5 +1,11 @@
 # Jarvis Community
 
+## v0.57.0-rc.30 · Arşiv bütünlüğü / Archive integrity
+
+[Komut ve örnek](WAKE-EVALUATION.md) ile bir arşivin baytlarını bağımsız SHA-256 referansıyla karşılaştır. Deneme için `node --test tests/model-integrity.test.cjs` çalıştır.
+
+The offline CLI reads binary standard input and compares it with a caller-supplied digest. It does not extract the archive or establish trust in the reference.
+
 ## v0.57.0-rc.29 · Windows Vosk ön kontrolü / Optional Vosk preflight
 
 [Ölçüm kılavuzunda](WAKE-EVALUATION.md) seçili model ve Windows Python sanal ortamı için kontrol adımları var. Kurulum olmadan `node --test tests/vosk-preflight.test.cjs` ile dene.
@@ -708,7 +714,7 @@ Yedek Community görevlerini, varsa görev notlarını ve hatırlatıcıları i�
 
 ## Üç adımda mikrofon testi
 
-**v0.57.0-rc.29** sürümünde komut kutusunun üstündeki **Mikrofon testi** düğmesini aç. Mikrofon izni isteğe bağlıdır. Tarayıcı sesi kendi hizmetine gönderebilir. Her adım için düğmeye basıp ekranda vurgulanan cümleyi söyle. Test görevlerini değiştirmez. Başarı durumunda **3/3** görünür. Sorun yaşarsan [hata kodlarına bak](VOICE-CHECK.md).
+**v0.57.0-rc.30** sürümünde komut kutusunun üstündeki **Mikrofon testi** düğmesini aç. Mikrofon izni isteğe bağlıdır. Tarayıcı sesi kendi hizmetine gönderebilir. Her adım için düğmeye basıp ekranda vurgulanan cümleyi söyle. Test görevlerini değiştirmez. Başarı durumunda **3/3** görünür. Sorun yaşarsan [hata kodlarına bak](VOICE-CHECK.md).
 
 Ayrı deneme için ayıkladığın klasörde [web/voice.html](web/voice.html) dosyasını aç. **Sonuç raporunu incele** bölümünde her adımın kaçıncı denemede geçtiğini ve son hata kodunu görebilirsin. **Raporu indir (.txt)** ile yalnızca bu özeti kaydedersin. Söylediklerin, görevlerin ve cihaz bilgilerin özete eklenmez. Dosyadan izin alamazsan yerel paneli kullan.
 

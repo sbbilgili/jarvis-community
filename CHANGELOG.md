@@ -1,5 +1,10 @@
 # Sürüm notları / Changelog
 
+## 0.57.0-rc.30 · 22 Aralık 2026 · Ön sürüm
+
+- Seçilen arşivi açmadan SHA-256 karşılaştırması yapan komut ve sekiz test eklendi. Önceki klasör denetimi korundu.
+- Reject empty or interrupted input, tampered bytes and missing or malformed references. Output contains status and, for completed comparisons, a byte count.
+
 ## 0.57.0-rc.29 · 22 Aralık 2026 · Ön sürüm
 
 - İsteğe bağlı Windows Vosk deneyi için model ve sanal ortam klasörlerinde eksik dosyaları bildiren komut ve sekiz test eklendi.
