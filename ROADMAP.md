@@ -1,5 +1,9 @@
 # Jarvis Community · Yol haritası / Roadmap
 
+## 22 Aralık 2026 · 0.57.0-rc.47
+
+C aşamasında kullanıcı onayıyla geçici deneme listesine ekleme hazır. Fiziksel ses ve Windows denemeleri açık. Deneme listesine son eklenen görevi ayrı bir istekle geri alma provasını yap. Yalnızca son eklenen öğe geri alınabilsin. Örnek görev korunsun. Eski kontrol, çift tıklama, sıfırlama ve belge değişimi yeni listeyi etkilemesin. Gerçek liste, kalıcı kayıt ve ağ ekleme.
+
 ## 22 Aralık 2026 · 0.57.0-rc.46
 
 C aşamasında görev önizleme kuralları izole örnekle çalışıyor. Fiziksel ses ve Windows denemeleri açık. Geçerli taslağı ayrı bir açık istekle yalnızca bellekteki deneme listesine ekleme provasını yap. Değişen başlık, değişen liste, yinelenen tıklama ve belge değişimi eski kontrolü geçersiz kılsın. Gerçek görev listesine erişme, kalıcı kayıt ve ağ ekleme.

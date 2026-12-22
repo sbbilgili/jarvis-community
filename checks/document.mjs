@@ -70,7 +70,8 @@ export async function checkLocalText(browser,work){
     assert.ok(await page.isHidden('#draftBox'));
     await page.click('#makeDraft');
     assert.equal(await page.inputValue('#draftTitle'),'<button>Sil</button>');
-    assert.equal(await page.locator('#draftBox button').count(),2);
+    assert.equal(await page.locator('#draftBox button').count(),4);
+    assert.ok(await page.isDisabled('#addDemo'));
     assert.equal(await page.textContent('#checkResult'),'');
     await page.fill('#draftTitle','SABAH ISIK DUZEYINI OLC');
     await page.click('#checkDraft');
@@ -88,6 +89,22 @@ export async function checkLocalText(browser,work){
     assert.equal(await page.textContent('#quote'),'<button>Sil</button>');
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
     await audit(page,'local TXT task draft');
+    const seed=await page.textContent('#demoList');
+    assert.equal(seed,'1. Sabah ışık düzeyini ölç');
+    await page.press('#addDemo','Enter');
+    assert.equal(await page.textContent('#demoList'),seed+'\n2. Görev sil 7');
+    assert.ok(await page.isDisabled('#addDemo'));
+    await page.click('#checkDraft');
+    assert.match(await page.textContent('#checkResult'),/zaten var/);
+    await page.fill('#draftTitle','<button>Sil</button>');
+    await page.click('#checkDraft');
+    await page.click('#addDemo');
+    assert.equal(await page.locator('#demoList *').count(),0);
+    assert.ok((await page.textContent('#demoList')).endsWith('3. <button>Sil</button>'));
+    await page.click('#resetDemo');
+    assert.equal(await page.textContent('#demoList'),seed);
+    assert.ok(await page.isDisabled('#addDemo'));
+    await audit(page,'local TXT temporary list');
     await page.press('#draftTitle','Escape');
     assert.equal(await page.textContent('#checkResult'),'');
     assert.ok(await page.isHidden('#draftBox'));
@@ -190,6 +207,6 @@ export async function checkLocalText(browser,work){
       assert.equal(await page.inputValue('#file'),'');
     }
     assert.deepEqual(errors,[]);
-    console.log('PASS Chrome · local TXT · FileReader · Turkish search · literal quote · editable task draft · demo validation · keyboard row preview · document counts · source lines and context scrolling · literal text · size · UTF-8 · axe');
+    console.log('PASS Chrome · local TXT · FileReader · Turkish search · literal quote · editable task draft · demo validation · temporary add and reset · keyboard row preview · document counts · source lines and context scrolling · literal text · size · UTF-8 · axe');
   }finally{await page.close()}
 }

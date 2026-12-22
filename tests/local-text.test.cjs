@@ -397,3 +397,55 @@ test('Hidden document cannot validate a still visible draft',async()=>{
   const {n,document}=await validationPage();
   document.hidden=true;n.checkDraft.onclick();a.equal(n.checkResult.textContent,'');
 });
+test('Checking never adds, explicit demo confirmation applies exactly once',async()=>{
+  const {n,reads}=await validationPage();
+  const before=n.demoList.textContent;
+  a.ok(n.addDemo.disabled);n.checkDraft.onclick();
+  a.equal(n.demoList.textContent,before);a.equal(n.addDemo.disabled,false);
+  const add=n.addDemo.onclick;add();add();
+  a.ok(n.addDemo.disabled);a.equal(n.demoList.textContent,before+'\n2. Görev sil 7');
+  n.checkDraft.onclick();a.match(n.checkResult.textContent,/zaten var/);
+  a.ok(n.addDemo.disabled);a.equal(reads.length,1);
+});
+test('An old click cannot approve an edited, restored or silently changed title',async()=>{
+  const {n,edit}=await validationPage();
+  const before=n.demoList.textContent;
+  n.checkDraft.onclick();const stale=n.addDemo.onclick;
+  edit('başka');edit('Görev sil 7');stale();a.equal(n.demoList.textContent,before);
+  n.checkDraft.onclick();stale();a.equal(n.demoList.textContent,before);
+  n.draftTitle.value='değişti';n.addDemo.onclick();
+  a.equal(n.demoList.textContent,before);a.ok(n.addDemo.disabled);
+});
+test('Reset invalidates a checked title even if the example list looks identical',async()=>{
+  const {n,edit}=await validationPage();
+  const before=n.demoList.textContent;
+  n.checkDraft.onclick();const old=n.addDemo.onclick;
+  n.resetDemo.onclick();old();a.equal(n.demoList.textContent,before);
+  n.checkDraft.onclick();n.addDemo.onclick();edit('İkinci');n.checkDraft.onclick();
+  const second=n.addDemo.onclick;n.resetDemo.onclick();second();
+  a.equal(n.demoList.textContent,before);a.ok(n.addDemo.disabled);
+});
+test('Cancel, navigation and hidden state prevent a pending demo addition',async()=>{
+  for(const action of ['cancel','search','hidden','replace']){
+    const {n,document,choose,search}=await validationPage();
+    n.checkDraft.onclick();const old=n.addDemo.onclick;
+    if(action==='cancel')n.cancelDraft.onclick();
+    if(action==='search')search('diğer');
+    if(action==='hidden')document.hidden=true;
+    if(action==='replace')choose(make());
+    old();a.doesNotMatch(n.demoList.textContent,/Görev sil/);
+  }
+});
+test('Added demo rows stay in this document only and are removed on suspension',async()=>{
+  for(const action of ['replace','hide','exit','clear']){
+    const {n,events,document,choose,search,press}=await validationPage();
+    n.checkDraft.onclick();n.addDemo.onclick();search('diğer');press();n.makeDraft.onclick();
+    a.match(n.demoList.textContent,/Görev sil/);
+    n.checkDraft.onclick();n.addDemo.onclick();a.match(n.demoList.textContent,/3\. diğer/);
+    if(action==='replace')choose(make());
+    if(action==='hide'){document.hidden=true;events.visibilitychange()}
+    if(action==='exit')events.pagehide();
+    if(action==='clear')n.clear.onclick();
+    a.doesNotMatch(n.demoList.textContent,/Görev sil|diğer/);
+  }
+});

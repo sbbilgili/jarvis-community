@@ -1,5 +1,11 @@
 # Jarvis Community
 
+## v0.57.0-rc.47 · Geçici deneme listesi / Temporary task list
+
+[Yerel TXT okuyucusunda](PILOT.md) başlığı kontrol et. Geçerliyse **Deneme listesine ekle** ile tek bir geçici görev ekleyebilirsin. Arama değişirse liste korunur. Belgeyi değiştirir, temizler veya sekmeyi gizlersen eklemeler silinir. Gerçek görev listesine erişilmez.
+
+A separate confirmation adds a checked title once to an in-memory list for this document. Edits and resets invalidate earlier checks. Hiding the page or changing documents clears additions. No task is saved to your actual list.
+
 ## v0.57.0-rc.46 · Taslak kontrolü / Draft validation
 
 [Yerel TXT okuyucusunda](PILOT.md) görev taslağı açıp **Deneme listesinde kontrol et** düğmesine bas. Başlık yalnızca gösterilen tek örnek görevle karşılaştırılır. Başlığı değiştirince önceki sonuç silinir.

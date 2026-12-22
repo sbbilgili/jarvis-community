@@ -25,25 +25,63 @@
   let pending=null;
   const draft=el('draftBox'),title=el('draftTitle'),makeDraft=el('makeDraft');
   const demoTitle='Sabah ışık düzeyini ölç',result=el('checkResult');
-  el('demoTitle').textContent=demoTitle;
-  el('checkDraft').onclick=()=>{
+  const addDemo=el('addDemo'),demoList=el('demoList');
+  let demo,approval=null;
+  function invalidateCheck(){
+    approval=null;addDemo.disabled=true;addDemo.onclick=null;
     result.textContent='';
-    if(document.hidden||!source||quote.hidden||draft.hidden)return;
-    // An isolated fixture, never the user's task list. Treat all input as a title.
-    const demo={...JarvisCommands.initial(),nextId:2,tasks:[{id:1,title:demoTitle,done:false}]};
+  }
+  function renderDemo(){
+    demoList.textContent=demo.tasks.map(t=>t.id+'. '+t.title).join('\n');
+  }
+  function resetDemo(){
+    invalidateCheck();
+    demo={...JarvisCommands.initial(),nextId:2,tasks:[{id:1,title:demoTitle,done:false}]};
+    renderDemo();demoList.scrollTop=0;
+  }
+  el('resetDemo').onclick=()=>{
+    resetDemo();result.textContent='Deneme listesi sıfırlandı. Başlığı yeniden kontrol et.';
+  };
+  const activeDraft=()=>!document.hidden&&source&&!quote.hidden&&!draft.hidden;
+  function confirmDemo(ticket){
+    if(approval!==ticket)return;
+    invalidateCheck();
+    if(!activeDraft())return;
+    if(ticket.list!==demo||ticket.input!==title.value){
+      result.textContent='Başlık veya liste değişti. Yeniden kontrol et.';
+      return;
+    }
+    const applied=JarvisCommands.apply(demo,ticket.check);
+    if(applied.kind!=='saved'){
+      result.textContent='Eklenmedi. Başlığı yeniden kontrol et.';
+      return;
+    }
+    demo=applied.state;
+    renderDemo();demoList.scrollTop=demoList.scrollHeight;
+    result.textContent='Yalnızca deneme listesine eklendi. Kalıcı kayıt yapılmadı.';
+  }
+  el('checkDraft').onclick=()=>{
+    invalidateCheck();
+    if(!activeDraft())return;
     const check=JarvisCommands.preview(demo,{kind:'add',title:title.value});
-    result.textContent=check.kind==='draft'?'Başlık deneme listesinde geçerli. Görev kaydedilmedi.':
-      check.code==='duplicate'?'Bu başlık deneme listesinde zaten var.':
+    if(check.kind==='draft'){
+      const ticket={list:demo,input:title.value,check};
+      approval=ticket;addDemo.disabled=false;
+      addDemo.onclick=()=>confirmDemo(ticket);
+      result.textContent='Başlık geçerli. Henüz eklenmedi. “'+check.title+'”';
+      return;
+    }
+    result.textContent=check.code==='duplicate'?'Bu başlık deneme listesinde zaten var.':
       check.code==='title'?'Başlık geçersiz. Yukarıdaki uyarıyı kontrol et.':'Kontrol tamamlanamadı.';
   };
   function discardDraft(){
-    result.textContent='';
+    invalidateCheck();
     draft.hidden=true;title.value='';el('draftHint').textContent='';
     title.setAttribute('aria-invalid','false');
     makeDraft.hidden=quote.hidden;
   }
   function checkTitle(){
-    result.textContent='';
+    invalidateCheck();
     const value=title.value.trim();
     const error=!value?'Başlık boş olamaz.':value.length>100?'Başlığı kısalt.':
       /[\u0000-\u001F\u007F]/.test(value)?'Kontrol karakterlerini kaldır.':'';
@@ -132,6 +170,7 @@
     clearQuote();
   };
   function resetSearch(){
+    resetDemo();
     clearQuote();el('quoteBox').hidden=true;
     source='';find=null;hits=[];index=0;
     el('quoteLine').disabled=true;

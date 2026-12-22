@@ -1,5 +1,10 @@
 # Sürüm notları / Changelog
 
+## 0.57.0-rc.47 · 22 Aralık 2026 · Ön sürüm
+
+- Başlık kontrolü ve deneme listesine ekleme ayrıldı. Her başarılı kontrol tek kullanımlıktır. Listeyi sıfırla düğmesi ilk örnek görevi geri getirir.
+- Five regression tests cover duplicate clicks, changed titles, resets, cancellation and document isolation. Chrome checks keyboard confirmation and literal markup.
+
 ## 0.57.0-rc.46 · 22 Aralık 2026 · Ön sürüm
 
 - Başlık denetimi açık istekle çalışır. Geçerli, geçersiz ve deneme listesinde zaten bulunan başlıklar ayrılır. Düzenleme veya iptal eski sonucu kaldırır.
