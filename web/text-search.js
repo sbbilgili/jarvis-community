@@ -48,13 +48,17 @@
     }
     return lo;
   };
+  const row=line=>source.slice(starts[line-1],starts[line]).replace(/\r\n?$|\n$/,'');
+  find.rowAt=offset=>{
+    const line=find.lineAt(offset);
+    return line===null?'':row(line);
+  };
   find.contextAt=offset=>{
     const active=find.lineAt(offset);
     if(active===null)return '';
     const rows=[];
     for(let line=Math.max(1,active-1);line<=Math.min(starts.length,active+1);line++){
-      const raw=source.slice(starts[line-1],starts[line]);
-      rows.push((line===active?'› ':'  ')+line+'  │ '+raw.replace(/\r\n?$|\n$/,''));
+      rows.push((line===active?'› ':'  ')+line+'  │ '+row(line));
     }
     return rows.join('\n');
   };

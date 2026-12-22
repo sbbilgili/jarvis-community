@@ -1,4 +1,26 @@
-# Jarvis Community · v0.57.0-rc.43 · 22 Aralık 2026
+# Jarvis Community · v0.57.0-rc.44 · 22 Aralık 2026
+
+## Kapsam
+
+Taban [rc.43 · d891222](https://github.com/sbbilgili/jarvis-community/commit/d89122240db036f32efb9392d5ea4b84c3d45d1a), [önceki CI](https://github.com/sbbilgili/jarvis-community/actions/runs/50985077026). web/text-search.js mevcut satır dizininden özgün satırı çıkarır. web/local-text.js, HTML ve CSS etkin satırı istek üzerine gösterir. Elle seçimde 30 saniye sınırı korunur. Satır önizlemesi güncel sonucu kullanır. Ek okuma, izin, ağ, pano veya kalıcı kayıt yok. checks/document.mjs kısayol, odak, düz metin ve uzun satır kontrolleri içerir.
+
+## 8–13 · Kanıtlar
+
+Linux, Node 24.24.0. rc.43 üzerinde 40 odak testi geçti. Yeni 5 test satır önizlemesi olmadığı için başarısız oldu. Düzeltmeden sonra 45 odak testi geçti. Tam koşuda **1053 eski, 5 yeni, 1058 geçti, 0 hata, 0 atlama**.
+
+| Kontrol | Test | Ortam | Beklenen ve gözlenen | Durum | Kanıt | Kalan risk |
+|---|---|---|---|---|---|---|
+| J05 | Extract only the original hit row | Node | CRLF, LF, CR ve özgün Unicode ile doğru tek satır | Geçti | tests/text-search.test.cjs | Görsel kayma ayrı satır sayılmaz |
+| J04–05 | Ctrl Enter, Line preview | Node VM | Esc aramaya döndü, 500 kabul, 501 ret, tek okuma | Geçti | tests/local-text.test.cjs | Birleşik karakterler |
+| J12–13, 18.1 | Line button, Composing | Node VM | Sonuç değişimi temizledi, gizli belge, değişen dosya ve yazım sırasında açılmadı | Geçti | tests/local-text.test.cjs | Fiziksel klavye açık |
+
+Tekrar için `node --test`, `node examples/demo.cjs --confirm`, `node checks/extension.cjs` ve `node checks/build-pilot.mjs` çalıştır. [Deneme ve geri dönüş](PILOT.md). [Platform ve Chrome koşuları](https://github.com/sbbilgili/jarvis-community/actions).
+
+## Takip
+
+Fiziksel W01–W08 açık. W03 önceki sürümde kısmi. Üç turlu gerçek ses, uyku dönüşü ve iki sekme kontrolleri korunur. Yeni kontroller sentetik belge kullanır. Gerçek sağlayıcı, mikrofon ve ücretli servis yok. Referans revizyonları değişmedi. Zhilly-PC 14618c5 çevrimdışı işlem, halilozat/jarvis 7e189de kurulum ayrımı, Zhilly 73ab431 cihaz kanıtı ve xiaozhi-esp32 caf76ef kaynak sınırları önceki planda korundu.
+
+## Arşiv · v0.57.0-rc.43
 
 ## Kapsam
 
@@ -1113,6 +1135,10 @@ fd2a919 tabanlı rc.39 sonuç satırını gösterir. 1035 Node testi geçti. Fiz
 
 925c755 tabanlı rc.42 yerel belge sayımını tamamlar. 1048 Node testi geçti. Gerçek ses, uyku dönüşü ve iki sekme kabulü açık. Açık TXT içinden kullanıcının seçtiği kısa bölümü yalnızca açık istekle salt okunur alıntı önizlemesine al. Boş, belge dışı veya süresi geçmiş seçimleri reddet. Dosya değişimi, sekmenin gizlenmesi ve iptalde temizle. Komut çalıştırma, kayıt, pano ve ağ erişimi ekleme.
 
-## Sonraki tur
+### rc.43 teslimindeki plan
 
 ec0d6c8 tabanlı rc.43 seçili alıntı önizlemesini tamamlar. 1053 Node testi geçti. Gerçek ses, uyku dönüşü ve iki sekme kabulü açık. Alıntı önizlemesini klavyeyle kullanılabilir hâle getir. Yalnızca açık istekle, etkin arama sonucunun geçtiği tek kaynak satırını önizle. 500 karakter sınırını koru. Arama değiştiğinde eski alıntıyı temizle. Pano, kayıt, ağ ve komut çalıştırma ekleme.
+
+## Sonraki tur
+
+d891222 tabanlı rc.44 etkin satır önizlemesini tamamlar. 1058 Node testi geçti. Gerçek ses, uyku dönüşü ve iki sekme kabulü açık. Açık TXT alıntısından yalnızca kullanıcı isterse düzenlenebilir bir görev taslağı oluştur. Önce mevcut görev önizlemesi ve izin kontrollerini incele. Alıntıyı komut olarak yorumlama. İptal, sekmeyi gizleme ve belge değişimi taslağı silsin. Kalıcı görev oluşturma, ağ ve pano ekleme.

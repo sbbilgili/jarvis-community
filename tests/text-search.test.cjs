@@ -83,3 +83,9 @@ test('Counts stay stable across searches at the 64 KiB boundary',()=>{
   a.deepEqual(stats,{lines:1,words:32768});
   find('a');find('b');a.equal(find.stats,stats);
 });
+test('Extract only the original hit row without separators or context prefixes',()=>{
+  const find=reader('A\r\n  I\u0307zmir  \rB\nC');
+  a.equal(find.rowAt(find('izmir')[0][0]),'  I\u0307zmir  ');
+  a.equal(find.rowAt(0),'A');a.equal(find.rowAt(find('C')[0][0]),'C');
+  a.equal(find.rowAt(-1),'');a.equal(find.rowAt(999),'');
+});

@@ -1,5 +1,9 @@
 # Jarvis Community · Yol haritası / Roadmap
 
+## 22 Aralık 2026 · 0.57.0-rc.44
+
+C aşamasında klavyeden tek satır önizlemesi hazır. Fiziksel ses ve Windows denemeleri açık. Açık TXT alıntısından yalnızca kullanıcı isterse düzenlenebilir bir görev taslağı oluştur. Önce mevcut görev önizlemesi ve izin kontrollerini incele. Alıntıyı komut olarak yorumlama. İptal, sekmeyi gizleme ve belge değişimi taslağı silsin. Kalıcı görev oluşturma, ağ ve pano ekleme.
+
 ## 22 Aralık 2026 · 0.57.0-rc.43
 
 C aşamasında yerel alıntı önizlemesi hazır. Fiziksel ses ve Windows denemeleri açık. Alıntı önizlemesini klavyeyle kullanılabilir hâle getir. Yalnızca açık istekle, etkin arama sonucunun geçtiği tek kaynak satırını önizle. 500 karakter sınırını koru. Arama değiştiğinde eski alıntıyı temizle. Pano, kayıt, ağ ve komut çalıştırma ekleme.

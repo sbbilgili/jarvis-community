@@ -21,3 +21,6 @@ mark{color:#1c2734;background:#ffda79;border-radius:3px}
 #quoteBox .actions{margin:12px 0}
 #quoteBox button{flex-basis:160px}
 #quote{border:0;border-left:3px solid #9fe7d7;padding:12px;background:#102235;margin-top:8px}
+#quoteLine{margin-top:12px;width:100%;color:#9fe7d7}
+#quoteLine:disabled{color:#a8bdcf;cursor:default}
+#lineError:not(:empty){margin-top:8px;color:#ffda79}

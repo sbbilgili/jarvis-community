@@ -1,5 +1,11 @@
 # Jarvis Community
 
+## v0.57.0-rc.44 · Sonuç satırını önizleme / Preview a matching line
+
+[Yerel TXT okuyucusunda](PILOT.md) arama yap. **Ctrl+Enter** veya **Sonuç satırını önizle** ile yalnızca etkin satırı gör. Alıntıdayken **Esc** sorguyu koruyarak aramaya döner.
+
+Use Ctrl+Enter in the search field to preview the original matching line. Escape in the preview returns to the current result. Lines over 500 Unicode code points are rejected without truncation. You can still select a shorter excerpt manually.
+
 ## v0.57.0-rc.43 · Seçili alıntı / Selected excerpt
 
 [Yerel TXT okuyucusunda](PILOT.md) tam metinden bir bölüm seç. 30 saniye içinde **Alıntıyı önizle** düğmesine bas. Metin yalnızca bu sayfada görünür. **Alıntıyı temizle** belgeyi kapatmadan alıntıyı kaldırır.

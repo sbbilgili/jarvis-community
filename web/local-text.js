@@ -25,6 +25,7 @@
   let pending=null;
   function clearQuote(){
     pending=null;
+    el('lineError').textContent='';
     quote.textContent='';quote.hidden=true;quoteState.textContent='';
   }
   function liveRange(){
@@ -44,6 +45,26 @@
       pending.startContainer===startContainer&&pending.endContainer===endContainer)return;
     pending={range,startContainer,startOffset,endContainer,endOffset,until:performance.now()+30000};
   });
+  function displayQuote(value,message){
+    quote.textContent=value;quote.hidden=false;quote.scrollTop=0;
+    quoteState.textContent=message;
+  }
+  function previewLine(){
+    clearQuote();
+    if(document.hidden||!find||!hits[index])return;
+    const offset=hits[index][0],value=find.rowAt(offset);
+    if(Array.from(value).length>500){
+      el('lineError').textContent='Satır 500 karakteri aşıyor. Belgeden daha kısa bir bölüm seç.';
+      return;
+    }
+    displayQuote(value,'Satır '+find.lineAt(offset)+' · Esc ile aramaya dön.');
+    quote.focus();
+  }
+  el('quoteLine').onclick=previewLine;
+  quote.onkeydown=event=>{
+    if(event.key!=='Escape'||event.isComposing)return;
+    event.preventDefault();clearQuote();query.focus();
+  };
   el('showQuote').onmousedown=event=>event.preventDefault();
   el('showQuote').onclick=()=>{
     const choice=pending,range=liveRange();
@@ -59,8 +80,7 @@
       quoteState.textContent='Boş olmayan, en fazla 500 karakterlik bir bölüm seç.';
       return;
     }
-    quote.textContent=value;quote.hidden=false;quote.scrollTop=0;
-    quoteState.textContent='Alıntı hazır.';
+    displayQuote(value,'Alıntı hazır.');
   };
   el('dismissQuote').onclick=()=>{
     if(liveRange())document.getSelection().removeAllRanges();
@@ -69,6 +89,7 @@
   function resetSearch(){
     clearQuote();el('quoteBox').hidden=true;
     source='';find=null;hits=[];index=0;
+    el('quoteLine').disabled=true;
     el('stats').textContent='';
     query.value='';
     el('position').textContent='';
@@ -101,6 +122,7 @@
   query.oninput=()=>{
     if(!find){query.value='';return}
     hits=find(query.value);index=0;
+    el('quoteLine').disabled=!hits.length;
     el('previous').disabled=el('next').disabled=hits.length<2;
     if(hits.length)showHit();
     else{
@@ -112,7 +134,11 @@
   };
   query.onkeydown=event=>{
     if(event.isComposing)return;
-    if(event.key==='Enter'){event.preventDefault();step(event.shiftKey?-1:1)}
+    if(event.key==='Enter'){
+      event.preventDefault();
+      if(event.ctrlKey&&!event.shiftKey&&!event.altKey&&!event.metaKey)previewLine();
+      else if(!event.ctrlKey&&!event.altKey&&!event.metaKey)step(event.shiftKey?-1:1);
+    }
     if(event.key==='Escape'){event.preventDefault();query.value='';query.oninput()}
   };
   el('previous').onclick=()=>step(-1);

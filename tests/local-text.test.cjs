@@ -251,3 +251,40 @@ test('Discard quote and selection on replacement, hide, exit, clear or search',a
     a.equal(n.quote.textContent,'');n.showQuote.onclick();a.equal(n.quote.textContent,'');
   }
 });
+async function linePage(content){
+  const ui=await quotePage(content),{n}=ui;
+  n.quote.focus=()=>{ui.focus='quote'};
+  n.query.focus=()=>{ui.focus='query'};
+  ui.search=value=>{n.query.value=value;n.query.oninput()};
+  ui.press=(opts={})=>n.query.onkeydown({key:'Enter',ctrlKey:true,preventDefault(){},...opts});
+  return ui;
+}
+test('Ctrl Enter shows just the active row and Escape restores the query',async()=>{
+  const ui=await linePage('İzmir\r\naralık\r  İZMİR <b>  \nson');
+  const {n,search,press,reads}=ui;
+  search('izmir');press({ctrlKey:false});a.equal(n.quote.textContent,'');
+  press();a.equal(n.quote.textContent,'  İZMİR <b>  ');a.equal(ui.focus,'quote');
+  a.equal(n.position.textContent,'2 / 2');
+  n.quote.onkeydown({key:'Escape',preventDefault(){}});
+  a.equal(ui.focus,'query');a.equal(n.quote.textContent,'');a.equal(n.query.value,'izmir');
+  a.equal(reads.length,1);
+});
+test('Line button follows the current hit and clears on search or navigation',async()=>{
+  const {n,search}=await linePage('a1\na2');
+  a.ok(n.quoteLine.disabled);search('a');a.equal(n.quoteLine.disabled,false);
+  n.quoteLine.onclick();a.equal(n.quote.textContent,'a1');
+  n.next.onclick();a.equal(n.quote.textContent,'');n.quoteLine.onclick();a.equal(n.quote.textContent,'a2');
+  search('missing');a.ok(n.quoteLine.disabled);n.quoteLine.onclick();a.equal(n.quote.textContent,'');
+});
+test('Line preview accepts 500 Unicode points and refuses 501 without truncation',async()=>{
+  const word='😄'.repeat(500);
+  const {n,search,press}=await linePage(word+'\n'+word+'x');
+  search('😄');press();a.equal(n.quote.textContent,word);
+  search('x');press();a.equal(n.quote.textContent,'');a.match(n.lineError.textContent,/500/);
+});
+test('Composing, hidden and replaced documents cannot open a line quote',async()=>{
+  const {n,search,press,document,choose}=await linePage('a');
+  search('a');press({isComposing:true});a.equal(n.quote.textContent,'');
+  document.hidden=true;press();a.equal(n.quote.textContent,'');
+  document.hidden=false;choose(make());press();a.equal(n.quote.textContent,'');a.ok(n.quoteLine.disabled);
+});

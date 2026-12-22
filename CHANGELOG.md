@@ -1,5 +1,10 @@
 # Sürüm notları / Changelog
 
+## 0.57.0-rc.44 · 22 Aralık 2026 · Ön sürüm
+
+- Etkin sonuç satırı düğme veya Ctrl+Enter ile yerel olarak önizlenir. Esc alıntıyı kapatır ve aramaya döner. Satır değişiminde alıntı temizlenir.
+- Five tests cover original line extraction, keyboard focus, explicit requests, length limits and document changes. Chrome checks use literal markup and a long line.
+
 ## 0.57.0-rc.43 · 22 Aralık 2026 · Ön sürüm
 
 - TXT içindeki kısa seçimler istek üzerine düz metin olarak önizlenir. Süresi dolmuş ve belge dışı seçimler reddedilir. Arama, dosya değişimi ve gizleme alıntıyı temizler.

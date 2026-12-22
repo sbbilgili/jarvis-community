@@ -84,7 +84,18 @@ export async function checkLocalText(browser,work){
     assert.equal(await page.textContent('#text'),sample);
     assert.equal(await page.locator('#context button').count(),0);
     assert.ok((await page.textContent('#context')).includes('› 2  │ <button>Sil</button>'));
+    await page.press('#query','Control+Enter');
+    assert.equal(await page.textContent('#quote'),'<button>Sil</button>');
+    assert.equal(await page.locator('#quote *').count(),0);
+    assert.ok(await page.locator('#quote').evaluate(el=>el===document.activeElement));
+    await page.keyboard.press('Escape');
+    assert.ok(await page.locator('#query').evaluate(el=>el===document.activeElement));
+    assert.equal(await page.inputValue('#query'),'<button>');
+    await page.click('#quoteLine');
+    assert.equal(await page.textContent('#quote'),'<button>Sil</button>');
     await page.press('#query','Escape');
+    assert.ok(await page.isHidden('#quote'));
+    assert.ok(await page.isDisabled('#quoteLine'));
     assert.ok(await page.isHidden('#context'));
     assert.equal(await page.inputValue('#query'),'');
     await page.fill('#query','izmir');
@@ -100,6 +111,9 @@ export async function checkLocalText(browser,work){
     await page.waitForSelector('#text:visible');
     await page.fill('#query','izmir');
     assert.equal(await page.textContent('#stats'),'4 satır · 104 sözcük');
+    await page.press('#query','Control+Enter');
+    assert.match(await page.textContent('#lineError'),/500/);
+    assert.ok(await page.isHidden('#quote'));
     for(const line of [1,1,3,4]){
       assert.equal(await page.textContent('#line'),'Satır '+line);
       const rows=(await page.textContent('#context')).split('\n');
@@ -148,6 +162,6 @@ export async function checkLocalText(browser,work){
       assert.equal(await page.inputValue('#file'),'');
     }
     assert.deepEqual(errors,[]);
-    console.log('PASS Chrome · local TXT · FileReader · Turkish search · literal quote · document counts · source lines and context scrolling · literal text · size · UTF-8 · axe');
+    console.log('PASS Chrome · local TXT · FileReader · Turkish search · literal quote · keyboard row preview · document counts · source lines and context scrolling · literal text · size · UTF-8 · axe');
   }finally{await page.close()}
 }
