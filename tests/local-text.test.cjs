@@ -116,7 +116,23 @@ test('Changing files, clearing, hiding and exiting discard all search state',asy
     if(action==='clear')n.clear.onclick();
     if(action==='hide'){document.hidden=true;events.visibilitychange()}
     if(action==='exit')events.pagehide();
-    a.equal(n.query.value,'');a.equal(n.position.textContent,'');a.ok(n.searchBox.hidden);
+    a.equal(n.query.value,'');a.equal(n.position.textContent,'');a.equal(n.line.textContent,'');a.ok(n.searchBox.hidden);
     n.next.onclick();query('izmir');a.equal(n.text.textContent,'');
   }
+});
+test('Line follows navigation and disappears on a miss, Escape or replacement',async()=>{
+  const {n,reads,choose}=await page();
+  const bytes=new TextEncoder().encode('İzmir\r\n\r\nİZMİR\rİzmir');
+  choose(make('satır.txt','text/plain',bytes.length));
+  const read=n.read.onclick();reads[0].finish(bytes);await read;
+  const search=q=>{n.query.value=q;n.query.oninput()};
+  search('izmir');a.equal(n.line.textContent,'Satır 1');
+  n.next.onclick();a.equal(n.line.textContent,'Satır 3');
+  n.next.onclick();a.equal(n.line.textContent,'Satır 4');
+  n.next.onclick();a.equal(n.line.textContent,'Satır 1');
+  n.previous.onclick();a.equal(n.line.textContent,'Satır 4');
+  search('yok');a.equal(n.line.textContent,'');
+  search('izmir');n.query.onkeydown({key:'Escape',preventDefault(){}});
+  a.equal(n.line.textContent,'');search('izmir');choose(make());
+  a.equal(n.line.textContent,'');a.equal(reads.length,1);
 });

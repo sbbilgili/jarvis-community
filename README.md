@@ -1,5 +1,11 @@
 # Jarvis Community
 
+## v0.57.0-rc.39 · Arama sonucunun satırı / Match line number
+
+[Yerel TXT okuyucusunda](PILOT.md) arama yapınca sonuç sırasıyla birlikte eşleşmenin başladığı satırı görürsün. Satırlar 1’den başlar. Boş satırlar sayılır. Ekranın daralması numarayı değiştirmez.
+
+The local reader shows the active match’s original line number. LF, CRLF and CR are recognized. Visual wrapping does not add lines. Search navigation never reopens the file.
+
 ## v0.57.0-rc.38 · Belgede ara / Find in text
 
 [Yerel TXT okuyucusunda](PILOT.md) açık metinde ara. Türkçe İ/i ve I/ı ayrı eşleşir. Gezinirken etkin sonuç vurgulanır. Arama dosyayı yeniden okumaz. Belge temizlendiğinde ya da sekme gizlendiğinde sorgu ve sonuçlar silinir.

@@ -1,4 +1,27 @@
-# Jarvis Community · v0.57.0-rc.38 · 22 Aralık 2026
+# Jarvis Community · v0.57.0-rc.39 · 22 Aralık 2026
+
+## Kapsam
+
+Taban [rc.38 · fd2a919](https://github.com/sbbilgili/jarvis-community/commit/fd2a919a807ba0cee51de8ed32fd5e92d437b8d7), [önceki CI](https://github.com/sbbilgili/jarvis-community/actions/runs/50977789416). web/text-search.js özgün metnin satır başlangıçlarını açılışta bir kez çıkarır. Aramada önceki ve sonraki eşleşmelerin kaynak satırı bu listeden ikili aramayla bulunur. web/local-text.html, local-text.css ve local-text.js sonucu gösterir ve temizler. checks/document.mjs, tests/local-text.test.cjs ve tests/text-search.test.cjs kontrol kapsamını genişletir. Belgeler ve sürüm etiketleri güncellendi. Yeni bağımlılık, izin, veri şeması veya sunucu değişikliği yok.
+
+## 8–13 · Kanıtlar
+
+Linux, Node 24.24.0. İlk odak koşusunda önceki 17 test geçti. rc.38 satır konumunu sunmadığı için beş yeni senaryo başarısız oldu. Düzeltme sonrası 22 odak testi ve bunları içeren tam koşu geçti. **1030 eski, 5 yeni, 1035 geçti, 0 hata, 0 atlama**.
+
+| Kontrol | Test | Ortam | Beklenen ve gözlenen | Durum | Kanıt | Kalan risk |
+|---|---|---|---|---|---|---|
+| J05 | Handle LF, CRLF and CR | Node | Tekrarlanan sonuç ve boş satır numaraları 1, 1, 2, 4, 5, 7 | Geçti | tests/text-search.test.cjs | Kapsam LF, CRLF, CR |
+| J05 | Unicode folding, Visual wrapping | Node | Ayrışık Türkçe ve uzun satır özgün konumu korudu | Geçti | tests/text-search.test.cjs | Eski tarayıcı uyumluluğu |
+| J04 | Source line lookup | Node | 65536 baytlık metnin son karakteri 65536. satırda | Geçti | tests/text-search.test.cjs | Fiziksel cihaz hızı ölçülmedi |
+| J12–13, 18.1 | Line follows navigation | Node VM | Sarmalı gezinme, seçim değişimi, Esc ve sonuçsuz arama doğru. Dosya bir kez okundu | Geçti | tests/local-text.test.cjs | Gerçek kullanıcı cihazı açık |
+
+Tekrar için `node --test`, `node examples/demo.cjs --confirm`, `node checks/extension.cjs` ve `node checks/build-pilot.mjs` çalıştır. [Deneme ve geri dönüş](PILOT.md). [Platform ve Chrome koşuları](https://github.com/sbbilgili/jarvis-community/actions).
+
+## Takip
+
+Fiziksel W01–W08 açık. W03 önceki sürümde kısmi. Üç turlu gerçek ses, uyku dönüşü ve iki sekme kontrolleri korunur. Yeni kontroller sentetik belge kullanır. Gerçek sağlayıcı, mikrofon ve ücretli servis yok. Referans revizyonları değişmedi. Zhilly-PC 14618c5 çevrimdışı işlem, halilozat/jarvis 7e189de kurulum ayrımı, Zhilly 73ab431 cihaz kanıtı ve xiaozhi-esp32 caf76ef kaynak sınırları önceki planda korundu.
+
+## Arşiv · v0.57.0-rc.38
 
 ## Kapsam
 
@@ -981,6 +1004,10 @@ de46b39 tabanlı rc.36 yapay metin okuma provasını içerir. 1013 Node testi ge
 
 fa496c9 tabanlı rc.37 tek seçili TXT dosyasını çevrimdışı okur. 1021 Node testi geçti. Fiziksel kabul açık. Yalnız açık metinde yerel arama ekle. Türkçe İ/i ve I/ı eşleşmelerini, önceki ve sonraki sonucu ve seçim değişince arama izlerinin silinmesini test et. Dosyayı yeniden okuma, kalıcı kayıt veya dış çağrı yapma.
 
-## Sonraki tur
+### rc.38 teslimindeki plan
 
 a15e1dc tabanlı rc.38 açık TXT metninde arama içerir. 1030 Node testi geçti. Fiziksel kabul açık. Bulunan ifadenin özgün belgedeki satır numarasını göster. LF, CRLF, CR ve ekranda kendiliğinden alt satıra kayan uzun metinleri ayır. Dosyayı yeniden açma. Seçim değişince konum da silinsin.
+
+## Sonraki tur
+
+fd2a919 tabanlı rc.39 sonuç satırını gösterir. 1035 Node testi geçti. Fiziksel kabul açık. Açık belgede etkin sonucun çevresini yerel olarak incelemeyi sağla. Yalnız eşleşen satır ile varsa bir önceki ve bir sonraki satırı numaralarıyla göster. İlk ve son satırı, boş satırı ve seçim değişince temizliği sına. Dosyayı yeniden açma, kopyalama, kayıt veya dış gönderim ekleme.

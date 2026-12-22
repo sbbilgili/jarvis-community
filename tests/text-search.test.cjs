@@ -30,3 +30,20 @@ test('All hits remain reachable at the document limit',()=>{
 test('A composed Hangul syllable before a Turkish word does not shift the mark',()=>{
   a.deepEqual(matches('가 İZMİR','izmir'),['İZMİR']);
 });
+function lines(text,query){
+  const find=require('../web/text-search.js')(text);
+  return find(query).map(([start])=>find.lineAt(start));
+}
+test('Handle LF, CRLF and CR together, counting empty lines and repeated hits',()=>{
+  a.deepEqual(lines('x x\r\nx\n\nx\rx\r\n\r\nx','x'),[1,1,2,4,5,7]);
+});
+test('Line positions use the original offset after Unicode folding',()=>{
+  a.deepEqual(lines('I\u0307zmir\r\n🌍\rİZMİR\nİzmir','izmir'),[1,3,4]);
+});
+test('Visual wrapping is not a source line and a multiline hit uses its start',()=>{
+  a.deepEqual(lines('x'+' '.repeat(3000)+'x\nx','x'),[1,1,2]);
+  a.deepEqual(lines('a\nb\r\nc','b\r\nc'),[2]);
+});
+test('Source line lookup stays exact at the 64 KiB boundary',()=>{
+  a.deepEqual(lines('\n'.repeat(65535)+'Z','z'),[65536]);
+});

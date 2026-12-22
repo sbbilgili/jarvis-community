@@ -19,7 +19,10 @@
       offsets.set(pos,index+segment.length);
     }
   }
-  return query=>{
+  // Index the original source once. CRLF is one break regardless of layout.
+  const starts=[0];
+  for(const match of source.matchAll(/\r\n|[\r\n]/g))starts.push(match.index+match[0].length);
+  const find=query=>{
     const hits=[];
     if(typeof query!=='string'||!query.trim())return hits;
     const key=fold(query);
@@ -30,4 +33,15 @@
     }
     return hits;
   };
+  find.lineAt=offset=>{
+    if(!Number.isInteger(offset)||offset<0||offset>=source.length)return null;
+    let lo=0,hi=starts.length;
+    while(lo<hi){
+      const mid=Math.floor((lo+hi)/2);
+      if(starts[mid]<=offset)lo=mid+1;
+      else hi=mid;
+    }
+    return lo;
+  };
+  return find;
 });

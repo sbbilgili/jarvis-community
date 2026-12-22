@@ -9,6 +9,7 @@
     source='';find=null;hits=[];index=0;
     query.value='';
     el('position').textContent='';
+    el('line').textContent='';
     el('previous').disabled=el('next').disabled=true;
     el('searchBox').hidden=true;
   }
@@ -19,6 +20,7 @@
     mark.textContent=source.slice(from,to);
     preview.replaceChildren(source.slice(0,from),mark,source.slice(to));
     el('position').textContent=(index+1)+' / '+hits.length;
+    el('line').textContent='Satır '+find.lineAt(from);
     // Scroll only the document pane, keeping the search field in view.
     if(preview.getBoundingClientRect){
       const bounds=preview.getBoundingClientRect(),target=mark.getBoundingClientRect();
@@ -38,6 +40,7 @@
     if(hits.length)showHit();
     else{
       preview.textContent=source;
+      el('line').textContent='';
       el('position').textContent=query.value.trim()?'Sonuç yok':'';
     }
   };

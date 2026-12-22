@@ -75,11 +75,26 @@ export async function checkLocalText(browser,work){
     assert.equal(await page.textContent('#position'),'2 / 2');
     await page.click('#next');
     assert.equal(await page.textContent('#position'),'1 / 2');
+    assert.equal(await page.textContent('#line'),'Satır 3');
+    const mixed='İzmir '+'uzun '.repeat(100)+'İzmir\r\n\nİZMİR\rİzmir';
+    await choose(Buffer.from(mixed));
+    await page.click('#read');
+    await page.waitForSelector('#text:visible');
+    await page.fill('#query','izmir');
+    for(const line of [1,1,3,4]){
+      assert.equal(await page.textContent('#line'),'Satır '+line);
+      await page.press('#query','Enter');
+    }
+    await page.press('#query','Shift+Enter');
+    assert.equal(await page.textContent('#line'),'Satır 4');
+    assert.equal(await page.textContent('#text'),mixed);
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
     await audit(page,'local text search');
     for(const [bytes,reason] of [[Buffer.from([195,40]),'UTF-8'],[Buffer.alloc(65537,65),'64 KiB']]){
       await choose(bytes);
       assert.equal(await page.inputValue('#query'),'');
       assert.equal(await page.textContent('#position'),'');
+      assert.equal(await page.textContent('#line'),'');
       assert.ok(await page.isHidden('#searchBox'));
       assert.equal(await page.textContent('#text'),'');
       await page.click('#read');
@@ -87,6 +102,6 @@ export async function checkLocalText(browser,work){
       assert.equal(await page.inputValue('#file'),'');
     }
     assert.deepEqual(errors,[]);
-    console.log('PASS Chrome · local TXT · FileReader · Turkish search · literal text · size · UTF-8 · axe');
+    console.log('PASS Chrome · local TXT · FileReader · Turkish search · source lines · literal text · size · UTF-8 · axe');
   }finally{await page.close()}
 }

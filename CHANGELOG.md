@@ -1,5 +1,10 @@
 # Sürüm notları / Changelog
 
+## 0.57.0-rc.39 · 22 Aralık 2026 · Ön sürüm
+
+- Etkin arama sonucu için kaynak satırı gösterilir. Satır başlangıçları açık metinden bir kez hesaplanır. Türkçe eşleşme ve özgün metin korunur.
+- Five regression tests cover mixed line endings, Unicode offsets, long lines, the size boundary and navigation. The offline Chrome check also covers wrapped text and selection changes.
+
 ## 0.57.0-rc.38 · 22 Aralık 2026 · Ön sürüm
 
 - Açık TXT metninde Türkçe arama, etkin eşleşme vurgusu ve klavye ile gezinme eklendi. Sorgu ve sonuçlar dosya seçimi değiştiğinde temizlenir.
