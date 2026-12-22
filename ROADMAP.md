@@ -1,5 +1,9 @@
 # Jarvis Community · Yol haritası / Roadmap
 
+## 22 Aralık 2026 · 0.57.0-rc.36
+
+C aşamasında yapay belge provası tamamlandı. Fiziksel Windows, gerçek model ve mikrofon kontrolleri ayrı tutulur. Ayrı bir yerel provada kullanıcı tarafından açıkça seçilen tek TXT belgesini tarayıcının dosya seçicisiyle oku. Yalnız seçilen dosya nesnesini kullan. Seçim değişirse eski okumayı iptal et. Boyut ve UTF-8 sınırlarını koru. Sentetik dosyalarla dene. Yol, klasör, kalıcı kayıt ve ağ erişimi ekleme.
+
 ## 22 Aralık 2026 · 0.57.0-rc.35
 
 B aşamasında A yanıtından sonra B yalnız kendi onaylı sorusunu ve dil kodunu aldı. Gerçek sağlayıcı ve cihaz kabulü açık. C aşamasının ilk bağımsız işi olarak seçili tek UTF-8 metin belgesini yapay dosyayla salt okunur dene. Boyut ve süre sınırı, iptal ve geçersiz kodlama kontrolleri uygula. Belge içindeki emirler işlem veya izin oluşturmasın. Başka dosya, kalıcı hafıza ve sağlayıcı çağrısı olmasın.

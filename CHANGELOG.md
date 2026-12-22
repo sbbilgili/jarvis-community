@@ -1,5 +1,10 @@
 # Sürüm notları / Changelog
 
+## 0.57.0-rc.36 · 22 Aralık 2026 · Ön sürüm
+
+- Altı yapay örnekle tek belge okuma, üç saniye sınırı, iptal ve salt metin gösterimi eklendi. 12 yeni Node testi ve Chrome denetimi hazır.
+- Added a standalone, fixture-only text reader with strict UTF-8 decoding, a 64 KiB limit and cancellation. No new permissions or dependencies.
+
 ## 0.57.0-rc.35 · 22 Aralık 2026 · Ön sürüm
 
 - TekOnay örneğinde her onaya yeni bir konuşma ayrıldı. Son veri kontrolü farklı soru, dil veya ek alanı reddeder. Alan adları ve alıcı görünür. Gönderimden sonra alınan hata ayrı bildirilir.

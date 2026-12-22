@@ -1,5 +1,11 @@
 # Jarvis Community
 
+## v0.57.0-rc.36 · Belge okuma provası / Read-only text rehearsal
+
+`node checks/build-pilot.mjs` komutuyla önizlemeleri üret. [Deneme adımlarını](PILOT.md) izleyerek dist klasöründeki Belge.html ile biten dosyayı aç. Altı yapay örnekte UTF-8, boyut, iptal ve süre kontrollerini dene. Bilgisayarından dosya seçilmez.
+
+The offline page works with in-memory fixtures only. It renders text literally, never invokes commands and clears the preview when hidden. No disk paths, model calls or saved copies.
+
 ## v0.57.0-rc.35 · Sağlayıcılar arasında veri yalıtımı / Request isolation
 
 [TekOnay provasında](PILOT.md) onaydan sonra alıcı ve iletilen alan adlarını kontrol et. Her onay yeni bir konuşma başlatır. Soru ve dil kodu dışında alan gelirse veya değerler değişirse gönderim durur.

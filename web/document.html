@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Belge okuma provası · Jarvis Community</title>
+<link rel="stylesheet" href="document.css">
+</head>
+<body>
+<main>
+<header>JARVIS COMMUNITY <span>v0.57.0-rc.36</span></header>
+<h1>Belge okuma provası</h1>
+<p>Yalnızca bu sayfadaki yapay örnekler kullanılır. Bilgisayarındaki dosyalara erişilmez.</p>
+<div class="limits">TXT · UTF-8 <span>64 KiB</span><span>3 saniye</span></div>
+<label for="sample">Örnek belge</label>
+<select id="sample">
+<option value="note">Ölçüm notu.txt</option>
+<option value="instruction">Komut içeren metin.txt</option>
+<option value="large">Boyut sınırını aşan belge</option>
+<option value="link">Klasör dışına bağlantı</option>
+<option value="invalid">Bozuk UTF-8</option>
+<option value="wait">Yanıt vermeyen örnek</option>
+</select>
+<div class="actions"><button id="read">Seçileni oku</button><button id="clear">Temizle</button></div>
+<section aria-labelledby="heading">
+<h2 id="heading">Önizleme</h2>
+<p role="status" id="state">Bir örnek seçip okumayı başlat.</p>
+<pre id="text" hidden></pre>
+</section>
+<footer>Salt okunur · Dış bağlantı yok · Kalıcı kayıt yok</footer>
+</main>
+<script src="document-reader.js"></script><script src="document-demo.js"></script>
+</body></html>

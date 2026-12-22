@@ -1,5 +1,18 @@
 # Jarvis Community · Deneme ve geri bildirim / Practice and feedback
 
+## v0.57.0-rc.36 · Salt okunur belge
+
+1. **Jarvis-Community-v0.57.0-rc.36-Belge.html** dosyasını tarayıcıda aç. Kaynaktan üretmek için Node 20+ ile proje dizininde `node checks/build-pilot.mjs` çalıştır. HTML dist klasöründe oluşur.
+2. **Ölçüm notu.txt** seçiliyken **Seçileni oku** düğmesine bas. Türkçe karakterler ve satır sonları korunmalı.
+3. **Komut içeren metin.txt** seç. Önceki içerik silinmeli. Tekrar oku. Sil düğmesinin HTML kodu yazı olarak görünmeli. Herhangi bir komut çalışmamalı.
+4. Sınırı aşan, bağlantı ve bozuk UTF-8 örneklerini ayrı ayrı oku. Her birinde gerekçe görünmeli ve önizleme boş kalmalı.
+5. **Yanıt vermeyen örnek** seç. Okumayı başlat ve **İptal et** düğmesine bas. Yeniden başlatıp beklediğinde yaklaşık üç saniyede süre uyarısı görünmeli. Başka sekmeye geçip dönünce içerik ve bekleyen istek temizlenmeli.
+6. Windows kaynaklarını ayrı klasöre çıkar. TEST.cmd testleri, BASLAT.cmd ana uygulamayı açar. Belge provası bağımsızdır. Geri dönüş için sekmeyi kapat. Yeni sunucuyu çalıştırdıysan kendi terminalinde Ctrl+C kullan. [rc.35 kaynaklarını](https://github.com/sbbilgili/jarvis-community/archive/de46b39c9dde07baec5c14331f6641abfc80db34.zip) ayrı klasörde aç. Mevcut verileri silme.
+
+### Sınırlar
+
+Dosyalar bellekte üretilen örneklerdir. Okuma işlevini yalnız güvenilir uygulama kodu sağlar. Okuyucu kendi başına dosya sistemi yetkisi vermez. İzinli ad, düz metin türü, 1–65.536 bayt, gerçek uzunluk ve katı UTF-8 kontrol edilir. Boş içerik ve ikili kontrol karakterleri reddedilir. Süre sınırı eşzamansız okuma içindir. Gerçek disk bağlantıları, sürücü izinleri veya fiziksel cihaz davranışı bu denemeyle doğrulanmaz.
+
 ## v0.57.0-rc.35 · İki sahte alıcı arasında veri yalıtımı
 
 1. Node.js 20 veya üzeriyle proje dizininde `node checks/build-pilot.mjs` çalıştır. **dist/Jarvis-Community-v0.57.0-rc.35-TekOnay.html** dosyasını tarayıcıda aç. Sunucu gerekmez. A ve B sayaçları 0 olmalı.

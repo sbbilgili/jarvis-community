@@ -1,4 +1,31 @@
-# Jarvis Community · v0.57.0-rc.35 · 22 Aralık 2026
+# Jarvis Community · v0.57.0-rc.36 · 22 Aralık 2026
+
+## Kapsam ve değişiklikler
+
+Taban [rc.35 · de46b39](https://github.com/sbbilgili/jarvis-community/commit/de46b39c9dde07baec5c14331f6641abfc80db34). [Önceki CI](https://github.com/sbbilgili/jarvis-community/actions/runs/50972243562) başarılı. Yeni okuma deneyi bağımsız HTML içinde çalışır. Mevcut yedek ve eklenti içe aktarıcıları değiştirilmedi. Sunucu, sohbet, şema, izinler ve Windows test kimlikleri korunur.
+
+web/document-reader.js okuma sınırlarını, web/document-demo.js yapay seçimleri, document.html ve document.css görünümü içerir. checks/build-pilot.mjs önizlemeyi üretir. checks/document.mjs ve checks/browser.mjs çevrimdışı Chrome denetimini bağlar. tests/document.test.cjs kalıcı regresyon testlerini içerir. Sürüm alanları, README, CHANGELOG, PILOT, ROADMAP, VOICE-CHECK ve bu rapor güncellendi.
+
+## 8–13 · Güvenlik ve sonuçlar
+
+Linux, Node 24.24.0. İlk on test rc.35 içinde okuyucu bulunmadığından geçmedi. Uygulamada varsayılan parametre ve strict yönergesi arasındaki sözdizimi çakışması düzeltildi. İlk tam koşuda 1012 test geçti, bir VM testi başarısız oldu. TextEncoder ve Uint8Array aynı ortamdan sağlanınca yeniden test geçti. Sonuç 1001 eski ve 12 yeni test, **1013 geçti, 0 hata, 0 atlama**.
+
+| Kontrol | Test | Ortam | Beklenen ve gözlenen | Durum | Kanıt | Kalan risk |
+|---|---|---|---|---|---|---|
+| J05–06, 18.2.7 | Only a single, Reject links | Yapay belge | Türkçe korundu. Bağlantı ve yanlış şema okuma öncesi reddedildi | Geçti | tests/document.test.cjs | Gerçek disk yolu sınanmadı |
+| J04–06 | Enforce, Fatal UTF-8 | Node | 65536 bayt kabul, fazlası ve bozuk metin reddedildi | Geçti | tests/document.test.cjs | Tür denetimi düz metinle sınırlı |
+| J09, 18.1 | Instruction, Portable document | VM | Metin ve işaretleme eylem oluşturmadı | Geçti | tests/document.test.cjs | Yalnız yapay içerik |
+| J12–13 | Cancellation, Timeout, Late delivery, Portable preview | VM ve sanal saat | İptal, seçim değişimi, gizlenme ve süre sonu eski sonucu engelledi | Geçti | tests/document.test.cjs | Askıda kalan olay döngüsü bildirimi geciktirebilir |
+
+Tekrar üretmek için `node --test`, `node examples/demo.cjs --confirm`, `node checks/extension.cjs` ve `node checks/build-pilot.mjs` çalıştır. [Prova ve geri dönüş](PILOT.md). GitHub koşuları için [Actions](https://github.com/sbbilgili/jarvis-community/actions) sayfasını kontrol et.
+
+## Kabul sınırları
+
+Chrome denetimi 360 pikselde çevrimdışı sayfayı, klavyeyi, metin gösterimini, axe taramasını ve iptali sınar. Yerel VM sonucu tarayıcı kabulünden ayrıdır. W01–W08 fiziksel Windows kontrolleri açık. W03 önceki sürümde kısmi. Üç turlu gerçek ses, uyku dönüşü ve çift sekmede tek uyarı bekliyor. Gerçek mikrofon, Vosk, klasör, sağlayıcı ve hesap kullanılmadı.
+
+Referans revizyonları değişmedi. halilozat/jarvis 7e189de kurulum ayrımı, Zhilly-PC 14618c5 beklemede dış çağrı yapmama, Zhilly 73ab431 cihaz kanıtı ve xiaozhi-esp32 caf76ef kaynak sınırları önceki planda korunur.
+
+## Arşiv · v0.57.0-rc.35
 
 ## Yerel doğrulama / Local verification
 
@@ -896,6 +923,10 @@ e7f6957 tabanlı rc.28 yapay tanıyıcıya süre sınırı ve iptal ekler. 939 y
 
 6bf4e97 tabanlı rc.30 seçilen arşivin akışını verilen SHA-256 ile karşılaştırır. 955 yerel test geçti. Fiziksel W01–W08 açık. Sonraki tek iş, seçilen Türkçe ve İngilizce küçük Vosk modelleri için bağımsız doğrulama kaynağını incelemek. Her modelin tam sürümünü ve yayıncı kanıtını kaydet. Güvenilir SHA-256 bulunamazsa durumu doğrulanamadı olarak bırak. Eksik kanıtla gerçek tanıma başlatma. Model indirme, kurulum ve mikrofon yok.
 
-## Sonraki tur
+### rc.35 teslimindeki plan
 
 C aşamasının ilk bağımsız işi olarak seçili tek UTF-8 metin belgesini yapay dosyayla salt okunur dene. Boyut ve süre sınırı, iptal ve geçersiz kodlama kontrolleri uygula. Belge içindeki emirler işlem veya izin oluşturmasın. Başka dosya, kalıcı hafıza ve sağlayıcı çağrısı olmasın.
+
+## Sonraki tur
+
+de46b39 tabanlı rc.36 yapay metin okuma provasını içerir. 1013 Node testi geçti. Gerçek dosya ve fiziksel cihaz kabulü açık. Ayrı bir yerel provada kullanıcı tarafından açıkça seçilen tek TXT belgesini tarayıcının dosya seçicisiyle oku. Yalnız seçilen dosya nesnesini kullan. Seçim değişirse eski okumayı iptal et. Boyut ve UTF-8 sınırlarını koru. Sentetik dosyalarla dene. Yol, klasör, kalıcı kayıt ve ağ erişimi ekleme.
