@@ -1,5 +1,25 @@
 # Jarvis Community · Yol haritası / Roadmap
 
+## 22 Aralık 2026 · 0.57.0-rc.35
+
+B aşamasında A yanıtından sonra B yalnız kendi onaylı sorusunu ve dil kodunu aldı. Gerçek sağlayıcı ve cihaz kabulü açık. C aşamasının ilk bağımsız işi olarak seçili tek UTF-8 metin belgesini yapay dosyayla salt okunur dene. Boyut ve süre sınırı, iptal ve geçersiz kodlama kontrolleri uygula. Belge içindeki emirler işlem veya izin oluşturmasın. Başka dosya, kalıcı hafıza ve sağlayıcı çağrısı olmasın.
+
+## 22 Aralık 2026 · 0.57.0-rc.34
+
+B aşamasında iki yerel sahte alıcı için tek kullanımlık onay ayrıldı. Gerçek sağlayıcı, tarayıcı ve Windows kabulü açık. İki sahte sağlayıcı arasında geçmişin yalıtımını ölç. A ile yapılan örnek konuşmadan sonra B için onay verilen tek sorunun içeriğini doğrudan denetle. B yalnız onaylı soru ve dil kodunu almalı. A yanıtı, geçmiş, profil ve anahtar aktarılmamalı. Gerçek ağa bağlanma.
+
+## 22 Aralık 2026 · 0.57.0-rc.33
+
+B aşamasında tek istek provası yanıt vermeyen sağlayıcıdan ayrılabiliyor. Gerçek model ve Windows kabulü açık. İki sahte sağlayıcıyla alıcı değişimini dene. Önizlemede alıcıyı göster. Onay öncesi alıcı değişirse eski onay iki sağlayıcıya da çağrı yapamasın. Yeni onay yalnız seçilen alıcıya bir çağrı yapsın. Otomatik geçiş veya gerçek ağ bağlantısı kurma.
+
+## 22 Aralık 2026 · 0.57.0-rc.32
+
+B aşamasında Zhilly-PC incelemesinden gelen bekleme hedefi ayrı provada sınandı. Ölçüm sahte sağlayıcının çağrı sayısıdır. Sistem ağ trafiği ölçülmedi. İki Vosk modeli için SHA-256 doğrulaması ve Windows kabulü açık. Yanıt vermeyen sahte sağlayıcıyı sınırlı sürede sonlandır. Sağlayıcı iptali yok saysa bile bekleme bitsin, geç yanıt görünmesin, yeniden deneme kendiliğinden başlamasın ve yeni onaylı istek çalışsın.
+
+## 22 Aralık 2026 · 0.57.0-rc.31
+
+[Yayıncı kayıtları](WAKE-EVALUATION.md#rc31) incelendi. Her iki model de doğrulanamadı. Bağımsız SHA-256 kanıtı gelene kadar gerçek model deneyi bekliyor. Dört referansın aşağıda kaydedilen son revizyonları değişmedi. Zhilly-PC 14618c5 için önceki bağlantı hedefi sırada. B aşamasında sahte sağlayıcıyla bekleme ve uyanma sırasında dışarıya veri gitmediğini otomatik olarak ölç. Açık izin yokken çağrı sayısı sıfır olmalı. Yalnız onaylı tek istekte sahte çağrı bir kez yapılmalı. Gerçek ağ, model ve mikrofon kullanma.
+
 ## 22 Aralık 2026 · 0.57.0-rc.30
 
 B aşamasında [arşiv karşılaştırması](WAKE-EVALUATION.md) hazır. Sonraki tek iş, seçilen Türkçe ve İngilizce küçük Vosk modelleri için bağımsız doğrulama kaynağını incelemek. Her modelin tam sürümünü ve yayıncı kanıtını kaydet. Güvenilir SHA-256 bulunamazsa durumu doğrulanamadı olarak bırak. Eksik kanıtla gerçek tanıma başlatma. Model indirme, kurulum ve mikrofon yok. Dört referans proje rc.29 ile aynı revizyonlarda. Fiziksel Windows kabulü açık.

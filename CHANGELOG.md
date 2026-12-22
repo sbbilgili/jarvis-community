@@ -1,5 +1,30 @@
 # Sürüm notları / Changelog
 
+## 0.57.0-rc.35 · 22 Aralık 2026 · Ön sürüm
+
+- TekOnay örneğinde her onaya yeni bir konuşma ayrıldı. Son veri kontrolü farklı soru, dil veya ek alanı reddeder. Alan adları ve alıcı görünür. Gönderimden sonra alınan hata ayrı bildirilir.
+- Nine tests cover the actual mock payload, six altered payloads, the field receipt and post-dispatch failure.
+
+## 0.57.0-rc.34 · 22 Aralık 2026 · Ön sürüm
+
+- TekOnay provasında iki ayrı sahte alıcı, alıcıya göre çağrı sayıları ve seçilen alıcıyı belirten onay düğmesi eklendi. Alıcı değiştiğinde eski onay kapanır. Sekiz yeni test eklendi.
+- The demo checks the selected receiver again before dispatch. Late callbacks cannot approve a replacement preview. No automatic failover.
+
+## 0.57.0-rc.33 · 22 Aralık 2026 · Ön sürüm
+
+- Yanıtsız sağlayıcı için provaya üç saniyelik yanıt sınırı eklendi. İptal veya yeni deneme eski beklemeyi bitirir. Tekrar gönderim yok.
+- Seven request tests and two bundled page simulations cover timeout, stale callbacks, late responses and recovery after a new approval.
+
+## 0.57.0-rc.32 · 22 Aralık 2026 · Ön sürüm
+
+- Uyandırma ve sohbet kodlarını kullanan ayrı onay provası, 12 davranış testi ve 2 taşınabilir HTML testi eklendi. PILOT içindeki yapay ZIP örneğinin sürüm başlığı rc.30 olarak düzeltildi.
+- A frozen preview is bound to one local session. Only explicit approval sends one question to the fake provider. The existing server and chat flow are unchanged.
+
+## 0.57.0-rc.31 · 22 Aralık 2026 · Ön sürüm
+
+- İki Vosk modelinin yayıncı bilgileri tek çevrimdışı kayıtta toplandı. Klasör kontrolü de adları bu kayıttan alır. Altı test eklendi.
+- The source lookup reports missing SHA-256 evidence. Existing archive comparison and folder checks retain their original meanings.
+
 ## 0.57.0-rc.30 · 22 Aralık 2026 · Ön sürüm
 
 - Seçilen arşivi açmadan SHA-256 karşılaştırması yapan komut ve sekiz test eklendi. Önceki klasör denetimi korundu.

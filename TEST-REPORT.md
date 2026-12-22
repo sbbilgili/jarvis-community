@@ -1,4 +1,29 @@
-# Jarvis Community · v0.57.0-rc.30 · 22 Aralık 2026
+# Jarvis Community · v0.57.0-rc.35 · 22 Aralık 2026
+
+## Yerel doğrulama / Local verification
+
+[rc.30](https://github.com/sbbilgili/jarvis-community/commit/35e4bf268a98db99f81485e8c0f12f75b9dbb0c0) üzerine rc.31–35 değişiklikleri. Linux ve Node.js 24.24.0 üzerinde 1001 test geçti. Hata ve atlama yok. [Manuel prova](PILOT.md) ve [model değerlendirmesi](WAKE-EVALUATION.md).
+
+```sh
+node --test
+node examples/demo.cjs --confirm
+node checks/extension.cjs
+node checks/build-pilot.mjs
+```
+
+| Kapsam | Kontrol ve sonuç |
+|---|---|
+| rc.31 | model-source.test.cjs iki yayıncı kaydını denetler. İncelenen iki model için SHA-256 kanıtı eksik. Model yüklenmedi. |
+| rc.32 | wake-request.test.cjs onay öncesinde sıfır ve çift onayda tek sahte çağrı doğrular. |
+| rc.33 | wake-response.test.cjs yanıt süresini, iptali ve geç sonuçları sınar. Prova onayı 30 saniye, yanıt sınırı 3 saniye. |
+| rc.34 | consent-demo.test.cjs alıcı değişiminde eski onayın iptalini ve otomatik geçiş olmadığını doğrular. |
+| rc.35 | Aynı test dosyası ikinci sağlayıcıya yalnız onaylanan soru ve dilin iletildiğini doğrular. |
+
+Normal akışta rc.34 geçmiş aktarmıyordu. Deneme sırasında altı farklı içerik değişikliği son kontrolden geçebiliyordu. Yeni kontrol fazla alanı veya değiştirilmiş değeri reddeder. Alıcıya ulaşmış istekte sonradan oluşan hata ayrı gösterilir. Bu kontrollerin kapsamı TekOnay provasıdır. Ana sohbet ve sunucu değişmedi.
+
+The isolated demo uses mock recipients and simulated controls. The local Node suite does not establish microphone quality, browser compatibility, real provider behavior or physical Windows acceptance. W01–W08 remain open, with partial historical evidence for W03. See [Actions](https://github.com/sbbilgili/jarvis-community/actions) for hosted runs.
+
+## Arşiv · v0.57.0-rc.30
 
 ## 1–7 · Kapsam ve başlangıç
 
@@ -867,6 +892,10 @@ e7f6957 tabanlı rc.28 yapay tanıyıcıya süre sınırı ve iptal ekler. 939 y
 
 7d4e0ec tabanlı rc.29 model ve ortam klasör yapısını kontrol eder. 947 yerel test geçti. Fiziksel W01–W08 açık. Sonraki tek iş, isteğe bağlı yerel deneye geçmeden önce seçilen model arşivinin bütünlüğünü güvenilir, bağımsız bir SHA-256 değeriyle doğrulamak. Eksik referansı doğrulanmış sayma. Yapay örneklerde eşleşme, değişiklik ve kesinti durumlarını sına. Arşivi açma, kurulum yapma, mikrofon ve ağ kullanma.
 
-## Sonraki tur
+### rc.30 teslimindeki plan
 
 6bf4e97 tabanlı rc.30 seçilen arşivin akışını verilen SHA-256 ile karşılaştırır. 955 yerel test geçti. Fiziksel W01–W08 açık. Sonraki tek iş, seçilen Türkçe ve İngilizce küçük Vosk modelleri için bağımsız doğrulama kaynağını incelemek. Her modelin tam sürümünü ve yayıncı kanıtını kaydet. Güvenilir SHA-256 bulunamazsa durumu doğrulanamadı olarak bırak. Eksik kanıtla gerçek tanıma başlatma. Model indirme, kurulum ve mikrofon yok.
+
+## Sonraki tur
+
+C aşamasının ilk bağımsız işi olarak seçili tek UTF-8 metin belgesini yapay dosyayla salt okunur dene. Boyut ve süre sınırı, iptal ve geçersiz kodlama kontrolleri uygula. Belge içindeki emirler işlem veya izin oluşturmasın. Başka dosya, kalıcı hafıza ve sağlayıcı çağrısı olmasın.

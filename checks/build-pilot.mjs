@@ -27,6 +27,7 @@ export const buildTalk=()=>bundle('talk',['chat.js','speech.js','chat-voice.js',
 export const buildMemory=()=>bundle('memory',['chat.js','chat-memory.js','memory-panel.js','chat-panel.js','chat-demo.js'],['chat']);
 export const buildBuilder=()=>bundle('builder',['commands.js','extensions.js','builder.js']);
 export const buildChat=()=>bundle('chat',['chat.js','chat-panel.js','chat-demo.js']);
+export const buildConsent=()=>bundle('consent',['wake.js','wake-events.js','chat.js','wake-request.js','consent.js']);
 export const buildWake=()=>bundle('wake',['wake.js','wake-events.js','wake-demo.js']);
 export const buildLevel=()=>bundle('level',['input-meter.js','level.js']);
 export const buildVoice=()=>bundle('voice',['commands.js','extensions.js','speech.js','voice-check.js','voice.js'],['level','voice-check']);
@@ -51,7 +52,7 @@ async function bundle(page,files,styles=[page]){
 if(process.argv[1] && resolve(process.argv[1])===fileURLToPath(import.meta.url)){
   const {version}=JSON.parse(await read('package.json'));
   await mkdir(join(root,'dist'),{recursive:true});
-  for(const [label,generate] of [['Deneme',buildPilot],['Mikrofon',buildLevel],['SesTesti',buildVoice],['Sohbet',buildChat],['SesliSohbet',buildTalk],['Hafiza',buildMemory],['Komut',buildBuilder],['IsPaneli',buildWork],['ProjeRaporu',buildReport],['Takvim',buildCalendar],['Moduller',buildModules],['Alanlar',buildSpaces],['Tekrar',buildRepeat],['CalismaGunleri',buildWorkdays],['PlanYuku',buildCapacity],['Saatler',buildTimes],['Planla',buildSchedule],['Planlar',buildBatch],['Notlar',buildNotes],['Yedek',buildComparison],['AltGorevler',buildSteps],['AdimGecmisi',buildStepHistory],['IsYuku',buildWorkload],['Uyandirma',buildWake]]){
+  for(const [label,generate] of [['Deneme',buildPilot],['Mikrofon',buildLevel],['SesTesti',buildVoice],['Sohbet',buildChat],['SesliSohbet',buildTalk],['Hafiza',buildMemory],['Komut',buildBuilder],['IsPaneli',buildWork],['ProjeRaporu',buildReport],['Takvim',buildCalendar],['Moduller',buildModules],['Alanlar',buildSpaces],['Tekrar',buildRepeat],['CalismaGunleri',buildWorkdays],['PlanYuku',buildCapacity],['Saatler',buildTimes],['Planla',buildSchedule],['Planlar',buildBatch],['Notlar',buildNotes],['Yedek',buildComparison],['AltGorevler',buildSteps],['AdimGecmisi',buildStepHistory],['IsYuku',buildWorkload],['Uyandirma',buildWake],['TekOnay',buildConsent]]){
     const output=join(root,'dist','Jarvis-Community-v'+version+'-'+label+'.html');
     await writeFile(output,await generate(),'utf8');
     console.log(output);

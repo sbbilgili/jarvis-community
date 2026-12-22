@@ -1,5 +1,35 @@
 # Jarvis Community
 
+## v0.57.0-rc.35 · Sağlayıcılar arasında veri yalıtımı / Request isolation
+
+[TekOnay provasında](PILOT.md) onaydan sonra alıcı ve iletilen alan adlarını kontrol et. Her onay yeni bir konuşma başlatır. Soru ve dil kodu dışında alan gelirse veya değerler değişirse gönderim durur.
+
+The offline demo verifies the exact approved question and language before dispatch. Its receipt lists field names only. The main chat and server are unchanged.
+
+## v0.57.0-rc.34 · Alıcı değişimi / Recipient switch
+
+[Prova kılavuzu](PILOT.md) ile iki yerel sahte alıcıyı dene. Komut satırında `node checks/build-pilot.mjs` çalıştırıp dist klasöründe TekOnay.html ile biten dosyayı açabilirsin. Alıcı değişince yeniden seslen, soruyu incele ve onayla. Ana sohbetin sağlayıcı ayarı değişmez.
+
+The offline rehearsal binds approval to a single mock recipient. Changing recipients invalidates the pending preview and never forwards a previous request.
+
+## v0.57.0-rc.33 · Yanıt süresi / Response timeout
+
+[Tek istek provasında](PILOT.md) **Yanıt vermesin** seçeneğini dene. İsteği onayladığında 3 saniyelik bekleme başlar. Süre dolunca otomatik tekrar yapılmaz. Ana sohbet ve sunucu değişmedi.
+
+The standalone rehearsal stops waiting for an asynchronous fake provider after three seconds. A fresh request requires fresh approval. The separate 30-second review window is unchanged.
+
+## v0.57.0-rc.32 · Tek istek onayı / One-request consent
+
+[Deneme](PILOT.md) için `node checks/build-pilot.mjs` çalıştırıp dist klasöründeki TekOnay.html son ekli dosyayı aç. Uyandırma ve inceleme yerel kalır. Tek onay yalnız o soruyu ve dil kodunu sahte sağlayıcıya iletir. Normal sohbet veya sunucu akışı değişmez.
+
+The isolated demo uses a fake provider. No microphone or model is required. An approval expires 30 seconds after the wake event. It does not authorize other sessions or requests.
+
+## v0.57.0-rc.31 · Model kaynağı / Model provenance
+
+Proje dizininde `node checks/model-source.cjs tr` veya `node checks/model-source.cjs en` çalıştır. İki kayıt da **unverified**. [Kaynaklar ve çıkış kodları](WAKE-EVALUATION.md#rc31). Bir dosya indirmene gerek yok.
+
+This offline snapshot identifies two releases. Neither has a reviewed publisher SHA-256. No model is authorized or loaded.
+
 ## v0.57.0-rc.30 · Arşiv bütünlüğü / Archive integrity
 
 [Komut ve örnek](WAKE-EVALUATION.md) ile bir arşivin baytlarını bağımsız SHA-256 referansıyla karşılaştır. Deneme için `node --test tests/model-integrity.test.cjs` çalıştır.

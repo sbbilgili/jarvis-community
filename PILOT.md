@@ -1,5 +1,21 @@
 # Jarvis Community · Deneme ve geri bildirim / Practice and feedback
 
+## v0.57.0-rc.35 · İki sahte alıcı arasında veri yalıtımı
+
+1. Node.js 20 veya üzeriyle proje dizininde `node checks/build-pilot.mjs` çalıştır. **dist/Jarvis-Community-v0.57.0-rc.35-TekOnay.html** dosyasını tarayıcıda aç. Sunucu gerekmez. A ve B sayaçları 0 olmalı.
+2. **Sağlayıcı A** seçiliyken **“Jarvis” seslenmesini dene** ve **İsteği incele** düğmelerini kullan. Sorunun üstünde ve onay düğmesinde A göründüğünü kontrol et.
+3. Onay vermeden **Sağlayıcı B** seç. Önizleme kapanmalı. A ve B sayaçları 0 kalmalı. Tekrar A seçsen de ilk onay geri gelmemeli.
+4. B seçiliyken yeniden seslen, incele ve **Sağlayıcı B için bir kez onayla** düğmesine çift tıkla. A 0, B 1 olmalı.
+5. **Yanıt vermesin** seçeneğiyle B için yeni istek onayla. Yaklaşık 3 saniye sonra A 0, B 2 olmalı. A kendiliğinden devreye girmemeli.
+6. Yeniden seslenip incele. İptal et, sekmeyi gizle veya onaydan önce 30 saniye bekle. Yeni çağrı olmamalı. Gönderilmiş çağrı iptalle sayaçtan düşmez.
+7. Sayfayı yenile. A ile “Bugün hangi gün?” sorusunu inceleyip onayla. **İletilen alanlar** bölümünde “Sağlayıcı A · question, language” beklenir. B seçince bu bilgi temizlenmeli.
+8. B için “Saat kaç?” sorusunu seç. Yeniden seslen, incele ve onayla. A ve B sayaçları birer çağrı göstermeli. Alan listesinde “Sağlayıcı B · question, language” görünmeli. Alanların değerleri bu listede gösterilmez. Açılır listedeki örnek sorular sabittir.
+9. Windows üzerinde TEST.cmd testleri, BASLAT.cmd uygulamayı açar. Önceki sürüme dönüş için sunucunun kendi terminalinde Ctrl+C kullan. [rc.30 kaynaklarını](https://github.com/sbbilgili/jarvis-community/archive/35e4bf268a98db99f81485e8c0f12f75b9dbb0c0.zip) ayrı bir klasöre çıkar. Var olan dosyaların üzerine yazma.
+
+## v0.57.0-rc.31 · Yayıncı kaydını dene
+
+Windows ZIP dosyasını yeni bir klasöre çıkar. Node 20+ ile package.json yanındaki Komut İstemi'nde `node checks/model-source.cjs tr` çalıştır. Türkçe 0.3 için unverified bekle. Aynı komutu en ile çalıştırınca İngilizce 0.15 için unverified bekle. tr yerine xx yazınca blocked bekle. Üçünde de hemen ardından `echo %ERRORLEVEL%` çıktısı 1 olmalı. Model kurma. Geri dönüş için bu kopyayı kapatıp ayrı rc.30 klasörünü aç. Kayıt taşımaya gerek yok.
+
 ## v0.57.0-rc.30 · Yapay arşiv
 
 [Windows deneme adımlarında](WAKE-EVALUATION.md) örnek ZIP için 175 bayt ve match bekle. Referansın ilk hanesini değiştirip tekrar çalıştır. mismatch ve çıkış kodu 1 beklenir. Gerçek model gerekmez.

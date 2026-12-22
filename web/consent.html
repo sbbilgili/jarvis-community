@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="tr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tek istek onayı · Jarvis Community</title>
+<link rel="stylesheet" href="consent.css">
+</head><body>
+<main>
+<header>JARVIS COMMUNITY <span>v0.57.0-rc.35</span></header>
+<h1>Tek istek onayı</h1>
+<p>Bu çevrimdışı provada mikrofon, internet ve ücretli servis kullanılmaz.</p>
+<section aria-live="polite"><div><small>TOPLAM ÇAĞRI</small><strong id="count">0</strong></div><p id="state">Beklemede. Başlamak için Jarvis düğmesine bas.</p></section>
+<div class="totals" aria-live="polite"><div>Sağlayıcı A <b id="countA">0</b></div><div>Sağlayıcı B <b id="countB">0</b></div></div>
+<output id="receipt" aria-label="Son çağrıda iletilen alanlar"></output>
+<label for="provider">Sahte alıcı</label>
+<select id="provider"><option value="A">Sağlayıcı A</option><option value="B">Sağlayıcı B</option></select>
+<button id="wake">“Jarvis” seslenmesini dene</button>
+<label for="choice">Örnek istek</label>
+<select id="choice"><option>Bugün hangi gün?</option><option>Saat kaç?</option></select>
+<label for="mode">Yanıt davranışı</label>
+<select id="mode"><option value="fast">Hemen yanıt versin</option><option value="silent">Yanıt vermesin</option></select>
+<button id="review" disabled>İsteği incele</button>
+<article id="card" hidden>
+<small>YEREL DENEME · TR · MALİYET YOK</small>
+<p>Alıcı <b id="recipient"></b></p>
+<h2 id="question"></h2>
+<p>Yalnız bu soru ve dil kodu seçilen sahte alıcıya bir kez iletilir. Geçmiş paylaşılmaz. Onay için seslenmeden itibaren 30 saniyen var. Onaydan sonra yanıt en fazla 3 saniye beklenir.</p>
+<button id="approve" disabled>Bir kez onayla</button>
+</article>
+<button id="cancel" class="ghost">İptal et ve beklemeye dön</button>
+</main>
+<script src="wake.js"></script><script src="wake-events.js"></script><script src="chat.js"></script><script src="wake-request.js"></script><script src="consent.js"></script>
+</body></html>

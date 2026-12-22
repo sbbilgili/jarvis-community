@@ -2,7 +2,7 @@
 // Windows virtual environment layout. Never load the optional engine or model.
 const fs = require('node:fs');
 const path = require('node:path');
-const models = new Map([['tr','vosk-model-small-tr-0.3'],['en','vosk-model-small-en-us-0.15']]);
+const lookup = require("./model-source.cjs");
 
 function localFolder(value) {
   if (typeof value !== 'string' || !path.isAbsolute(value) || /^[\\/]{2}/.test(value)) return false;
@@ -44,8 +44,9 @@ function present(dir, relative) {
 function preflight(language, model, env) {
   const issues = [];
   let layout = null;
-  if (!models.has(language)) return {status:'blocked',issues:['language']};
-  if (typeof model !== 'string' || path.basename(model) !== models.get(language)) {
+  const entry = lookup(language);
+  if (!entry.name) return {status:'blocked',issues:['language']};
+  if (typeof model !== 'string' || path.basename(model) !== entry.name) {
     return {status:'blocked',issues:['model-name']};
   }
   if (!localFolder(model)) issues.push('model-folder');

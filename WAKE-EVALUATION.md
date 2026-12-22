@@ -173,3 +173,55 @@ node checks/model-integrity.cjs 2a413c02f6928cce7b982800e5ac7e22ed12e25eea6ead82
 | input-required, empty, read-error | Sırasıyla etkileşimli giriş, boş veri veya okuma hatası. Doğrulama tamamlanmadı. |
 
 Only a match returns zero. The command consumes binary standard input incrementally. It never extracts, installs or runs the archive. Use a direct local file redirect. A matching hash only compares the supplied bytes with the supplied reference. It does not authenticate the reference, identify the model, inspect archive safety or validate files that have already been extracted. No real Vosk checksum is bundled. A later change requires a new check.
+
+
+<a id="rc31"></a>
+## rc.31 · Yayıncı kanıtı / Publisher evidence
+
+22 Aralık 2026 tarihli çevrimdışı kayıt. [Alpha Cephei model tablosu](https://alphacephei.com/vosk/models) iki satır için Apache-2.0 gösteriyor. [Yayıncının JSON listesi](https://alphacephei.com/vosk/models/model-list.json) tam dosya adlarını, sürümleri, bayt sayılarını ve MD5 alanını içeriyor. İncelenen iki kayıtta SHA-256 değeri yok.
+
+| Komutun dil kodu | Yayıncı arşivi | Bayt | SHA-256 durumu |
+|---|---|---:|---|
+| tr | vosk-model-small-tr-0.3.zip | 36 855 784 | Doğrulanamadı |
+| en | vosk-model-small-en-us-0.15.zip | 41 205 931 | Doğrulanamadı |
+
+```cmd
+node checks/model-source.cjs tr
+node checks/model-source.cjs en
+```
+
+Komut sabit kaydı okur. Canlı sorgu yapmaz. İki dilde de unverified, sha256 alanında null ve çıkış kodu 1 beklenir. Eksik, farklı veya fazla argüman blocked döndürür. Bu çıktı tanımaya izin vermez. Klasör düzeni, dosya boyutu, MD5 veya kullanıcının sağladığı bir değerle match sonucu yayıncı doğrulaması sağlamaz. Ayrı karşılaştırma komutu bağımsız çalışmaya devam eder. Gerçek motor bağlantısı yok. Yeni kanıt geldiğinde tam sürüm, ZIP adı, güvenilir referansın kaynağı ve tarihi yeniden incelenmeli.
+
+This is a dated offline record. Both entries return unverified and exit 1. No download, installation or recognition occurs.
+
+
+## rc.32 · Uyanma ve onay sınırı
+
+[Çevrimdışı prova](PILOT.md) yalnız önceden tanımlı sorular kullanır. Her profil ve oturum için yeni bir örnek oluştur. Ayrılırken cancel çağır. Tanıma sonucu yalnız önizlemeyi açabilir. Onay, özgün önizleme nesnesiyle ve açık kullanıcı hareketiyle verilmelidir. Otuz saniyelik süre ilk eşleşmede başlar. Yeni önizleme önceki hakkı siler. İstekten önce hak tüketilir. Yanıt gelmeden iptal edilirse mevcut sohbet iptal sinyali kullanılır. İptal daha önce iletilmiş veriyi geri alamaz.
+
+Bu süre yalnız onay içindir. rc.32 sürümünde yanıt için bağımsız süre sınırı yoktu. Gerçek kimlik doğrulama, yetkili sunucu denetimi ve ağ trafiği ölçümü yapılmadı. Örnek güvenilir yerel arayüz varsayar. Mikrofon, model, depolama ve harici servis gerekmez.
+
+Run `node --test tests/wake-request.test.cjs tests/consent-demo.test.cjs` to check request scoping and the packaged page with simulated controls.
+
+
+## rc.33 · Bekleyen yanıtı sonlandırma
+
+Önizlemenin 30 saniyelik onay süresi seslenmeyle başlar. Tek kullanımlık onay tüketildiği anda provaya özel 3 saniyelik yanıt süresi başlar. Süre dolarsa timeout, elle iptal veya yeni turda stale sonucu alınır. Süre dolduktan sonra zamanlayıcı henüz çalışmamış olsa bile yanıtın zamanı kontrol edilir. Önceki zamanlayıcı yeni isteği durduramaz.
+
+Bu sınır uygulamanın beklemesini bitirir. İptal isteğini yok sayan dış işlemi zorla durdurmaz. Gönderilen veriyi geri alamaz. JavaScript olay döngüsü duraklatılırsa uyarı gecikebilir. Gerçek sunucu, model ve cihaz performansını göstermez.
+
+`node --test tests/wake-response.test.cjs tests/consent-demo.test.cjs` ile yanıt ve HTML denetimlerini çalıştır. [Manuel prova](PILOT.md).
+
+
+## rc.34 · Alıcıya bağlı onay
+
+Her alıcının kendi oturumu, sabit yanıt işlevi ve çağrı sayacı bulunur. Önizleme alıcıyı, soruyu ve yanıt kipini sabitler. Onay sırasında seçim yeniden kontrol edilir. Eski tıklama işlevi yeni önizlemeyi onaylayamaz. Alıcı değişirse bekleyen tur iptal edilir. İletilmiş veri geri alınamaz. Otomatik yönlendirme yoktur.
+
+`node --test tests/consent-demo.test.cjs` taşınabilir HTML içindeki kodu Node VM ve yapay kontrollerle sınar. [Manuel adımlar](PILOT.md). Üç saniyelik yanıt ve otuz saniyelik onay sınırları korunur. Bu kararı gerçek sağlayıcıya taşımadan önce sunucu tarafında alıcı ve yetki ayrıca doğrulanmalıdır.
+
+
+## rc.35 · Gönderilen alanlar
+
+Her onay için ayrı sohbet örneği açılır. Gönderim öncesinde nesnenin kendi alanları denetlenir. Yalnız onaylanan question ve language değerleri yeni, değiştirilemez bir nesneyle alıcıya iletilir. İptal sinyali taşıma denetimi için ayrı bir parametredir. Alıcı değişince önceki alan özeti silinir. Gönderimden sonraki hata, gönderim öncesindeki redden ayrı gösterilir.
+
+Test için `node --test tests/consent-demo.test.cjs` çalıştır. VM içinde iki sahte alıcının istekleri doğrudan gözlenir. A yanıtı ve iki soru rastgele oluşturulur. Alan ekleme ve değiştirme yalnız test sırasında bellekte yapılır. İzin verilen soru metninin içine bizzat yazılan sırlar otomatik olarak ayıklanmaz. Ana sohbet, gerçek ağ ve sunucuya bu prova kuralı eklenmedi.
