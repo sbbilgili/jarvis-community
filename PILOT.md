@@ -1,24 +1,28 @@
 # Jarvis Community · Deneme ve geri bildirim / Practice and feedback
 
-## v0.57.0-rc.51 · Mikrofonsuz üçüncü tur
+## v0.57.0-rc.52 · Bağlantı ve yanlış ifade
 
-1. **Jarvis-Community-v0.57.0-rc.51-SesliSohbet.html** dosyasını aç. **3 turlu prova** ve **2. turda izin kaybını dene · Mikrofonsuz** seçeneklerini kullan.
+Mikrofonsuz örnek yazı düzeltmesini gösterir. Ağ olayları için otomatik Chrome denetimi sahte ses ve izin sağlayıcısını kullanır. Üçüncü turda çevrimdışıyken “?” gönderildiğinde bağlantı ve ifade uyarıları birlikte görünmeli. Yeniden bağlanınca iki yanıt ve taslak korunmalı. Metin düzenlendiğinde düzeltme uyarısı kalkmalı. “Özetle” veya “Summarize” ancak açık gönderimle üçüncü yanıtı üretmeli. İlk 60 saniyelik süre değişmez.
+
+## v0.57.0-rc.52 · Mikrofonsuz üçüncü tur
+
+1. **Jarvis-Community-v0.57.0-rc.52-SesliSohbet.html** dosyasını aç. **3 turlu prova** ve **2. turda izin kaybını dene · Mikrofonsuz** seçeneklerini kullan.
 2. **Yazıyla devam et** seç. “Örnek ver” yazıp Enter ile gönder. İki yanıt görünmeli.
 3. “Özetle” yaz. İfadeyi göndermeden önce üçüncü yanıt oluşmamalı. Normal Enter ile tek yanıt eklenmeli. Toplam süre ilk başlatmadan itibaren 60 saniye.
 4. İngilizce karşılıkları “Give an example” ve “Summarize” ifadeleridir. Gecikmiş izin ve 229 tuş kodu otomatik testte üretilir. Bu adımlar fiziksel mikrofon veya özel giriş yöntemi testi yerine geçmez.
 
-## v0.57.0-rc.51 · Mikrofonsuz sekme denemesi
+## v0.57.0-rc.52 · Mikrofonsuz sekme denemesi
 
-1. **Jarvis-Community-v0.57.0-rc.51-SesliSohbet.html** dosyasını aç. **3 turlu prova** ve **2. turda izin kaybını dene · Mikrofonsuz** seçeneklerini kullan.
+1. **Jarvis-Community-v0.57.0-rc.52-SesliSohbet.html** dosyasını aç. **3 turlu prova** ve **2. turda izin kaybını dene · Mikrofonsuz** seçeneklerini kullan.
 2. İlk yanıttan sonra **Yazıyla devam et** düğmesini seç. “Örnek” yazıp gönderme. Başka bir sekmeye geç ve geri dön. Eski prova durmuş ve yazı alanı temizlenmiş olmalı.
 3. Aynı denemeyi yeniden başlat. Yazıyla devam edip “Örnek ver” ve “Özetle” ifadelerini sırayla gönder. Yeni prova kendi yanıtlarıyla tamamlanmalı.
 4. İngilizce için **3-turn practice** ve **Simulate lost permission on turn 2 · No mic** seçenekleriyle “Give an example” ve “Summarize” kullan.
 
 Bu deneme gerçek mikrofon açmaz. Geciken izin yanıtının ve eski olayların aynı anda gelmesi otomatik testte üretilir. Gizli sekmede bırakılan eski taslak geri yüklenmez. Yeni oturumdaki yazı korunur.
 
-## v0.57.0-rc.51 · Yerel TXT denemesi
+## v0.57.0-rc.52 · Yerel TXT denemesi
 
-1. **Jarvis-Community-v0.57.0-rc.51-Yerel-TXT.html** dosyasını bilgisayarında tarayıcıyla aç. Sunucu gerekmez. Kaynaktan üretmek için Node 20+ ile `node checks/build-pilot.mjs` çalıştır. Çıktı dist klasöründedir.
+1. **Jarvis-Community-v0.57.0-rc.52-Yerel-TXT.html** dosyasını bilgisayarında tarayıcıyla aç. Sunucu gerekmez. Kaynaktan üretmek için Node 20+ ile `node checks/build-pilot.mjs` çalıştır. Çıktı dist klasöründedir.
 2. Boş bir test klasöründe “Ölçüm notu.txt” oluştur. UTF-8 olarak kaydet. Örnek metin olarak “Aydın'da ölçüm” ve ikinci satıra `<button>Sil</button>` yaz.
 3. **Metin dosyası** alanında bu TXT dosyasını seç. İçerik henüz görünmemeli. **Seçileni oku** düğmesine bas. İki satır görünür. Etiket düğmeye dönüşmez. Dosya alanı temizlenir.
 4. **Temizle** düğmesi içeriği kaldırır. Okuma sürerken aynı düğme **İptal et** olur. Dosya seçimi değişirse önceki görüntü silinir. Sekmeyi gizleyip geri döndüğünde otomatik okuma yapılmaz.

@@ -1,5 +1,11 @@
 # Jarvis Community
 
+## v0.57.0-rc.52 · Çevrimdışı düzeltme / Offline corrections
+
+[Üç turlu provada](PILOT.md) bağlantı kesildiğinde yanlış ifade gönderirsen iki uyarıyı birlikte görürsün. Yazıyı düzeltip kendin gönder. Bağlantı geri geldiğinde mikrofon kapalı kalır.
+
+The correction stays visible across connection changes until you edit the draft. Reconnecting never submits the text or starts the microphone.
+
 ## v0.57.0-rc.51 · Üçüncü turda yazıyla devam / Typing on turn three
 
 [Üç turlu provada](PILOT.md) önceki turdan kalan Enter olayı yeni tuş girişini engellemez. Yazım yöntemi bir karakteri oluştururken kullanılan Enter gönderim sayılmaz. İfadeyi tamamladıktan sonra Enter ile gönder.

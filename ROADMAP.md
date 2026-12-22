@@ -1,5 +1,9 @@
 # Jarvis Community · Yol haritası / Roadmap
 
+## 22 Aralık 2026 · 0.57.0-rc.52
+
+Üçüncü turdaki bağlantı ve ifade uyarıları birlikte korunuyor. Gerçek mikrofon, Windows uyku dönüşü ve iki sekmede tek uyarı hâlâ açık. W01 için iki sekmede aynı yapay görev değiştiğinde önceki onayı denetle. Var olan kapsamı karşılaştır. Eski onay kaydı değiştirmemeli, yeni geçerli onay bir kez uygulanmalı.
+
 ## 22 Aralık 2026 · 0.57.0-rc.51
 
 İkinci turdan üçüncü tura geçişte yazı taslağı, yeni onay ve süre kontrolleri tamamlandı. Fiziksel mikrofon, Windows uyku dönüşü ve iki sekme kontrolleri açık. Üç turlu provada üçüncü tur yazılırken bağlantı kesilir ve yanlış ifade gönderilirse çevrimdışı uyarısının kaybolup kaybolmadığını sına. Eksikse bağlantı ve düzeltme bilgisini birlikte göster. Bağlantı dönünce kendiliğinden dinleme veya gönderim olmasın. Süreyi koru. TR ve EN sahte sağlayıcıyla doğrula.

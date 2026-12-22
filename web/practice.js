@@ -19,7 +19,7 @@
     const typingHint=t('Enter ile gönder. Yalnızca bu örneğin ifadesi kabul edilir.',
       'Press Enter to submit. Only the current example is accepted.');
     let retry=null;
-    const version='0.57.0-rc.51';
+    const version='0.57.0-rc.52';
     const meter=Array.from(get('practiceMeter').children);
     const ordinaryIntro=get('intro').textContent;
     let active=null,disposed=false,permission=null;
@@ -322,18 +322,22 @@
       // connection notification never authorizes a query, a mic or a reply.
       const offlineHint=t('Bağlantı kesildi. Mikrofon kapalı. Yazıyla devam edebilirsin.',
         'Offline. Mic off. You can keep typing.');
+      let correction='';
+      function showHint(status){
+        hintText.textContent=[status,correction].filter(Boolean).join(' ');
+      }
       function disconnect(){
         if(!current())return;
         check++;run.disconnected=true;
-        hintText.textContent=offlineHint;
+        showHint(offlineHint);
         voiceButton.disabled=true;
       }
       function reconnect(){
         if(!current()||!run.disconnected)return;
         run.disconnected=false;
         voiceButton.disabled=false;
-        hintText.textContent=t('Bağlantı geri geldi. Mikrofon kapalı. Ses için yeniden seç.',
-          'Back online. Mic off. Select it again to use voice.');
+        showHint(t('Bağlantı geri geldi. Mikrofon kapalı. Ses için yeniden seç.',
+          'Back online. Mic off. Select it again to use voice.'));
       }
       if(!voiceButton.hidden){
         window.addEventListener('offline',disconnect);
@@ -348,8 +352,9 @@
         if(!current())return;
         check++;voiceButton.disabled=!!run.disconnected;
         if(!run.session.submit(index,words.value)&&current()){
-          hintText.textContent=t('İfade eşleşmedi. Yukarıdaki ifadeyi yaz.',
+          correction=t('İfade eşleşmedi. Yukarıdaki ifadeyi yaz.',
             'No match. Type the phrase shown above.');
+          showHint(run.disconnected?offlineHint:'');
           words.focus();
         }
       }
@@ -357,7 +362,8 @@
         // The same field is reused when a new practice starts after a tab switch.
         if(!current())return;
         check++;voiceButton.disabled=!!run.disconnected;
-        hintText.textContent=run.disconnected?offlineHint:typingHint;
+        correction='';
+        showHint(run.disconnected?offlineHint:typingHint);
       };
       words.onkeydown=event=>{
         // Some IMEs report 229 on the final keydown after isComposing clears.

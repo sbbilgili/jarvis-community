@@ -689,6 +689,18 @@ export async function checkVoicePractice(browser,folder){
       });
       await type(lines[1]);await expectProgress(2);await field.fill(lines[2]);
       assert.equal(await p.evaluate(()=>window.finishSecond()),false);
+      assert.equal(await field.inputValue(),lines[2]);
+      await network(true);await field.fill('?');await field.press('Enter');
+      const correction=tr?/İfade eşleşmedi/:/No match/;
+      const offlineText=tr?/Bağlantı kesildi/:/Offline/;
+      const hintNow=()=>p.textContent('#writingHint');
+      assert.match(await hintNow(),offlineText);assert.match(await hintNow(),correction);
+      assert.ok(await p.isDisabled('#resumeVoice'));
+      await network(false);await expectProgress(2);
+      assert.match(await hintNow(),correction);assert.doesNotMatch(await hintNow(),offlineText);
+      assert.equal(await field.inputValue(),'?');assert.equal(await count(),atSecond);
+      await field.fill(lines[2]);assert.doesNotMatch(await hintNow(),correction);
+      console.log('PASS Chrome · '+name+' · offline correction and reconnect');
       await field.evaluate(input=>{
         const event=new KeyboardEvent('keydown',{key:'Enter',bubbles:true,cancelable:true});
         Object.defineProperty(event,'keyCode',{value:229});

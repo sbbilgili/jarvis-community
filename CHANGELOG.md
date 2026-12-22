@@ -1,5 +1,10 @@
 # Sürüm notları / Changelog
 
+## 0.57.0-rc.52 · 22 Aralık 2026 · Ön sürüm
+
+- Bağlantı kesintisi ve ifade uyuşmazlığı hangi sırayla oluşursa oluşsun, iki bilgi de yazı alanında görünür. Düzenleme düzeltme uyarısını kaldırır.
+- Four TR/EN tests cover both event orders, reconnection, explicit offline submission and the original 60-second deadline.
+
 ## 0.57.0-rc.51 · 22 Aralık 2026 · Ön sürüm
 
 - Eski tura ait Enter işleyicisi artık tuşun normal davranışını engellemiyor. Yazı oluşturma sırasında 229 koduyla gelen Enter taslağı göndermiyor.

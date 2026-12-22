@@ -561,4 +561,30 @@ for(const lang of ['tr','en']){
     p.requests[2]();await fresh;a.equal(e.practiceConsent.hidden,false);
     a.equal(p.inputs.length,2);e.cancelPractice.click();a.equal(p.timers.size,0);
   });
+  for(const offlineFirst of [true,false]){
+    test(lang+' · third-turn correction survives '+(offlineFirst?'offline submit':'later disconnect')+' until edited',async()=>{
+      const {p,e,old,last}=thirdWriter();
+      const offline=lang==='tr'?/Bağlantı kesildi/:/Offline/;
+      const mismatch=lang==='tr'?/İfade eşleşmedi/:/No match/;
+      e.typedWords.value='?';e.typedWords.oninput();
+      if(offlineFirst)p.network(false);
+      e.sendWords.click();
+      if(!offlineFirst)p.network(false);
+      const hint=()=>e.writingHint.textContent;
+      a.match(hint(),offline);a.match(hint(),mismatch);a.ok(e.resumeVoice.disabled);
+      p.network(true);p.requests[1]();await old.grant;
+      a.doesNotMatch(hint(),offline);a.match(hint(),mismatch);
+      a.equal(e.typedWords.value,'?');a.equal(e.practiceLog.children.length,2);
+      a.ok(e.practiceConsent.hidden);a.equal(p.inputs.length,2);a.equal(p.requests.length,2);
+      p.network(false);e.typedWords.value=last;e.typedWords.oninput();
+      a.match(hint(),offline);a.doesNotMatch(hint(),mismatch);
+      p.advance(57499);a.equal(e.typedWords.value,last);
+      if(offlineFirst){
+        e.sendWords.click();a.equal(e.practiceLog.children.length,3);
+      }else{
+        p.advance(1);a.ok(e.writing.hidden);a.equal(e.practiceLog.children.length,2);
+      }
+      a.equal(p.inputs.length,2);a.equal(p.timers.size,0);
+    });
+  }
 }

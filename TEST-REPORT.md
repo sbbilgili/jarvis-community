@@ -1,4 +1,18 @@
-# Jarvis Community · v0.57.0-rc.51 · 22 Aralık 2026
+# Jarvis Community · v0.57.0-rc.52 · 22 Aralık 2026
+
+## Kapsam ve kontrol · 18.1 / 21.1
+
+[rc.51 · 72e1961](https://github.com/sbbilgili/jarvis-community/commit/72e196179d16a687e76f0bd0cad975de7909a478) üzerinde son olay diğer uyarıyı siliyordu. web/practice.js her turda düzeltme metnini bağlantıdan ayrı tutar. Zamanlayıcı ve mikrofon yetkileri değişmedi.
+
+| Senaryo | Beklenen ve gözlenen | Kanıt |
+|---|---|---|
+| TR/EN çevrimdışı yanlış ifade | İki bilgi görünür. Düzenleme yalnızca hatayı kaldırır. Açık gönderim bir yanıt ekler | tests/practice.test.cjs, Node 24 |
+| TR/EN yanlış ifadeden sonra kesinti | Uyarılar korunur. Yeniden bağlanınca taslak değişmez, dinleme başlamaz. 60 saniyede kapanır | Aynı test, yapay saat ve izin |
+| Tarayıcı denetimi | İki yanıt, giriş alanı, dönüş düğmesi, düzeltme ve Enter kontrolü | checks/voice-practice.mjs, GitHub Actions |
+
+Linux Node 24.24.0 üzerinde önce 51 prova testi geçti ve dört yeni test başarısız oldu. Düzeltme sonrası 55/55 geçti. Tam koşuda 1096 eski ve 4 yeni test geçti, hata ve atlama yok. Tekrar için node --test tests/practice.test.cjs ve node --test çalıştır. Fiziksel W01–W08 açık. W03 geçmiş sürümde kısmi. Gerçek ses, Windows uyku dönüşü ve iki sekmede tek uyarı bekliyor. Zhilly-PC 14618c5, Zhilly 73ab431, halilozat/jarvis 7e189de ve xiaozhi-esp32 caf76ef değişmedi. Önceki karşılaştırma ve lisans sınırları korundu.
+
+## Arşiv · v0.57.0-rc.51
 
 ## Kapsam
 
@@ -1321,6 +1335,10 @@ a3d1955 tabanlı rc.48 tek adımlı geri almayı tamamlar. 1078 Node testi geçt
 
 d4eb839 tabanlı rc.50 önceki provadan kalan yazı olaylarını engeller. 1090 Node testi geçti. Gerçek ses, uyku dönüşü ve iki sekme kabulü açık. Üç turlu provada aynı oturumun ikinci turundan üçüncü turuna geçerken gecikmiş yazı, gönderim ve izin olaylarını incele. Mevcut testlerle karşılaştır. Kapsanmayan ilk geçişte yeni taslak, onay durumu ve özgün süre korunsun. Türkçe ve İngilizce sahte sağlayıcıyla sına. Fiziksel mikrofon kabulünü ayrı tut.
 
-## Sonraki tur
+## Önceki hedef · rc.51
 
 72e95a0 tabanlı rc.51 üçüncü tur girişini korur. 1096 Node testi geçti. Gerçek ses, uyku dönüşü ve iki sekme kabulü açık. Üç turlu provada üçüncü tur yazılırken bağlantı kesilir ve yanlış ifade gönderilirse çevrimdışı uyarısının kaybolup kaybolmadığını sına. Eksikse bağlantı ve düzeltme bilgisini birlikte göster. Bağlantı dönünce kendiliğinden dinleme veya gönderim olmasın. Süreyi koru. TR ve EN sahte sağlayıcıyla doğrula.
+
+## Sonraki tur
+
+rc.52 bağlantı ve düzeltme uyarılarını korur. W01 için iki sekmede aynı yapay görev değiştiğinde önceki onayı denetle. Var olan kapsamı karşılaştır. Eski onay kaydı değiştirmemeli, yeni geçerli onay bir kez uygulanmalı.
