@@ -16,3 +16,8 @@ mark{color:#1c2734;background:#ffda79;border-radius:3px}
 #line{color:#9fe7d7;font-variant-numeric:tabular-nums}
 @media(max-width:390px){.matchInfo span{display:inline}#line:not(:empty){margin-left:10px}}
 #context{max-height:12rem;overflow:auto;background:#102235;color:#bdf8ea;border:1px solid #456076;border-radius:10px;padding:12px;font:14px/1.6 monospace}
+#quoteBox{margin-top:18px;border-top:1px solid #456076;padding-top:14px}
+#quoteHelp,#quoteState{font-size:14px}
+#quoteBox .actions{margin:12px 0}
+#quoteBox button{flex-basis:160px}
+#quote{border:0;border-left:3px solid #9fe7d7;padding:12px;background:#102235;margin-top:8px}

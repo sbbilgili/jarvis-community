@@ -3,7 +3,7 @@ const test=require('node:test');
 const a=require('node:assert/strict');
 const vm=require('node:vm');
 const make=(name='Ölçüm notu.txt',type='text/plain',size=4)=>({name,type,size});
-async function page(){
+async function page(clock=performance){
   const html=await (await import('../checks/build-pilot.mjs')).buildLocalText();
   a.match(html,/connect-src 'none'/);
   a.doesNotMatch(html,/innerHTML|localStorage|sessionStorage|indexedDB|fetch\(|getUserMedia|multiple|webkitdirectory|<script[^>]+src=/i);
@@ -22,7 +22,7 @@ async function page(){
     n.text.parts=parts;
     n.text.textContent=parts.map(part=>typeof part==='string'?part:part.textContent).join('');
   };
-  const ctx=vm.createContext({document,window:document,FileReader,performance,TextDecoder,Uint8Array,AbortController,
+  const ctx=vm.createContext({document,window:document,FileReader,performance:clock,TextDecoder,Uint8Array,AbortController,
     setTimeout(fn,ms){a.equal(ms,3000);timers.add(fn);return fn},clearTimeout(fn){timers.delete(fn)}});
   for(const [,code] of html.matchAll(/<script>([\s\S]*?)<\/script>/g))vm.runInContext(code,ctx);
   return {n,reads,events,document,timers,choose(...items){files=items;n.file.onchange()},swap(f){files=[f]}};
@@ -192,5 +192,62 @@ test('Stats follow the open document, not the search or a later selection',async
     if(action==='hide'){document.hidden=true;events.visibilitychange()}
     if(action==='exit')events.pagehide();
     a.equal(n.stats.textContent,'');
+  }
+});
+async function quotePage(content='İzmir <button>Sil</button>'){
+  let now=0,range=null;
+  const ui=await page({now:()=>now});
+  const {n,reads,events,document,choose}=ui;
+  const bytes=new TextEncoder().encode(content);
+  choose(make('test.txt','text/plain',bytes.length));
+  const done=n.read.onclick();reads[0].finish(bytes);await done;
+  n.text.contains=node=>node===n.text;
+  document.getSelection=()=>({rangeCount:range?1:0,getRangeAt:()=>range,
+    removeAllRanges(){range=null}});
+  function select(value,from=n.text,to=n.text){
+    range={startContainer:from,endContainer:to,startOffset:0,endOffset:value.length,
+      collapsed:!value,toString:()=>value};
+    events.selectionchange();
+    return range;
+  }
+  return {...ui,select,advance:ms=>{now+=ms}};
+}
+test('Quote requires an explicit request and renders literal text once',async()=>{
+  const {n,select,reads}=await quotePage();
+  select('<button>Sil</button>');a.equal(n.quote.textContent,'');
+  n.showQuote.onclick();a.equal(n.quote.textContent,'<button>Sil</button>');
+  a.equal(n.quote.hidden,false);a.equal(reads.length,1);
+  n.dismissQuote.onclick();a.equal(n.quote.textContent,'');a.ok(n.quote.hidden);
+  n.showQuote.onclick();a.equal(n.quote.textContent,'');
+});
+test('Reject blank, external, crossing and changed selections',async()=>{
+  const {n,select}=await quotePage();
+  for(const args of [[''],[' '],['İzmir',n.stats,n.stats],['İzmir',n.text,n.stats],['İzmir',n.stats,n.text]]){
+    select(...args);n.showQuote.onclick();a.equal(n.quote.textContent,'');
+  }
+  select('İzmir').endOffset=2;n.showQuote.onclick();a.equal(n.quote.textContent,'');
+});
+test('Reject an expired selection without renewing it on click',async()=>{
+  const {n,select,advance}=await quotePage();
+  select('İzmir');advance(30000);n.showQuote.onclick();a.equal(n.quote.textContent,'');
+  select('İzmir');advance(29999);n.showQuote.onclick();a.equal(n.quote.textContent,'İzmir');
+});
+test('Quote limit counts Unicode code points and never truncates',async()=>{
+  const word='😄'.repeat(500);
+  const {n,select}=await quotePage(word+'a');
+  select(word);n.showQuote.onclick();a.equal(n.quote.textContent,word);
+  select(word+'a');n.showQuote.onclick();a.equal(n.quote.textContent,'');
+});
+test('Discard quote and selection on replacement, hide, exit, clear or search',async()=>{
+  for(const action of ['replace','hide','exit','clear','search']){
+    const {n,select,events,document,choose}=await quotePage();
+    select('İzmir');n.showQuote.onclick();a.equal(n.quote.textContent,'İzmir');
+    select('İzmir');
+    if(action==='replace')choose(make());
+    if(action==='hide'){document.hidden=true;events.visibilitychange()}
+    if(action==='exit')events.pagehide();
+    if(action==='clear')n.clear.onclick();
+    if(action==='search'){n.query.value='izmir';n.query.oninput()}
+    a.equal(n.quote.textContent,'');n.showQuote.onclick();a.equal(n.quote.textContent,'');
   }
 });

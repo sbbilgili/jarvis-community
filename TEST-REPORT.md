@@ -1,4 +1,26 @@
-# Jarvis Community · v0.57.0-rc.42 · 22 Aralık 2026
+# Jarvis Community · v0.57.0-rc.43 · 22 Aralık 2026
+
+## Kapsam
+
+Taban [rc.42 · ec0d6c8](https://github.com/sbbilgili/jarvis-community/commit/ec0d6c82c2530afd766459b9edd9bc41cd141c50), [önceki CI](https://github.com/sbbilgili/jarvis-community/actions/runs/50983620139). web/local-text.js, HTML ve CSS alıntıyı yalnızca açık istekte gösterir. Seçimin iki ucu, geçerliliği ve süresi yeniden kontrol edilir. Yerel sınırlar 30 saniye ve 500 Unicode kod noktasıdır. Metin textContent ile gösterilir. Ek okuma, izin, ağ, pano veya kalıcı kayıt yok. checks/document.mjs gerçek DOM seçimi ile etiketin düz metin kaldığını denetler.
+
+## 8–13 · Kanıtlar
+
+Linux, Node 24.24.0. rc.42 üzerinde 35 odak testi geçti. Alıntı özelliği olmadığı için beş yeni test başarısız oldu. Düzeltmeden sonra 40 odak testi geçti. Tam koşuda **1048 eski, 5 yeni, 1053 geçti, 0 hata, 0 atlama**.
+
+| Kontrol | Test | Ortam | Beklenen ve gözlenen | Durum | Kanıt | Kalan risk |
+|---|---|---|---|---|---|---|
+| J04–05 | Quote requires, Quote limit | Node VM | Açık istek, tek okuma, düz etiket, 500 kabul, 501 ret | Geçti | tests/local-text.test.cjs | Birleşik karakterler |
+| J12–13 | Reject blank, Reject an expired selection | Node VM | Belge dışı, değişmiş, boş ve 30000 ms seçim reddedildi, 29999 ms kabul edildi | Geçti | tests/local-text.test.cjs | Dokunmatik seçim |
+| 18.1 | Discard quote | Node VM | Arama, dosya değişimi, temizleme, gizleme ve çıkışta alıntı silindi | Geçti | tests/local-text.test.cjs | Fiziksel cihaz açık |
+
+Tekrar için `node --test`, `node examples/demo.cjs --confirm`, `node checks/extension.cjs` ve `node checks/build-pilot.mjs` çalıştır. [Deneme ve geri dönüş](PILOT.md). [Platform ve Chrome koşuları](https://github.com/sbbilgili/jarvis-community/actions).
+
+## Takip
+
+Fiziksel W01–W08 açık. W03 önceki sürümde kısmi. Üç turlu gerçek ses, uyku dönüşü ve iki sekme kontrolleri korunur. Yeni kontroller sentetik belge kullanır. Gerçek sağlayıcı, mikrofon ve ücretli servis yok. Referans revizyonları değişmedi. Zhilly-PC 14618c5 çevrimdışı işlem, halilozat/jarvis 7e189de kurulum ayrımı, Zhilly 73ab431 cihaz kanıtı ve xiaozhi-esp32 caf76ef kaynak sınırları önceki planda korundu.
+
+## Arşiv · v0.57.0-rc.42
 
 ## Kapsam
 
@@ -1087,6 +1109,10 @@ fd2a919 tabanlı rc.39 sonuç satırını gösterir. 1035 Node testi geçti. Fiz
 
 930f762 tabanlı rc.41 etkin satır başlangıcını görünür tutar. 1043 Node testi geçti. Gerçek ses, uyku dönüşü ve iki sekme kabulü açık. Açık TXT belgesinde yalnızca yerel olarak satır ve sözcük sayısını göster. CRLF ve boş satırları, Türkçe karakterleri, sekmeleri ve seçim değişiminde temizliği sına. Dosyayı tekrar okuma ve istatistikleri saklama.
 
-## Sonraki tur
+### rc.42 teslimindeki plan
 
 925c755 tabanlı rc.42 yerel belge sayımını tamamlar. 1048 Node testi geçti. Gerçek ses, uyku dönüşü ve iki sekme kabulü açık. Açık TXT içinden kullanıcının seçtiği kısa bölümü yalnızca açık istekle salt okunur alıntı önizlemesine al. Boş, belge dışı veya süresi geçmiş seçimleri reddet. Dosya değişimi, sekmenin gizlenmesi ve iptalde temizle. Komut çalıştırma, kayıt, pano ve ağ erişimi ekleme.
+
+## Sonraki tur
+
+ec0d6c8 tabanlı rc.43 seçili alıntı önizlemesini tamamlar. 1053 Node testi geçti. Gerçek ses, uyku dönüşü ve iki sekme kabulü açık. Alıntı önizlemesini klavyeyle kullanılabilir hâle getir. Yalnızca açık istekle, etkin arama sonucunun geçtiği tek kaynak satırını önizle. 500 karakter sınırını koru. Arama değiştiğinde eski alıntıyı temizle. Pano, kayıt, ağ ve komut çalıştırma ekleme.

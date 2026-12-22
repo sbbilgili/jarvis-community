@@ -57,6 +57,19 @@ export async function checkLocalText(browser,work){
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
     assert.equal(await page.textContent('#stats'),'3 satır · 8 sözcük');
     await audit(page,'local TXT preview');
+    await page.evaluate(()=>{
+      const node=document.getElementById('text').firstChild;
+      const selection=window.getSelection();
+      selection.setBaseAndExtent(node,node.data.indexOf('<'),node,node.data.lastIndexOf('>')+1);
+    });
+    assert.equal(await page.textContent('#quote'),'');
+    await page.click('#showQuote');
+    assert.equal(await page.textContent('#quote'),'<button>Sil</button>');
+    assert.equal(await page.locator('#quote *').count(),0);
+    await audit(page,'local TXT quote');
+    await page.click('#dismissQuote');
+    assert.equal(await page.textContent('#quote'),'');
+    assert.ok(await page.isHidden('#quote'));
     await page.fill('#query','izmir');
     assert.equal(await page.textContent('#position'),'1 / 2');
     assert.equal(await page.textContent('#text mark'),'İzmir');
@@ -135,6 +148,6 @@ export async function checkLocalText(browser,work){
       assert.equal(await page.inputValue('#file'),'');
     }
     assert.deepEqual(errors,[]);
-    console.log('PASS Chrome · local TXT · FileReader · Turkish search · document counts · source lines and context scrolling · literal text · size · UTF-8 · axe');
+    console.log('PASS Chrome · local TXT · FileReader · Turkish search · literal quote · document counts · source lines and context scrolling · literal text · size · UTF-8 · axe');
   }finally{await page.close()}
 }

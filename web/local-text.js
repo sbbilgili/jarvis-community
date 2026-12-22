@@ -21,7 +21,53 @@
     if(row.bottom>top+context.clientHeight)
       context.scrollTop=Math.ceil(row.top-top-context.clientHeight/3);
   }
+  const quote=el('quote'),quoteState=el('quoteState');
+  let pending=null;
+  function clearQuote(){
+    pending=null;
+    quote.textContent='';quote.hidden=true;quoteState.textContent='';
+  }
+  function liveRange(){
+    if(!source||document.hidden)return null;
+    const selection=document.getSelection();
+    if(selection.rangeCount!==1)return null;
+    const range=selection.getRangeAt(0);
+    return !range.collapsed&&preview.contains(range.startContainer)&&
+      preview.contains(range.endContainer)?range:null;
+  }
+  // Keep only the boundaries until the user explicitly requests the excerpt.
+  document.addEventListener('selectionchange',()=>{
+    const range=liveRange();
+    if(!range){pending=null;return}
+    const {startContainer,startOffset,endContainer,endOffset}=range;
+    if(pending?.range===range&&pending.startOffset===startOffset&&pending.endOffset===endOffset&&
+      pending.startContainer===startContainer&&pending.endContainer===endContainer)return;
+    pending={range,startContainer,startOffset,endContainer,endOffset,until:performance.now()+30000};
+  });
+  el('showQuote').onmousedown=event=>event.preventDefault();
+  el('showQuote').onclick=()=>{
+    const choice=pending,range=liveRange();
+    clearQuote();
+    if(!choice||!range||choice.range!==range||performance.now()>=choice.until||
+      ['startContainer','startOffset','endContainer','endOffset'].some(key=>choice[key]!==range[key])){
+      quoteState.textContent='Belge metninden yeniden seçim yap.';
+      return;
+    }
+    const value=range.toString();
+    document.getSelection().removeAllRanges();
+    if(!value.trim()||!source.includes(value)||Array.from(value).length>500){
+      quoteState.textContent='Boş olmayan, en fazla 500 karakterlik bir bölüm seç.';
+      return;
+    }
+    quote.textContent=value;quote.hidden=false;quote.scrollTop=0;
+    quoteState.textContent='Alıntı hazır.';
+  };
+  el('dismissQuote').onclick=()=>{
+    if(liveRange())document.getSelection().removeAllRanges();
+    clearQuote();
+  };
   function resetSearch(){
+    clearQuote();el('quoteBox').hidden=true;
     source='';find=null;hits=[];index=0;
     el('stats').textContent='';
     query.value='';
@@ -31,6 +77,7 @@
     el('searchBox').hidden=true;
   }
   function showHit(){
+    clearQuote();
     const [from,to]=hits[index];
     // Keep one mark even when the query matches every character.
     const mark=document.createElement('mark');
@@ -57,6 +104,7 @@
     el('previous').disabled=el('next').disabled=hits.length<2;
     if(hits.length)showHit();
     else{
+      clearQuote();
       preview.textContent=source;
       el('line').textContent='';setContext('');
       el('position').textContent=query.value.trim()?'Sonuç yok':'';
@@ -124,6 +172,7 @@
       source=result.text;
       find=JarvisTextSearch(source);
       el('searchBox').hidden=false;
+      el('quoteBox').hidden=false;
       const {lines,words}=find.stats;
       el('stats').textContent=lines+' satır · '+words+' sözcük';
       preview.textContent=source;

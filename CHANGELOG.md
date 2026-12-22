@@ -1,5 +1,10 @@
 # Sürüm notları / Changelog
 
+## 0.57.0-rc.43 · 22 Aralık 2026 · Ön sürüm
+
+- TXT içindeki kısa seçimler istek üzerine düz metin olarak önizlenir. Süresi dolmuş ve belge dışı seçimler reddedilir. Arama, dosya değişimi ve gizleme alıntıyı temizler.
+- Five tests cover explicit display, boundaries, expiry, Unicode length and cleanup. The offline Chrome check selects markup and verifies literal output.
+
 ## 0.57.0-rc.42 · 22 Aralık 2026 · Ön sürüm
 
 - Açık TXT belgesinde satır ve sözcük sayısı gösterilir. Var olan satır dizini kullanılır. Dosya yeniden okunmaz.

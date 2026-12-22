@@ -1,5 +1,11 @@
 # Jarvis Community
 
+## v0.57.0-rc.43 · Seçili alıntı / Selected excerpt
+
+[Yerel TXT okuyucusunda](PILOT.md) tam metinden bir bölüm seç. 30 saniye içinde **Alıntıyı önizle** düğmesine bas. Metin yalnızca bu sayfada görünür. **Alıntıyı temizle** belgeyi kapatmadan alıntıyı kaldırır.
+
+Select up to 500 Unicode code points in the full text and request a preview within 30 seconds. Only a live selection inside the open document is eligible. The reader does not copy it to the clipboard, execute it, save it or send it.
+
 ## v0.57.0-rc.42 · Belge ölçüleri / Document counts
 
 [Yerel TXT okuyucusu](PILOT.md) belge açıldığında satır ve sözcük sayısını gösterir. Arama sayıları değiştirmez. Dosya değişince veya sekme gizlenince sayılar temizlenir.

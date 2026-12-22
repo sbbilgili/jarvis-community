@@ -9,7 +9,7 @@
 </head>
 <body>
 <main>
-<header>JARVIS COMMUNITY <span>v0.57.0-rc.42</span></header>
+<header>JARVIS COMMUNITY <span>v0.57.0-rc.43</span></header>
 <h1>Yerel TXT okuyucu</h1>
 <p id="help">Tek bir metin dosyası seç. İçerik yalnızca <strong>Seçileni oku</strong> düğmesine bastığında bu sayfada açılır.</p>
 <div class="limits">TXT · UTF-8 <span>En fazla 64 KiB</span><span>3 saniye</span></div>
@@ -32,6 +32,15 @@
 </div>
 <pre id="context" hidden role="region" tabindex="0" aria-label="Eşleşen satır ve komşu satırlar"></pre>
 <pre id="text" hidden role="region" tabindex="0" aria-label="Belge metni"></pre>
+<div id="quoteBox" hidden>
+<p id="quoteHelp">Belge metninden en fazla 500 karakter seç. 30 saniye içinde önizle. Alıntı kaydedilmez.</p>
+<div class="actions">
+<button id="showQuote" aria-describedby="quoteHelp">Alıntıyı önizle</button>
+<button id="dismissQuote">Alıntıyı temizle</button>
+</div>
+<p role="status" id="quoteState"></p>
+<pre id="quote" hidden tabindex="0" role="region" aria-label="Seçili alıntı"></pre>
+</div>
 </section>
 <footer>Dosya değiştirilmez veya gönderilmez. Sekmeyi gizlediğinde önizleme temizlenir.</footer>
 </main>
