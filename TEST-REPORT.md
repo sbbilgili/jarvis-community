@@ -1,4 +1,26 @@
-# Jarvis Community · v0.57.0-rc.39 · 22 Aralık 2026
+# Jarvis Community · v0.57.0-rc.40 · 22 Aralık 2026
+
+## Kapsam
+
+Taban [rc.39 · 1882690](https://github.com/sbbilgili/jarvis-community/commit/18826908546ba697f8b847d45bea39d33721ddeb), [önceki CI](https://github.com/sbbilgili/jarvis-community/actions/runs/50979134191). web/text-search.js özgün satır dizininden en fazla üç satır alır. web/local-text.html, local-text.css ve local-text.js kesiti düz metin olarak gösterir. Yeni izin, bağımlılık, depolama veya ağ aktarımı yok. checks/document.mjs çevrimdışı Chrome kontrolünü genişletir.
+
+## 8–13 · Kanıtlar
+
+Linux, Node 24.24.0. İlk odak koşusunda önceki 22 test geçti. rc.39 kesit sunmadığı için 5 yeni senaryo başarısız oldu. Düzeltme sonrası 27 odak testi ve tam koşu geçti. **1035 eski, 5 yeni, 1040 geçti, 0 hata, 0 atlama**.
+
+| Kontrol | Test | Ortam | Beklenen ve gözlenen | Durum | Kanıt | Kalan risk |
+|---|---|---|---|---|---|---|
+| J05 | Context clips, Trailing line break | Node | İlk ve son satır, CRLF ve son boş komşu doğru | Geçti | tests/text-search.test.cjs | Uzun satır kaydırması |
+| J04–05 | Context preserves, Single line | Node | Özgün Unicode ve boşluk korundu, sınır dışı konum boş | Geçti | tests/text-search.test.cjs | Eski tarayıcılar |
+| J12–13, 18.1 | Context follows navigation | Node VM | Tek okuma, doğru gezinme, Esc, seçim değişimi ve sonuçsuz aramada kesit yok | Geçti | tests/local-text.test.cjs | Fiziksel cihaz açık |
+
+Tekrar için `node --test`, `node examples/demo.cjs --confirm`, `node checks/extension.cjs` ve `node checks/build-pilot.mjs` çalıştır. [Deneme ve geri dönüş](PILOT.md). [Platform ve Chrome koşuları](https://github.com/sbbilgili/jarvis-community/actions).
+
+## Takip
+
+Fiziksel W01–W08 açık. W03 önceki sürümde kısmi. Üç turlu gerçek ses, uyku dönüşü ve iki sekme kontrolleri korunur. Yeni kontroller sentetik belge kullanır. Gerçek sağlayıcı, mikrofon ve ücretli servis yok. Referans revizyonları değişmedi. Zhilly-PC 14618c5 çevrimdışı işlem, halilozat/jarvis 7e189de kurulum ayrımı, Zhilly 73ab431 cihaz kanıtı ve xiaozhi-esp32 caf76ef kaynak sınırları önceki planda korundu.
+
+## Arşiv · v0.57.0-rc.39
 
 ## Kapsam
 
@@ -1008,6 +1030,10 @@ fa496c9 tabanlı rc.37 tek seçili TXT dosyasını çevrimdışı okur. 1021 Nod
 
 a15e1dc tabanlı rc.38 açık TXT metninde arama içerir. 1030 Node testi geçti. Fiziksel kabul açık. Bulunan ifadenin özgün belgedeki satır numarasını göster. LF, CRLF, CR ve ekranda kendiliğinden alt satıra kayan uzun metinleri ayır. Dosyayı yeniden açma. Seçim değişince konum da silinsin.
 
-## Sonraki tur
+### rc.39 teslimindeki plan
 
 fd2a919 tabanlı rc.39 sonuç satırını gösterir. 1035 Node testi geçti. Fiziksel kabul açık. Açık belgede etkin sonucun çevresini yerel olarak incelemeyi sağla. Yalnız eşleşen satır ile varsa bir önceki ve bir sonraki satırı numaralarıyla göster. İlk ve son satırı, boş satırı ve seçim değişince temizliği sına. Dosyayı yeniden açma, kopyalama, kayıt veya dış gönderim ekleme.
+
+## Sonraki tur
+
+1882690 tabanlı rc.40 numaralı kesiti gösterir. 1040 Node testi geçti. Gerçek ses, uyku dönüşü ve iki sekme kabulü açık. Uzun komşu satır nedeniyle etkin satır görünüm dışında kaldığında yalnızca bağlam panelini kaydır. Dar ekranda ileri ve geri gezinirken etkin satır başlangıcı görünsün, arama odağı ve sayfa konumu korunsun. Yeni dosya okuması yapma.

@@ -136,3 +136,16 @@ test('Line follows navigation and disappears on a miss, Escape or replacement',a
   a.equal(n.line.textContent,'');search('izmir');choose(make());
   a.equal(n.line.textContent,'');a.equal(reads.length,1);
 });
+test('Context follows navigation without another read and clears on dismissal',async()=>{
+  const {n,reads,choose}=await page();
+  const bytes=new TextEncoder().encode('a\nb\nc\na');
+  choose(make('test.txt','text/plain',bytes.length));
+  const read=n.read.onclick();reads[0].finish(bytes);await read;
+  const search=q=>{n.query.value=q;n.query.oninput()};
+  search('a');a.equal(n.context.textContent,'› 1  │ a\n  2  │ b');a.equal(n.context.hidden,false);
+  n.next.onclick();a.equal(n.context.textContent,'  3  │ c\n› 4  │ a');
+  search('z');a.equal(n.context.textContent,'');a.ok(n.context.hidden);
+  search('a');n.query.onkeydown({key:'Escape',preventDefault(){}});
+  a.equal(n.context.textContent,'');search('a');choose(make());
+  a.equal(n.context.textContent,'');a.equal(reads.length,1);
+});

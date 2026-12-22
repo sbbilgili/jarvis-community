@@ -47,3 +47,22 @@ test('Visual wrapping is not a source line and a multiline hit uses its start',(
 test('Source line lookup stays exact at the 64 KiB boundary',()=>{
   a.deepEqual(lines('\n'.repeat(65535)+'Z','z'),[65536]);
 });
+const reader=require('../web/text-search.js');
+test('Context clips first and last lines and preserves white space',()=>{
+  const find=reader(' A \r\nB\nC\rD');
+  a.equal(find.contextAt(1),'› 1  │  A \n  2  │ B');
+  a.equal(find.contextAt(9),'  3  │ C\n› 4  │ D');
+});
+test('Context preserves empty neighbors and the original Unicode spelling',()=>{
+  const find=reader('hidden\n\nI\u0307zmir\r\n\rhidden');
+  a.equal(find.contextAt(find('izmir')[0][0]),'  2  │ \n› 3  │ I\u0307zmir\n  4  │ ');
+});
+test('Single line and invalid context offsets',()=>{
+  const find=reader('<b>');
+  a.equal(find.contextAt(0),'› 1  │ <b>');
+  for(const pos of [-1,3,0.5,null])a.equal(find.contextAt(pos),'');
+  a.equal(reader('').contextAt(0),'');
+});
+test('Trailing line break creates one final blank neighbor',()=>{
+  a.equal(reader('x\r\n').contextAt(0),'› 1  │ x\n  2  │ ');
+});

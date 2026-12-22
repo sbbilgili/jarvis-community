@@ -5,11 +5,17 @@
   let selected=null,turn=0;
   let source='',find=null,hits=[],index=0;
   const query=el('query'),preview=el('text');
+  const context=el('context');
+  function setContext(value){
+    context.textContent=value;
+    context.hidden=!value;
+    context.scrollTop=0;
+  }
   function resetSearch(){
     source='';find=null;hits=[];index=0;
     query.value='';
     el('position').textContent='';
-    el('line').textContent='';
+    el('line').textContent='';setContext('');
     el('previous').disabled=el('next').disabled=true;
     el('searchBox').hidden=true;
   }
@@ -21,6 +27,7 @@
     preview.replaceChildren(source.slice(0,from),mark,source.slice(to));
     el('position').textContent=(index+1)+' / '+hits.length;
     el('line').textContent='Satır '+find.lineAt(from);
+    setContext(find.contextAt(from));
     // Scroll only the document pane, keeping the search field in view.
     if(preview.getBoundingClientRect){
       const bounds=preview.getBoundingClientRect(),target=mark.getBoundingClientRect();
@@ -40,7 +47,7 @@
     if(hits.length)showHit();
     else{
       preview.textContent=source;
-      el('line').textContent='';
+      el('line').textContent='';setContext('');
       el('position').textContent=query.value.trim()?'Sonuç yok':'';
     }
   };

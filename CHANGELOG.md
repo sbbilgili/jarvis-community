@@ -1,5 +1,10 @@
 # Sürüm notları / Changelog
 
+## 0.57.0-rc.40 · 22 Aralık 2026 · Ön sürüm
+
+- TXT aramasında etkin satır ve komşuları numaralı olarak görüntülenir. Boş satırlar ve özgün yazım korunur. Esc veya sonuçsuz arama kesiti kaldırır.
+- Five regression tests cover boundaries, Unicode, literal markup and clearing the excerpt. The offline Chrome check covers navigation and replacement.
+
 ## 0.57.0-rc.39 · 22 Aralık 2026 · Ön sürüm
 
 - Etkin arama sonucu için kaynak satırı gösterilir. Satır başlangıçları açık metinden bir kez hesaplanır. Türkçe eşleşme ve özgün metin korunur.

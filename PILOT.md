@@ -1,12 +1,12 @@
 # Jarvis Community · Deneme ve geri bildirim / Practice and feedback
 
-## v0.57.0-rc.39 · Yerel TXT denemesi
+## v0.57.0-rc.40 · Yerel TXT denemesi
 
-1. **Jarvis-Community-v0.57.0-rc.39-Yerel-TXT.html** dosyasını bilgisayarında tarayıcıyla aç. Sunucu gerekmez. Kaynaktan üretmek için Node 20+ ile `node checks/build-pilot.mjs` çalıştır. Çıktı dist klasöründedir.
+1. **Jarvis-Community-v0.57.0-rc.40-Yerel-TXT.html** dosyasını bilgisayarında tarayıcıyla aç. Sunucu gerekmez. Kaynaktan üretmek için Node 20+ ile `node checks/build-pilot.mjs` çalıştır. Çıktı dist klasöründedir.
 2. Boş bir test klasöründe “Ölçüm notu.txt” oluştur. UTF-8 olarak kaydet. Örnek metin olarak “Aydın'da ölçüm” ve ikinci satıra `<button>Sil</button>` yaz.
 3. **Metin dosyası** alanında bu TXT dosyasını seç. İçerik henüz görünmemeli. **Seçileni oku** düğmesine bas. İki satır görünür. Etiket düğmeye dönüşmez. Dosya alanı temizlenir.
 4. **Temizle** düğmesi içeriği kaldırır. Okuma sürerken aynı düğme **İptal et** olur. Dosya seçimi değişirse önceki görüntü silinir. Sekmeyi gizleyip geri döndüğünde otomatik okuma yapılmaz.
-5. 65.537 baytlık, boş veya bozuk UTF-8 örneği gösterilmemeli. Geri dönüş için sayfayı kapat. Ana uygulamayı çalıştırdıysan kendi terminalinde Ctrl+C kullan ve [rc.38](https://github.com/sbbilgili/jarvis-community/archive/fd2a919a807ba0cee51de8ed32fd5e92d437b8d7.zip) kopyasını ayrı klasörde aç. Mevcut kayıtları silme.
+5. 65.537 baytlık, boş veya bozuk UTF-8 örneği gösterilmemeli. Geri dönüş için sayfayı kapat. Ana uygulamayı çalıştırdıysan kendi terminalinde Ctrl+C kullan ve [rc.39](https://github.com/sbbilgili/jarvis-community/archive/18826908546ba697f8b847d45bea39d33721ddeb.zip) kopyasını ayrı klasörde aç. Mevcut kayıtları silme.
 
 ### Arama denemesi
 
@@ -14,6 +14,10 @@
 2. **Belgede ara** alanına `izmir` yaz. İlk sonuç vurgulanır. Sayaç 1 / 2 olmalı. **Sonraki** veya Enter ile 2 / 2, **Önceki** veya Shift+Enter ile 1 / 2 beklenir. İlk ve son sonuç birbirine bağlanır.
 3. `ışık` iki sonuç, `işik` sıfır sonuç vermeli. Noktalama işaretleri normal metindir. Çakışan tekrarlar ayrı sayılmaz. Esc sorguyu kaldırır ve metni açık tutar.
 4. Yeniden ara, ardından başka dosya seç veya sekmeyi gizle. Önceki arama ve metin kaybolmalı. Yeniden okumadan arama açılamaz.
+
+### Satır kesiti
+
+Ornek-rc40.txt dosyasını seçip oku. `izmir` ara. İlk iki sonuçta 1 ve 2 numaralı satırları görmelisin. İki kez Enter ile üçüncü sonuca geçtiğinde boş 2. satır, › işaretli 3. satır ve 4. satır görünür. Esc kesiti kaldırır. Tam metin kalır. Çok uzun satırlarda kesit alanı kaydırılabilir.
 
 ### Satır numarası denemesi
 

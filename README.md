@@ -1,5 +1,11 @@
 # Jarvis Community
 
+## v0.57.0-rc.40 · Arama sonucu ve çevresi / Match context
+
+[Yerel TXT okuyucusunda](PILOT.md) arama yapınca › işareti etkin satırı gösterir. Üstünde ve altında en fazla birer komşu satır bulunur. Tam metin aşağıda kalır.
+
+Search shows a numbered excerpt from the open text. The active line is marked with ›. Changing the file clears the excerpt. No second read or network access is needed.
+
 ## v0.57.0-rc.39 · Arama sonucunun satırı / Match line number
 
 [Yerel TXT okuyucusunda](PILOT.md) arama yapınca sonuç sırasıyla birlikte eşleşmenin başladığı satırı görürsün. Satırlar 1’den başlar. Boş satırlar sayılır. Ekranın daralması numarayı değiştirmez.
