@@ -1,5 +1,10 @@
 # Sürüm notları / Changelog
 
+## 0.57.0-rc.46 · 22 Aralık 2026 · Ön sürüm
+
+- Başlık denetimi açık istekle çalışır. Geçerli, geçersiz ve deneme listesinde zaten bulunan başlıklar ayrılır. Düzenleme veya iptal eski sonucu kaldırır.
+- Five tests cover preview isolation, normalized duplicates, title edits, cleanup and visibility. Chrome checks all three outcomes.
+
 ## 0.57.0-rc.45 · 22 Aralık 2026 · Ön sürüm
 
 - Seçili alıntı veya etkin sonuç satırı açık istekle düzenlenebilir bir görev başlığına dönüştürülür. Alıntı korunur. Taslak kaydedilmez.

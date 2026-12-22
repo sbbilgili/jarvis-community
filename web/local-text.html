@@ -9,7 +9,7 @@
 </head>
 <body>
 <main>
-<header>JARVIS COMMUNITY <span>v0.57.0-rc.45</span></header>
+<header>JARVIS COMMUNITY <span>v0.57.0-rc.46</span></header>
 <h1>Yerel TXT okuyucu</h1>
 <p id="help">Tek bir metin dosyası seç. İçerik yalnızca <strong>Seçileni oku</strong> düğmesine bastığında bu sayfada açılır.</p>
 <div class="limits">TXT · UTF-8 <span>En fazla 64 KiB</span><span>3 saniye</span></div>
@@ -48,11 +48,14 @@
 <p id="draftHelp">Bu başlık yalnızca burada düzenlenir. Görev listesine eklenmez. Alıntı değişirse taslak silinir.</p>
 <input type="text" id="draftTitle" aria-describedby="draftHelp draftHint" autocomplete="off" spellcheck="false" autocapitalize="off">
 <p id="draftHint" role="status"></p>
+<p id="demoInfo">Deneme listesinde tek görev var<br><strong id="demoTitle"></strong></p>
+<button type="button" id="checkDraft" aria-describedby="demoInfo">Deneme listesinde kontrol et</button>
+<p id="checkResult" role="status" aria-atomic="true"></p>
 <button id="cancelDraft" type="button">Taslağı iptal et</button>
 </div>
 </div>
 </section>
 <footer>Dosya değiştirilmez veya gönderilmez. Sekmeyi gizlediğinde önizleme temizlenir.</footer>
 </main>
-<script src="document-reader.js"></script><script src="text-search.js"></script><script src="local-text.js"></script>
+<script src="commands.js"></script><script src="document-reader.js"></script><script src="text-search.js"></script><script src="local-text.js"></script>
 </body></html>

@@ -24,13 +24,26 @@
   const quote=el('quote'),quoteState=el('quoteState');
   let pending=null;
   const draft=el('draftBox'),title=el('draftTitle'),makeDraft=el('makeDraft');
+  const demoTitle='Sabah ışık düzeyini ölç',result=el('checkResult');
+  el('demoTitle').textContent=demoTitle;
+  el('checkDraft').onclick=()=>{
+    result.textContent='';
+    if(document.hidden||!source||quote.hidden||draft.hidden)return;
+    // An isolated fixture, never the user's task list. Treat all input as a title.
+    const demo={...JarvisCommands.initial(),nextId:2,tasks:[{id:1,title:demoTitle,done:false}]};
+    const check=JarvisCommands.preview(demo,{kind:'add',title:title.value});
+    result.textContent=check.kind==='draft'?'Başlık deneme listesinde geçerli. Görev kaydedilmedi.':
+      check.code==='duplicate'?'Bu başlık deneme listesinde zaten var.':
+      check.code==='title'?'Başlık geçersiz. Yukarıdaki uyarıyı kontrol et.':'Kontrol tamamlanamadı.';
+  };
   function discardDraft(){
+    result.textContent='';
     draft.hidden=true;title.value='';el('draftHint').textContent='';
     title.setAttribute('aria-invalid','false');
     makeDraft.hidden=quote.hidden;
   }
   function checkTitle(){
-    // Match the task title length convention without loading the command engine.
+    result.textContent='';
     const value=title.value.trim();
     const error=!value?'Başlık boş olamaz.':value.length>100?'Başlığı kısalt.':
       /[\u0000-\u001F\u007F]/.test(value)?'Kontrol karakterlerini kaldır.':'';

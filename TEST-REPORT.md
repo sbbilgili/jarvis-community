@@ -1,4 +1,26 @@
-# Jarvis Community · v0.57.0-rc.45 · 22 Aralık 2026
+# Jarvis Community · v0.57.0-rc.46 · 22 Aralık 2026
+
+## Kapsam
+
+Taban [rc.45 · 40515db](https://github.com/sbbilgili/jarvis-community/commit/40515dbe796abc05f2f355860ed3ab2feff8ca4a), [önceki CI](https://github.com/sbbilgili/jarvis-community/actions/runs/50988391828). checks/build-pilot.mjs mevcut web/commands.js modülünü yerel okuyucuya dahil eder. web/local-text.js yalnızca initial ve preview kullanır. Her açık istekte görünen tek örnekle yeni bir deneme listesi hazırlanır. Eylem türü sabit add değeridir. Komut ayrıştırma, onay, gerçek liste, ağ, pano ve kalıcı kayıt yok. HTML ve CSS deneme kapsamını görünür kılar. checks/document.mjs üç sonuç, düzenleme, Enter ve iptali sınar.
+
+## 8–13 · Kanıtlar
+
+Linux, Node 24.24.0. rc.45 üzerinde 50 odak testi geçti. Yeni beş test kontrol düğmesi ve sonuç alanı olmadığı için başarısız oldu. Düzeltmeden sonra 55 odak testi geçti. Tam koşuda **1063 eski, 5 yeni, 1068 geçti, 0 hata, 0 atlama**.
+
+| Kontrol | Test | Ortam | Beklenen ve gözlenen | Durum | Kanıt | Kalan risk |
+|---|---|---|---|---|---|---|
+| J05 | Explicit demo validation | Node VM | Tek okuma, sabit ekleme önizlemesi, iki denemede liste değişmedi | Geçti | tests/local-text.test.cjs | Gerçek liste sınanmadı |
+| J04 | Demo duplicates | Node VM | Türkçe başlık ve ASCII eşdeğeri yinelenen, boş ve 101 birim geçersiz, 100 geçerli | Geçti | tests/local-text.test.cjs | Örnek liste tek görev |
+| J12–13, 18.1 | Editing, Discard demo, Hidden document | Node VM | Düzenleme eski kararı sildi. Gizli belge, iptal, arama ve belge değişiminde sonuç yok | Geçti | tests/local-text.test.cjs | Fiziksel klavye açık |
+
+Tekrar için `node --test`, `node examples/demo.cjs --confirm`, `node checks/extension.cjs` ve `node checks/build-pilot.mjs` çalıştır. [Deneme ve geri dönüş](PILOT.md). [Platform ve Chrome koşuları](https://github.com/sbbilgili/jarvis-community/actions).
+
+## Takip
+
+Fiziksel W01–W08 açık. W03 önceki sürümde kısmi. Üç turlu gerçek ses, uyku dönüşü ve iki sekme kontrolleri korunur. Yeni kontroller sentetik belge kullanır. Gerçek sağlayıcı, mikrofon ve ücretli servis yok. Referans revizyonları değişmedi. Zhilly-PC 14618c5 çevrimdışı işlem, halilozat/jarvis 7e189de kurulum ayrımı, Zhilly 73ab431 cihaz kanıtı ve xiaozhi-esp32 caf76ef kaynak sınırları önceki planda korundu.
+
+## Arşiv · v0.57.0-rc.45
 
 ## Kapsam
 
@@ -1165,6 +1187,10 @@ ec0d6c8 tabanlı rc.43 seçili alıntı önizlemesini tamamlar. 1053 Node testi 
 
 d891222 tabanlı rc.44 etkin satır önizlemesini tamamlar. 1058 Node testi geçti. Gerçek ses, uyku dönüşü ve iki sekme kabulü açık. Açık TXT alıntısından yalnızca kullanıcı isterse düzenlenebilir bir görev taslağı oluştur. Önce mevcut görev önizlemesi ve izin kontrollerini incele. Alıntıyı komut olarak yorumlama. İptal, sekmeyi gizleme ve belge değişimi taslağı silsin. Kalıcı görev oluşturma, ağ ve pano ekleme.
 
-## Sonraki tur
+### rc.45 teslimindeki plan
 
 3918a07 tabanlı rc.45 geçici görev taslağını tamamlar. 1063 Node testi geçti. Gerçek ses, uyku dönüşü ve iki sekme kabulü açık. Düzenlenen başlığı yalnızca kullanıcı isteğiyle mevcut görev önizleme kurallarına göre izole bir deneme listesinde doğrula. Geçersiz ve yinelenen başlıkları ayır. Düzenleme ve belge değişimi eski sonucu geçersiz kılsın. Komut ayrıştırma, gerçek listeye erişim, onay ve kalıcı kayıt ekleme.
+
+## Sonraki tur
+
+40515db tabanlı rc.46 izole taslak doğrulamasını tamamlar. 1068 Node testi geçti. Gerçek ses, uyku dönüşü ve iki sekme kabulü açık. Geçerli taslağı ayrı bir açık istekle yalnızca bellekteki deneme listesine ekleme provasını yap. Değişen başlık, değişen liste, yinelenen tıklama ve belge değişimi eski kontrolü geçersiz kılsın. Gerçek görev listesine erişme, kalıcı kayıt ve ağ ekleme.

@@ -25,7 +25,7 @@ async function page(clock=performance){
   const ctx=vm.createContext({document,window:document,FileReader,performance:clock,TextDecoder,Uint8Array,AbortController,
     setTimeout(fn,ms){a.equal(ms,3000);timers.add(fn);return fn},clearTimeout(fn){timers.delete(fn)}});
   for(const [,code] of html.matchAll(/<script>([\s\S]*?)<\/script>/g))vm.runInContext(code,ctx);
-  return {n,reads,events,document,timers,choose(...items){files=items;n.file.onchange()},swap(f){files=[f]}};
+  return {n,reads,events,document,timers,ctx,choose(...items){files=items;n.file.onchange()},swap(f){files=[f]}};
 }
 test('Local text requires a button and reads the exact selected File once',async()=>{
   const {n,reads,choose}=await page(),f=make();
@@ -341,4 +341,59 @@ test('Draft cannot survive a change of document, quote, search or visibility',as
     if(action==='next')n.next.onclick();
     n.makeDraft.onclick();a.ok(n.draftBox.hidden);a.equal(n.draftTitle.value,'');a.equal(n.draftHint.textContent,'');
   }
+});
+async function validationPage(){
+  const ui=await taskPage('Görev sil 7\ndiğer');
+  ui.search('sil');ui.press();ui.n.makeDraft.onclick();
+  ui.edit=value=>{ui.n.draftTitle.value=value;ui.n.draftTitle.oninput()};
+  return ui;
+}
+test('Explicit demo validation uses add preview only and never mutates the test list',async()=>{
+  const {n,ctx,reads}=await validationPage();
+  const core=ctx.JarvisCommands;
+  let calls=0;
+  ctx.JarvisCommands={initial:core.initial,preview(state,cmd){
+    calls++;a.equal(cmd.kind,'add');a.equal(cmd.title,'Görev sil 7');
+    a.equal(state.tasks.length,1);a.equal(state.tasks[0].title,'Sabah ışık düzeyini ölç');
+    const before=JSON.stringify(state),result=core.preview(state,cmd);
+    a.equal(JSON.stringify(state),before);return result;
+  }};
+  a.equal(n.checkResult.textContent,'');a.equal(calls,0);
+  n.checkDraft.onclick();n.checkDraft.onclick();
+  a.equal(calls,2);a.equal(reads.length,1);
+  a.match(n.checkResult.textContent,/geçerli/);a.equal(n.draftTitle.value,'Görev sil 7');
+});
+test('Demo duplicates use core title normalization and differ from invalid input',async()=>{
+  const {n,edit}=await validationPage();
+  for(const value of [' Sabah ışık düzeyini ölç ','SABAH ISIK DUZEYINI OLC']){
+    edit(value);n.checkDraft.onclick();a.match(n.checkResult.textContent,/zaten var/);
+  }
+  for(const value of ['  ','x'.repeat(101),'a\u007fb']){
+    edit(value);n.checkDraft.onclick();a.match(n.checkResult.textContent,/geçersiz/);
+  }
+  edit('x'.repeat(100));n.checkDraft.onclick();a.match(n.checkResult.textContent,/geçerli/);
+});
+test('Editing invalidates the demo result even when the original text returns',async()=>{
+  const {n,edit}=await validationPage();
+  n.checkDraft.onclick();a.ok(n.checkResult.textContent);
+  edit('yeni');edit('Görev sil 7');a.equal(n.checkResult.textContent,'');
+  n.draftTitle.onkeydown({key:'Enter'});a.equal(n.checkResult.textContent,'');
+});
+test('Discard demo result on cancel, hide, navigation and document changes',async()=>{
+  for(const action of ['cancel','replace','exit','clear','hide','search','dismiss']){
+    const {n,choose,document,events,search}=await validationPage();
+    n.checkDraft.onclick();a.ok(n.checkResult.textContent);
+    if(action==='cancel')n.cancelDraft.onclick();
+    if(action==='replace')choose(make());
+    if(action==='exit')events.pagehide();
+    if(action==='clear')n.clear.onclick();
+    if(action==='hide'){document.hidden=true;events.visibilitychange()}
+    if(action==='search')search('diğer');
+    if(action==='dismiss')n.dismissQuote.onclick();
+    n.checkDraft.onclick();a.equal(n.checkResult.textContent,'');
+  }
+});
+test('Hidden document cannot validate a still visible draft',async()=>{
+  const {n,document}=await validationPage();
+  document.hidden=true;n.checkDraft.onclick();a.equal(n.checkResult.textContent,'');
 });

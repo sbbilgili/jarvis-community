@@ -1,5 +1,11 @@
 # Jarvis Community
 
+## v0.57.0-rc.46 · Taslak kontrolü / Draft validation
+
+[Yerel TXT okuyucusunda](PILOT.md) görev taslağı açıp **Deneme listesinde kontrol et** düğmesine bas. Başlık yalnızca gösterilen tek örnek görevle karşılaştırılır. Başlığı değiştirince önceki sonuç silinir.
+
+The offline reader checks a title against one visible sample task using the existing task preview rules. It never reads your task list, parses the title as a command or saves a task.
+
 ## v0.57.0-rc.45 · Alıntıdan taslak / Draft from an excerpt
 
 [Yerel TXT okuyucusunda](PILOT.md) alıntıyı önizledikten sonra **Görev taslağı hazırla** düğmesiyle başlığı düzenleyebilirsin. Esc taslağı iptal eder. Alıntı veya belge değişirse düzenlemeler silinir.
