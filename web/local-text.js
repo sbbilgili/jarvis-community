@@ -3,6 +3,51 @@
   const el=id=>document.getElementById(id);
   const input=el('file'),reader=JarvisDocumentReader();
   let selected=null,turn=0;
+  let source='',find=null,hits=[],index=0;
+  const query=el('query'),preview=el('text');
+  function resetSearch(){
+    source='';find=null;hits=[];index=0;
+    query.value='';
+    el('position').textContent='';
+    el('previous').disabled=el('next').disabled=true;
+    el('searchBox').hidden=true;
+  }
+  function showHit(){
+    const [from,to]=hits[index];
+    // Keep one mark even when the query matches every character.
+    const mark=document.createElement('mark');
+    mark.textContent=source.slice(from,to);
+    preview.replaceChildren(source.slice(0,from),mark,source.slice(to));
+    el('position').textContent=(index+1)+' / '+hits.length;
+    // Scroll only the document pane, keeping the search field in view.
+    if(preview.getBoundingClientRect){
+      const bounds=preview.getBoundingClientRect(),target=mark.getBoundingClientRect();
+      if(target.top<bounds.top||target.bottom>bounds.bottom)
+        preview.scrollTop+=target.top-bounds.top-preview.clientHeight/2;
+    }
+  }
+  function step(delta){
+    if(!hits.length)return;
+    index=(index+delta+hits.length)%hits.length;
+    showHit();
+  }
+  query.oninput=()=>{
+    if(!find){query.value='';return}
+    hits=find(query.value);index=0;
+    el('previous').disabled=el('next').disabled=hits.length<2;
+    if(hits.length)showHit();
+    else{
+      preview.textContent=source;
+      el('position').textContent=query.value.trim()?'Sonuç yok':'';
+    }
+  };
+  query.onkeydown=event=>{
+    if(event.isComposing)return;
+    if(event.key==='Enter'){event.preventDefault();step(event.shiftKey?-1:1)}
+    if(event.key==='Escape'){event.preventDefault();query.value='';query.oninput()}
+  };
+  el('previous').onclick=()=>step(-1);
+  el('next').onclick=()=>step(1);
   const messages={
     invalid:'Tek bir boş olmayan TXT dosyası seç. Dosya adını ve türünü kontrol et.',
     large:'Dosya 64 KiB sınırını aşıyor.',
@@ -13,6 +58,7 @@
   function reset(message,keep=false){
     turn++;
     reader.cancel();
+    resetSearch();
     selected=null;
     if(!keep)input.value='';
     el('read').disabled=true;
@@ -54,7 +100,11 @@
     if(document.hidden||file!==current())return reset('Seçim değişti. Yeniden seç.');
     reset(messages[result.status]||'Dosya okunamadı. Yeniden seç.');
     if(result.status==='ok'){
-      el('text').textContent=result.text;
+      source=result.text;
+      find=JarvisTextSearch(source);
+      el('searchBox').hidden=false;
+      preview.textContent=source;
+      preview.scrollTop=0;
       el('text').hidden=false;
     }
   };

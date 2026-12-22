@@ -1,4 +1,27 @@
-# Jarvis Community · v0.57.0-rc.37 · 22 Aralık 2026
+# Jarvis Community · v0.57.0-rc.38 · 22 Aralık 2026
+
+## Kapsam
+
+Taban [rc.37 · a15e1dc](https://github.com/sbbilgili/jarvis-community/commit/a15e1dc4249cd6283ee12873a5dfb64d8d018940), [önceki CI](https://github.com/sbbilgili/jarvis-community/actions/runs/50975593190). web/text-search.js metin konumlarını bulur. web/local-text.html, local-text.css ve local-text.js aramayı gösterir. checks/build-pilot.mjs, checks/document.mjs, tests/text-search.test.cjs ve tests/local-text.test.cjs paketleme ve testleri içerir. Belgeler ve sürüm etiketleri güncellendi. Dosya okuma sınırları, kullanıcı kayıtları, sunucu ve izinler değişmedi.
+
+## 8–13 · Kontroller
+
+Linux, Node 24.24.0. İlk denemede mevcut sekiz okuyucu testi geçti, arama bulunmadığından sekiz yeni test başarısız oldu. Ek Unicode denemesinde birleşen bir Korece heceden sonra Türkçe sözcüğün vurgusu bir karakter kaydı. Uzunluk değiştiğinde özgün konumlar Intl.Segmenter ile eşlendi. Destek vermeyen eski tarayıcılarda temel Türkçe harf dönüşümü kullanılır. Ayrışık Unicode biçimlerinin eşdeğerliği bu tarayıcılarda sınırlıdır.
+
+| Kontrol | Test | Ortam | Beklenen ve gözlenen | Durum | Kanıt | Kalan risk |
+|---|---|---|---|---|---|---|
+| J05 | Turkish, Combining, Hangul | Node | İ/i ve I/ı ayrıldı, vurguda özgün yazım korundu | Geçti | tests/text-search.test.cjs | Eski tarayıcılar |
+| J04 | All hits | Node | 65536 eşleşmenin sonuna erişildi | Geçti | tests/text-search.test.cjs | Fiziksel cihaz performansı ölçülmedi |
+| J09, 18.1 | Search cycles, Keyboard | Node VM | Etiketler metin kaldı. Önceki ve sonraki döngüsü doğru. Tek dosya okuması | Geçti | tests/local-text.test.cjs | Gerçek klavye düzeni |
+| J12–13 | Changing files | Node VM | Seçim, temizleme ve görünürlük değişiminde sorgu ve metin silindi | Geçti | tests/local-text.test.cjs | Tarayıcı dışı izler ölçülmedi |
+
+1021 önceki ve 9 yeni test. **1030 geçti, 0 hata, 0 atlama**. 17 odak testi bu toplamın içindedir. Tekrar için `node --test`, `node examples/demo.cjs --confirm`, `node checks/extension.cjs` ve `node checks/build-pilot.mjs` çalıştır. [Kılavuz ve geri dönüş](PILOT.md). [Chrome ve platform koşuları](https://github.com/sbbilgili/jarvis-community/actions).
+
+## Kabul sınırları
+
+W01–W08 fiziksel kabulü açık. W03 önceki sürümde kısmi. Üç turlu gerçek ses, uyku dönüşü ve iki sekme testleri korunur. Dosya örnekleri sentetiktir. Gerçek model veya ücretli hizmet kullanılmadı. Referansların son revizyonları değişmedi. Zhilly-PC 14618c5 için yerel kullanım, halilozat/jarvis 7e189de için kurulum ayrımı, Zhilly 73ab431 için cihaz doğrulaması ve xiaozhi-esp32 caf76ef için kaynak sınırları korundu.
+
+## Arşiv · v0.57.0-rc.37
 
 ## Kapsam ve değişiklikler
 
@@ -954,6 +977,10 @@ C aşamasının ilk bağımsız işi olarak seçili tek UTF-8 metin belgesini ya
 
 de46b39 tabanlı rc.36 yapay metin okuma provasını içerir. 1013 Node testi geçti. Gerçek dosya ve fiziksel cihaz kabulü açık. Ayrı bir yerel provada kullanıcı tarafından açıkça seçilen tek TXT belgesini tarayıcının dosya seçicisiyle oku. Yalnız seçilen dosya nesnesini kullan. Seçim değişirse eski okumayı iptal et. Boyut ve UTF-8 sınırlarını koru. Sentetik dosyalarla dene. Yol, klasör, kalıcı kayıt ve ağ erişimi ekleme.
 
-## Sonraki tur
+### rc.37 teslimindeki plan
 
 fa496c9 tabanlı rc.37 tek seçili TXT dosyasını çevrimdışı okur. 1021 Node testi geçti. Fiziksel kabul açık. Yalnız açık metinde yerel arama ekle. Türkçe İ/i ve I/ı eşleşmelerini, önceki ve sonraki sonucu ve seçim değişince arama izlerinin silinmesini test et. Dosyayı yeniden okuma, kalıcı kayıt veya dış çağrı yapma.
+
+## Sonraki tur
+
+a15e1dc tabanlı rc.38 açık TXT metninde arama içerir. 1030 Node testi geçti. Fiziksel kabul açık. Bulunan ifadenin özgün belgedeki satır numarasını göster. LF, CRLF, CR ve ekranda kendiliğinden alt satıra kayan uzun metinleri ayır. Dosyayı yeniden açma. Seçim değişince konum da silinsin.

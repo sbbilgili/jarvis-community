@@ -1,5 +1,11 @@
 # Jarvis Community
 
+## v0.57.0-rc.38 · Belgede ara / Find in text
+
+[Yerel TXT okuyucusunda](PILOT.md) açık metinde ara. Türkçe İ/i ve I/ı ayrı eşleşir. Gezinirken etkin sonuç vurgulanır. Arama dosyayı yeniden okumaz. Belge temizlendiğinde ya da sekme gizlendiğinde sorgu ve sonuçlar silinir.
+
+Open a local TXT, then type a literal phrase. Enter and Shift+Enter cycle through matches. Escape clears the search while keeping the document open. No search data is sent or stored by the page.
+
 ## v0.57.0-rc.37 · Yerel TXT okuyucu / Local TXT reader
 
 `node checks/build-pilot.mjs` komutuyla sayfaları üretip dist klasöründeki Yerel-TXT.html ile biten dosyayı aç. Tek bir UTF-8 TXT seç ve **Seçileni oku** düğmesine bas. [Kullanım ve sınırlar](PILOT.md). Yapay belge provası ayrı bir sayfa olarak korunur.

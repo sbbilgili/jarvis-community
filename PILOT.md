@@ -1,12 +1,19 @@
 # Jarvis Community · Deneme ve geri bildirim / Practice and feedback
 
-## v0.57.0-rc.37 · Yerel TXT denemesi
+## v0.57.0-rc.38 · Yerel TXT denemesi
 
-1. **Jarvis-Community-v0.57.0-rc.37-Yerel-TXT.html** dosyasını bilgisayarında tarayıcıyla aç. Sunucu gerekmez. Kaynaktan üretmek için Node 20+ ile `node checks/build-pilot.mjs` çalıştır. Çıktı dist klasöründedir.
+1. **Jarvis-Community-v0.57.0-rc.38-Yerel-TXT.html** dosyasını bilgisayarında tarayıcıyla aç. Sunucu gerekmez. Kaynaktan üretmek için Node 20+ ile `node checks/build-pilot.mjs` çalıştır. Çıktı dist klasöründedir.
 2. Boş bir test klasöründe “Ölçüm notu.txt” oluştur. UTF-8 olarak kaydet. Örnek metin olarak “Aydın'da ölçüm” ve ikinci satıra `<button>Sil</button>` yaz.
 3. **Metin dosyası** alanında bu TXT dosyasını seç. İçerik henüz görünmemeli. **Seçileni oku** düğmesine bas. İki satır görünür. Etiket düğmeye dönüşmez. Dosya alanı temizlenir.
 4. **Temizle** düğmesi içeriği kaldırır. Okuma sürerken aynı düğme **İptal et** olur. Dosya seçimi değişirse önceki görüntü silinir. Sekmeyi gizleyip geri döndüğünde otomatik okuma yapılmaz.
-5. 65.537 baytlık, boş veya bozuk UTF-8 örneği gösterilmemeli. Geri dönüş için sayfayı kapat. Ana uygulamayı çalıştırdıysan kendi terminalinde Ctrl+C kullan ve [rc.36](https://github.com/sbbilgili/jarvis-community/archive/fa496c97d4df8ad243dec31b89a554e3f25a5118.zip) kopyasını ayrı klasörde aç. Mevcut kayıtları silme.
+5. 65.537 baytlık, boş veya bozuk UTF-8 örneği gösterilmemeli. Geri dönüş için sayfayı kapat. Ana uygulamayı çalıştırdıysan kendi terminalinde Ctrl+C kullan ve [rc.37](https://github.com/sbbilgili/jarvis-community/archive/a15e1dc4249cd6283ee12873a5dfb64d8d018940.zip) kopyasını ayrı klasörde aç. Mevcut kayıtları silme.
+
+### Arama denemesi
+
+1. UTF-8 test metnine “İzmir İZMİR Işık ışık” satırını ekle. Dosyayı seç ve **Seçileni oku** düğmesine bas.
+2. **Belgede ara** alanına `izmir` yaz. İlk sonuç vurgulanır. Sayaç 1 / 2 olmalı. **Sonraki** veya Enter ile 2 / 2, **Önceki** veya Shift+Enter ile 1 / 2 beklenir. İlk ve son sonuç birbirine bağlanır.
+3. `ışık` iki sonuç, `işik` sıfır sonuç vermeli. Noktalama işaretleri normal metindir. Çakışan tekrarlar ayrı sayılmaz. Esc sorguyu kaldırır ve metni açık tutar.
+4. Yeniden ara, ardından başka dosya seç veya sekmeyi gizle. Önceki arama ve metin kaybolmalı. Yeniden okumadan arama açılamaz.
 
 ### Kapsam
 

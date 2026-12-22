@@ -1,5 +1,10 @@
 # Sürüm notları / Changelog
 
+## 0.57.0-rc.38 · 22 Aralık 2026 · Ön sürüm
+
+- Açık TXT metninde Türkçe arama, etkin eşleşme vurgusu ve klavye ile gezinme eklendi. Sorgu ve sonuçlar dosya seçimi değiştiğinde temizlenir.
+- Nine regression tests cover literal search, Unicode offsets, wraparound, cleanup and the 64 KiB limit. Only the active hit is marked to keep the document view small.
+
 ## 0.57.0-rc.37 · 22 Aralık 2026 · Ön sürüm
 
 - Seçilen tek TXT dosyası için ayrı çevrimdışı sayfa eklendi. Onaylı okuma, iptal, geç yanıt ve dosya kimliği kontrolleri sekiz Node testiyle sınanır.

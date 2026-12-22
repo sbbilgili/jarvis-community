@@ -1,0 +1,33 @@
+// Match literal, non-overlapping text. Report offsets in the original UTF-16 string.
+(function(root,build){
+  if(typeof module==='object'&&module.exports)module.exports=build;
+  else root.JarvisTextSearch=build;
+})(globalThis,source=>{
+  'use strict';
+  const fold=typeof Intl.Segmenter==='function'
+    ? s=>s.normalize('NFC').toLocaleLowerCase('tr')
+    : s=>s.replace(/İ/g,'i').replace(/I/g,'ı').toLowerCase();
+  const text=fold(source);
+  let offsets=null;
+  // A decomposed character such as I + combining dot can shrink during folding.
+  if(text.length!==source.length){
+    offsets=new Map([[0,0]]);
+    let pos=0;
+    const segments=new Intl.Segmenter('tr',{granularity:'grapheme'});
+    for(const {segment,index} of segments.segment(source)){
+      pos+=fold(segment).length;
+      offsets.set(pos,index+segment.length);
+    }
+  }
+  return query=>{
+    const hits=[];
+    if(typeof query!=='string'||!query.trim())return hits;
+    const key=fold(query);
+    for(let i=text.indexOf(key);i!==-1;i=text.indexOf(key,i+key.length)){
+      const end=i+key.length;
+      if(!offsets)hits.push([i,end]);
+      else if(offsets.has(i)&&offsets.has(end))hits.push([offsets.get(i),offsets.get(end)]);
+    }
+    return hits;
+  };
+});

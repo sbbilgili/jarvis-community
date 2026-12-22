@@ -17,6 +17,11 @@ async function page(){
     finish(bytes){this.result=Uint8Array.from(bytes).buffer;this.onload?.()}
   }
   const document={getElementById:id=>n[id],addEventListener:(k,v)=>events[k]=v};
+  document.createElement=tag=>({tag,scrollIntoView(){}});
+  n.text.replaceChildren=(...parts)=>{
+    n.text.parts=parts;
+    n.text.textContent=parts.map(part=>typeof part==='string'?part:part.textContent).join('');
+  };
   const ctx=vm.createContext({document,window:document,FileReader,performance,TextDecoder,Uint8Array,AbortController,
     setTimeout(fn,ms){a.equal(ms,3000);timers.add(fn);return fn},clearTimeout(fn){timers.delete(fn)}});
   for(const [,code] of html.matchAll(/<script>([\s\S]*?)<\/script>/g))vm.runInContext(code,ctx);
@@ -74,4 +79,44 @@ test('Read failure clears the file and never displays private paths',async()=>{
   const {n,reads,choose}=await page();choose(make('private.txt'));
   const done=n.read.onclick();reads[0].error=Error('private.txt');reads[0].onerror();await done;
   a.doesNotMatch(n.state.textContent,/private/);a.equal(n.file.files.length,0);
+});
+async function opened(){
+  const ui=await page();
+  const content='İzmir Işık <b>İZMİR</b>';
+  const bytes=new TextEncoder().encode(content);
+  ui.choose(make('test.txt','text/plain',bytes.length));
+  const done=ui.n.read.onclick();ui.reads[0].finish(bytes);await done;
+  const query=value=>{ui.n.query.value=value;ui.n.query.oninput()};
+  return {...ui,query,content};
+}
+test('Search cycles, preserves source text, never reads the file twice',async()=>{
+  const {n,query,reads,content}=await opened();
+  query('izmir');a.equal(n.position.textContent,'1 / 2');
+  a.equal(n.text.parts[1].textContent,'İzmir');
+  n.previous.onclick();a.equal(n.text.parts[1].textContent,'İZMİR');
+  n.next.onclick();a.equal(n.position.textContent,'1 / 2');
+  a.equal(n.text.textContent,content);a.equal(reads.length,1);
+  query('<b>');a.equal(n.text.parts[1].tag,'mark');a.equal(n.text.parts[1].textContent,'<b>');
+  query('yok');a.ok(n.next.disabled);a.equal(n.text.textContent,content);
+});
+test('Keyboard navigation and escape leave the document intact',async()=>{
+  const {n,query,content}=await opened();
+  query('izmir');
+  const press=(key,shiftKey=false)=>n.query.onkeydown({key,shiftKey,preventDefault(){}});
+  press('Enter');a.equal(n.position.textContent,'2 / 2');
+  press('Enter',true);a.equal(n.position.textContent,'1 / 2');
+  press('Escape');a.equal(n.query.value,'');a.equal(n.text.textContent,content);
+  a.ok(n.next.disabled);a.ok(n.previous.disabled);
+});
+test('Changing files, clearing, hiding and exiting discard all search state',async()=>{
+  for(const action of ['replace','clear','hide','exit']){
+    const {n,query,choose,events,document}=await opened();
+    query('izmir');
+    if(action==='replace')choose(make());
+    if(action==='clear')n.clear.onclick();
+    if(action==='hide'){document.hidden=true;events.visibilitychange()}
+    if(action==='exit')events.pagehide();
+    a.equal(n.query.value,'');a.equal(n.position.textContent,'');a.ok(n.searchBox.hidden);
+    n.next.onclick();query('izmir');a.equal(n.text.textContent,'');
+  }
 });

@@ -27,7 +27,7 @@ export const buildTalk=()=>bundle('talk',['chat.js','speech.js','chat-voice.js',
 export const buildMemory=()=>bundle('memory',['chat.js','chat-memory.js','memory-panel.js','chat-panel.js','chat-demo.js'],['chat']);
 export const buildBuilder=()=>bundle('builder',['commands.js','extensions.js','builder.js']);
 export const buildChat=()=>bundle('chat',['chat.js','chat-panel.js','chat-demo.js']);
-export const buildLocalText=()=>bundle('local-text',['document-reader.js','local-text.js'],['document','local-text']);
+export const buildLocalText=()=>bundle('local-text',['document-reader.js','text-search.js','local-text.js'],['document','local-text']);
 export const buildDocument=()=>bundle('document',['document-reader.js','document-demo.js']);
 export const buildConsent=()=>bundle('consent',['wake.js','wake-events.js','chat.js','wake-request.js','consent.js']);
 export const buildWake=()=>bundle('wake',['wake.js','wake-events.js','wake-demo.js']);

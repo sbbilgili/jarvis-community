@@ -1,5 +1,9 @@
 # Jarvis Community · Yol haritası / Roadmap
 
+## 22 Aralık 2026 · 0.57.0-rc.38
+
+C aşamasında açık belge üzerinde yerel arama hazır. Fiziksel cihaz ve mikrofon doğrulamaları açık. Bulunan ifadenin özgün belgedeki satır numarasını göster. LF, CRLF, CR ve ekranda kendiliğinden alt satıra kayan uzun metinleri ayır. Dosyayı yeniden açma. Seçim değişince konum da silinsin.
+
 ## 22 Aralık 2026 · 0.57.0-rc.37
 
 C aşamasında tek belge seçimi ve yerel okuma bağımsız HTML sayfasına bağlandı. Fiziksel dosya seçimi, cihaz ve mikrofon kabulü açık. Yalnız açık metinde yerel arama ekle. Türkçe İ/i ve I/ı eşleşmelerini, önceki ve sonraki sonucu ve seçim değişince arama izlerinin silinmesini test et. Dosyayı yeniden okuma, kalıcı kayıt veya dış çağrı yapma.
