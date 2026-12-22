@@ -151,3 +151,25 @@ node checks/vosk-preflight.cjs en "C:\Jarvis\vosk-model-small-en-us-0.15" "C:\Ja
 This optional developer command checks a narrow Windows virtual environment profile. It probes file metadata only. It never imports Vosk, launches Python, starts recognition or installs anything. Use trusted local directories that are not being modified. A renamed or corrupted model can pass. Mapped drives are not distinguishable from local drive letters here. Do not use this report to authorize execution. Other package layouts may be rejected.
 
 Kaynaklar [model yapısı](https://github.com/alphacep/vosk-api/blob/62eff59f481bed86f32c16f0b5748902fee6a8f6/src/model.cc), [Python bağlayıcısı](https://github.com/alphacep/vosk-api/blob/62eff59f481bed86f32c16f0b5748902fee6a8f6/python/vosk/__init__.py) ve [model listesi](https://alphacephei.com/vosk/models).
+
+## rc.30 · Model arşivini açmadan karşılaştırma / Offline SHA-256 comparison
+
+Yalnızca kaynağını bildiğin yerel arşivi seç. Beklenen 64 haneli SHA-256 değerini aynı modelin aynı sürümü için güvendiğin, bağımsız bir kaynaktan edin. Böyle bir referans yoksa doğrulamayı açık bırak. Kontrol edilecek dosyadan hesapladığın değeri aynı dosyaya referans yapma.
+
+1. Denemek için toplu paketteki Model-Ornek-rc30.zip dosyasını açmadan Jarvis-Community klasörüne kopyala. Bu küçük dosyada model yoktur.
+2. Windows Komut İstemi'nde (cmd.exe) proje klasörüne geç. Node 20 veya üzeriyle şu komutu çalıştır. PowerShell metin borusu kullanma.
+
+```cmd
+node checks/model-integrity.cjs 2a413c02f6928cce7b982800e5ac7e22ed12e25eea6ead8242602f03b1510f28 < Model-Ornek-rc30.zip
+```
+
+3. Örnekte match ve 175 bayt beklenir. Yukarıdaki değer yalnız bu yapay dosyaya aittir. İlk haneyi 3 yaparak tekrar denersen mismatch beklenir. Dosya değişmez.
+
+| status | Anlamı |
+|---|---|
+| match | Kod 0. Okunan baytların SHA-256 değeri verilen referansla eşleşti. |
+| mismatch | Kod 1. İçerik farklı veya referans başka bir sürüme ait. |
+| invalid-reference | Tek bir 64 haneli onaltılık değer gerekli. |
+| input-required, empty, read-error | Sırasıyla etkileşimli giriş, boş veri veya okuma hatası. Doğrulama tamamlanmadı. |
+
+Only a match returns zero. The command consumes binary standard input incrementally. It never extracts, installs or runs the archive. Use a direct local file redirect. A matching hash only compares the supplied bytes with the supplied reference. It does not authenticate the reference, identify the model, inspect archive safety or validate files that have already been extracted. No real Vosk checksum is bundled. A later change requires a new check.

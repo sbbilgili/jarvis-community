@@ -1,4 +1,29 @@
-# Jarvis Community · v0.57.0-rc.29 · 22 Aralık 2026
+# Jarvis Community · v0.57.0-rc.30 · 22 Aralık 2026
+
+## 1–7 · Kapsam ve başlangıç
+
+Taban [rc.29 · 6bf4e97](https://github.com/sbbilgili/jarvis-community/commit/6bf4e97b932ff68454240f1d14af05dcb7fdc4a6), [önceki CI](https://github.com/sbbilgili/jarvis-community/actions/runs/50961563309). Önceki Windows ZIP özeti doğrulandı. rc.29 arşiv karşılaştırma komutunu içermediği için sekiz yeni test başarısız oldu. Testler/before30.log ilk koşuyu gösterir.
+
+[WAKE-EVALUATION.md](WAKE-EVALUATION.md) yerel dosya yönlendirmesini açıklar. Araç Node yerleşik SHA-256 uygulamasını kullanır. Arşiv açılmaz. Referansın kaynağını kullanıcı doğrulamalı. Gerçek Vosk paketi, dili, güvenilirliği veya kurulumu sınanmadı.
+
+## 8–13 · Kanıtlar
+
+Linux Node 24.24.0 · 947 eski ve sekiz yeni test. 955 geçti. 212 odak kontrolü alt kümedir. Testler/final30.log ve Testler/focused30.log. Testler/archive30.log ile Testler/archivezip30.log bağımsız Python karşılaştırmalarını içerir.
+
+| Örnek | Beklenen ve gözlenen | Sonuç |
+|---|---|---|
+| Yapay ZIP ve Python özeti | 175 bayt eşleşti | Geçti |
+| Bir bayt değişti veya son bayt eksik | Eşleşmedi | Geçti |
+| Referans eksik veya bozuk | Okuma başlamadan ret | Geçti |
+| Boş girdi veya son veriden sonra okuma hatası | Başarılı sayılmadı | Geçti |
+| İkili veri ve parçalı akış | Baytlar korunarak karşılaştırıldı | Geçti |
+| 8.750.000 bayt | Python ile aynı sonuç | Geçti |
+
+## 14–20 · Teslim ve sınırlar
+
+Uygulama, verileri ve izinleri değişmedi. Deneyi kapatıp ayrı klasördeki rc.29 ile devam edilebilir. Gerçek model, mikrofon ve Windows cihaz kabulü açık. W01–W08 bekliyor, eski W03 kısmi.
+
+## Arşiv · v0.57.0-rc.29
 
 ## 1–7 · Kapsam ve başlangıç
 
@@ -838,6 +863,10 @@ c8193d7 tabanlı rc.25 kısa WAV biçimini bellekte doğrular. 918 yerel test ge
 
 e7f6957 tabanlı rc.28 yapay tanıyıcıya süre sınırı ve iptal ekler. 939 yerel test geçti. Fiziksel W01–W08 açık. Sonraki tek iş, isteğe bağlı yerel Vosk deneyi için kurulum öncesi uygunluk kontrolü. Yalnız açıkça belirtilen konumda dil modeli ve yerel çalışma ortamı eksiklerini bildir. Eksik veya uyuşmayan modelle tanıma başlatma. Yapay klasörlerle sına. Otomatik kurulum, genel disk taraması, mikrofon ve ağ kullanma.
 
-## Sonraki tur
+### rc.29 teslimindeki plan
 
 7d4e0ec tabanlı rc.29 model ve ortam klasör yapısını kontrol eder. 947 yerel test geçti. Fiziksel W01–W08 açık. Sonraki tek iş, isteğe bağlı yerel deneye geçmeden önce seçilen model arşivinin bütünlüğünü güvenilir, bağımsız bir SHA-256 değeriyle doğrulamak. Eksik referansı doğrulanmış sayma. Yapay örneklerde eşleşme, değişiklik ve kesinti durumlarını sına. Arşivi açma, kurulum yapma, mikrofon ve ağ kullanma.
+
+## Sonraki tur
+
+6bf4e97 tabanlı rc.30 seçilen arşivin akışını verilen SHA-256 ile karşılaştırır. 955 yerel test geçti. Fiziksel W01–W08 açık. Sonraki tek iş, seçilen Türkçe ve İngilizce küçük Vosk modelleri için bağımsız doğrulama kaynağını incelemek. Her modelin tam sürümünü ve yayıncı kanıtını kaydet. Güvenilir SHA-256 bulunamazsa durumu doğrulanamadı olarak bırak. Eksik kanıtla gerçek tanıma başlatma. Model indirme, kurulum ve mikrofon yok.
