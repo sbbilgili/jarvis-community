@@ -9,7 +9,7 @@
 </head>
 <body>
 <main>
-<header>JARVIS COMMUNITY <span>v0.57.0-rc.44</span></header>
+<header>JARVIS COMMUNITY <span>v0.57.0-rc.45</span></header>
 <h1>Yerel TXT okuyucu</h1>
 <p id="help">Tek bir metin dosyası seç. İçerik yalnızca <strong>Seçileni oku</strong> düğmesine bastığında bu sayfada açılır.</p>
 <div class="limits">TXT · UTF-8 <span>En fazla 64 KiB</span><span>3 saniye</span></div>
@@ -42,6 +42,14 @@
 </div>
 <p role="status" id="quoteState"></p>
 <pre id="quote" hidden tabindex="0" role="region" aria-label="Alıntı önizlemesi"></pre>
+<button id="makeDraft" type="button" hidden aria-controls="draftBox">Görev taslağı hazırla</button>
+<div id="draftBox" hidden>
+<label for="draftTitle">Görev taslağı</label>
+<p id="draftHelp">Bu başlık yalnızca burada düzenlenir. Görev listesine eklenmez. Alıntı değişirse taslak silinir.</p>
+<input type="text" id="draftTitle" aria-describedby="draftHelp draftHint" autocomplete="off" spellcheck="false" autocapitalize="off">
+<p id="draftHint" role="status"></p>
+<button id="cancelDraft" type="button">Taslağı iptal et</button>
+</div>
 </div>
 </section>
 <footer>Dosya değiştirilmez veya gönderilmez. Sekmeyi gizlediğinde önizleme temizlenir.</footer>

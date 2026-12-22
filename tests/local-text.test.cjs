@@ -8,7 +8,7 @@ async function page(clock=performance){
   a.match(html,/connect-src 'none'/);
   a.doesNotMatch(html,/innerHTML|localStorage|sessionStorage|indexedDB|fetch\(|getUserMedia|multiple|webkitdirectory|<script[^>]+src=/i);
   const n={},events={},reads=[],timers=new Set();
-  for(const [,id] of html.matchAll(/id="(\w+)"/g))n[id]={};
+  for(const [,id] of html.matchAll(/id="(\w+)"/g))n[id]={setAttribute(k,v){this[k]=v},getAttribute(k){return this[k]}};
   let files=[];
   Object.defineProperties(n.file,{files:{get:()=>files},value:{set(v){if(v==='')files=[]}}});
   class FileReader{
@@ -287,4 +287,58 @@ test('Composing, hidden and replaced documents cannot open a line quote',async()
   search('a');press({isComposing:true});a.equal(n.quote.textContent,'');
   document.hidden=true;press();a.equal(n.quote.textContent,'');
   document.hidden=false;choose(make());press();a.equal(n.quote.textContent,'');a.ok(n.quoteLine.disabled);
+});
+async function taskPage(content='Görev sil 7'){
+  const ui=await linePage(content);
+  for(const id of ['draftTitle','makeDraft'])ui.n[id].focus=()=>{ui.focus=id};
+  return ui;
+}
+test('A quote needs an explicit draft action and stays inert and editable',async()=>{
+  const ui=await taskPage(),{n,search,press,reads}=ui;
+  n.makeDraft.onclick();a.ok(n.draftBox.hidden);
+  search('sil');press();a.ok(n.draftBox.hidden);
+  n.makeDraft.onclick();a.equal(n.draftTitle.value,'Görev sil 7');
+  a.equal(ui.focus,'draftTitle');a.equal(n.draftBox.hidden,false);
+  n.draftTitle.value='Yeni başlık';n.draftTitle.oninput();n.makeDraft.onclick();
+  a.equal(n.draftTitle.value,'Yeni başlık');a.equal(n.quote.textContent,'Görev sil 7');
+  a.equal(reads.length,1);
+});
+test('Manual excerpts become a single line without parsing tags or commands',async()=>{
+  const text='  <b>Onayla</b>\r\n\tGörev ekle  ';
+  const {n,select}=await taskPage(text);
+  select(text);n.showQuote.onclick();n.makeDraft.onclick();
+  a.equal(n.draftTitle.value,'<b>Onayla</b> Görev ekle');a.equal(n.quote.textContent,text);
+});
+test('Draft reports empty and oversized titles without clipping at 100 UTF-16 units',async()=>{
+  const text='😄'.repeat(51);
+  const {n,select}=await taskPage(text);
+  select(text);n.showQuote.onclick();n.makeDraft.onclick();
+  a.equal(n.draftTitle.value,text);a.equal(n.draftTitle.getAttribute('aria-invalid'),'true');
+  n.draftTitle.value=text.slice(2);n.draftTitle.oninput();a.equal(n.draftTitle.getAttribute('aria-invalid'),'false');
+  n.draftTitle.value='  ';n.draftTitle.oninput();a.equal(n.draftTitle.getAttribute('aria-invalid'),'true');
+});
+test('Draft cancel and Escape clear edits while preserving the original quote',async()=>{
+  const ui=await taskPage(),{n,search,press}=ui;
+  search('sil');press();
+  for(const method of ['escape','cancel']){
+    n.makeDraft.onclick();a.equal(n.draftTitle.value,'Görev sil 7');n.draftTitle.value='değişti';
+    if(method==='escape')n.draftTitle.onkeydown({key:'Escape',preventDefault(){}});
+    else n.cancelDraft.onclick();
+    a.ok(n.draftBox.hidden);a.equal(n.draftTitle.value,'');a.equal(ui.focus,'makeDraft');
+    a.equal(n.quote.textContent,'Görev sil 7');
+  }
+});
+test('Draft cannot survive a change of document, quote, search or visibility',async()=>{
+  for(const action of ['replace','clear','hide','exit','search','dismiss','next']){
+    const {n,search,press,events,document,choose}=await taskPage('a1\na2');
+    search('a');press();n.makeDraft.onclick();a.equal(n.draftTitle.value,'a1');
+    if(action==='replace')choose(make());
+    if(action==='clear')n.clear.onclick();
+    if(action==='hide'){document.hidden=true;events.visibilitychange()}
+    if(action==='exit')events.pagehide();
+    if(action==='search')search('missing');
+    if(action==='dismiss')n.dismissQuote.onclick();
+    if(action==='next')n.next.onclick();
+    n.makeDraft.onclick();a.ok(n.draftBox.hidden);a.equal(n.draftTitle.value,'');a.equal(n.draftHint.textContent,'');
+  }
 });

@@ -1,5 +1,11 @@
 # Jarvis Community
 
+## v0.57.0-rc.45 · Alıntıdan taslak / Draft from an excerpt
+
+[Yerel TXT okuyucusunda](PILOT.md) alıntıyı önizledikten sonra **Görev taslağı hazırla** düğmesiyle başlığı düzenleyebilirsin. Esc taslağı iptal eder. Alıntı veya belge değişirse düzenlemeler silinir.
+
+The local reader turns a displayed excerpt into an editable title only on request. It never parses the excerpt as a command or writes to the task list. The editor flags titles over 100 UTF-16 units without truncating them.
+
 ## v0.57.0-rc.44 · Sonuç satırını önizleme / Preview a matching line
 
 [Yerel TXT okuyucusunda](PILOT.md) arama yap. **Ctrl+Enter** veya **Sonuç satırını önizle** ile yalnızca etkin satırı gör. Alıntıdayken **Esc** sorguyu koruyarak aramaya döner.

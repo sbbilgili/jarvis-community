@@ -1,4 +1,26 @@
-# Jarvis Community · v0.57.0-rc.44 · 22 Aralık 2026
+# Jarvis Community · v0.57.0-rc.45 · 22 Aralık 2026
+
+## Kapsam
+
+Taban [rc.44 · 3918a07](https://github.com/sbbilgili/jarvis-community/commit/3918a07839d2e8ae11e51b59c373727f72a0f64c), [önceki CI](https://github.com/sbbilgili/jarvis-community/actions/runs/50986586812). web/commands.js başlık sınırı, web/work.js planlama ve web/work-panel.js düzenleme yetkisi incelendi. Okuyucu bu modülleri yüklemez. web/local-text.js, HTML ve CSS yalnızca geçici başlık alanını yönetir. Satır sonları ve sekmeler boşluğa çevrilir. Başlık için 100 UTF-16 birimi sınırı uygulanarak uyarı gösterilir. Komut ayrıştırma, gerçek liste, ağ, pano ve kalıcı kayıt yok. checks/document.mjs düz metin, Enter, iptal ve odak dönüşünü denetler.
+
+## 8–13 · Kanıtlar
+
+Linux, Node 24.24.0. rc.44 üzerinde 45 odak testi geçti. Taslak olmadığı için beş yeni test başarısız oldu. Düzeltmeden sonra 50 odak testi geçti. Tam koşuda **1058 eski, 5 yeni, 1063 geçti, 0 hata, 0 atlama**.
+
+| Kontrol | Test | Ortam | Beklenen ve gözlenen | Durum | Kanıt | Kalan risk |
+|---|---|---|---|---|---|---|
+| J05 | A quote needs, Manual excerpts | Node VM | Tek okuma, açık istek ve özgün alıntı korundu. Komut ve etiket düz metin kaldı | Geçti | tests/local-text.test.cjs | Elle düzenleme gerekir |
+| J04 | Draft reports | Node VM | Boş başlık ve 102 birim uyarı verdi, 100 kabul edildi. Kırpma yok | Geçti | tests/local-text.test.cjs | Yinelenen başlık denetlenmez |
+| J12–13, 18.1 | Draft cancel, Draft cannot survive | Node VM | Esc, iptal, arama, sonuç, gizleme, alıntı ve belge değişimi temizledi | Geçti | tests/local-text.test.cjs | Fiziksel klavye açık |
+
+Tekrar için `node --test`, `node examples/demo.cjs --confirm`, `node checks/extension.cjs` ve `node checks/build-pilot.mjs` çalıştır. [Deneme ve geri dönüş](PILOT.md). [Platform ve Chrome koşuları](https://github.com/sbbilgili/jarvis-community/actions).
+
+## Takip
+
+Fiziksel W01–W08 açık. W03 önceki sürümde kısmi. Üç turlu gerçek ses, uyku dönüşü ve iki sekme kontrolleri korunur. Yeni kontroller sentetik belge kullanır. Gerçek sağlayıcı, mikrofon ve ücretli servis yok. Referans revizyonları değişmedi. Zhilly-PC 14618c5 çevrimdışı işlem, halilozat/jarvis 7e189de kurulum ayrımı, Zhilly 73ab431 cihaz kanıtı ve xiaozhi-esp32 caf76ef kaynak sınırları önceki planda korundu.
+
+## Arşiv · v0.57.0-rc.44
 
 ## Kapsam
 
@@ -1139,6 +1161,10 @@ fd2a919 tabanlı rc.39 sonuç satırını gösterir. 1035 Node testi geçti. Fiz
 
 ec0d6c8 tabanlı rc.43 seçili alıntı önizlemesini tamamlar. 1053 Node testi geçti. Gerçek ses, uyku dönüşü ve iki sekme kabulü açık. Alıntı önizlemesini klavyeyle kullanılabilir hâle getir. Yalnızca açık istekle, etkin arama sonucunun geçtiği tek kaynak satırını önizle. 500 karakter sınırını koru. Arama değiştiğinde eski alıntıyı temizle. Pano, kayıt, ağ ve komut çalıştırma ekleme.
 
-## Sonraki tur
+### rc.44 teslimindeki plan
 
 d891222 tabanlı rc.44 etkin satır önizlemesini tamamlar. 1058 Node testi geçti. Gerçek ses, uyku dönüşü ve iki sekme kabulü açık. Açık TXT alıntısından yalnızca kullanıcı isterse düzenlenebilir bir görev taslağı oluştur. Önce mevcut görev önizlemesi ve izin kontrollerini incele. Alıntıyı komut olarak yorumlama. İptal, sekmeyi gizleme ve belge değişimi taslağı silsin. Kalıcı görev oluşturma, ağ ve pano ekleme.
+
+## Sonraki tur
+
+3918a07 tabanlı rc.45 geçici görev taslağını tamamlar. 1063 Node testi geçti. Gerçek ses, uyku dönüşü ve iki sekme kabulü açık. Düzenlenen başlığı yalnızca kullanıcı isteğiyle mevcut görev önizleme kurallarına göre izole bir deneme listesinde doğrula. Geçersiz ve yinelenen başlıkları ayır. Düzenleme ve belge değişimi eski sonucu geçersiz kılsın. Komut ayrıştırma, gerçek listeye erişim, onay ve kalıcı kayıt ekleme.

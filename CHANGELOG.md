@@ -1,5 +1,10 @@
 # Sürüm notları / Changelog
 
+## 0.57.0-rc.45 · 22 Aralık 2026 · Ön sürüm
+
+- Seçili alıntı veya etkin sonuç satırı açık istekle düzenlenebilir bir görev başlığına dönüştürülür. Alıntı korunur. Taslak kaydedilmez.
+- Five tests cover inert command text, multiline excerpts, title bounds, cancellation and invalidation. The Chrome check includes editing and keyboard focus.
+
 ## 0.57.0-rc.44 · 22 Aralık 2026 · Ön sürüm
 
 - Etkin sonuç satırı düğme veya Ctrl+Enter ile yerel olarak önizlenir. Esc alıntıyı kapatır ve aramaya döner. Satır değişiminde alıntı temizlenir.

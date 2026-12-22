@@ -24,3 +24,10 @@ mark{color:#1c2734;background:#ffda79;border-radius:3px}
 #quoteLine{margin-top:12px;width:100%;color:#9fe7d7}
 #quoteLine:disabled{color:#a8bdcf;cursor:default}
 #lineError:not(:empty){margin-top:8px;color:#ffda79}
+#makeDraft,#cancelDraft{width:100%;margin-top:12px}
+#makeDraft{background:#9fe7d7;color:#0c2731}
+#draftBox{margin-top:14px;background:#102235;border:1px solid #456076;border-radius:12px;padding:14px}
+#draftHelp,#draftHint{font-size:14px;margin-top:6px}
+#draftTitle{margin-bottom:4px}
+#draftTitle[aria-invalid=true]{border-color:#ffda79}
+#draftTitle[aria-invalid=true]+p{color:#ffda79}

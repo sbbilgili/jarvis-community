@@ -1,23 +1,31 @@
 # Jarvis Community · Deneme ve geri bildirim / Practice and feedback
 
-## v0.57.0-rc.44 · Yerel TXT denemesi
+## v0.57.0-rc.45 · Yerel TXT denemesi
 
-1. **Jarvis-Community-v0.57.0-rc.44-Yerel-TXT.html** dosyasını bilgisayarında tarayıcıyla aç. Sunucu gerekmez. Kaynaktan üretmek için Node 20+ ile `node checks/build-pilot.mjs` çalıştır. Çıktı dist klasöründedir.
+1. **Jarvis-Community-v0.57.0-rc.45-Yerel-TXT.html** dosyasını bilgisayarında tarayıcıyla aç. Sunucu gerekmez. Kaynaktan üretmek için Node 20+ ile `node checks/build-pilot.mjs` çalıştır. Çıktı dist klasöründedir.
 2. Boş bir test klasöründe “Ölçüm notu.txt” oluştur. UTF-8 olarak kaydet. Örnek metin olarak “Aydın'da ölçüm” ve ikinci satıra `<button>Sil</button>` yaz.
 3. **Metin dosyası** alanında bu TXT dosyasını seç. İçerik henüz görünmemeli. **Seçileni oku** düğmesine bas. İki satır görünür. Etiket düğmeye dönüşmez. Dosya alanı temizlenir.
 4. **Temizle** düğmesi içeriği kaldırır. Okuma sürerken aynı düğme **İptal et** olur. Dosya seçimi değişirse önceki görüntü silinir. Sekmeyi gizleyip geri döndüğünde otomatik okuma yapılmaz.
-5. 65.537 baytlık, boş veya bozuk UTF-8 örneği gösterilmemeli. Geri dönüş için sayfayı kapat. Ana uygulamayı çalıştırdıysan kendi terminalinde Ctrl+C kullan ve [rc.43](https://github.com/sbbilgili/jarvis-community/archive/d89122240db036f32efb9392d5ea4b84c3d45d1a.zip) kopyasını ayrı klasörde aç. Mevcut kayıtları silme.
+5. 65.537 baytlık, boş veya bozuk UTF-8 örneği gösterilmemeli. Geri dönüş için sayfayı kapat. Ana uygulamayı çalıştırdıysan kendi terminalinde Ctrl+C kullan ve [rc.44](https://github.com/sbbilgili/jarvis-community/archive/3918a07839d2e8ae11e51b59c373727f72a0f64c.zip) kopyasını ayrı klasörde aç. Mevcut kayıtları silme.
+
+### Alıntıdan görev taslağı
+
+1. Ornek-rc45.txt dosyasını aç ve `ışık` ara. Ctrl+Enter ile satırı önizle. Taslak henüz açılmaz.
+2. **Görev taslağı hazırla** düğmesine bas. Başlığı “Sabah ışık düzeyini ölç” olarak düzenle. Alıntı aynı kalır. Enter görevi kaydetmez.
+3. Boş veya 100 UTF-16 biriminden uzun başlık uyarı verir. Uzun metin kesilmez. Satır sonları ve sekmeler başlıkta boşluğa dönüşür. Başta ve sonda kalan boşluklar sayılmaz.
+4. Esc veya **Taslağı iptal et** düzenlemeyi siler. Aynı alıntıdan tekrar taslak açabilirsin. Arama, sonuç veya dosya değişimi, alıntıyı temizleme ve sekmeyi gizleme düzenlemeleri siler.
+5. Taslak yereldir. Görev listesi okunmaz. Başlığın mevcut görevlerle çakışıp çakışmadığı bu aşamada kontrol edilmez.
 
 ### Arama sonucunu klavyeyle önizleme
 
-1. Ornek-rc44.txt dosyasını aç ve `izmir` ara. İki kez Enter ile üçüncü sonuca gel. Ctrl+Enter ile yalnızca **İZMİR** görünmeli. Komşu satırlar alıntıya dahil edilmez.
+1. Ornek-rc45.txt dosyasını aç ve `izmir` ara. İki kez Enter ile üçüncü sonuca gel. Ctrl+Enter ile yalnızca **İZMİR** görünmeli. Komşu satırlar alıntıya dahil edilmez.
 2. Alıntıdayken Esc ile aramaya dön. Sorgu ve 3 / 4 konumu korunur. Arama alanında tekrar Esc sorguyu temizler.
 3. `<button>` ara ve **Sonuç satırını önizle** düğmesine bas. Etiket düz metin olarak kalır.
 4. `komşu` ara ve Ctrl+Enter kullan. 8. satır 500 Unicode kod noktasını aştığı için kesilmiş metin yerine uyarı görünmeli. Daha kısa bir bölüm seçebilirsin.
 
 ### Seçili alıntı
 
-1. Ornek-rc44.txt dosyasını aç. Tam metindeki altıncı satırı (`<button>Sil</button>`) seç. Seçim tek başına alıntı oluşturmamalı.
+1. Ornek-rc45.txt dosyasını aç. Tam metindeki altıncı satırı (`<button>Sil</button>`) seç. Seçim tek başına alıntı oluşturmamalı.
 2. 30 saniye içinde **Alıntıyı önizle** düğmesine bas. Etiket yazı olarak görünmeli. Yeni bir düğme oluşmamalı. Süre yalnızca önizleme isteği için geçerlidir.
 3. **Alıntıyı temizle** düğmesiyle yalnız alıntıyı kaldır. Belge ve istatistikler açık kalmalı. Tekrar göstermek için yeniden seç.
 4. Seçimden sonra 30 saniye bekle veya 500 Unicode kod noktasından uzun bir bölüm seç. İstek reddedilmeli. Birleşik karakterler birden fazla kod noktası içerebilir.
@@ -25,7 +33,7 @@
 
 ### Belge sayımı
 
-Ornek-rc44.txt dosyasını seç ve oku. **10 satır · 467 sözcük** görünmeli. Son boş satır sayılır. CRLF tek satır sonudur. Harf ve sayı dizileri sayılır. Sözcük içindeki düz veya kıvrımlı kesme işareti sözcüğü bölmez. Tire, boşluk ve sekme ayırır. Etiketler düz metindir. Örneğin `<button>Sil</button>` üç sözcük sayılır. Arama ve Esc sayıları korur. Temizleme, başka dosya seçimi ve sekmeyi gizleme sayıları kaldırır.
+Ornek-rc45.txt dosyasını seç ve oku. **10 satır · 467 sözcük** görünmeli. Son boş satır sayılır. CRLF tek satır sonudur. Harf ve sayı dizileri sayılır. Sözcük içindeki düz veya kıvrımlı kesme işareti sözcüğü bölmez. Tire, boşluk ve sekme ayırır. Etiketler düz metindir. Örneğin `<button>Sil</button>` üç sözcük sayılır. Arama ve Esc sayıları korur. Temizleme, başka dosya seçimi ve sekmeyi gizleme sayıları kaldırır.
 
 ### Arama denemesi
 
@@ -36,11 +44,11 @@ Ornek-rc44.txt dosyasını seç ve oku. **10 satır · 467 sözcük** görünmel
 
 ### Uzun komşu satır
 
-Ornek-rc44.txt dosyasını aç. Pencereyi daralt ve `bursa` ara. Enter ile ikinci sonuca git. Uzun 8. satırın altındaki › 9 işareti görünmeli. Enter ilk sonuca döner, Shift+Enter yeniden 9. satırı gösterir. Odak arama kutusunda kalmalı. Esc ile kesiti kapat.
+Ornek-rc45.txt dosyasını aç. Pencereyi daralt ve `bursa` ara. Enter ile ikinci sonuca git. Uzun 8. satırın altındaki › 9 işareti görünmeli. Enter ilk sonuca döner, Shift+Enter yeniden 9. satırı gösterir. Odak arama kutusunda kalmalı. Esc ile kesiti kapat.
 
 ### Satır kesiti
 
-Ornek-rc44.txt dosyasını seçip oku. `izmir` ara. İlk iki sonuçta 1 ve 2 numaralı satırları görmelisin. İki kez Enter ile üçüncü sonuca geçtiğinde boş 2. satır, › işaretli 3. satır ve 4. satır görünür. Esc kesiti kaldırır. Tam metin kalır. Çok uzun satırlarda kesit alanı kaydırılabilir.
+Ornek-rc45.txt dosyasını seçip oku. `izmir` ara. İlk iki sonuçta 1 ve 2 numaralı satırları görmelisin. İki kez Enter ile üçüncü sonuca geçtiğinde boş 2. satır, › işaretli 3. satır ve 4. satır görünür. Esc kesiti kaldırır. Tam metin kalır. Çok uzun satırlarda kesit alanı kaydırılabilir.
 
 ### Satır numarası denemesi
 

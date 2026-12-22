@@ -23,10 +23,41 @@
   }
   const quote=el('quote'),quoteState=el('quoteState');
   let pending=null;
+  const draft=el('draftBox'),title=el('draftTitle'),makeDraft=el('makeDraft');
+  function discardDraft(){
+    draft.hidden=true;title.value='';el('draftHint').textContent='';
+    title.setAttribute('aria-invalid','false');
+    makeDraft.hidden=quote.hidden;
+  }
+  function checkTitle(){
+    // Match the task title length convention without loading the command engine.
+    const value=title.value.trim();
+    const error=!value?'Başlık boş olamaz.':value.length>100?'Başlığı kısalt.':
+      /[\u0000-\u001F\u007F]/.test(value)?'Kontrol karakterlerini kaldır.':'';
+    title.setAttribute('aria-invalid',String(Boolean(error)));
+    el('draftHint').textContent=value.length+' / 100 · '+(error||'Esc ile iptal et.');
+  }
+  makeDraft.onclick=()=>{
+    if(document.hidden||!source||quote.hidden||!draft.hidden)return;
+    title.value=quote.textContent.replace(/[\r\n\t\u2028\u2029]+/g,' ').trim();
+    makeDraft.hidden=true;draft.hidden=false;
+    checkTitle();title.focus();
+  };
+  title.oninput=checkTitle;
+  el('cancelDraft').onclick=()=>{
+    discardDraft();
+    if(!makeDraft.hidden)makeDraft.focus();
+  };
+  title.onkeydown=event=>{
+    if(event.key==='Escape'&&!event.isComposing){
+      event.preventDefault();el('cancelDraft').onclick();
+    }
+  };
   function clearQuote(){
     pending=null;
     el('lineError').textContent='';
     quote.textContent='';quote.hidden=true;quoteState.textContent='';
+    discardDraft();
   }
   function liveRange(){
     if(!source||document.hidden)return null;
@@ -48,6 +79,7 @@
   function displayQuote(value,message){
     quote.textContent=value;quote.hidden=false;quote.scrollTop=0;
     quoteState.textContent=message;
+    makeDraft.hidden=false;
   }
   function previewLine(){
     clearQuote();
