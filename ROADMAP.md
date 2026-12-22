@@ -1,5 +1,9 @@
 # Jarvis Community · Yol haritası / Roadmap
 
+## 22 Aralık 2026 · 0.57.0-rc.50
+
+Sesli provada sekmeye dönüş ve eski yazı olaylarının ayrımı tamamlandı. Fiziksel ses, Windows uyku dönüşü ve iki sekme kontrolleri açık. Üç turlu provada aynı oturumun ikinci turundan üçüncü turuna geçerken gecikmiş yazı, gönderim ve izin olaylarını incele. Mevcut testlerle karşılaştır. Kapsanmayan ilk geçişte yeni taslak, onay durumu ve özgün süre korunsun. Türkçe ve İngilizce sahte sağlayıcıyla sına. Fiziksel mikrofon kabulünü ayrı tut.
+
 ## 22 Aralık 2026 · 0.57.0-rc.49
 
 C aşamasındaki yerel TXT denemesi için klavye geçişleri düzenlendi. Fiziksel Windows, gerçek ses, uyku dönüşü ve iki sekme kontrolleri açık. Yerel belge akışından sonra sesli devamın hata yollarına dön. Üç turlu provada sekme gizlenip geri geldiğinde geç kalan mikrofon olaylarıyla yazılı taslağın etkileşimini mevcut Türkçe ve İngilizce testlerle karşılaştır. Kapsanmayan ilk geçişi sahte sağlayıcıyla sına. Eski oturum mikrofonu açmamalı, taslağı değiştirmemeli ve görev kaydetmemeli. Fiziksel kabulü ayrı tut.

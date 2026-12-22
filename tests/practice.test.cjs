@@ -61,7 +61,7 @@ function page(language='en',engine=null){
     advance(2500);inputs[1].onerror({error:'no-speech'});
     elements.typeInstead.click();a.equal(elements.writing.hidden,false);
   }
-  return {jump(ms){now+=ms},wake(type="focus"){window.dispatchEvent(new Event(type))},grant,e:elements,app,inputs,requests,network,advance,interrupted,timers,navigator};
+  return {document,jump(ms){now+=ms},wake(type="focus"){window.dispatchEvent(new Event(type))},grant,e:elements,app,inputs,requests,network,advance,interrupted,timers,navigator};
 }
 
 test('A disconnect while checking permission invalidates a grant even after reconnection',async()=>{
@@ -468,3 +468,52 @@ test('Wake late manual and automatic transitions cannot reopen the mic without a
   q.advance(1900);const auto=[...q.timers.keys()].at(-1);
   q.jump(61000);auto();a.equal(q.inputs.length,1);a.equal(q.timers.size,0);
 });
+
+for(const lang of ['tr','en']){
+  async function afterHide(){
+    const p=page(lang),{e,inputs,requests,document}=p;
+    const lines=lang==='tr'?['Güneş enerjisi','Örnek ver','Özetle']:['Solar energy','Give an example','Summarize'];
+    function writer(){
+      e.withMic.click();e.startPractice.click();
+      const mic=inputs.at(-1);
+      mic.onresult({results:[[{transcript:lines[0]}]]});mic.onend();
+      p.advance(2500);inputs.at(-1).onerror({error:'no-speech'});
+      e.typeInstead.click();a.equal(e.writing.hidden,false);
+    }
+    writer();
+    const mic=inputs.at(-1),input=e.typedWords.oninput,submit=e.sendWords.onclick;
+    const old=e.resumeVoice.click();
+    document.hidden=true;p.app.stop('hidden');document.hidden=false;p.wake();
+    a.equal(e.typedWords.value,'');a.ok(e.writing.hidden);a.ok(e.practiceConsent.hidden);
+    writer();a.equal(inputs.length,4);
+    async function deliver(){
+      requests[0]();requests[1]();await old;
+      mic.onresult({results:[[{transcript:lines[1]}]]});mic.onerror({error:'not-allowed'});mic.onend();
+      input();submit();
+      a.equal(inputs.length,4);a.ok(e.practiceConsent.hidden);a.equal(e.practiceLog.children.length,1);
+    }
+    return {p,e,deliver,lines};
+  }
+  test(lang+' · retired input must not enable the mic during a new permission check',async()=>{
+    const {p,e,deliver}=await afterHide();
+    const current=e.resumeVoice.click();a.ok(e.resumeVoice.disabled);
+    await deliver();a.ok(e.resumeVoice.disabled);
+    e.typedWords.value='new draft';e.typedWords.oninput();p.requests[3]();await current;
+    a.ok(e.practiceConsent.hidden);a.equal(e.typedWords.value,'new draft');p.app.stop();
+    a.equal(p.timers.size,0);
+  });
+  test(lang+' · old callbacks cannot erase the offline hint or submit the new draft',async()=>{
+    const {p,e,deliver,lines}=await afterHide();
+    e.typedWords.value=lines[1];e.typedWords.oninput();p.network(false);
+    const hint=e.writingHint.textContent;
+    await deliver();a.equal(e.typedWords.value,lines[1]);a.equal(e.writingHint.textContent,hint);
+    a.ok(e.resumeVoice.disabled);p.app.stop();a.equal(p.timers.size,0);
+  });
+  test(lang+' · old microphone events cannot change the current deadline or advance the lesson',async()=>{
+    const {p,e,deliver,lines}=await afterHide();
+    e.typedWords.value=lines[1];e.typedWords.oninput();
+    p.advance(57499);await deliver();a.equal(e.typedWords.value,lines[1]);
+    p.advance(1);a.ok(e.writing.hidden);a.equal(e.typedWords.value,'');
+    a.equal(p.inputs.length,4);a.equal(p.timers.size,0);
+  });
+}

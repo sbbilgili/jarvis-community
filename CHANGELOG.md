@@ -1,5 +1,10 @@
 # Sürüm notları / Changelog
 
+## 0.57.0-rc.50 · 22 Aralık 2026 · Ön sürüm
+
+- Önceki provanın geciken yazı olayı yeni oturumun mikrofon düğmesini ve çevrimdışı uyarısını değiştirebiliyordu. Yalnızca görünür ve etkin tura ait olaylar kabul edilir.
+- Six Turkish and English tests cover delayed permission, stale input and the original deadline. Chrome exercises a simulated tab return with fake recognition events.
+
 ## 0.57.0-rc.49 · 22 Aralık 2026 · Ön sürüm
 
 - Okuma, ekleme ve geri alma sırasında devre dışı kalan düğmeler için odağın gideceği alan belirlendi. Başka bir alana geçen kullanıcının odağı korunur.

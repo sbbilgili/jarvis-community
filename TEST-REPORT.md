@@ -1,4 +1,26 @@
-# Jarvis Community · v0.57.0-rc.49 · 22 Aralık 2026
+# Jarvis Community · v0.57.0-rc.50 · 22 Aralık 2026
+
+## Kapsam
+
+Taban [rc.49 · d4eb839](https://github.com/sbbilgili/jarvis-community/commit/d4eb8390c245d2fe61306bc5bfe7da87744f5fa6), [önceki CI](https://github.com/sbbilgili/jarvis-community/actions/runs/50994980440). Önceki testler bağlantı değişimi ve sekme gizlemeyi ayrı ayrı kapsıyordu. Eski yazı alanı işleyicisi yeni provada izin kontrolü sürerken dönüş düğmesini etkinleştirdi ve çevrimdışı uyarısını değiştirdi. Kendiliğinden mikrofon açıldığı gözlenmedi. web/practice.js yazı olayını işlemeden etkin oturum, tur, görünürlük ve kapanma durumunu denetler. checks/voice-practice.mjs sahte izin yanıtı, eski ses sonucu ve gönderimi yeni oturum açıldıktan sonra tetikler. Gerçek mikrofon ve görev kaydı kullanılmadı.
+
+## 8–13 · Kanıtlar
+
+Linux, Node 24.24.0. rc.49 üzerinde eski 130 test ve iki yeni süre testi geçti. İki dilde ikişer yeni test başarısız oldu. Düzeltme sonrası 136 test geçti. Tam koşuda **1084 eski, 6 yeni, 1090 geçti, 0 hata, 0 atlama**.
+
+| Kontrol | Test | Ortam | Beklenen ve gözlenen | Durum | Kanıt | Kalan risk |
+|---|---|---|---|---|---|---|
+| Ses ve izin | retired input · TR/EN | Node VM | Yeni izin sorgusu beklerken eski olay düğmeyi açmadı. Yeni yazı onayı engelledi | Geçti | tests/practice.test.cjs | Sağlayıcı gecikmesi |
+| 18.1 | old callbacks · TR/EN | Node VM | Çevrimdışı uyarısı ve taslak korundu. İkinci tur gönderilmedi | Geçti | tests/practice.test.cjs | Gerçek sekme zamanlaması |
+| Süre | old microphone events · TR/EN | Sahte saat | İlk 60 saniye dolunca yazı temizlendi. Ek dinleme ve zamanlayıcı kalmadı | Geçti | tests/practice.test.cjs | Gerçek uyku dönüşü |
+
+Tekrar için `node --test`, `node examples/demo.cjs --confirm`, `node checks/extension.cjs` ve `node checks/build-pilot.mjs` çalıştır. [Deneme ve geri dönüş](PILOT.md). [Platform ve Chrome koşuları](https://github.com/sbbilgili/jarvis-community/actions).
+
+## Takip
+
+Fiziksel W01–W08 açık. W03 önceki sürümde kısmi. Üç turlu gerçek ses, uyku dönüşü ve iki sekme kontrolleri korunur. Yeni kontroller sahte ses ve izin olayları kullanır. Gerçek sağlayıcı, mikrofon ve ücretli servis yok. Referans revizyonları değişmedi. Zhilly-PC 14618c5 çevrimdışı işlem, halilozat/jarvis 7e189de kurulum ayrımı, Zhilly 73ab431 cihaz kanıtı ve xiaozhi-esp32 caf76ef kaynak sınırları önceki planda korundu.
+
+## Arşiv · v0.57.0-rc.49
 
 ## Kapsam
 
@@ -1269,6 +1291,10 @@ d891222 tabanlı rc.44 etkin satır önizlemesini tamamlar. 1058 Node testi geç
 
 a3d1955 tabanlı rc.48 tek adımlı geri almayı tamamlar. 1078 Node testi geçti. Gerçek ses, uyku dönüşü ve iki sekme kabulü açık. Yerel TXT denemesindeki tek belge ve görev akışını klavye ile uçtan uca değerlendir. Özellikle ekleme ve geri alma sonrası devre dışı kalan düğmelerde odak kaybını sına. Kaybı doğrularsan odağı uygun etkin denetime taşı. Gerçek görev listesi, kalıcı kayıt ve ağ ekleme.
 
-## Sonraki tur
+### rc.49 teslimindeki plan
 
 6701345 tabanlı rc.49 klavye geçişlerini düzenler. 1084 Node testi geçti. Gerçek ses, uyku dönüşü ve iki sekme kabulü açık. Yerel belge akışından sonra sesli devamın hata yollarına dön. Üç turlu provada sekme gizlenip geri geldiğinde geç kalan mikrofon olaylarıyla yazılı taslağın etkileşimini mevcut Türkçe ve İngilizce testlerle karşılaştır. Kapsanmayan ilk geçişi sahte sağlayıcıyla sına. Eski oturum mikrofonu açmamalı, taslağı değiştirmemeli ve görev kaydetmemeli. Fiziksel kabulü ayrı tut.
+
+## Sonraki tur
+
+d4eb839 tabanlı rc.50 önceki provadan kalan yazı olaylarını engeller. 1090 Node testi geçti. Gerçek ses, uyku dönüşü ve iki sekme kabulü açık. Üç turlu provada aynı oturumun ikinci turundan üçüncü turuna geçerken gecikmiş yazı, gönderim ve izin olaylarını incele. Mevcut testlerle karşılaştır. Kapsanmayan ilk geçişte yeni taslak, onay durumu ve özgün süre korunsun. Türkçe ve İngilizce sahte sağlayıcıyla sına. Fiziksel mikrofon kabulünü ayrı tut.

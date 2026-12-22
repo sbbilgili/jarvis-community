@@ -19,7 +19,7 @@
     const typingHint=t('Enter ile gönder. Yalnızca bu örneğin ifadesi kabul edilir.',
       'Press Enter to submit. Only the current example is accepted.');
     let retry=null;
-    const version='0.57.0-rc.49';
+    const version='0.57.0-rc.50';
     const meter=Array.from(get('practiceMeter').children);
     const ordinaryIntro=get('intro').textContent;
     let active=null,disposed=false,permission=null;
@@ -354,6 +354,8 @@
         }
       }
       words.oninput=()=>{
+        // The same field is reused when a new practice starts after a tab switch.
+        if(!current())return;
         check++;voiceButton.disabled=!!run.disconnected;
         hintText.textContent=run.disconnected?offlineHint:typingHint;
       };

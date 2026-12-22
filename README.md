@@ -1,5 +1,11 @@
 # Jarvis Community
 
+## v0.57.0-rc.50 · Sekmeye dönüş / Returning to practice
+
+[Üç turlu provada](PILOT.md) sekmeyi gizlemek oturumu sonlandırır. Yeni bir provada eski yazı olayları mikrofona dönüş düğmesini veya bağlantı uyarısını değiştiremez.
+
+Hiding the tab ends the exercise. A delayed input callback from the previous session can no longer enable the voice return button or overwrite a new offline notice. Both languages are tested with simulated devices.
+
 ## v0.57.0-rc.49 · Klavyeyle görev denemesi / Keyboard navigation
 
 [Yerel TXT okuyucusunda](PILOT.md) okuma bitince aramaya, görev ekleyince listeye, geri alınca başlığa geçilir. Okuma sürerken başka bir alana geçtiysen odak orada kalır.

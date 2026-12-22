@@ -1,5 +1,9 @@
 # Mikrofon testi / Microphone test
 
+## rc.50 · Sekme değişimi
+
+Sekmeyi gizlemek provayı durdurur. Geri dönmek mikrofonu başlatmamalı. Yeni provada yazılan ifade, önceki provanın geciken olaylarıyla gönderilmemeli veya değiştirilmemeli. [Mikrofonsuz deneme](PILOT.md) ve otomatik denetimler fiziksel mikrofon kabulü yerine geçmez. Gerçek izin değişimi, cihaz ve uyku dönüşü açık.
+
 ## Bağlantı giderse / Losing the connection
 
 Önce [mikrofonsuz örneği](PILOT.md) çalıştır. Bu örnek ağ ayarlarını değiştirmez. Aşağıdaki isteğe bağlı kontrol için diğer işleri etkilemeyen, boş bir test profilinde [yerel sohbeti](http://127.0.0.1:48321/talk.html) aç. Tarayıcı konuşmayı dış hizmete gönderebilir. Yalnızca bunu kabul ediyorsan örnek cümlelerle dene.
@@ -78,7 +82,7 @@ Tek dosyalık **SesTesti** sayfasını tarayıcıda aç. ZIP kullandıysan tamam
 
 ### Ardından komutları kontrol et
 
-1. Önceki Community sürümü açıksa yalnızca onun terminalinde **Ctrl+C** ile durdur. Yeni paketi ayrı bir klasöre ayıkla. **BASLAT.cmd** dosyasını aç ve terminali açık tut. Node.js 20 veya üstüyle [yerel panel](http://127.0.0.1:48321/) açılır. Sağ altta **v0.57.0-rc.49** yazdığını kontrol et.
+1. Önceki Community sürümü açıksa yalnızca onun terminalinde **Ctrl+C** ile durdur. Yeni paketi ayrı bir klasöre ayıkla. **BASLAT.cmd** dosyasını aç ve terminali açık tut. Node.js 20 veya üstüyle [yerel panel](http://127.0.0.1:48321/) açılır. Sağ altta **v0.57.0-rc.50** yazdığını kontrol et.
 2. **TR** seç. Onay bekleyen bir değişiklik varsa önce sonuçlandır. Komut kutusunun üstündeki **Mikrofon testi** düğmesine bas. Sadece bu pencereyi açmak mikrofonu çalıştırmaz.
 3. Tarayıcın sesi bir tanıma hizmetine gönderebilir. Özel bilgi söyleme. Bunu kabul ediyorsan **Mikrofonu başlat** düğmesine bas ve istenirse izin ver. Test için API anahtarı gerekmez.
 4. **Şimdi konuşabilirsin** yazısını bekle ve vurgulanan komutu söyle. Her yeni adımda düğmeye tekrar bas. Arada F5 yapma.
@@ -214,7 +218,7 @@ Open [the voice chat exercise](web/talk.html) and switch to **EN**. Your browser
 
 ### Check speech recognition separately
 
-Extract to a new folder and stop any older Community server on the same port. Run **BASLAT.cmd** with Node 20+, keep the terminal open and check **v0.57.0-rc.49** at [the local panel](http://127.0.0.1:48321/). Choose **EN** and finish any pending edit. Select **Microphone test** above the command box.
+Extract to a new folder and stop any older Community server on the same port. Run **BASLAT.cmd** with Node 20+, keep the terminal open and check **v0.57.0-rc.50** at [the local panel](http://127.0.0.1:48321/). Choose **EN** and finish any pending edit. Select **Microphone test** above the command box.
 
 Your browser may send audio to its speech provider. Avoid sensitive details. To opt in, choose **Start microphone**. Wait for **Speak now.** and say the highlighted phrase. Press the button for each step without refreshing.
 

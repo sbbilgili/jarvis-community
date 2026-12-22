@@ -631,6 +631,49 @@ export async function checkVoicePractice(browser,folder){
       assert.deepEqual(errors,[]);
       console.log('Offline counters · '+lang+' · '+JSON.stringify(totals));
       console.log('PASS Chrome · '+name+' · stale grant after reconnect, fresh consent, draft, original deadline');
+      // Deliver retired callbacks deliberately after a fresh writer has opened.
+      await loseSecond();await changePermission('granted');
+      const delayPermission=()=>p.evaluate(()=>{
+        const query=navigator.permissions.query;
+        navigator.permissions.query=()=>new Promise(resolve=>{
+          navigator.permissions.query=query;
+          window.resolvePracticeGrant=()=>resolve(window.permission);
+        });
+      });
+      await delayPermission();await click('resumeVoice');
+      await p.evaluate(()=>{
+        const oldInput=document.getElementById('typedWords').oninput;
+        const oldSend=document.getElementById('sendWords').onclick;
+        const grant=window.resolvePracticeGrant,mic=inputs.at(-1);
+        window.retiredWriter=()=>{
+          grant();mic.onresult({results:[[{transcript:'STALE'}]]});mic.onend();
+          oldInput();oldSend();
+        };
+        Object.defineProperty(document,'hidden',{configurable:true,value:true});
+        document.dispatchEvent(new Event('visibilitychange'));
+        delete document.hidden;
+        document.dispatchEvent(new Event('visibilitychange'));
+        window.dispatchEvent(new Event('focus'));
+      });
+      await stopped();assert.ok(await field.isHidden());
+      await loseSecond();await changePermission('granted');
+      const beforeLate=await count();
+      await delayPermission();await click('resumeVoice');
+      assert.ok(await p.isDisabled('#resumeVoice'));
+      await p.evaluate(()=>window.retiredWriter());
+      assert.ok(await p.isDisabled('#resumeVoice'));
+      await field.fill(lines[1]);await network(true);
+      const offlineHint=await p.textContent('#writingHint');
+      await p.evaluate(()=>{window.resolvePracticeGrant();window.retiredWriter()});
+      await p.clock.runFor(100);
+      assert.equal(await field.inputValue(),lines[1]);
+      assert.equal(await p.textContent('#writingHint'),offlineHint);
+      assert.ok(await p.isDisabled('#resumeVoice'));assert.ok(await p.isHidden('#startPractice'));
+      await expectProgress(1);assert.equal(await count(),beforeLate);
+      await click('stopPractice');assert.equal(await field.inputValue(),'');
+      assert.equal(await p.evaluate(()=>localStorage.length+sessionStorage.length),0);
+      assert.deepEqual(errors,[]);
+      console.log('PASS Chrome · '+name+' · tab return, stale mic and writer, current draft preserved');
     }finally{await p.close()}
   }
 }
