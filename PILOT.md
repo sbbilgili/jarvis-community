@@ -1,5 +1,9 @@
 # Jarvis Community · Deneme ve geri bildirim / Practice and feedback
 
+## v0.57.0-rc.29 · Model ve ortam yapısı
+
+[Komut ve sonuç sözlüğü](WAKE-EVALUATION.md). Yapay klasörleri sınamak için `node --test tests/vosk-preflight.test.cjs` çalıştır. Sekiz senaryo beklenir. Hiçbir sonuç tanıma başlatmaz.
+
 ## v0.57.0-rc.28 · Yanıtsız son çağrı
 
 Kaynak klasöründe `node checks/wake-batch.cjs --timeout-last` çalıştır. Hata kodu 1 ve boş puan çıktısı bekle. Sonra `node checks/wake-batch.cjs` çalıştır. 12 çağrı tamamlanmalı. [Süre sınırları](WAKE-EVALUATION.md).

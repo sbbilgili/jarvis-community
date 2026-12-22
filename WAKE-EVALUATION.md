@@ -123,3 +123,31 @@ node checks/wake-batch.cjs
 Both recognizeStream and evaluate accept an optional third argument `{timeoutMs, signal}`. Each recognizer call has its own 5000 ms default budget. The timer starts after WAV validation. Pass an AbortController signal to cancel the run. The callback receives (pcm, signal) for a single clip or (pcm, id, signal) for a batch. Observe the callback signal to stop work. A late fulfillment or rejection cannot publish a score. Cancellation and timeout clear the temporary PCM buffer. Normal completion removes the timer and abort listener.
 
 Sınır yalnız tanıyıcı çağrısına uygulanır. Girdi akışını bekleme süresini veya tüm grubu kapsamaz. JavaScript olay döngüsünü engelleyen eşzamanlı işlemi zorla durduramaz. İptal sinyalini dikkate almayan bir motor çalışmayı sürdürebilir. Geç sonuçlar işlenmez. Bu değerler yapay deneye aittir. Gerçek motor gecikmesi ölçülmedi.
+
+## rc.29 · Windows için isteğe bağlı Vosk ön kontrolü / Optional Vosk layout check
+
+Model kurmadan sınamak için Node 20 veya üstüyle proje klasöründe `node --test tests/vosk-preflight.test.cjs` çalıştır. Denemeler geçici klasörler ve yapay dosyalar kullanır.
+
+Aşağıdaki adresler örnektir. Yalnızca önceden edinilmiş, güvenilir ve yerel klasörler seç. Paylaşımları, eşlenmiş ağ sürücülerini ve bulut eşitleme dizinlerini kullanma. Otomatik kurulum veya arama yoktur.
+
+```cmd
+node checks/vosk-preflight.cjs tr "C:\Jarvis\vosk-model-small-tr-0.3" "C:\Jarvis\venv"
+node checks/vosk-preflight.cjs en "C:\Jarvis\vosk-model-small-en-us-0.15" "C:\Jarvis\venv"
+```
+
+İlk yol modelin kendisi, ikinci yol standart Windows Python sanal ortamının köküdür. Araç yalnızca belirtilen iki yolun bileşenlerini ve aşağıdaki sabit adları dosya bilgisi üzerinden kontrol eder. Klasör listelemez. Python, DLL veya model çalıştırmaz. Çıktı yerel yolları içermez.
+
+| Sonuç veya sorun | Anlamı |
+|---|---|
+| structure-only, kod 0 | Beklenen ana dosyalar var ve boş görünmüyor. Dil, içerik, sürüm, güvenilirlik ve çalışabilirlik doğrulanmadı. |
+| blocked, kod 1 | En az bir koşul sağlanmadı. issues listesini incele. |
+| arguments, language, model-name | Üç argüman, tr veya en ve seçilen dil için yukarıdaki tam klasör adı gerekir. |
+| model-folder, runtime-folder | Klasör yok, erişilemiyor veya yol desteklenmiyor. Bağlantılar ve göreli yollar reddedilir. |
+| model-acoustic, model-config, model-features | Eski düzende final.mdl ve mfcc.conf, yeni düzende am/final.mdl ile conf altında model.conf ve mfcc.conf aranır. |
+| model-graph | HCLG.fst veya birlikte HCLr.fst ve Gr.fst gerekir. Yeni düzende graph altındadır. |
+| venv-config, python | pyvenv.cfg veya Scripts/python.exe eksik ya da geçersiz. |
+| vosk-package, vosk-library | Lib/site-packages/vosk içinde __init__.py veya libvosk.dll eksik ya da geçersiz. |
+
+This optional developer command checks a narrow Windows virtual environment profile. It probes file metadata only. It never imports Vosk, launches Python, starts recognition or installs anything. Use trusted local directories that are not being modified. A renamed or corrupted model can pass. Mapped drives are not distinguishable from local drive letters here. Do not use this report to authorize execution. Other package layouts may be rejected.
+
+Kaynaklar [model yapısı](https://github.com/alphacep/vosk-api/blob/62eff59f481bed86f32c16f0b5748902fee6a8f6/src/model.cc), [Python bağlayıcısı](https://github.com/alphacep/vosk-api/blob/62eff59f481bed86f32c16f0b5748902fee6a8f6/python/vosk/__init__.py) ve [model listesi](https://alphacephei.com/vosk/models).
