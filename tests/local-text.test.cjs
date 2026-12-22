@@ -149,3 +149,36 @@ test('Context follows navigation without another read and clears on dismissal',a
   a.equal(n.context.textContent,'');search('a');choose(make());
   a.equal(n.context.textContent,'');a.equal(reads.length,1);
 });
+async function tallNeighbor(bottom){
+  const {n,reads,choose,document}=await page();
+  const bytes=new TextEncoder().encode('İzmir\n› 3  │ '+'uzun '.repeat(150)+'\r\nİZMİR');
+  choose(make('test.txt','text/plain',bytes.length));
+  const read=n.read.onclick();reads[0].finish(bytes);await read;
+  const box=n.context;
+  box.clientHeight=180;box.clientTop=1;
+  box.getBoundingClientRect=()=>({top:100});
+  Object.defineProperty(box,'firstChild',{get:()=>({data:box.textContent})});
+  document.createRange=()=>({
+    setStart(node,pos){a.equal(node.data.slice(pos,pos+3),'› 3')},
+    setEnd(node,pos){a.equal(pos,node.data.lastIndexOf('›')+1)},
+    getBoundingClientRect:()=>({top:bottom-16,bottom})
+  });
+  n.query.value='izmir';n.query.oninput();
+  return {n,reads,box};
+}
+test('Reveal an obscured row below a long neighbor and reset on wrap',async()=>{
+  const {n,reads,box}=await tallNeighbor(800);
+  n.next.onclick();a.ok(box.scrollTop>=519&&box.scrollTop<=683);
+  n.next.onclick();a.equal(box.scrollTop,0);
+  n.previous.onclick();a.ok(box.scrollTop>=519);
+  a.equal(reads.length,1);
+});
+test('Leave a visible context row in place',async()=>{
+  const {n,box}=await tallNeighbor(281);
+  n.next.onclick();a.equal(box.scrollTop,0);
+});
+test('A partially clipped row must also move into view',async()=>{
+  const {n,box}=await tallNeighbor(282);
+  n.next.onclick();a.ok(box.scrollTop>0);
+  n.clear.onclick();a.equal(box.scrollTop,0);a.equal(box.textContent,'');
+});

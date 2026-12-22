@@ -96,6 +96,28 @@ export async function checkLocalText(browser,work){
     assert.equal(await page.textContent('#text'),mixed);
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
     await audit(page,'local text search');
+    const longNeighbor='İzmir\n› 3  │ '+'uzun '.repeat(150)+'\r\nİZMİR';
+    await choose(Buffer.from(longNeighbor));
+    await page.click('#read');
+    await page.fill('#query','izmir');
+    const y=await page.evaluate(()=>scrollY);
+    for(const [key,third] of [['Enter',true],['Enter',false],['Shift+Enter',true]]){
+      await page.keyboard.press(key);
+      const state=await page.evaluate(()=>{
+        const box=document.getElementById('context');
+        const offset=box.textContent.lastIndexOf('\n› ')+1;
+        const range=document.createRange();
+        range.setStart(box.firstChild,offset);
+        range.setEnd(box.firstChild,offset+1);
+        const row=range.getBoundingClientRect();
+        const top=box.getBoundingClientRect().top+box.clientTop;
+        return {visible:row.top>=top&&row.bottom<=top+box.clientHeight,
+          moved:box.scrollTop>0,focus:document.activeElement.id,y:scrollY};
+      });
+      assert.equal(await page.textContent('#line'),third?'Satır 3':'Satır 1');
+      assert.deepEqual(state,{visible:true,moved:third,focus:'query',y});
+    }
+    await audit(page,'local text context navigation');
     for(const [bytes,reason] of [[Buffer.from([195,40]),'UTF-8'],[Buffer.alloc(65537,65),'64 KiB']]){
       await choose(bytes);
       assert.equal(await page.inputValue('#query'),'');
@@ -109,6 +131,6 @@ export async function checkLocalText(browser,work){
       assert.equal(await page.inputValue('#file'),'');
     }
     assert.deepEqual(errors,[]);
-    console.log('PASS Chrome · local TXT · FileReader · Turkish search · source lines and context · literal text · size · UTF-8 · axe');
+    console.log('PASS Chrome · local TXT · FileReader · Turkish search · source lines and context scrolling · literal text · size · UTF-8 · axe');
   }finally{await page.close()}
 }

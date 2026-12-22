@@ -1,4 +1,26 @@
-# Jarvis Community · v0.57.0-rc.40 · 22 Aralık 2026
+# Jarvis Community · v0.57.0-rc.41 · 22 Aralık 2026
+
+## Kapsam
+
+Taban [rc.40 · 930f762](https://github.com/sbbilgili/jarvis-community/commit/930f762c4da50185b748ca55482c52cb47bfecdb), [önceki CI](https://github.com/sbbilgili/jarvis-community/actions/runs/50980621465). web/local-text.js etkin satırın ilk işaretini DOM Range ile ölçer. Önceki satır işareti gizlediğinde yalnız kesit panelinin kaydırma konumu ayarlanır. Yeni izin, ağ isteği, dosya okuması veya saklama yok. checks/document.mjs 360 pikselde gezinme, odak ve sayfa konumunu denetler.
+
+## 8–13 · Kanıtlar
+
+Linux, Node 24.24.0. Önceki 27 odak testi ve görünür satır kontrolü geçti. rc.40 tam ve kısmi kırpılmayı gideremedi. Düzeltmeden sonra 30 odak testi geçti. Tam koşuda **1040 eski, 3 yeni, 1043 geçti, 0 hata, 0 atlama**.
+
+| Kontrol | Test | Ortam | Beklenen ve gözlenen | Durum | Kanıt | Kalan risk |
+|---|---|---|---|---|---|---|
+| J05 | Reveal an obscured row | Node VM | Uzun komşudan sonra etkin işaret görünür, dönüşte kaydırma sıfır, tek okuma | Geçti | tests/local-text.test.cjs | Gerçek yazı tipi boyutu |
+| J05 | Leave a visible context row | Node VM | Alt sınıra tam oturan satır kaymaz | Geçti | tests/local-text.test.cjs | Tarayıcı ölçeği |
+| J12–13, 18.1 | A partially clipped row | Node VM | Bir piksel taşma giderildi, temizle kesiti sıfırladı | Geçti | tests/local-text.test.cjs | Fiziksel cihaz açık |
+
+Tekrar için `node --test`, `node examples/demo.cjs --confirm`, `node checks/extension.cjs` ve `node checks/build-pilot.mjs` çalıştır. [Deneme ve geri dönüş](PILOT.md). [Platform ve Chrome koşuları](https://github.com/sbbilgili/jarvis-community/actions).
+
+## Takip
+
+Fiziksel W01–W08 açık. W03 önceki sürümde kısmi. Üç turlu gerçek ses, uyku dönüşü ve iki sekme kontrolleri korunur. Yeni kontroller sentetik belge kullanır. Gerçek sağlayıcı, mikrofon ve ücretli servis yok. Referans revizyonları değişmedi. Zhilly-PC 14618c5 çevrimdışı işlem, halilozat/jarvis 7e189de kurulum ayrımı, Zhilly 73ab431 cihaz kanıtı ve xiaozhi-esp32 caf76ef kaynak sınırları önceki planda korundu.
+
+## Arşiv · v0.57.0-rc.40
 
 ## Kapsam
 
@@ -1034,6 +1056,10 @@ a15e1dc tabanlı rc.38 açık TXT metninde arama içerir. 1030 Node testi geçti
 
 fd2a919 tabanlı rc.39 sonuç satırını gösterir. 1035 Node testi geçti. Fiziksel kabul açık. Açık belgede etkin sonucun çevresini yerel olarak incelemeyi sağla. Yalnız eşleşen satır ile varsa bir önceki ve bir sonraki satırı numaralarıyla göster. İlk ve son satırı, boş satırı ve seçim değişince temizliği sına. Dosyayı yeniden açma, kopyalama, kayıt veya dış gönderim ekleme.
 
-## Sonraki tur
+### rc.40 teslimindeki plan
 
 1882690 tabanlı rc.40 numaralı kesiti gösterir. 1040 Node testi geçti. Gerçek ses, uyku dönüşü ve iki sekme kabulü açık. Uzun komşu satır nedeniyle etkin satır görünüm dışında kaldığında yalnızca bağlam panelini kaydır. Dar ekranda ileri ve geri gezinirken etkin satır başlangıcı görünsün, arama odağı ve sayfa konumu korunsun. Yeni dosya okuması yapma.
+
+## Sonraki tur
+
+930f762 tabanlı rc.41 etkin satır başlangıcını görünür tutar. 1043 Node testi geçti. Gerçek ses, uyku dönüşü ve iki sekme kabulü açık. Açık TXT belgesinde yalnızca yerel olarak satır ve sözcük sayısını göster. CRLF ve boş satırları, Türkçe karakterleri, sekmeleri ve seçim değişiminde temizliği sına. Dosyayı tekrar okuma ve istatistikleri saklama.

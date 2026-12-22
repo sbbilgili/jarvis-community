@@ -1,5 +1,10 @@
 # Sürüm notları / Changelog
 
+## 0.57.0-rc.41 · 22 Aralık 2026 · Ön sürüm
+
+- Kesit paneli gizlenen veya alt kenarda kesilen satır işaretini görünür alana alır. Tam metindeki eşleşme vurgusu korunur.
+- Three tests cover wrapping, clipping and visible rows. The 360 px Chrome check also verifies keyboard focus and page position.
+
 ## 0.57.0-rc.40 · 22 Aralık 2026 · Ön sürüm
 
 - TXT aramasında etkin satır ve komşuları numaralı olarak görüntülenir. Boş satırlar ve özgün yazım korunur. Esc veya sonuçsuz arama kesiti kaldırır.

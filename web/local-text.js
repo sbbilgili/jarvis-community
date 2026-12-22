@@ -10,6 +10,16 @@
     context.textContent=value;
     context.hidden=!value;
     context.scrollTop=0;
+    if(!value||value.startsWith('›')||!context.firstChild)return;
+    // Only one preceding row is possible. Its text may itself contain ›.
+    const start=value.indexOf('\n')+1;
+    const marker=document.createRange();
+    marker.setStart(context.firstChild,start);
+    marker.setEnd(context.firstChild,start+1);
+    const row=marker.getBoundingClientRect();
+    const top=context.getBoundingClientRect().top+context.clientTop;
+    if(row.bottom>top+context.clientHeight)
+      context.scrollTop=Math.ceil(row.top-top-context.clientHeight/3);
   }
   function resetSearch(){
     source='';find=null;hits=[];index=0;

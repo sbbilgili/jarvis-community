@@ -1,5 +1,9 @@
 # Jarvis Community · Yol haritası / Roadmap
 
+## 22 Aralık 2026 · 0.57.0-rc.41
+
+C aşamasında uzun komşu satırların arama konumunu gizlemesi giderildi. Fiziksel ses ve Windows denemeleri açık. Açık TXT belgesinde yalnızca yerel olarak satır ve sözcük sayısını göster. CRLF ve boş satırları, Türkçe karakterleri, sekmeleri ve seçim değişiminde temizliği sına. Dosyayı tekrar okuma ve istatistikleri saklama.
+
 ## 22 Aralık 2026 · 0.57.0-rc.40
 
 C aşamasında yerel TXT aramasına numaralı satır kesiti eklendi. Fiziksel ses ve Windows denemeleri açık. Uzun komşu satır nedeniyle etkin satır görünüm dışında kaldığında yalnızca bağlam panelini kaydır. Dar ekranda ileri ve geri gezinirken etkin satır başlangıcı görünsün, arama odağı ve sayfa konumu korunsun. Yeni dosya okuması yapma.

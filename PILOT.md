@@ -1,12 +1,12 @@
 # Jarvis Community · Deneme ve geri bildirim / Practice and feedback
 
-## v0.57.0-rc.40 · Yerel TXT denemesi
+## v0.57.0-rc.41 · Yerel TXT denemesi
 
-1. **Jarvis-Community-v0.57.0-rc.40-Yerel-TXT.html** dosyasını bilgisayarında tarayıcıyla aç. Sunucu gerekmez. Kaynaktan üretmek için Node 20+ ile `node checks/build-pilot.mjs` çalıştır. Çıktı dist klasöründedir.
+1. **Jarvis-Community-v0.57.0-rc.41-Yerel-TXT.html** dosyasını bilgisayarında tarayıcıyla aç. Sunucu gerekmez. Kaynaktan üretmek için Node 20+ ile `node checks/build-pilot.mjs` çalıştır. Çıktı dist klasöründedir.
 2. Boş bir test klasöründe “Ölçüm notu.txt” oluştur. UTF-8 olarak kaydet. Örnek metin olarak “Aydın'da ölçüm” ve ikinci satıra `<button>Sil</button>` yaz.
 3. **Metin dosyası** alanında bu TXT dosyasını seç. İçerik henüz görünmemeli. **Seçileni oku** düğmesine bas. İki satır görünür. Etiket düğmeye dönüşmez. Dosya alanı temizlenir.
 4. **Temizle** düğmesi içeriği kaldırır. Okuma sürerken aynı düğme **İptal et** olur. Dosya seçimi değişirse önceki görüntü silinir. Sekmeyi gizleyip geri döndüğünde otomatik okuma yapılmaz.
-5. 65.537 baytlık, boş veya bozuk UTF-8 örneği gösterilmemeli. Geri dönüş için sayfayı kapat. Ana uygulamayı çalıştırdıysan kendi terminalinde Ctrl+C kullan ve [rc.39](https://github.com/sbbilgili/jarvis-community/archive/18826908546ba697f8b847d45bea39d33721ddeb.zip) kopyasını ayrı klasörde aç. Mevcut kayıtları silme.
+5. 65.537 baytlık, boş veya bozuk UTF-8 örneği gösterilmemeli. Geri dönüş için sayfayı kapat. Ana uygulamayı çalıştırdıysan kendi terminalinde Ctrl+C kullan ve [rc.40](https://github.com/sbbilgili/jarvis-community/archive/930f762c4da50185b748ca55482c52cb47bfecdb.zip) kopyasını ayrı klasörde aç. Mevcut kayıtları silme.
 
 ### Arama denemesi
 
@@ -15,9 +15,13 @@
 3. `ışık` iki sonuç, `işik` sıfır sonuç vermeli. Noktalama işaretleri normal metindir. Çakışan tekrarlar ayrı sayılmaz. Esc sorguyu kaldırır ve metni açık tutar.
 4. Yeniden ara, ardından başka dosya seç veya sekmeyi gizle. Önceki arama ve metin kaybolmalı. Yeniden okumadan arama açılamaz.
 
+### Uzun komşu satır
+
+Ornek-rc41.txt dosyasını aç. Pencereyi daralt ve `bursa` ara. Enter ile ikinci sonuca git. Uzun 8. satırın altındaki › 9 işareti görünmeli. Enter ilk sonuca döner, Shift+Enter yeniden 9. satırı gösterir. Odak arama kutusunda kalmalı. Esc ile kesiti kapat.
+
 ### Satır kesiti
 
-Ornek-rc40.txt dosyasını seçip oku. `izmir` ara. İlk iki sonuçta 1 ve 2 numaralı satırları görmelisin. İki kez Enter ile üçüncü sonuca geçtiğinde boş 2. satır, › işaretli 3. satır ve 4. satır görünür. Esc kesiti kaldırır. Tam metin kalır. Çok uzun satırlarda kesit alanı kaydırılabilir.
+Ornek-rc41.txt dosyasını seçip oku. `izmir` ara. İlk iki sonuçta 1 ve 2 numaralı satırları görmelisin. İki kez Enter ile üçüncü sonuca geçtiğinde boş 2. satır, › işaretli 3. satır ve 4. satır görünür. Esc kesiti kaldırır. Tam metin kalır. Çok uzun satırlarda kesit alanı kaydırılabilir.
 
 ### Satır numarası denemesi
 

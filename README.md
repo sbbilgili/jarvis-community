@@ -1,5 +1,11 @@
 # Jarvis Community
 
+## v0.57.0-rc.41 · Etkin satırı izleme / Follow the active row
+
+[Yerel TXT okuyucusunda](PILOT.md) bir önceki satır çok uzunsa kesit paneli etkin satırın başlangıcına kayar. Enter ve Shift+Enter ile aramaya devam edebilirsin.
+
+The excerpt scrolls to reveal the active row marker when the preceding line wraps. Keyboard navigation keeps the search field focused.
+
 ## v0.57.0-rc.40 · Arama sonucu ve çevresi / Match context
 
 [Yerel TXT okuyucusunda](PILOT.md) arama yapınca › işareti etkin satırı gösterir. Üstünde ve altında en fazla birer komşu satır bulunur. Tam metin aşağıda kalır.
