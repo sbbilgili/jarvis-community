@@ -1,4 +1,27 @@
-# Jarvis Community · v0.57.0-rc.36 · 22 Aralık 2026
+# Jarvis Community · v0.57.0-rc.37 · 22 Aralık 2026
+
+## Kapsam ve değişiklikler
+
+Taban [rc.36 · fa496c9](https://github.com/sbbilgili/jarvis-community/commit/fa496c97d4df8ad243dec31b89a554e3f25a5118), [önceki CI](https://github.com/sbbilgili/jarvis-community/actions/runs/50974009303). rc.36 yapay örneklerle sınırlıydı. Yeni web/local-text.html, local-text.js ve local-text.css bağımsız denemesi mevcut document-reader.js sınırlarını kullanır. checks/build-pilot.mjs, checks/document.mjs, checks/browser.mjs ve tests/local-text.test.cjs üretimi ve kabulü kapsar. Arayüz sürüm etiketleri ve belgeler güncellendi. Sunucu, kayıt biçimi, mikrofon ve sohbet davranışları aynı kaldı.
+
+## 8–13 · Sonuçlar
+
+Linux, Node 24.24.0. İlk sekiz senaryo rc.36 üzerinde buildLocalText bulunmadığı için başarısız oldu. Uygulama sonrası 1013 önceki ve 8 yeni test geçti. **1021 geçti, 0 hata, 0 atlama**. `node --test tests/local-text.test.cjs` yalnız yeni testleri çalıştırır.
+
+| Kontrol | Test | Ortam | Beklenen ve gözlenen | Durum | Kanıt | Kalan risk |
+|---|---|---|---|---|---|---|
+| J05–06, 18.2.7 | Local text, Reject missing | Node VM | Yalnız seçilen tek nesne okundu. Dizin, yol, yanlış tür ve boyut okunmadı | Geçti | tests/local-text.test.cjs | Gerçek dosya sistemi bağlantısı çözülemez |
+| J04, J13 | Timeout, Clear | Yapay FileReader | İptal, süre aşımı ve gizlenme eski okumayı durdurdu | Geçti | tests/local-text.test.cjs | Fiziksel uyku açık |
+| J10, 18.1 | Same-name, Recheck | Node VM | Aynı addaki yeni seçim eski sonucu geçersiz kıldı | Geçti | tests/local-text.test.cjs | Tarayıcı dosya nesnesine dayanır |
+| J01–03, J09 | Missing MIME, Read failure | Node VM | Bozuk içerik ve ham hata bilgisi gösterilmedi | Geçti | tests/local-text.test.cjs | Ekrandaki metni kullanıcı görebilir |
+
+Tam koşu için `node --test`, `node examples/demo.cjs --confirm`, `node checks/extension.cjs` ve `node checks/build-pilot.mjs` çalıştır. [PILOT](PILOT.md) denemeyi ve geri dönüşü açıklar. Chrome kontrolü sentetik dosyaları bağlantı kapalıyken yükler. Sonuç [Actions](https://github.com/sbbilgili/jarvis-community/actions) üzerinden izlenir.
+
+## Kabul sınırları
+
+Gerçek bilgisayarda kullanıcı seçimi ve fiziksel W01–W08 açık. W03 eski sürümde kısmi. Gerçek üç turlu ses, uyku dönüşü ve iki sekme takibi sürüyor. Vosk yayıncı özeti bekleniyor. Dört referans değişmedi. Zhilly-PC 14618c5 için çevrimdışı başlangıç ve açık işlem korunuyor. halilozat/jarvis 7e189de, Zhilly 73ab431 ve xiaozhi-esp32 caf76ef için önceki kurulum, cihaz ve bellek planları geçerli.
+
+## Arşiv · v0.57.0-rc.36
 
 ## Kapsam ve değişiklikler
 
@@ -927,6 +950,10 @@ e7f6957 tabanlı rc.28 yapay tanıyıcıya süre sınırı ve iptal ekler. 939 y
 
 C aşamasının ilk bağımsız işi olarak seçili tek UTF-8 metin belgesini yapay dosyayla salt okunur dene. Boyut ve süre sınırı, iptal ve geçersiz kodlama kontrolleri uygula. Belge içindeki emirler işlem veya izin oluşturmasın. Başka dosya, kalıcı hafıza ve sağlayıcı çağrısı olmasın.
 
-## Sonraki tur
+### rc.36 teslimindeki plan
 
 de46b39 tabanlı rc.36 yapay metin okuma provasını içerir. 1013 Node testi geçti. Gerçek dosya ve fiziksel cihaz kabulü açık. Ayrı bir yerel provada kullanıcı tarafından açıkça seçilen tek TXT belgesini tarayıcının dosya seçicisiyle oku. Yalnız seçilen dosya nesnesini kullan. Seçim değişirse eski okumayı iptal et. Boyut ve UTF-8 sınırlarını koru. Sentetik dosyalarla dene. Yol, klasör, kalıcı kayıt ve ağ erişimi ekleme.
+
+## Sonraki tur
+
+fa496c9 tabanlı rc.37 tek seçili TXT dosyasını çevrimdışı okur. 1021 Node testi geçti. Fiziksel kabul açık. Yalnız açık metinde yerel arama ekle. Türkçe İ/i ve I/ı eşleşmelerini, önceki ve sonraki sonucu ve seçim değişince arama izlerinin silinmesini test et. Dosyayı yeniden okuma, kalıcı kayıt veya dış çağrı yapma.

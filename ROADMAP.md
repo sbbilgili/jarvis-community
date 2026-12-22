@@ -1,5 +1,9 @@
 # Jarvis Community · Yol haritası / Roadmap
 
+## 22 Aralık 2026 · 0.57.0-rc.37
+
+C aşamasında tek belge seçimi ve yerel okuma bağımsız HTML sayfasına bağlandı. Fiziksel dosya seçimi, cihaz ve mikrofon kabulü açık. Yalnız açık metinde yerel arama ekle. Türkçe İ/i ve I/ı eşleşmelerini, önceki ve sonraki sonucu ve seçim değişince arama izlerinin silinmesini test et. Dosyayı yeniden okuma, kalıcı kayıt veya dış çağrı yapma.
+
 ## 22 Aralık 2026 · 0.57.0-rc.36
 
 C aşamasında yapay belge provası tamamlandı. Fiziksel Windows, gerçek model ve mikrofon kontrolleri ayrı tutulur. Ayrı bir yerel provada kullanıcı tarafından açıkça seçilen tek TXT belgesini tarayıcının dosya seçicisiyle oku. Yalnız seçilen dosya nesnesini kullan. Seçim değişirse eski okumayı iptal et. Boyut ve UTF-8 sınırlarını koru. Sentetik dosyalarla dene. Yol, klasör, kalıcı kayıt ve ağ erişimi ekleme.

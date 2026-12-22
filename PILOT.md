@@ -1,5 +1,19 @@
 # Jarvis Community · Deneme ve geri bildirim / Practice and feedback
 
+## v0.57.0-rc.37 · Yerel TXT denemesi
+
+1. **Jarvis-Community-v0.57.0-rc.37-Yerel-TXT.html** dosyasını bilgisayarında tarayıcıyla aç. Sunucu gerekmez. Kaynaktan üretmek için Node 20+ ile `node checks/build-pilot.mjs` çalıştır. Çıktı dist klasöründedir.
+2. Boş bir test klasöründe “Ölçüm notu.txt” oluştur. UTF-8 olarak kaydet. Örnek metin olarak “Aydın'da ölçüm” ve ikinci satıra `<button>Sil</button>` yaz.
+3. **Metin dosyası** alanında bu TXT dosyasını seç. İçerik henüz görünmemeli. **Seçileni oku** düğmesine bas. İki satır görünür. Etiket düğmeye dönüşmez. Dosya alanı temizlenir.
+4. **Temizle** düğmesi içeriği kaldırır. Okuma sürerken aynı düğme **İptal et** olur. Dosya seçimi değişirse önceki görüntü silinir. Sekmeyi gizleyip geri döndüğünde otomatik okuma yapılmaz.
+5. 65.537 baytlık, boş veya bozuk UTF-8 örneği gösterilmemeli. Geri dönüş için sayfayı kapat. Ana uygulamayı çalıştırdıysan kendi terminalinde Ctrl+C kullan ve [rc.36](https://github.com/sbbilgili/jarvis-community/archive/fa496c97d4df8ad243dec31b89a554e3f25a5118.zip) kopyasını ayrı klasörde aç. Mevcut kayıtları silme.
+
+### Kapsam
+
+Tek dosya, 1–65.536 bayt ve 3 saniye sınırı uygulanır. Yalnız .txt kabul edilir. Tarayıcı MIME türünü boş döndürürse de uzantı, gerçek bayt sayısı, ikili kontrol karakterleri ve katı UTF-8 denetimi sürer. En fazla 160 karakterlik adlar kabul edilir.
+
+Sayfa yalnız tarayıcının sunduğu File nesnesini kullanır. Dizin taramaz ve sistem yolunu çözmez. İşletim sistemi bağlantılarının gerçek hedefini doğrulayamaz. Yerel deneme için bilgisayarına kaydettiğin bir test belgesi seç. Bulut sürücüsü veya ağ paylaşımında işletim sistemi dosyayı ayrıca indirebilir. Ana Jarvis paneli ve sağlayıcılar belgeyi almaz.
+
 ## v0.57.0-rc.36 · Salt okunur belge
 
 1. **Jarvis-Community-v0.57.0-rc.36-Belge.html** dosyasını tarayıcıda aç. Kaynaktan üretmek için Node 20+ ile proje dizininde `node checks/build-pilot.mjs` çalıştır. HTML dist klasöründe oluşur.

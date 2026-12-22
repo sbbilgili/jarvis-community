@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import {checkKeyboard,audit} from './keyboard.mjs';
 import {checkWake} from './wake.mjs';
-import {checkDocument} from './document.mjs';
+import {checkDocument,checkLocalText} from './document.mjs';
 import {checkChat} from './chat.mjs';
 import {checkPacks,checkSavedPacks} from './packs.mjs';
 import {checkProfiles} from './profiles.mjs';
@@ -439,6 +439,7 @@ try {
   await checkPacks(browser,work,file,manifest);
   await checkWake(browser,work);
   await checkDocument(browser,work);
+  await checkLocalText(browser,work);
   await checkChat(browser,work);
   const meter = join(work,'input.html');
   await writeFile(meter,await buildLevel());

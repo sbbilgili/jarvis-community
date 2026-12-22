@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import {writeFile} from 'node:fs/promises';
 import {join} from 'node:path';
 import {pathToFileURL} from 'node:url';
-import {buildDocument} from './build-pilot.mjs';
+import {buildDocument,buildLocalText} from './build-pilot.mjs';
 import {audit} from './keyboard.mjs';
 
 export async function checkDocument(browser,work){
@@ -30,5 +30,40 @@ export async function checkDocument(browser,work){
     assert.equal(await page.textContent('#text'),'');
     assert.deepEqual(errors,[]);
     console.log('PASS Chrome · offline document · text only · cancel · axe');
+  }finally{await page.close()}
+}
+
+export async function checkLocalText(browser,work){
+  const file=join(work,'local-text.html');
+  await writeFile(file,await buildLocalText());
+  const url=pathToFileURL(file).href;
+  const page=await browser.newPage({viewport:{width:360,height:820}});
+  const errors=[];
+  page.setDefaultTimeout(5000);
+  page.on('pageerror',e=>errors.push(e.message));
+  page.on('request',r=>{if(r.url()!==url)errors.push('unexpected request')});
+  const choose=buffer=>page.setInputFiles('#file',{name:'Ölçüm notu.txt',mimeType:'text/plain',buffer});
+  try{
+    await page.context().setOffline(true);
+    await page.goto(url);
+    const sample="Aydın'ın ölçümü\n<button>Sil</button>";
+    await choose(Buffer.from(sample));
+    assert.equal(await page.textContent('#text'),'');
+    await page.press('#read','Enter');
+    await page.waitForSelector('#text:visible');
+    assert.equal(await page.textContent('#text'),sample);
+    assert.equal(await page.locator('#text *').count(),0);
+    assert.equal(await page.inputValue('#file'),'');
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+    await audit(page,'local TXT preview');
+    for(const [bytes,reason] of [[Buffer.from([195,40]),'UTF-8'],[Buffer.alloc(65537,65),'64 KiB']]){
+      await choose(bytes);
+      assert.equal(await page.textContent('#text'),'');
+      await page.click('#read');
+      await page.waitForFunction(expected=>document.getElementById('state').textContent.includes(expected),reason);
+      assert.equal(await page.inputValue('#file'),'');
+    }
+    assert.deepEqual(errors,[]);
+    console.log('PASS Chrome · local TXT · FileReader · literal text · size · UTF-8 · axe');
   }finally{await page.close()}
 }

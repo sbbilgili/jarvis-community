@@ -1,5 +1,10 @@
 # Sürüm notları / Changelog
 
+## 0.57.0-rc.37 · 22 Aralık 2026 · Ön sürüm
+
+- Seçilen tek TXT dosyası için ayrı çevrimdışı sayfa eklendi. Onaylı okuma, iptal, geç yanıt ve dosya kimliği kontrolleri sekiz Node testiyle sınanır.
+- The standalone reader uses FileReader on one explicit selection. Chrome checks exercise synthetic text files, invalid encoding, size limits and literal markup. No new server routes or dependencies.
+
 ## 0.57.0-rc.36 · 22 Aralık 2026 · Ön sürüm
 
 - Altı yapay örnekle tek belge okuma, üç saniye sınırı, iptal ve salt metin gösterimi eklendi. 12 yeni Node testi ve Chrome denetimi hazır.

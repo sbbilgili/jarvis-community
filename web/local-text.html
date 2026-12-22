@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Yerel TXT okuyucu · Jarvis Community</title>
+<link rel="stylesheet" href="document.css">
+<link rel="stylesheet" href="local-text.css">
+</head>
+<body>
+<main>
+<header>JARVIS COMMUNITY <span>v0.57.0-rc.37</span></header>
+<h1>Yerel TXT okuyucu</h1>
+<p id="help">Tek bir metin dosyası seç. İçerik yalnızca <strong>Seçileni oku</strong> düğmesine bastığında bu sayfada açılır.</p>
+<div class="limits">TXT · UTF-8 <span>En fazla 64 KiB</span><span>3 saniye</span></div>
+<label for="file">Metin dosyası</label>
+<input id="file" type="file" accept=".txt" aria-describedby="help">
+<div class="actions"><button id="read" disabled>Seçileni oku</button><button id="clear">Temizle</button></div>
+<section aria-labelledby="heading">
+<h2 id="heading">Önizleme</h2>
+<p role="status" id="state">Dosya seçilmedi.</p>
+<pre id="text" hidden role="region" tabindex="0" aria-label="Belge metni"></pre>
+</section>
+<footer>Dosya değiştirilmez veya gönderilmez. Sekmeyi gizlediğinde önizleme temizlenir.</footer>
+</main>
+<script src="document-reader.js"></script><script src="local-text.js"></script>
+</body></html>

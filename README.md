@@ -1,5 +1,11 @@
 # Jarvis Community
 
+## v0.57.0-rc.37 · Yerel TXT okuyucu / Local TXT reader
+
+`node checks/build-pilot.mjs` komutuyla sayfaları üretip dist klasöründeki Yerel-TXT.html ile biten dosyayı aç. Tek bir UTF-8 TXT seç ve **Seçileni oku** düğmesine bas. [Kullanım ve sınırlar](PILOT.md). Yapay belge provası ayrı bir sayfa olarak korunur.
+
+Choose one local UTF-8 text file up to 64 KiB and press the read button. The separate offline page renders plain text, forgets the selected file after reading and clears the display on hide. It does not upload, save or run the document.
+
 ## v0.57.0-rc.36 · Belge okuma provası / Read-only text rehearsal
 
 `node checks/build-pilot.mjs` komutuyla önizlemeleri üret. [Deneme adımlarını](PILOT.md) izleyerek dist klasöründeki Belge.html ile biten dosyayı aç. Altı yapay örnekte UTF-8, boyut, iptal ve süre kontrollerini dene. Bilgisayarından dosya seçilmez.

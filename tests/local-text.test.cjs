@@ -1,0 +1,77 @@
+'use strict';
+const test=require('node:test');
+const a=require('node:assert/strict');
+const vm=require('node:vm');
+const make=(name='Ölçüm notu.txt',type='text/plain',size=4)=>({name,type,size});
+async function page(){
+  const html=await (await import('../checks/build-pilot.mjs')).buildLocalText();
+  a.match(html,/connect-src 'none'/);
+  a.doesNotMatch(html,/innerHTML|localStorage|sessionStorage|indexedDB|fetch\(|getUserMedia|multiple|webkitdirectory|<script[^>]+src=/i);
+  const n={},events={},reads=[],timers=new Set();
+  for(const [,id] of html.matchAll(/id="(\w+)"/g))n[id]={};
+  let files=[];
+  Object.defineProperties(n.file,{files:{get:()=>files},value:{set(v){if(v==='')files=[]}}});
+  class FileReader{
+    readAsArrayBuffer(f){this.file=f;reads.push(this)}
+    abort(){this.aborted=true;this.onabort?.()}
+    finish(bytes){this.result=Uint8Array.from(bytes).buffer;this.onload?.()}
+  }
+  const document={getElementById:id=>n[id],addEventListener:(k,v)=>events[k]=v};
+  const ctx=vm.createContext({document,window:document,FileReader,performance,TextDecoder,Uint8Array,AbortController,
+    setTimeout(fn,ms){a.equal(ms,3000);timers.add(fn);return fn},clearTimeout(fn){timers.delete(fn)}});
+  for(const [,code] of html.matchAll(/<script>([\s\S]*?)<\/script>/g))vm.runInContext(code,ctx);
+  return {n,reads,events,document,timers,choose(...items){files=items;n.file.onchange()},swap(f){files=[f]}};
+}
+test('Local text requires a button and reads the exact selected File once',async()=>{
+  const {n,reads,choose}=await page(),f=make();
+  choose(f);a.equal(reads.length,0);
+  const done=n.read.onclick();n.read.onclick();
+  a.equal(reads.length,1);a.equal(reads[0].file,f);
+  reads[0].finish([195,135,97,121]);await done;
+  a.equal(n.text.textContent,'Çay');a.equal(n.file.files.length,0);
+  n.clear.onclick();a.equal(n.text.textContent,'');
+});
+test('Reject missing, multiple, folder, binary MIME, excessive, empty and path selections before I/O',async()=>{
+  const {n,reads,choose}=await page();
+  for(const items of [[],[make(),make()],[{...make(),webkitRelativePath:'x/a.txt'}],[make('a.txt','image/png')],
+    [make('a.txt','',65537)],[make('a.txt','',0)],[make('a.txt.exe')],[make('../a.txt')]]){
+    choose(...items);await n.read.onclick();a.equal(reads.length,0);a.equal(n.text.textContent,'');
+  }
+});
+test('Same-name replacement cancels a read and a late callback cannot overwrite the next result',async()=>{
+  const {n,reads,choose}=await page();
+  choose(make());const old=n.read.onclick();choose(make());a.ok(reads[0].aborted);
+  const next=n.read.onclick();reads[1].finish([65,66,67,68]);await next;
+  reads[0].finish([88,88,88,88]);await old;
+  a.equal(n.text.textContent,'ABCD');
+});
+test('Recheck file identity before reading and before rendering',async()=>{
+  const {n,reads,choose,swap}=await page();
+  choose(make());swap(make());await n.read.onclick();a.equal(reads.length,0);
+  choose(make());const done=n.read.onclick();swap(make());reads[0].finish([65,66,67,68]);await done;
+  a.equal(n.text.textContent,'');
+});
+test('Clear, picker cancel, hiding, and exit abort actual reader handles',async()=>{
+  const {n,reads,choose,events,document}=await page();
+  for(const end of [n.clear.onclick,n.file.oncancel,events.pagehide,()=>{document.hidden=true;events.visibilitychange()}]){
+    choose(make());const done=n.read.onclick();end();await done;
+    a.ok(reads.at(-1).aborted);a.equal(n.file.files.length,0);a.equal(n.text.textContent,'');
+  }
+});
+test('Timeout aborts FileReader without retry',async()=>{
+  const {n,reads,choose,timers}=await page();choose(make());
+  const done=n.read.onclick();[...timers][0]();await done;
+  a.ok(reads[0].aborted);a.equal(reads.length,1);a.equal(timers.size,0);a.match(n.state.textContent,/saniye/);
+});
+test('Missing MIME still requires strict UTF-8 and actual length',async()=>{
+  const {n,reads,choose}=await page();
+  for(const bytes of [[65,66],[0,1,2,3],[195,40,65,66]]){
+    choose(make('a.TXT',''));const done=n.read.onclick();reads.at(-1).finish(bytes);await done;
+    a.equal(n.text.textContent,'');a.equal(n.file.files.length,0);
+  }
+});
+test('Read failure clears the file and never displays private paths',async()=>{
+  const {n,reads,choose}=await page();choose(make('private.txt'));
+  const done=n.read.onclick();reads[0].error=Error('private.txt');reads[0].onerror();await done;
+  a.doesNotMatch(n.state.textContent,/private/);a.equal(n.file.files.length,0);
+});
