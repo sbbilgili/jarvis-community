@@ -111,9 +111,10 @@ globalThis.JarvisWorkPanel=function(options){
   const columns=element('div','','columns'),popup=element('dialog');
   popup.id='taskEditor';
   popup.setAttribute('aria-labelledby','dialogTitle');
-  popup.onclose=()=>{if(!popup.open)popup.replaceChildren()};
+  let checkDeletion;
+  popup.onclose=()=>{if(!popup.open){checkDeletion=null;popup.replaceChildren()}};
   const foot=element('footer');
-  foot.append(element('span','Jarvis Community  /  v0.57.0-rc.53'),element('span',demo?
+  foot.append(element('span','Jarvis Community  /  v0.57.0-rc.54'),element('span',demo?
     t('Geçici örnek veriler','Temporary sample data'):t('Yerel kayıt · Şifresiz','Local storage · Unencrypted')));
   const area=element('div'),reportHost=element('div');
   area.id='workTasks';reportHost.id='projectReport';reportHost.hidden=true;
@@ -223,6 +224,7 @@ globalThis.JarvisWorkPanel=function(options){
       root.querySelector('#repeatDialog[open]')?.close();
       root.querySelector('#taskReminder[open]')?.close();
     }
+    if(state&&popup.open)checkDeletion?.();
     const active=state?view():'board';
     area.hidden=active!=='board';reportHost.hidden=active!=='report';calendarHost.hidden=active!=='calendar';
     showReport.hidden=showCalendar.hidden=showLoad.hidden=!state;
@@ -262,6 +264,7 @@ globalThis.JarvisWorkPanel=function(options){
     if(!editable||!state||popup.open||add.disabled)return;
     // A detached card may still reference the task from before another tab's edit.
     if(old&&!state.tasks.includes(old))return;
+    checkDeletion=null;
     const base=state;
     const h=element('h2',old?t('Görevi düzenle','Edit task'):labels.add);
     h.id='dialogTitle';
@@ -317,6 +320,7 @@ globalThis.JarvisWorkPanel=function(options){
       const buttons=element('div','','actions'),abort=cancel();
       const revise=button(labels.edit,()=>{
         if(!active(revise)||review.hidden)return;
+        checkDeletion=null;
         review.hidden=true;form.hidden=false;alert.textContent='';name.focus();
       });
       const approve=button(deleting?t('Silmeyi onayla','Confirm deletion'):t('Onayla','Confirm'),async()=>{
@@ -350,6 +354,17 @@ globalThis.JarvisWorkPanel=function(options){
       if(deleting&&base.workStepHistory?.some(e=>e.id===task.id))review.insertBefore(element('p',
         t('Bu görevin alt görev geçmişi kalıcı olarak silinecek.','This task’s subtask history will be permanently erased.'),'warning'),buttons);
       form.hidden=true;review.hidden=false;abort.focus();
+      if(deleting){
+        // Storage events can arrive before or after the preview opens.
+        // The locked save still checks the latest data if notification is late.
+        checkDeletion=()=>{
+          if(!active(approve)||pending.current(state))return;
+          approve.disabled=revise.disabled=true;
+          alert.textContent=labels.stale;
+          abort.focus();
+        };
+        checkDeletion();
+      }
     }
   }
   window.addEventListener('hashchange',()=>{

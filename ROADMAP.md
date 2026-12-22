@@ -1,5 +1,9 @@
 # Jarvis Community · Yol haritası / Roadmap
 
+## 22 Aralık 2026 · 0.57.0-rc.54
+
+W01 eski silme onayını bildirimde ve kayıt anında reddeder. Sıradaki tek iş, üç turlu provada mikrofona dönüş izni beklenirken uyku süresini yapay saatle ilerletmek. Süre dolduğunda odak geri gelmeden hemen önce ulaşan izin yanıtı onayı açmamalı, dinleme başlatmamalı ve süreyi uzatmamalı. Var olan testleri karşılaştır. Gerçek mikrofon, Windows uyku dönüşü ve iki sekmede tek uyarı ayrıca açık.
+
 ## 22 Aralık 2026 · 0.57.0-rc.53
 
 W01 görev düzenlemede eski önizleme ve kart olayları engellendi. Sıradaki W01 kontrolü, görev silme onayı beklerken diğer sekmede görev yeniden adlandırıldığında eski silme isteğini sınamak. Yeni başlık korunmalı, yeni onay olmadan silme ve geçmiş kaydı oluşmamalı. Var olan testleri karşılaştır. Fiziksel ses, Windows uyku dönüşü ve iki sekmede tek uyarı ayrıca açık.

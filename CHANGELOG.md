@@ -1,5 +1,10 @@
 # Sürüm notları / Changelog
 
+## 0.57.0-rc.54 · 22 Aralık 2026 · Ön sürüm
+
+- Diğer sekmede yapılan değişiklik, silme önizlemesi açılmadan önce veya sonra algılandığında işlem durur. İptal düğmesi açık kalır.
+- Three W01 tests cover stale removal, late notification, cancellation and one history entry on double approval. No storage migration.
+
 ## 0.57.0-rc.53 · 22 Aralık 2026 · Ön sürüm
 
 - İş panelinde güncelliğini yitirmiş görev kartları ve kapatılmış önizlemelerin onay, düzeltme ve iptal düğmeleri devre dışı kaldı. Depolama biçimi değişmedi.

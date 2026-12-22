@@ -1,5 +1,11 @@
 # Jarvis Community
 
+## v0.57.0-rc.54 · Güncelliğini yitiren silme onayı / Stale deletion
+
+İş panelinde liste değişikliği algılanırsa eski silme onayı kapanmadan devre dışı kalır. Pencereyi kapat, güncel görevi incele ve gerekiyorsa silmeyi yeniden seç. [İki sekmeli deneme](PILOT.md).
+
+The Work board disables outdated deletion requests as soon as the list refreshes. Saving still checks the current record under the task lock.
+
 ## v0.57.0-rc.53 · İş panelinde görev onayı / Work board approvals
 
 Görev başka bir sekmede değişirse güncel kartı açıp yeniden incele. Kapatılan veya değiştirilen önizlemenin düğmeleri artık yeni pencereye müdahale edemez. [Deneme adımları](PILOT.md).

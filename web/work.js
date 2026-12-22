@@ -80,8 +80,9 @@
     const draft=C.preview(state,{kind:'remove',id});
     if(draft.kind!=='draft')throw Error(draft.code==='linked'?'linked':'stale');
     const base=JSON.stringify(state);
-    return Object.freeze({apply(latest){
-      if(JSON.stringify(latest)!==base)throw Error('stale');
+    const current=latest=>JSON.stringify(latest)===base;
+    return Object.freeze({current,apply(latest){
+      if(!current(latest))throw Error('stale');
       const result=H.command(latest,draft,'board');
       if(result.kind!=='saved')throw Error(result.code);
       return result.state;

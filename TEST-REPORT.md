@@ -1,4 +1,20 @@
-# Jarvis Community · v0.57.0-rc.53 · 22 Aralık 2026
+# Jarvis Community · v0.57.0-rc.54 · 22 Aralık 2026
+
+## W01 · 18.1 / 21.1 · Görev silme
+
+[rc.53 · 6153e6c](https://github.com/sbbilgili/jarvis-community/commit/6153e6ca481d1ab45d7fae74f6bfa57abac16525) kayıt sırasında eski isteği reddediyordu. İki yeni testte değişiklik bildirimi alındığı halde eski onay etkin kaldı. Gerçek veri kaybı gözlenmedi. web/work.js aynı liste karşılaştırmasını önizleme ve kayıt için sunar. web/work-panel.js değişikliği algıladığında silme ve düzenleme düğmelerini kapatır, iptali erişilebilir tutar. Liste düzeyinde koruma nedeniyle başka bir görev değiştiğinde de yeniden inceleme gerekebilir.
+
+| Durum | Önce | Düzeltme sonrası |
+|---|---|---|
+| Form açıkken diğer sekme başlığı değiştirdi | Eski silme onayı etkin | Önizlemede uyarı var, silme kapalı |
+| Silme önizlemesi açıkken başlık değişti | Onay etkin kaldı | Yenilemede uyarı var, yeni başlık ve geçmiş korundu |
+| Geç bildirim ve iptal | Kayıt korundu | Korundu. Yeni geçerli çift onay tek silme ve tek geçmiş kaydı üretti |
+
+Linux Node 24.24.0 üzerinde tests/work-review.test.cjs yapay görevler ve geçici DOM ile 6/6 geçti. İlgili 256 test ve tam koşuda 1103 eski, 3 yeni toplam 1106 test geçti. Hata ve atlama yok. Tekrar için node --test tests/work-review.test.cjs ve node --test çalıştır. checks/work.mjs iki sekme ve iptal kontrolünü TR ve EN yürütür. [Deneme](PILOT.md).
+
+Fiziksel W01–W08 açık, W03 geçmiş sürümde kısmi. Mikrofon, uyku dönüşü ve iki sekmede tek uyarı bekliyor. Zhilly-PC 14618c5, Zhilly 73ab431, halilozat/jarvis 7e189de ve xiaozhi-esp32 caf76ef değişmedi. Önceki karşılaştırma korundu.
+
+## Arşiv · v0.57.0-rc.53
 
 ## W01 · 18.1 / 21.1 · Görev düzenleme
 
@@ -1359,6 +1375,10 @@ d4eb839 tabanlı rc.50 önceki provadan kalan yazı olaylarını engeller. 1090 
 
 rc.52 bağlantı ve düzeltme uyarılarını korur. W01 için iki sekmede aynı yapay görev değiştiğinde önceki onayı denetle. Var olan kapsamı karşılaştır. Eski onay kaydı değiştirmemeli, yeni geçerli onay bir kez uygulanmalı.
 
-## Sonraki tur
+## Önceki hedef · rc.53
 
 rc.53 görev düzenleme onayını korur. Sıradaki W01 kontrolü, görev silme onayı beklerken diğer sekmede görev yeniden adlandırıldığında eski silme isteğini sınamak. Yeni başlık korunmalı, yeni onay olmadan silme ve geçmiş kaydı oluşmamalı. Var olan testleri karşılaştır.
+
+## Sonraki tur
+
+rc.54 eski silme onayını devre dışı bırakır. Sıradaki tek iş, üç turlu provada mikrofona dönüş izni beklenirken uyku süresini yapay saatle ilerletmek. Süre dolduğunda odak geri gelmeden hemen önce ulaşan izin yanıtı onayı açmamalı, dinleme başlatmamalı ve süreyi uzatmamalı. Var olan testleri karşılaştır.
