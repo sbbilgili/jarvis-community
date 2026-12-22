@@ -26,7 +26,31 @@
   const draft=el('draftBox'),title=el('draftTitle'),makeDraft=el('makeDraft');
   const demoTitle='Sabah ışık düzeyini ölç',result=el('checkResult');
   const addDemo=el('addDemo'),demoList=el('demoList');
-  let demo,approval=null;
+  const undoDemo=el('undoDemo');
+  let demo,approval=null,lastAdded=null;
+  function updateUndo(){
+    undoDemo.disabled=!lastAdded||draft.hidden;
+    undoDemo.onclick=null;
+    undoDemo.textContent=undoDemo.disabled?'Son eklemeyi geri al':
+      'Son eklemeyi geri al ('+lastAdded.id+'. görev)';
+    if(undoDemo.disabled)return;
+    // A new handler belongs to this draft and this addition, even if IDs are reused.
+    undoDemo.onclick=function undo(){
+      if(undoDemo.onclick!==undo||!activeDraft()||!lastAdded||
+         demo.tasks.length<2||demo.tasks.at(-1)!==lastAdded)return;
+      invalidateCheck();
+      const removal=JarvisCommands.preview(demo,{kind:'remove',id:lastAdded.id});
+      const applied=JarvisCommands.apply(demo,removal);
+      if(applied.kind!=='saved'){
+        result.textContent='Geri alınamadı. Liste değişmedi.';
+        return;
+      }
+      demo=applied.state;
+      lastAdded=null;
+      updateUndo();renderDemo();
+      result.textContent='Son ekleme geri alındı. Eklemeden önce başlığı yeniden kontrol et.';
+    };
+  }
   function invalidateCheck(){
     approval=null;addDemo.disabled=true;addDemo.onclick=null;
     result.textContent='';
@@ -37,6 +61,7 @@
   function resetDemo(){
     invalidateCheck();
     demo={...JarvisCommands.initial(),nextId:2,tasks:[{id:1,title:demoTitle,done:false}]};
+    lastAdded=null;updateUndo();
     renderDemo();demoList.scrollTop=0;
   }
   el('resetDemo').onclick=()=>{
@@ -57,6 +82,7 @@
       return;
     }
     demo=applied.state;
+    lastAdded=demo.tasks.at(-1);updateUndo();
     renderDemo();demoList.scrollTop=demoList.scrollHeight;
     result.textContent='Yalnızca deneme listesine eklendi. Kalıcı kayıt yapılmadı.';
   }
@@ -76,7 +102,7 @@
   };
   function discardDraft(){
     invalidateCheck();
-    draft.hidden=true;title.value='';el('draftHint').textContent='';
+    draft.hidden=true;updateUndo();title.value='';el('draftHint').textContent='';
     title.setAttribute('aria-invalid','false');
     makeDraft.hidden=quote.hidden;
   }
@@ -92,7 +118,7 @@
     if(document.hidden||!source||quote.hidden||!draft.hidden)return;
     title.value=quote.textContent.replace(/[\r\n\t\u2028\u2029]+/g,' ').trim();
     makeDraft.hidden=true;draft.hidden=false;
-    checkTitle();title.focus();
+    updateUndo();checkTitle();title.focus();
   };
   title.oninput=checkTitle;
   el('cancelDraft').onclick=()=>{

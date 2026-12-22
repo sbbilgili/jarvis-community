@@ -1,5 +1,10 @@
 # Sürüm notları / Changelog
 
+## 0.57.0-rc.48 · 22 Aralık 2026 · Ön sürüm
+
+- Geçici listede yalnızca en son eklenen görev bir kez geri alınabilir. Geri alma bekleyen ekleme onayını iptal eder. Düzenlenen başlık korunur.
+- Five regression tests cover repeated undo, stale callbacks, reused IDs, document changes and draft reopening. Chrome checks keyboard undo and preservation of prior rows.
+
 ## 0.57.0-rc.47 · 22 Aralık 2026 · Ön sürüm
 
 - Başlık kontrolü ve deneme listesine ekleme ayrıldı. Her başarılı kontrol tek kullanımlıktır. Listeyi sıfırla düğmesi ilk örnek görevi geri getirir.

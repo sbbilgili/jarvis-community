@@ -1,16 +1,16 @@
 # Jarvis Community · Deneme ve geri bildirim / Practice and feedback
 
-## v0.57.0-rc.47 · Yerel TXT denemesi
+## v0.57.0-rc.48 · Yerel TXT denemesi
 
-1. **Jarvis-Community-v0.57.0-rc.47-Yerel-TXT.html** dosyasını bilgisayarında tarayıcıyla aç. Sunucu gerekmez. Kaynaktan üretmek için Node 20+ ile `node checks/build-pilot.mjs` çalıştır. Çıktı dist klasöründedir.
+1. **Jarvis-Community-v0.57.0-rc.48-Yerel-TXT.html** dosyasını bilgisayarında tarayıcıyla aç. Sunucu gerekmez. Kaynaktan üretmek için Node 20+ ile `node checks/build-pilot.mjs` çalıştır. Çıktı dist klasöründedir.
 2. Boş bir test klasöründe “Ölçüm notu.txt” oluştur. UTF-8 olarak kaydet. Örnek metin olarak “Aydın'da ölçüm” ve ikinci satıra `<button>Sil</button>` yaz.
 3. **Metin dosyası** alanında bu TXT dosyasını seç. İçerik henüz görünmemeli. **Seçileni oku** düğmesine bas. İki satır görünür. Etiket düğmeye dönüşmez. Dosya alanı temizlenir.
 4. **Temizle** düğmesi içeriği kaldırır. Okuma sürerken aynı düğme **İptal et** olur. Dosya seçimi değişirse önceki görüntü silinir. Sekmeyi gizleyip geri döndüğünde otomatik okuma yapılmaz.
-5. 65.537 baytlık, boş veya bozuk UTF-8 örneği gösterilmemeli. Geri dönüş için sayfayı kapat. Ana uygulamayı çalıştırdıysan kendi terminalinde Ctrl+C kullan ve [rc.46](https://github.com/sbbilgili/jarvis-community/archive/2215f8ba7973b5b9cb0959175f0c4de0cffd78dd.zip) kopyasını ayrı klasörde aç. Mevcut kayıtları silme.
+5. 65.537 baytlık, boş veya bozuk UTF-8 örneği gösterilmemeli. Geri dönüş için sayfayı kapat. Ana uygulamayı çalıştırdıysan kendi terminalinde Ctrl+C kullan ve [rc.47](https://github.com/sbbilgili/jarvis-community/archive/a3d1955b8218d76b0a9907d5ba3711be94527ead.zip) kopyasını ayrı klasörde aç. Mevcut kayıtları silme.
 
 ### Alıntıdan görev taslağı
 
-1. Ornek-rc47.txt dosyasını aç ve `ışık` ara. Ctrl+Enter ile satırı önizle. Taslak henüz açılmaz.
+1. Ornek-rc48.txt dosyasını aç ve `ışık` ara. Ctrl+Enter ile satırı önizle. Taslak henüz açılmaz.
 2. **Görev taslağı hazırla** düğmesine bas. Başlığı “Sabah ışık düzeyini ölç” olarak düzenle. Alıntı aynı kalır. Enter görevi kaydetmez.
 3. Boş veya 100 UTF-16 biriminden uzun başlık uyarı verir. Uzun metin kesilmez. Satır sonları ve sekmeler başlıkta boşluğa dönüşür. Başta ve sonda kalan boşluklar sayılmaz.
 4. Esc veya **Taslağı iptal et** düzenlemeyi siler. Aynı alıntıdan tekrar taslak açabilirsin. Arama, sonuç veya dosya değişimi, alıntıyı temizleme ve sekmeyi gizleme düzenlemeleri siler.
@@ -31,16 +31,23 @@
 4. Aramayı değiştirip aynı belgeden tekrar taslak aç. Eklediğin görev korunur. Taslağı iptal etmek önceden eklenen deneme görevlerini silmez.
 5. **Deneme listesini sıfırla** ile ilk örnek göreve dön. Açık başlığı tekrar kontrol etmen gerekir. Belgeyi değiştirmek veya temizlemek, sekmeyi gizlemek ve sayfadan ayrılmak tüm geçici eklemeleri siler.
 
+### Son eklemeyi geri alma
+
+1. İlk örnek görev varken **Son eklemeyi geri al** kapalıdır. Yukarıdaki akışla “Öğle ışık düzeyini ölç” ve “Akşam ışık düzeyini ölç” görevlerini ayrı ayrı kontrol edip ekle.
+2. “Gece ışık düzeyini ölç” başlığını kontrol et, ekleme. **Son eklemeyi geri al (3. görev)** düğmesine bas. Yalnız akşam görevi kalkar. Sabah ve öğle korunur. Başlık alanındaki gece metni değişmez.
+3. Geri alma ve ekleme düğmeleri artık kapalı olmalı. Başlığı tekrar kontrol ederek yeni bir görev ekleyebilirsin. Görev numaraları yeniden sıralanmaz.
+4. Listeyi sıfırlama, belge değişimi ve sekmeyi gizleme geri alma hakkını temizler. Taslağı kapatıp aynı belgede tekrar açmak, henüz geri alınmamış son eklemeyi korur.
+
 ### Arama sonucunu klavyeyle önizleme
 
-1. Ornek-rc47.txt dosyasını aç ve `izmir` ara. İki kez Enter ile üçüncü sonuca gel. Ctrl+Enter ile yalnızca **İZMİR** görünmeli. Komşu satırlar alıntıya dahil edilmez.
+1. Ornek-rc48.txt dosyasını aç ve `izmir` ara. İki kez Enter ile üçüncü sonuca gel. Ctrl+Enter ile yalnızca **İZMİR** görünmeli. Komşu satırlar alıntıya dahil edilmez.
 2. Alıntıdayken Esc ile aramaya dön. Sorgu ve 3 / 4 konumu korunur. Arama alanında tekrar Esc sorguyu temizler.
 3. `<button>` ara ve **Sonuç satırını önizle** düğmesine bas. Etiket düz metin olarak kalır.
 4. `komşu` ara ve Ctrl+Enter kullan. 8. satır 500 Unicode kod noktasını aştığı için kesilmiş metin yerine uyarı görünmeli. Daha kısa bir bölüm seçebilirsin.
 
 ### Seçili alıntı
 
-1. Ornek-rc47.txt dosyasını aç. Tam metindeki altıncı satırı (`<button>Sil</button>`) seç. Seçim tek başına alıntı oluşturmamalı.
+1. Ornek-rc48.txt dosyasını aç. Tam metindeki altıncı satırı (`<button>Sil</button>`) seç. Seçim tek başına alıntı oluşturmamalı.
 2. 30 saniye içinde **Alıntıyı önizle** düğmesine bas. Etiket yazı olarak görünmeli. Yeni bir düğme oluşmamalı. Süre yalnızca önizleme isteği için geçerlidir.
 3. **Alıntıyı temizle** düğmesiyle yalnız alıntıyı kaldır. Belge ve istatistikler açık kalmalı. Tekrar göstermek için yeniden seç.
 4. Seçimden sonra 30 saniye bekle veya 500 Unicode kod noktasından uzun bir bölüm seç. İstek reddedilmeli. Birleşik karakterler birden fazla kod noktası içerebilir.
@@ -48,7 +55,7 @@
 
 ### Belge sayımı
 
-Ornek-rc47.txt dosyasını seç ve oku. **10 satır · 467 sözcük** görünmeli. Son boş satır sayılır. CRLF tek satır sonudur. Harf ve sayı dizileri sayılır. Sözcük içindeki düz veya kıvrımlı kesme işareti sözcüğü bölmez. Tire, boşluk ve sekme ayırır. Etiketler düz metindir. Örneğin `<button>Sil</button>` üç sözcük sayılır. Arama ve Esc sayıları korur. Temizleme, başka dosya seçimi ve sekmeyi gizleme sayıları kaldırır.
+Ornek-rc48.txt dosyasını seç ve oku. **10 satır · 467 sözcük** görünmeli. Son boş satır sayılır. CRLF tek satır sonudur. Harf ve sayı dizileri sayılır. Sözcük içindeki düz veya kıvrımlı kesme işareti sözcüğü bölmez. Tire, boşluk ve sekme ayırır. Etiketler düz metindir. Örneğin `<button>Sil</button>` üç sözcük sayılır. Arama ve Esc sayıları korur. Temizleme, başka dosya seçimi ve sekmeyi gizleme sayıları kaldırır.
 
 ### Arama denemesi
 
@@ -59,11 +66,11 @@ Ornek-rc47.txt dosyasını seç ve oku. **10 satır · 467 sözcük** görünmel
 
 ### Uzun komşu satır
 
-Ornek-rc47.txt dosyasını aç. Pencereyi daralt ve `bursa` ara. Enter ile ikinci sonuca git. Uzun 8. satırın altındaki › 9 işareti görünmeli. Enter ilk sonuca döner, Shift+Enter yeniden 9. satırı gösterir. Odak arama kutusunda kalmalı. Esc ile kesiti kapat.
+Ornek-rc48.txt dosyasını aç. Pencereyi daralt ve `bursa` ara. Enter ile ikinci sonuca git. Uzun 8. satırın altındaki › 9 işareti görünmeli. Enter ilk sonuca döner, Shift+Enter yeniden 9. satırı gösterir. Odak arama kutusunda kalmalı. Esc ile kesiti kapat.
 
 ### Satır kesiti
 
-Ornek-rc47.txt dosyasını seçip oku. `izmir` ara. İlk iki sonuçta 1 ve 2 numaralı satırları görmelisin. İki kez Enter ile üçüncü sonuca geçtiğinde boş 2. satır, › işaretli 3. satır ve 4. satır görünür. Esc kesiti kaldırır. Tam metin kalır. Çok uzun satırlarda kesit alanı kaydırılabilir.
+Ornek-rc48.txt dosyasını seçip oku. `izmir` ara. İlk iki sonuçta 1 ve 2 numaralı satırları görmelisin. İki kez Enter ile üçüncü sonuca geçtiğinde boş 2. satır, › işaretli 3. satır ve 4. satır görünür. Esc kesiti kaldırır. Tam metin kalır. Çok uzun satırlarda kesit alanı kaydırılabilir.
 
 ### Satır numarası denemesi
 

@@ -1,4 +1,26 @@
-# Jarvis Community · v0.57.0-rc.47 · 22 Aralık 2026
+# Jarvis Community · v0.57.0-rc.48 · 22 Aralık 2026
+
+## Kapsam
+
+Taban [rc.47 · a3d1955](https://github.com/sbbilgili/jarvis-community/commit/a3d1955b8218d76b0a9907d5ba3711be94527ead), [önceki CI](https://github.com/sbbilgili/jarvis-community/actions/runs/50991766051). web/local-text.js yalnızca son başarılı eklemenin nesnesini tutar. Güncel düğme, açık taslak ve son öğe doğrulanır. JarvisCommands.preview ve apply geçici listede tek kaldırmayı uygular. Bekleyen ekleme kontrolü geçersiz olur. HTML ve CSS hedef numarasını ve düğme durumunu gösterir. checks/document.mjs klavye, önceki satırlar ve başlık korumasını sınar. Gerçek listeye erişim, pano, ağ ve kalıcı kayıt yok.
+
+## 8–13 · Kanıtlar
+
+Linux, Node 24.24.0. rc.47 üzerinde 60 odak testi geçti. Geri alma olmadığı için beş yeni test başarısız oldu. Düzeltmeden sonra 65 odak testi geçti. Tam koşuda **1073 eski, 5 yeni, 1078 geçti, 0 hata, 0 atlama**.
+
+| Kontrol | Test | Ortam | Beklenen ve gözlenen | Durum | Kanıt | Kalan risk |
+|---|---|---|---|---|---|---|
+| J05 | Only the latest, Undo invalidates | Node VM | Çift istek yalnız son öğeyi kaldırdı, eski ekleme reddedildi. Tekrar kontrolle yeniden eklendi | Geçti | tests/local-text.test.cjs | Tek adım |
+| J12–13 | A reset, Reopening | Node VM | Yeniden kullanılan kimlik ve eski düğme yeni listeyi etkilemedi | Geçti | tests/local-text.test.cjs | Tek sayfa |
+| 18.1 | Old undo | Node VM | Gizleme, çıkış, temizleme ve belge değişimi eski işlemi engelledi | Geçti | tests/local-text.test.cjs | Fiziksel cihaz açık |
+
+Tekrar için `node --test`, `node examples/demo.cjs --confirm`, `node checks/extension.cjs` ve `node checks/build-pilot.mjs` çalıştır. [Deneme ve geri dönüş](PILOT.md). [Platform ve Chrome koşuları](https://github.com/sbbilgili/jarvis-community/actions).
+
+## Takip
+
+Fiziksel W01–W08 açık. W03 önceki sürümde kısmi. Üç turlu gerçek ses, uyku dönüşü ve iki sekme kontrolleri korunur. Yeni kontroller sentetik belge kullanır. Gerçek sağlayıcı, mikrofon ve ücretli servis yok. Referans revizyonları değişmedi. Zhilly-PC 14618c5 çevrimdışı işlem, halilozat/jarvis 7e189de kurulum ayrımı, Zhilly 73ab431 cihaz kanıtı ve xiaozhi-esp32 caf76ef kaynak sınırları önceki planda korundu.
+
+## Arşiv · v0.57.0-rc.47
 
 ## Kapsam
 
@@ -1217,6 +1239,10 @@ d891222 tabanlı rc.44 etkin satır önizlemesini tamamlar. 1058 Node testi geç
 
 40515db tabanlı rc.46 izole taslak doğrulamasını tamamlar. 1068 Node testi geçti. Gerçek ses, uyku dönüşü ve iki sekme kabulü açık. Geçerli taslağı ayrı bir açık istekle yalnızca bellekteki deneme listesine ekleme provasını yap. Değişen başlık, değişen liste, yinelenen tıklama ve belge değişimi eski kontrolü geçersiz kılsın. Gerçek görev listesine erişme, kalıcı kayıt ve ağ ekleme.
 
-## Sonraki tur
+### rc.47 teslimindeki plan
 
 2215f8b tabanlı rc.47 geçici listeye ayrı onayla eklemeyi tamamlar. 1073 Node testi geçti. Gerçek ses, uyku dönüşü ve iki sekme kabulü açık. Deneme listesine son eklenen görevi ayrı bir istekle geri alma provasını yap. Yalnızca son eklenen öğe geri alınabilsin. Örnek görev korunsun. Eski kontrol, çift tıklama, sıfırlama ve belge değişimi yeni listeyi etkilemesin. Gerçek liste, kalıcı kayıt ve ağ ekleme.
+
+## Sonraki tur
+
+a3d1955 tabanlı rc.48 tek adımlı geri almayı tamamlar. 1078 Node testi geçti. Gerçek ses, uyku dönüşü ve iki sekme kabulü açık. Yerel TXT denemesindeki tek belge ve görev akışını klavye ile uçtan uca değerlendir. Özellikle ekleme ve geri alma sonrası devre dışı kalan düğmelerde odak kaybını sına. Kaybı doğrularsan odağı uygun etkin denetime taşı. Gerçek görev listesi, kalıcı kayıt ve ağ ekleme.

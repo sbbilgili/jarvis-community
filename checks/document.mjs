@@ -70,7 +70,8 @@ export async function checkLocalText(browser,work){
     assert.ok(await page.isHidden('#draftBox'));
     await page.click('#makeDraft');
     assert.equal(await page.inputValue('#draftTitle'),'<button>Sil</button>');
-    assert.equal(await page.locator('#draftBox button').count(),4);
+    assert.equal(await page.locator('#draftBox button').count(),5);
+    assert.ok(await page.isDisabled('#undoDemo'));
     assert.ok(await page.isDisabled('#addDemo'));
     assert.equal(await page.textContent('#checkResult'),'');
     await page.fill('#draftTitle','SABAH ISIK DUZEYINI OLC');
@@ -101,6 +102,15 @@ export async function checkLocalText(browser,work){
     await page.click('#addDemo');
     assert.equal(await page.locator('#demoList *').count(),0);
     assert.ok((await page.textContent('#demoList')).endsWith('3. <button>Sil</button>'));
+    await page.fill('#draftTitle','Yeni başlık');
+    await page.click('#checkDraft');
+    assert.ok(await page.isEnabled('#addDemo'));
+    await page.press('#undoDemo','Enter');
+    assert.equal(await page.textContent('#demoList'),seed+'\n2. Görev sil 7');
+    assert.ok(await page.isDisabled('#undoDemo'));
+    assert.ok(await page.isDisabled('#addDemo'));
+    assert.equal(await page.inputValue('#draftTitle'),'Yeni başlık');
+    await audit(page,'local TXT one-step undo');
     await page.click('#resetDemo');
     assert.equal(await page.textContent('#demoList'),seed);
     assert.ok(await page.isDisabled('#addDemo'));
@@ -207,6 +217,6 @@ export async function checkLocalText(browser,work){
       assert.equal(await page.inputValue('#file'),'');
     }
     assert.deepEqual(errors,[]);
-    console.log('PASS Chrome · local TXT · FileReader · Turkish search · literal quote · editable task draft · demo validation · temporary add and reset · keyboard row preview · document counts · source lines and context scrolling · literal text · size · UTF-8 · axe');
+    console.log('PASS Chrome · local TXT · FileReader · Turkish search · literal quote · editable task draft · demo validation · temporary add, undo and reset · keyboard row preview · document counts · source lines and context scrolling · literal text · size · UTF-8 · axe');
   }finally{await page.close()}
 }

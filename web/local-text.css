@@ -33,9 +33,9 @@ mark{color:#1c2734;background:#ffda79;border-radius:3px}
 #draftTitle[aria-invalid=true]+p{color:#ffda79}
 #demoInfo{margin-top:16px;padding-top:12px;border-top:1px solid #456076;font-size:14px}
 #demoList{max-height:10rem;padding:10px;border:0;background:#172a3d;border-radius:8px;margin-top:8px}
-#resetDemo,#addDemo{width:100%;margin-top:10px}
+#undoDemo,#resetDemo,#addDemo{width:100%;margin-top:10px}
 #addDemo:enabled{color:#9fe7d7;border-color:#9fe7d7}
-#addDemo:disabled{color:#a8bdcf;cursor:default}
+#undoDemo:disabled,#addDemo:disabled{color:#a8bdcf;cursor:default}
 #checkResult{overflow-wrap:anywhere}
 #checkDraft{width:100%;margin-top:10px;background:#9fe7d7;color:#0c2731}
 #checkResult:not(:empty){margin-top:10px;font-weight:600}

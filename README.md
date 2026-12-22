@@ -1,5 +1,11 @@
 # Jarvis Community
 
+## v0.57.0-rc.48 · Son eklemeyi geri al / Undo the last addition
+
+[Yerel TXT okuyucusunda](PILOT.md) deneme listesine eklediğin son görevi **Son eklemeyi geri al** ile kaldırabilirsin. Düğme hedef görev numarasını gösterir. Önceki görevler korunur. Yeni ekleme için başlığı tekrar kontrol et.
+
+Undo removes only the latest temporary addition once. It keeps earlier tasks and the current draft title, and invalidates any pending confirmation. Resetting the list or changing the document discards the undo target.
+
 ## v0.57.0-rc.47 · Geçici deneme listesi / Temporary task list
 
 [Yerel TXT okuyucusunda](PILOT.md) başlığı kontrol et. Geçerliyse **Deneme listesine ekle** ile tek bir geçici görev ekleyebilirsin. Arama değişirse liste korunur. Belgeyi değiştirir, temizler veya sekmeyi gizlersen eklemeler silinir. Gerçek görev listesine erişilmez.

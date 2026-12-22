@@ -449,3 +449,50 @@ test('Added demo rows stay in this document only and are removed on suspension',
     a.doesNotMatch(n.demoList.textContent,/Görev sil|diğer/);
   }
 });
+async function undoPage(){
+  const ui=await validationPage(),{n,edit}=ui;
+  ui.add=value=>{edit(value);n.checkDraft.onclick();n.addDemo.onclick()};
+  ui.seed=n.demoList.textContent;
+  return ui;
+}
+test('Only the latest addition can be undone, never the seed or an earlier row',async()=>{
+  const {n,seed,add}=await undoPage();
+  a.ok(n.undoDemo.disabled);add('Bir');const first=n.undoDemo.onclick;
+  add('İki');const last=n.undoDemo.onclick;
+  first();a.equal(n.demoList.textContent,seed+'\n2. Bir\n3. İki');
+  last();last();a.equal(n.demoList.textContent,seed+'\n2. Bir');
+  a.ok(n.undoDemo.disabled);a.equal(n.undoDemo.onclick,null);
+});
+test('Undo invalidates a checked addition and permits fresh validation',async()=>{
+  const {n,seed,edit,add}=await undoPage();
+  add('Ölçüm');edit('Başka');n.checkDraft.onclick();const stale=n.addDemo.onclick;
+  n.undoDemo.onclick();stale();a.equal(n.demoList.textContent,seed);
+  a.ok(n.addDemo.disabled);a.equal(n.draftTitle.value,'Başka');
+  add('Ölçüm');a.equal(n.demoList.textContent,seed+'\n3. Ölçüm');
+});
+test('A reset and reused task ID cannot revive an earlier undo',async()=>{
+  const {n,seed,add}=await undoPage();
+  add('A');const old=n.undoDemo.onclick;n.resetDemo.onclick();
+  a.ok(n.undoDemo.disabled);add('A');old();a.equal(n.demoList.textContent,seed+'\n2. A');
+  n.undoDemo.onclick();a.equal(n.demoList.textContent,seed);
+});
+test('Old undo cannot affect another document or a hidden page',async()=>{
+  for(const action of ['replace','hide','exit','clear','hidden']){
+    const {n,document,events,choose,add}=await undoPage();
+    add('A');const old=n.undoDemo.onclick;
+    if(action==='replace')choose(make());
+    if(action==='hide'){document.hidden=true;events.visibilitychange()}
+    if(action==='exit')events.pagehide();
+    if(action==='clear')n.clear.onclick();
+    if(action==='hidden')document.hidden=true;
+    const before=n.demoList.textContent;old();a.equal(n.demoList.textContent,before);
+    if(action!=='hidden')a.ok(n.undoDemo.disabled);
+  }
+});
+test('Reopening a draft preserves the undo target but rejects the old handler',async()=>{
+  const {n,seed,add}=await undoPage();
+  add('A');const old=n.undoDemo.onclick;
+  n.cancelDraft.onclick();n.makeDraft.onclick();old();
+  a.equal(n.demoList.textContent,seed+'\n2. A');n.undoDemo.onclick();
+  a.equal(n.demoList.textContent,seed);
+});
