@@ -517,3 +517,48 @@ for(const lang of ['tr','en']){
     a.equal(p.inputs.length,4);a.equal(p.timers.size,0);
   });
 }
+
+for(const lang of ['tr','en']){
+  function thirdWriter(){
+    const p=page(lang),{e}=p;
+    const lines=lang==='tr'?['Güneş enerjisi','Örnek ver','Özetle']:['Solar energy','Give an example','Summarize'];
+    e.withMic.click();e.startPractice.click();
+    p.inputs[0].onresult({results:[[{transcript:lines[0]}]]});p.inputs[0].onend();
+    p.advance(2500);p.inputs[1].onerror({error:'no-speech'});e.typeInstead.click();
+    const old={key:e.typedWords.onkeydown,input:e.typedWords.oninput,send:e.sendWords.onclick,
+      voice:e.resumeVoice.onclick,grant:e.resumeVoice.click()};
+    e.typedWords.value=lines[1];e.typedWords.oninput();e.sendWords.click();
+    a.equal(e.practiceLog.children.length,2);
+    return {p,e,old,last:lines[2]};
+  }
+  test(lang+' · retired Enter and late second-turn events leave the third draft alone',async()=>{
+    const {p,e,old,last}=thirdWriter();
+    e.typedWords.value=last;e.typedWords.oninput();
+    let consumed=false;
+    old.key({key:'Enter',preventDefault(){consumed=true}});
+    old.input();old.send();await old.voice();p.requests[1]();await old.grant;
+    a.equal(consumed,false);a.equal(e.typedWords.value,last);a.equal(e.practiceLog.children.length,2);
+    a.ok(e.practiceConsent.hidden);a.equal(p.inputs.length,2);a.equal(p.requests.length,2);
+    p.advance(57499);a.equal(e.typedWords.value,last);
+    p.advance(1);a.equal(e.typedWords.value,'');a.ok(e.writing.hidden);a.equal(p.timers.size,0);
+  });
+  test(lang+' · composing Enter cannot commit the third turn, plain Enter submits once',async()=>{
+    const {p,e,old,last}=thirdWriter();
+    e.typedWords.value=last;e.typedWords.oninput();
+    for(const flags of [{isComposing:true},{repeat:true},{keyCode:229}]){
+      e.typedWords.onkeydown({key:'Enter',...flags,preventDefault(){a.fail('composition consumed')}});
+      a.equal(e.practiceLog.children.length,2);a.equal(e.typedWords.value,last);
+    }
+    p.requests[1]();await old.grant;
+    const submit=e.typedWords.onkeydown;
+    submit({key:'Enter',preventDefault(){}});submit({key:'Enter',preventDefault(){}});
+    a.equal(e.practiceLog.children.length,3);a.equal(p.inputs.length,2);a.equal(p.timers.size,0);
+  });
+  test(lang+' · a delayed second-turn grant cannot replace third-turn consent',async()=>{
+    const {p,e,old}=thirdWriter(),fresh=e.resumeVoice.click();
+    old.input();old.send();p.requests[1]();await old.grant;
+    a.ok(e.practiceConsent.hidden);a.ok(e.resumeVoice.disabled);
+    p.requests[2]();await fresh;a.equal(e.practiceConsent.hidden,false);
+    a.equal(p.inputs.length,2);e.cancelPractice.click();a.equal(p.timers.size,0);
+  });
+}

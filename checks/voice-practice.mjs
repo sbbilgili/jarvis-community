@@ -674,6 +674,34 @@ export async function checkVoicePractice(browser,folder){
       assert.equal(await p.evaluate(()=>localStorage.length+sessionStorage.length),0);
       assert.deepEqual(errors,[]);
       console.log('PASS Chrome · '+name+' · tab return, stale mic and writer, current draft preserved');
+      // Resolve the second turn's permission check only after the third draft exists.
+      await network(false);await loseSecond();await changePermission('granted');
+      const atSecond=await count();
+      await delayPermission();await click('resumeVoice');
+      await p.evaluate(()=>{
+        const input=document.getElementById('typedWords');
+        const oldKey=input.onkeydown,oldInput=input.oninput,oldSend=document.getElementById('sendWords').onclick;
+        window.finishSecond=()=>{
+          const key=new KeyboardEvent('keydown',{key:'Enter',cancelable:true});
+          oldKey(key);oldInput();oldSend();window.resolvePracticeGrant();
+          return key.defaultPrevented;
+        };
+      });
+      await type(lines[1]);await expectProgress(2);await field.fill(lines[2]);
+      assert.equal(await p.evaluate(()=>window.finishSecond()),false);
+      await field.evaluate(input=>{
+        const event=new KeyboardEvent('keydown',{key:'Enter',bubbles:true,cancelable:true});
+        Object.defineProperty(event,'keyCode',{value:229});
+        if(!input.dispatchEvent(event))throw Error('IME Enter was consumed');
+      });
+      await p.clock.runFor(100);await expectProgress(2);
+      assert.equal(await field.inputValue(),lines[2]);assert.ok(await p.isHidden('#startPractice'));
+      assert.equal(await count(),atSecond);
+      await field.press('Enter');await expectProgress(3);await stopped();
+      assert.equal(await count(),atSecond);
+      assert.equal(await p.evaluate(()=>localStorage.length+sessionStorage.length),0);
+      assert.deepEqual(errors,[]);
+      console.log('PASS Chrome · '+name+' · third draft, delayed second grant, IME Enter, single submit');
     }finally{await p.close()}
   }
 }

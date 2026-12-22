@@ -1,5 +1,11 @@
 # Jarvis Community
 
+## v0.57.0-rc.51 · Üçüncü turda yazıyla devam / Typing on turn three
+
+[Üç turlu provada](PILOT.md) önceki turdan kalan Enter olayı yeni tuş girişini engellemez. Yazım yöntemi bir karakteri oluştururken kullanılan Enter gönderim sayılmaz. İfadeyi tamamladıktan sonra Enter ile gönder.
+
+The active turn alone handles Enter. Repeated keys and composition events, including the IME 229 fallback, leave the draft intact. A late permission response from turn two cannot authorize turn three.
+
 ## v0.57.0-rc.50 · Sekmeye dönüş / Returning to practice
 
 [Üç turlu provada](PILOT.md) sekmeyi gizlemek oturumu sonlandırır. Yeni bir provada eski yazı olayları mikrofona dönüş düğmesini veya bağlantı uyarısını değiştiremez.

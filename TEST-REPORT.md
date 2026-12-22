@@ -1,4 +1,26 @@
-# Jarvis Community · v0.57.0-rc.50 · 22 Aralık 2026
+# Jarvis Community · v0.57.0-rc.51 · 22 Aralık 2026
+
+## Kapsam
+
+Taban [rc.50 · 72e95a0](https://github.com/sbbilgili/jarvis-community/commit/72e95a07004927e35eb514af78625eaea184d3ba), [önceki CI](https://github.com/sbbilgili/jarvis-community/actions/runs/50997077061). rc.50 farklı oturumları sınamıştı. Aynı oturumda eski Enter işleyicisi tuşu tüketiyor, yazı oluşturma bayrağı kapalıyken 229 kodlu Enter gönderim yoluna giriyordu. web/practice.js tuşu işlemeden önce etkin turu ve yazım durumunu denetler. checks/voice-practice.mjs ikinci izin yanıtını üçüncü taslağın açılmasına kadar geciktirir. Gerçek mikrofon, sağlayıcı veya görev kaydı yok.
+
+## 8–13 · Kanıtlar
+
+Linux, Node 24.24.0. rc.50 üzerinde önceki 136 test ve iki yeni izin testi geçti. Her iki dilde eski Enter ve 229 senaryoları başarısız oldu. Düzeltme sonrası 142 odak testi geçti. Tam koşuda **1090 eski, 6 yeni, 1096 geçti, 0 hata, 0 atlama**.
+
+| Kontrol | Test | Ortam | Beklenen ve gözlenen | Durum | Kanıt | Kalan risk |
+|---|---|---|---|---|---|---|
+| 18.1 | retired Enter · TR/EN | Node VM | Eski yazı, tuş ve gönderim taslağı korudu. Süre 60 saniyede doldu | Geçti | tests/practice.test.cjs | Uyku dönüşü |
+| Yazıyla devam | composing Enter · TR/EN | Node VM | Tekrar ve 229 gönderilmedi. Normal Enter yalnızca bir yanıt ekledi | Geçti | tests/practice.test.cjs | Fiziksel giriş yöntemi |
+| İzin | delayed second-turn grant · TR/EN | Sahte mikrofon | Önceki izin yeni onayı açmadı. Yeni sorgu onay bekledi, ek dinleme başlamadı | Geçti | tests/practice.test.cjs | Gerçek sağlayıcı |
+
+Tekrar için `node --test`, `node examples/demo.cjs --confirm`, `node checks/extension.cjs` ve `node checks/build-pilot.mjs` çalıştır. [Deneme ve geri dönüş](PILOT.md). [Platform ve Chrome koşuları](https://github.com/sbbilgili/jarvis-community/actions).
+
+## Takip
+
+Fiziksel W01–W08 açık. W03 önceki sürümde kısmi. Üç turlu gerçek ses, uyku dönüşü ve iki sekme kontrolleri korunur. Yeni kontroller sahte ses ve izin olayları kullanır. Gerçek sağlayıcı, mikrofon ve ücretli servis yok. Referans revizyonları değişmedi. Zhilly-PC 14618c5 çevrimdışı işlem, halilozat/jarvis 7e189de kurulum ayrımı, Zhilly 73ab431 cihaz kanıtı ve xiaozhi-esp32 caf76ef kaynak sınırları önceki planda korundu.
+
+## Arşiv · v0.57.0-rc.50
 
 ## Kapsam
 
@@ -1295,6 +1317,10 @@ a3d1955 tabanlı rc.48 tek adımlı geri almayı tamamlar. 1078 Node testi geçt
 
 6701345 tabanlı rc.49 klavye geçişlerini düzenler. 1084 Node testi geçti. Gerçek ses, uyku dönüşü ve iki sekme kabulü açık. Yerel belge akışından sonra sesli devamın hata yollarına dön. Üç turlu provada sekme gizlenip geri geldiğinde geç kalan mikrofon olaylarıyla yazılı taslağın etkileşimini mevcut Türkçe ve İngilizce testlerle karşılaştır. Kapsanmayan ilk geçişi sahte sağlayıcıyla sına. Eski oturum mikrofonu açmamalı, taslağı değiştirmemeli ve görev kaydetmemeli. Fiziksel kabulü ayrı tut.
 
-## Sonraki tur
+### rc.50 teslimindeki plan
 
 d4eb839 tabanlı rc.50 önceki provadan kalan yazı olaylarını engeller. 1090 Node testi geçti. Gerçek ses, uyku dönüşü ve iki sekme kabulü açık. Üç turlu provada aynı oturumun ikinci turundan üçüncü turuna geçerken gecikmiş yazı, gönderim ve izin olaylarını incele. Mevcut testlerle karşılaştır. Kapsanmayan ilk geçişte yeni taslak, onay durumu ve özgün süre korunsun. Türkçe ve İngilizce sahte sağlayıcıyla sına. Fiziksel mikrofon kabulünü ayrı tut.
+
+## Sonraki tur
+
+72e95a0 tabanlı rc.51 üçüncü tur girişini korur. 1096 Node testi geçti. Gerçek ses, uyku dönüşü ve iki sekme kabulü açık. Üç turlu provada üçüncü tur yazılırken bağlantı kesilir ve yanlış ifade gönderilirse çevrimdışı uyarısının kaybolup kaybolmadığını sına. Eksikse bağlantı ve düzeltme bilgisini birlikte göster. Bağlantı dönünce kendiliğinden dinleme veya gönderim olmasın. Süreyi koru. TR ve EN sahte sağlayıcıyla doğrula.

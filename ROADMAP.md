@@ -1,5 +1,9 @@
 # Jarvis Community · Yol haritası / Roadmap
 
+## 22 Aralık 2026 · 0.57.0-rc.51
+
+İkinci turdan üçüncü tura geçişte yazı taslağı, yeni onay ve süre kontrolleri tamamlandı. Fiziksel mikrofon, Windows uyku dönüşü ve iki sekme kontrolleri açık. Üç turlu provada üçüncü tur yazılırken bağlantı kesilir ve yanlış ifade gönderilirse çevrimdışı uyarısının kaybolup kaybolmadığını sına. Eksikse bağlantı ve düzeltme bilgisini birlikte göster. Bağlantı dönünce kendiliğinden dinleme veya gönderim olmasın. Süreyi koru. TR ve EN sahte sağlayıcıyla doğrula.
+
 ## 22 Aralık 2026 · 0.57.0-rc.50
 
 Sesli provada sekmeye dönüş ve eski yazı olaylarının ayrımı tamamlandı. Fiziksel ses, Windows uyku dönüşü ve iki sekme kontrolleri açık. Üç turlu provada aynı oturumun ikinci turundan üçüncü turuna geçerken gecikmiş yazı, gönderim ve izin olaylarını incele. Mevcut testlerle karşılaştır. Kapsanmayan ilk geçişte yeni taslak, onay durumu ve özgün süre korunsun. Türkçe ve İngilizce sahte sağlayıcıyla sına. Fiziksel mikrofon kabulünü ayrı tut.

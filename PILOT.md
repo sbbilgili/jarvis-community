@@ -1,25 +1,32 @@
 # Jarvis Community · Deneme ve geri bildirim / Practice and feedback
 
-## v0.57.0-rc.50 · Mikrofonsuz sekme denemesi
+## v0.57.0-rc.51 · Mikrofonsuz üçüncü tur
 
-1. **Jarvis-Community-v0.57.0-rc.50-SesliSohbet.html** dosyasını aç. **3 turlu prova** ve **2. turda izin kaybını dene · Mikrofonsuz** seçeneklerini kullan.
+1. **Jarvis-Community-v0.57.0-rc.51-SesliSohbet.html** dosyasını aç. **3 turlu prova** ve **2. turda izin kaybını dene · Mikrofonsuz** seçeneklerini kullan.
+2. **Yazıyla devam et** seç. “Örnek ver” yazıp Enter ile gönder. İki yanıt görünmeli.
+3. “Özetle” yaz. İfadeyi göndermeden önce üçüncü yanıt oluşmamalı. Normal Enter ile tek yanıt eklenmeli. Toplam süre ilk başlatmadan itibaren 60 saniye.
+4. İngilizce karşılıkları “Give an example” ve “Summarize” ifadeleridir. Gecikmiş izin ve 229 tuş kodu otomatik testte üretilir. Bu adımlar fiziksel mikrofon veya özel giriş yöntemi testi yerine geçmez.
+
+## v0.57.0-rc.51 · Mikrofonsuz sekme denemesi
+
+1. **Jarvis-Community-v0.57.0-rc.51-SesliSohbet.html** dosyasını aç. **3 turlu prova** ve **2. turda izin kaybını dene · Mikrofonsuz** seçeneklerini kullan.
 2. İlk yanıttan sonra **Yazıyla devam et** düğmesini seç. “Örnek” yazıp gönderme. Başka bir sekmeye geç ve geri dön. Eski prova durmuş ve yazı alanı temizlenmiş olmalı.
 3. Aynı denemeyi yeniden başlat. Yazıyla devam edip “Örnek ver” ve “Özetle” ifadelerini sırayla gönder. Yeni prova kendi yanıtlarıyla tamamlanmalı.
 4. İngilizce için **3-turn practice** ve **Simulate lost permission on turn 2 · No mic** seçenekleriyle “Give an example” ve “Summarize” kullan.
 
 Bu deneme gerçek mikrofon açmaz. Geciken izin yanıtının ve eski olayların aynı anda gelmesi otomatik testte üretilir. Gizli sekmede bırakılan eski taslak geri yüklenmez. Yeni oturumdaki yazı korunur.
 
-## v0.57.0-rc.50 · Yerel TXT denemesi
+## v0.57.0-rc.51 · Yerel TXT denemesi
 
-1. **Jarvis-Community-v0.57.0-rc.50-Yerel-TXT.html** dosyasını bilgisayarında tarayıcıyla aç. Sunucu gerekmez. Kaynaktan üretmek için Node 20+ ile `node checks/build-pilot.mjs` çalıştır. Çıktı dist klasöründedir.
+1. **Jarvis-Community-v0.57.0-rc.51-Yerel-TXT.html** dosyasını bilgisayarında tarayıcıyla aç. Sunucu gerekmez. Kaynaktan üretmek için Node 20+ ile `node checks/build-pilot.mjs` çalıştır. Çıktı dist klasöründedir.
 2. Boş bir test klasöründe “Ölçüm notu.txt” oluştur. UTF-8 olarak kaydet. Örnek metin olarak “Aydın'da ölçüm” ve ikinci satıra `<button>Sil</button>` yaz.
 3. **Metin dosyası** alanında bu TXT dosyasını seç. İçerik henüz görünmemeli. **Seçileni oku** düğmesine bas. İki satır görünür. Etiket düğmeye dönüşmez. Dosya alanı temizlenir.
 4. **Temizle** düğmesi içeriği kaldırır. Okuma sürerken aynı düğme **İptal et** olur. Dosya seçimi değişirse önceki görüntü silinir. Sekmeyi gizleyip geri döndüğünde otomatik okuma yapılmaz.
-5. 65.537 baytlık, boş veya bozuk UTF-8 örneği gösterilmemeli. Geri dönüş için sayfayı kapat. Ana uygulamayı çalıştırdıysan kendi terminalinde Ctrl+C kullan ve [rc.49](https://github.com/sbbilgili/jarvis-community/archive/d4eb8390c245d2fe61306bc5bfe7da87744f5fa6.zip) kopyasını ayrı klasörde aç. Mevcut kayıtları silme.
+5. 65.537 baytlık, boş veya bozuk UTF-8 örneği gösterilmemeli. Geri dönüş için sayfayı kapat. Ana uygulamayı çalıştırdıysan kendi terminalinde Ctrl+C kullan ve [rc.50](https://github.com/sbbilgili/jarvis-community/archive/72e95a07004927e35eb514af78625eaea184d3ba.zip) kopyasını ayrı klasörde aç. Mevcut kayıtları silme.
 
 ### Yalnızca klavyeyle deneme
 
-1. Ornek-rc50.txt dosyasını seç. Dosya alanından Tab ile **Seçileni oku** düğmesine geç ve Enter kullan. Okuma tamamlanınca arama alanı etkinleşir. Bu sırada odağı kendin taşırsan geri alınmaz.
+1. Ornek-rc51.txt dosyasını seç. Dosya alanından Tab ile **Seçileni oku** düğmesine geç ve Enter kullan. Okuma tamamlanınca arama alanı etkinleşir. Bu sırada odağı kendin taşırsan geri alınmaz.
 2. `ışık` yaz. Ctrl+Enter ile satırı önizle. Tab ve Enter ile taslağı aç.
 3. Başlıktan Tab ile listeye, ardından sıfırlama ve kontrol düğmelerine geç. Kontrol düğmesinde Enter kullan. Tab ve Enter ile ekle.
 4. Odak listeye gelir. Enter tuşunu tekrarlamak listeyi değiştirmez. Tab ve Enter ile son eklemeyi geri al. Başlık korunur ve odak başlığa döner.
@@ -27,7 +34,7 @@ Bu deneme gerçek mikrofon açmaz. Geciken izin yanıtının ve eski olayların 
 
 ### Alıntıdan görev taslağı
 
-1. Ornek-rc50.txt dosyasını aç ve `ışık` ara. Ctrl+Enter ile satırı önizle. Taslak henüz açılmaz.
+1. Ornek-rc51.txt dosyasını aç ve `ışık` ara. Ctrl+Enter ile satırı önizle. Taslak henüz açılmaz.
 2. **Görev taslağı hazırla** düğmesine bas. Başlığı “Sabah ışık düzeyini ölç” olarak düzenle. Alıntı aynı kalır. Enter görevi kaydetmez.
 3. Boş veya 100 UTF-16 biriminden uzun başlık uyarı verir. Uzun metin kesilmez. Satır sonları ve sekmeler başlıkta boşluğa dönüşür. Başta ve sonda kalan boşluklar sayılmaz.
 4. Esc veya **Taslağı iptal et** düzenlemeyi siler. Aynı alıntıdan tekrar taslak açabilirsin. Arama, sonuç veya dosya değişimi, alıntıyı temizleme ve sekmeyi gizleme düzenlemeleri siler.
@@ -57,14 +64,14 @@ Bu deneme gerçek mikrofon açmaz. Geciken izin yanıtının ve eski olayların 
 
 ### Arama sonucunu klavyeyle önizleme
 
-1. Ornek-rc50.txt dosyasını aç ve `izmir` ara. İki kez Enter ile üçüncü sonuca gel. Ctrl+Enter ile yalnızca **İZMİR** görünmeli. Komşu satırlar alıntıya dahil edilmez.
+1. Ornek-rc51.txt dosyasını aç ve `izmir` ara. İki kez Enter ile üçüncü sonuca gel. Ctrl+Enter ile yalnızca **İZMİR** görünmeli. Komşu satırlar alıntıya dahil edilmez.
 2. Alıntıdayken Esc ile aramaya dön. Sorgu ve 3 / 4 konumu korunur. Arama alanında tekrar Esc sorguyu temizler.
 3. `<button>` ara ve **Sonuç satırını önizle** düğmesine bas. Etiket düz metin olarak kalır.
 4. `komşu` ara ve Ctrl+Enter kullan. 8. satır 500 Unicode kod noktasını aştığı için kesilmiş metin yerine uyarı görünmeli. Daha kısa bir bölüm seçebilirsin.
 
 ### Seçili alıntı
 
-1. Ornek-rc50.txt dosyasını aç. Tam metindeki altıncı satırı (`<button>Sil</button>`) seç. Seçim tek başına alıntı oluşturmamalı.
+1. Ornek-rc51.txt dosyasını aç. Tam metindeki altıncı satırı (`<button>Sil</button>`) seç. Seçim tek başına alıntı oluşturmamalı.
 2. 30 saniye içinde **Alıntıyı önizle** düğmesine bas. Etiket yazı olarak görünmeli. Yeni bir düğme oluşmamalı. Süre yalnızca önizleme isteği için geçerlidir.
 3. **Alıntıyı temizle** düğmesiyle yalnız alıntıyı kaldır. Belge ve istatistikler açık kalmalı. Tekrar göstermek için yeniden seç.
 4. Seçimden sonra 30 saniye bekle veya 500 Unicode kod noktasından uzun bir bölüm seç. İstek reddedilmeli. Birleşik karakterler birden fazla kod noktası içerebilir.
@@ -72,7 +79,7 @@ Bu deneme gerçek mikrofon açmaz. Geciken izin yanıtının ve eski olayların 
 
 ### Belge sayımı
 
-Ornek-rc50.txt dosyasını seç ve oku. **10 satır · 467 sözcük** görünmeli. Son boş satır sayılır. CRLF tek satır sonudur. Harf ve sayı dizileri sayılır. Sözcük içindeki düz veya kıvrımlı kesme işareti sözcüğü bölmez. Tire, boşluk ve sekme ayırır. Etiketler düz metindir. Örneğin `<button>Sil</button>` üç sözcük sayılır. Arama ve Esc sayıları korur. Temizleme, başka dosya seçimi ve sekmeyi gizleme sayıları kaldırır.
+Ornek-rc51.txt dosyasını seç ve oku. **10 satır · 467 sözcük** görünmeli. Son boş satır sayılır. CRLF tek satır sonudur. Harf ve sayı dizileri sayılır. Sözcük içindeki düz veya kıvrımlı kesme işareti sözcüğü bölmez. Tire, boşluk ve sekme ayırır. Etiketler düz metindir. Örneğin `<button>Sil</button>` üç sözcük sayılır. Arama ve Esc sayıları korur. Temizleme, başka dosya seçimi ve sekmeyi gizleme sayıları kaldırır.
 
 ### Arama denemesi
 
@@ -83,11 +90,11 @@ Ornek-rc50.txt dosyasını seç ve oku. **10 satır · 467 sözcük** görünmel
 
 ### Uzun komşu satır
 
-Ornek-rc50.txt dosyasını aç. Pencereyi daralt ve `bursa` ara. Enter ile ikinci sonuca git. Uzun 8. satırın altındaki › 9 işareti görünmeli. Enter ilk sonuca döner, Shift+Enter yeniden 9. satırı gösterir. Odak arama kutusunda kalmalı. Esc ile kesiti kapat.
+Ornek-rc51.txt dosyasını aç. Pencereyi daralt ve `bursa` ara. Enter ile ikinci sonuca git. Uzun 8. satırın altındaki › 9 işareti görünmeli. Enter ilk sonuca döner, Shift+Enter yeniden 9. satırı gösterir. Odak arama kutusunda kalmalı. Esc ile kesiti kapat.
 
 ### Satır kesiti
 
-Ornek-rc50.txt dosyasını seçip oku. `izmir` ara. İlk iki sonuçta 1 ve 2 numaralı satırları görmelisin. İki kez Enter ile üçüncü sonuca geçtiğinde boş 2. satır, › işaretli 3. satır ve 4. satır görünür. Esc kesiti kaldırır. Tam metin kalır. Çok uzun satırlarda kesit alanı kaydırılabilir.
+Ornek-rc51.txt dosyasını seçip oku. `izmir` ara. İlk iki sonuçta 1 ve 2 numaralı satırları görmelisin. İki kez Enter ile üçüncü sonuca geçtiğinde boş 2. satır, › işaretli 3. satır ve 4. satır görünür. Esc kesiti kaldırır. Tam metin kalır. Çok uzun satırlarda kesit alanı kaydırılabilir.
 
 ### Satır numarası denemesi
 

@@ -1,5 +1,10 @@
 # Sürüm notları / Changelog
 
+## 0.57.0-rc.51 · 22 Aralık 2026 · Ön sürüm
+
+- Eski tura ait Enter işleyicisi artık tuşun normal davranışını engellemiyor. Yazı oluşturma sırasında 229 koduyla gelen Enter taslağı göndermiyor.
+- Six Turkish and English regression tests cover third-turn drafts, delayed microphone permission, IME composition, repeated Enter and the original deadline.
+
 ## 0.57.0-rc.50 · 22 Aralık 2026 · Ön sürüm
 
 - Önceki provanın geciken yazı olayı yeni oturumun mikrofon düğmesini ve çevrimdışı uyarısını değiştirebiliyordu. Yalnızca görünür ve etkin tura ait olaylar kabul edilir.
