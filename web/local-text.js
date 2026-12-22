@@ -47,6 +47,7 @@
       }
       demo=applied.state;
       lastAdded=null;
+      if(document.activeElement===undoDemo)title.focus();
       updateUndo();renderDemo();
       result.textContent='Son ekleme geri alındı. Eklemeden önce başlığı yeniden kontrol et.';
     };
@@ -70,20 +71,25 @@
   const activeDraft=()=>!document.hidden&&source&&!quote.hidden&&!draft.hidden;
   function confirmDemo(ticket){
     if(approval!==ticket)return;
+    const focused=document.activeElement===addDemo;
     invalidateCheck();
     if(!activeDraft())return;
     if(ticket.list!==demo||ticket.input!==title.value){
       result.textContent='Başlık veya liste değişti. Yeniden kontrol et.';
+      if(focused)title.focus();
       return;
     }
     const applied=JarvisCommands.apply(demo,ticket.check);
     if(applied.kind!=='saved'){
       result.textContent='Eklenmedi. Başlığı yeniden kontrol et.';
+      if(focused)title.focus();
       return;
     }
     demo=applied.state;
     lastAdded=demo.tasks.at(-1);updateUndo();
     renderDemo();demoList.scrollTop=demoList.scrollHeight;
+    // Keep a repeated Enter away from the newly enabled undo button.
+    if(focused)demoList.focus();
     result.textContent='Yalnızca deneme listesine eklendi. Kalıcı kayıt yapılmadı.';
   }
   el('checkDraft').onclick=()=>{
@@ -296,6 +302,8 @@
     if(document.hidden||el('read').disabled)return;
     const file=selected,id=turn;
     if(!file||file!==current())return reset('Seçim değişti. Yeniden seç.');
+    const status=el('state'),focused=document.activeElement===el('read');
+    if(focused)status.focus();
     el('read').disabled=true;
     el('clear').textContent='İptal et';
     el('state').textContent='Okunuyor…';
@@ -314,6 +322,7 @@
       preview.textContent=source;
       preview.scrollTop=0;
       el('text').hidden=false;
+      if(focused&&document.activeElement===status)query.focus();
     }
   };
   el('clear').onclick=()=>reset(selected&&el('read').disabled?'Okuma iptal edildi.':'Önizleme temizlendi.');

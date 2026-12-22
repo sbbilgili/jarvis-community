@@ -1,4 +1,26 @@
-# Jarvis Community · v0.57.0-rc.48 · 22 Aralık 2026
+# Jarvis Community · v0.57.0-rc.49 · 22 Aralık 2026
+
+## Kapsam
+
+Taban [rc.48 · 6701345](https://github.com/sbbilgili/jarvis-community/commit/67013459707727c1758a4c15190d3f452c65fdb5), [önceki CI](https://github.com/sbbilgili/jarvis-community/actions/runs/50993380501). web/local-text.html durum alanını programlı odak için erişilebilir yapar. web/local-text.js okuma sırasında duruma, başarıda aramaya, eklemede listeye, geri almada başlığa geçer. Eski ekleme isteğinde başlığa dönülür. Başka alana taşınmış odak korunur. checks/document.mjs sentetik dosya seçiminden sonra yalnızca klavye ile ilerler. Yerel dosya iletişim kutusu ve fiziksel klavye bu senaryonun dışındadır. Gerçek liste, pano, ağ ve kalıcı kayıt eklenmedi.
+
+## 8–13 · Kanıtlar
+
+Linux, Node 24.24.0. rc.48 üzerinde düğme devre dışı kalınca odağın kaybını modelleyen altı yeni senaryonun dördü başarısız oldu. İlgisiz odağı koruyan ikisi ve eski 65 test geçti. Düzeltmeden sonra 71 odak testi geçti. Tam koşuda **1078 eski, 6 yeni, 1084 geçti, 0 hata, 0 atlama**.
+
+| Kontrol | Test | Ortam | Beklenen ve gözlenen | Durum | Kanıt | Kalan risk |
+|---|---|---|---|---|---|---|
+| J05 | Reading from the keyboard, A slow read | Node VM | Durumdan aramaya geçildi, kullanıcı yön değiştirdiyse odak korundu | Geçti | tests/local-text.test.cjs | Yerel dosya seçici |
+| J12–13 | Adding transfers, Undo returns, A stale confirmation | Node VM | Eklemede liste, geri alma ve geçersiz istekte başlık etkin. Eski istek kayıt eklemedi | Geçti | tests/local-text.test.cjs | Gerçek ekran okuyucu |
+| 18.1 | Add and undo leave unrelated focus alone | Node VM | Başka denetim etkinse odak değişmedi | Geçti | tests/local-text.test.cjs | Fiziksel cihaz açık |
+
+Tekrar için `node --test`, `node examples/demo.cjs --confirm`, `node checks/extension.cjs` ve `node checks/build-pilot.mjs` çalıştır. [Deneme ve geri dönüş](PILOT.md). [Platform ve Chrome koşuları](https://github.com/sbbilgili/jarvis-community/actions).
+
+## Takip
+
+Fiziksel W01–W08 açık. W03 önceki sürümde kısmi. Üç turlu gerçek ses, uyku dönüşü ve iki sekme kontrolleri korunur. Yeni kontroller sentetik belge kullanır. Gerçek sağlayıcı, mikrofon ve ücretli servis yok. Referans revizyonları değişmedi. Zhilly-PC 14618c5 çevrimdışı işlem, halilozat/jarvis 7e189de kurulum ayrımı, Zhilly 73ab431 cihaz kanıtı ve xiaozhi-esp32 caf76ef kaynak sınırları önceki planda korundu.
+
+## Arşiv · v0.57.0-rc.48
 
 ## Kapsam
 
@@ -1243,6 +1265,10 @@ d891222 tabanlı rc.44 etkin satır önizlemesini tamamlar. 1058 Node testi geç
 
 2215f8b tabanlı rc.47 geçici listeye ayrı onayla eklemeyi tamamlar. 1073 Node testi geçti. Gerçek ses, uyku dönüşü ve iki sekme kabulü açık. Deneme listesine son eklenen görevi ayrı bir istekle geri alma provasını yap. Yalnızca son eklenen öğe geri alınabilsin. Örnek görev korunsun. Eski kontrol, çift tıklama, sıfırlama ve belge değişimi yeni listeyi etkilemesin. Gerçek liste, kalıcı kayıt ve ağ ekleme.
 
-## Sonraki tur
+### rc.48 teslimindeki plan
 
 a3d1955 tabanlı rc.48 tek adımlı geri almayı tamamlar. 1078 Node testi geçti. Gerçek ses, uyku dönüşü ve iki sekme kabulü açık. Yerel TXT denemesindeki tek belge ve görev akışını klavye ile uçtan uca değerlendir. Özellikle ekleme ve geri alma sonrası devre dışı kalan düğmelerde odak kaybını sına. Kaybı doğrularsan odağı uygun etkin denetime taşı. Gerçek görev listesi, kalıcı kayıt ve ağ ekleme.
+
+## Sonraki tur
+
+6701345 tabanlı rc.49 klavye geçişlerini düzenler. 1084 Node testi geçti. Gerçek ses, uyku dönüşü ve iki sekme kabulü açık. Yerel belge akışından sonra sesli devamın hata yollarına dön. Üç turlu provada sekme gizlenip geri geldiğinde geç kalan mikrofon olaylarıyla yazılı taslağın etkileşimini mevcut Türkçe ve İngilizce testlerle karşılaştır. Kapsanmayan ilk geçişi sahte sağlayıcıyla sına. Eski oturum mikrofonu açmamalı, taslağı değiştirmemeli ve görev kaydetmemeli. Fiziksel kabulü ayrı tut.

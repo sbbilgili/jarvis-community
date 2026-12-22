@@ -496,3 +496,46 @@ test('Reopening a draft preserves the undo target but rejects the old handler',a
   a.equal(n.demoList.textContent,seed+'\n2. A');n.undoDemo.onclick();
   a.equal(n.demoList.textContent,seed);
 });
+// Model a disabled button losing focus, without automatically choosing its successor.
+function focusModel({n,document}){
+  for(const id of ['state','read','query','draftTitle','demoList','addDemo','undoDemo','clear']){
+    const node=n[id];
+    node.focus=()=>{if(!node.disabled)document.activeElement=node};
+    let disabled=node.disabled;
+    Object.defineProperty(node,'disabled',{get:()=>disabled,set:value=>{
+      disabled=value;if(value&&document.activeElement===node)document.activeElement=null;
+    }});
+  }
+}
+test('Reading from the keyboard moves focus to search only after success',async()=>{
+  const ui=await page(),{n,reads,document,choose}=ui;
+  focusModel(ui);choose(make());n.read.focus();
+  const done=n.read.onclick();a.equal(document.activeElement,n.state);
+  reads[0].finish([65,66,67,68]);await done;a.equal(document.activeElement,n.query);
+});
+test('A slow read respects focus moved by the user',async()=>{
+  const ui=await page(),{n,reads,document,choose}=ui;
+  focusModel(ui);choose(make());n.read.focus();
+  const done=n.read.onclick();n.clear.focus();reads[0].finish([65,66,67,68]);await done;
+  a.equal(document.activeElement,n.clear);
+});
+test('Adding transfers focus to the list, never directly to undo',async()=>{
+  const ui=await validationPage(),{n,document}=ui;focusModel(ui);
+  n.checkDraft.onclick();n.addDemo.focus();n.addDemo.onclick();
+  a.equal(document.activeElement,n.demoList);a.ok(n.addDemo.disabled);
+});
+test('Undo returns focus to the editable title without changing it',async()=>{
+  const ui=await undoPage(),{n,document,add,edit}=ui;focusModel(ui);
+  add('A');edit('B');n.undoDemo.focus();n.undoDemo.onclick();
+  a.equal(document.activeElement,n.draftTitle);a.equal(n.draftTitle.value,'B');
+});
+test('A stale confirmation returns to title and never adds a task',async()=>{
+  const ui=await validationPage(),{n,document}=ui;focusModel(ui);
+  n.checkDraft.onclick();n.addDemo.focus();n.draftTitle.value='başka';n.addDemo.onclick();
+  a.equal(document.activeElement,n.draftTitle);a.equal(n.demoList.textContent,'1. Sabah ışık düzeyini ölç');
+});
+test('Add and undo leave unrelated focus alone',async()=>{
+  const ui=await undoPage(),{n,document,add}=ui;focusModel(ui);
+  n.clear.focus();add('A');a.equal(document.activeElement,n.clear);
+  n.undoDemo.onclick();a.equal(document.activeElement,n.clear);
+});

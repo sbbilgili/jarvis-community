@@ -46,6 +46,34 @@ export async function checkLocalText(browser,work){
   try{
     await page.context().setOffline(true);
     await page.goto(url);
+    // Supply a synthetic file in place of the native picker. No locator focus
+    // or clicks between selection and the end of the keyboard journey.
+    await page.focus('#file');
+    await choose(Buffer.from('ilk\nİzmir ölçümü'));
+    const focusIs=async id=>assert.equal(await page.evaluate(()=>document.activeElement.id),id);
+    const keyTo=async(key,id)=>{await page.keyboard.press(key);await focusIs(id)};
+    await keyTo('Tab','read');
+    await page.keyboard.press('Enter');
+    await page.waitForSelector('#text:visible');
+    await focusIs('query');
+    await page.keyboard.type('izmir');
+    await keyTo('Control+Enter','quote');
+    await keyTo('Tab','makeDraft');
+    await keyTo('Enter','draftTitle');
+    await keyTo('Tab','demoList');
+    await keyTo('Tab','resetDemo');
+    await keyTo('Tab','checkDraft');
+    await keyTo('Enter','checkDraft');
+    await keyTo('Tab','addDemo');
+    await keyTo('Enter','demoList');
+    await keyTo('Enter','demoList');
+    assert.equal(await page.textContent('#demoList'),'1. Sabah ışık düzeyini ölç\n2. İzmir ölçümü');
+    await keyTo('Tab','undoDemo');
+    await keyTo('Enter','draftTitle');
+    assert.equal(await page.textContent('#demoList'),'1. Sabah ışık düzeyini ölç');
+    assert.equal(await page.inputValue('#draftTitle'),'İzmir ölçümü');
+    await keyTo('Escape','makeDraft');
+    console.log('PASS Chrome · TXT keyboard journey · read, search, draft, add, repeat Enter, undo, cancel');
     const sample="Aydın'ın ölçümü\n<button>Sil</button>\nİzmir İZMİR Işık";
     await choose(Buffer.from(sample));
     assert.equal(await page.textContent('#text'),'');

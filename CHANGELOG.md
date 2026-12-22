@@ -1,5 +1,10 @@
 # Sürüm notları / Changelog
 
+## 0.57.0-rc.49 · 22 Aralık 2026 · Ön sürüm
+
+- Okuma, ekleme ve geri alma sırasında devre dışı kalan düğmeler için odağın gideceği alan belirlendi. Başka bir alana geçen kullanıcının odağı korunur.
+- Six regression tests cover focus transitions and stale input. Chrome follows the keyboard path from a synthetic file selection through cancellation without focusing intermediate controls directly.
+
 ## 0.57.0-rc.48 · 22 Aralık 2026 · Ön sürüm
 
 - Geçici listede yalnızca en son eklenen görev bir kez geri alınabilir. Geri alma bekleyen ekleme onayını iptal eder. Düzenlenen başlık korunur.

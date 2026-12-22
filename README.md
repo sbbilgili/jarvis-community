@@ -1,5 +1,11 @@
 # Jarvis Community
 
+## v0.57.0-rc.49 · Klavyeyle görev denemesi / Keyboard navigation
+
+[Yerel TXT okuyucusunda](PILOT.md) okuma bitince aramaya, görev ekleyince listeye, geri alınca başlığa geçilir. Okuma sürerken başka bir alana geçtiysen odak orada kalır.
+
+After adding a temporary task, focus moves to the list. Press Tab to reach Undo. Repeating Enter on the list does not trigger another action. Undo returns focus to the editable title.
+
 ## v0.57.0-rc.48 · Son eklemeyi geri al / Undo the last addition
 
 [Yerel TXT okuyucusunda](PILOT.md) deneme listesine eklediğin son görevi **Son eklemeyi geri al** ile kaldırabilirsin. Düğme hedef görev numarasını gösterir. Önceki görevler korunur. Yeni ekleme için başlığı tekrar kontrol et.
