@@ -1,4 +1,27 @@
-# Jarvis Community · v0.57.0-rc.41 · 22 Aralık 2026
+# Jarvis Community · v0.57.0-rc.42 · 22 Aralık 2026
+
+## Kapsam
+
+Taban [rc.41 · 925c755](https://github.com/sbbilgili/jarvis-community/commit/925c755bd846f42833197a9cad5d3cd5eb49465e), [önceki CI](https://github.com/sbbilgili/jarvis-community/actions/runs/50982098054). web/text-search.js satır dizinini kullanır ve özgün metindeki sözcükleri açılışta bir kez sayar. web/local-text.js, HTML ve CSS sayıları gösterir ve temizler. Yeni izin, ağ isteği, dosya okuması veya saklama yok. checks/document.mjs dar ekranda belge ve arama değişikliklerini denetler.
+
+## 8–13 · Kanıtlar
+
+Linux, Node 24.24.0. rc.41 üzerinde 30 odak testi geçti. Sayım olmadığı için beş yeni test başarısız oldu. Düzeltmeden sonra 35 odak testi geçti. Tam koşuda **1043 eski, 5 yeni, 1048 geçti, 0 hata, 0 atlama**.
+
+| Kontrol | Test | Ortam | Beklenen ve gözlenen | Durum | Kanıt | Kalan risk |
+|---|---|---|---|---|---|---|
+| J05 | Counts mixed breaks | Node | CRLF, CR, LF, boş ve son satırlar doğru | Geçti | tests/text-search.test.cjs | Görsel satır kayması sayılmaz |
+| J05 | Turkish suffixes, Punctuation | Node | Türkçe ek, ayrışık harf, sekme, rakam, emoji ve tire kurala uygun | Geçti | tests/text-search.test.cjs | Dilbilimsel ayrıştırma yok |
+| J04 | Counts stay stable | Node | 64 KiB metinde 32768 sözcük, aynı sayaç nesnesi | Geçti | tests/text-search.test.cjs | Cihaz hızı ölçülmedi |
+| J12–13, 18.1 | Stats follow the open document | Node VM | Tek okuma, seçim, temizle, gizleme ve çıkışta sayılar silindi | Geçti | tests/local-text.test.cjs | Fiziksel cihaz açık |
+
+Tekrar için `node --test`, `node examples/demo.cjs --confirm`, `node checks/extension.cjs` ve `node checks/build-pilot.mjs` çalıştır. [Deneme ve geri dönüş](PILOT.md). [Platform ve Chrome koşuları](https://github.com/sbbilgili/jarvis-community/actions).
+
+## Takip
+
+Fiziksel W01–W08 açık. W03 önceki sürümde kısmi. Üç turlu gerçek ses, uyku dönüşü ve iki sekme kontrolleri korunur. Yeni kontroller sentetik belge kullanır. Gerçek sağlayıcı, mikrofon ve ücretli servis yok. Referans revizyonları değişmedi. Zhilly-PC 14618c5 çevrimdışı işlem, halilozat/jarvis 7e189de kurulum ayrımı, Zhilly 73ab431 cihaz kanıtı ve xiaozhi-esp32 caf76ef kaynak sınırları önceki planda korundu.
+
+## Arşiv · v0.57.0-rc.41
 
 ## Kapsam
 
@@ -1060,6 +1083,10 @@ fd2a919 tabanlı rc.39 sonuç satırını gösterir. 1035 Node testi geçti. Fiz
 
 1882690 tabanlı rc.40 numaralı kesiti gösterir. 1040 Node testi geçti. Gerçek ses, uyku dönüşü ve iki sekme kabulü açık. Uzun komşu satır nedeniyle etkin satır görünüm dışında kaldığında yalnızca bağlam panelini kaydır. Dar ekranda ileri ve geri gezinirken etkin satır başlangıcı görünsün, arama odağı ve sayfa konumu korunsun. Yeni dosya okuması yapma.
 
-## Sonraki tur
+### rc.41 teslimindeki plan
 
 930f762 tabanlı rc.41 etkin satır başlangıcını görünür tutar. 1043 Node testi geçti. Gerçek ses, uyku dönüşü ve iki sekme kabulü açık. Açık TXT belgesinde yalnızca yerel olarak satır ve sözcük sayısını göster. CRLF ve boş satırları, Türkçe karakterleri, sekmeleri ve seçim değişiminde temizliği sına. Dosyayı tekrar okuma ve istatistikleri saklama.
+
+## Sonraki tur
+
+925c755 tabanlı rc.42 yerel belge sayımını tamamlar. 1048 Node testi geçti. Gerçek ses, uyku dönüşü ve iki sekme kabulü açık. Açık TXT içinden kullanıcının seçtiği kısa bölümü yalnızca açık istekle salt okunur alıntı önizlemesine al. Boş, belge dışı veya süresi geçmiş seçimleri reddet. Dosya değişimi, sekmenin gizlenmesi ve iptalde temizle. Komut çalıştırma, kayıt, pano ve ağ erişimi ekleme.

@@ -1,12 +1,16 @@
 # Jarvis Community · Deneme ve geri bildirim / Practice and feedback
 
-## v0.57.0-rc.41 · Yerel TXT denemesi
+## v0.57.0-rc.42 · Yerel TXT denemesi
 
-1. **Jarvis-Community-v0.57.0-rc.41-Yerel-TXT.html** dosyasını bilgisayarında tarayıcıyla aç. Sunucu gerekmez. Kaynaktan üretmek için Node 20+ ile `node checks/build-pilot.mjs` çalıştır. Çıktı dist klasöründedir.
+1. **Jarvis-Community-v0.57.0-rc.42-Yerel-TXT.html** dosyasını bilgisayarında tarayıcıyla aç. Sunucu gerekmez. Kaynaktan üretmek için Node 20+ ile `node checks/build-pilot.mjs` çalıştır. Çıktı dist klasöründedir.
 2. Boş bir test klasöründe “Ölçüm notu.txt” oluştur. UTF-8 olarak kaydet. Örnek metin olarak “Aydın'da ölçüm” ve ikinci satıra `<button>Sil</button>` yaz.
 3. **Metin dosyası** alanında bu TXT dosyasını seç. İçerik henüz görünmemeli. **Seçileni oku** düğmesine bas. İki satır görünür. Etiket düğmeye dönüşmez. Dosya alanı temizlenir.
 4. **Temizle** düğmesi içeriği kaldırır. Okuma sürerken aynı düğme **İptal et** olur. Dosya seçimi değişirse önceki görüntü silinir. Sekmeyi gizleyip geri döndüğünde otomatik okuma yapılmaz.
-5. 65.537 baytlık, boş veya bozuk UTF-8 örneği gösterilmemeli. Geri dönüş için sayfayı kapat. Ana uygulamayı çalıştırdıysan kendi terminalinde Ctrl+C kullan ve [rc.40](https://github.com/sbbilgili/jarvis-community/archive/930f762c4da50185b748ca55482c52cb47bfecdb.zip) kopyasını ayrı klasörde aç. Mevcut kayıtları silme.
+5. 65.537 baytlık, boş veya bozuk UTF-8 örneği gösterilmemeli. Geri dönüş için sayfayı kapat. Ana uygulamayı çalıştırdıysan kendi terminalinde Ctrl+C kullan ve [rc.41](https://github.com/sbbilgili/jarvis-community/archive/925c755bd846f42833197a9cad5d3cd5eb49465e.zip) kopyasını ayrı klasörde aç. Mevcut kayıtları silme.
+
+### Belge sayımı
+
+Ornek-rc42.txt dosyasını seç ve oku. **10 satır · 467 sözcük** görünmeli. Son boş satır sayılır. CRLF tek satır sonudur. Harf ve sayı dizileri sayılır. Sözcük içindeki düz veya kıvrımlı kesme işareti sözcüğü bölmez. Tire, boşluk ve sekme ayırır. Etiketler düz metindir. Örneğin `<button>Sil</button>` üç sözcük sayılır. Arama ve Esc sayıları korur. Temizleme, başka dosya seçimi ve sekmeyi gizleme sayıları kaldırır.
 
 ### Arama denemesi
 
@@ -17,11 +21,11 @@
 
 ### Uzun komşu satır
 
-Ornek-rc41.txt dosyasını aç. Pencereyi daralt ve `bursa` ara. Enter ile ikinci sonuca git. Uzun 8. satırın altındaki › 9 işareti görünmeli. Enter ilk sonuca döner, Shift+Enter yeniden 9. satırı gösterir. Odak arama kutusunda kalmalı. Esc ile kesiti kapat.
+Ornek-rc42.txt dosyasını aç. Pencereyi daralt ve `bursa` ara. Enter ile ikinci sonuca git. Uzun 8. satırın altındaki › 9 işareti görünmeli. Enter ilk sonuca döner, Shift+Enter yeniden 9. satırı gösterir. Odak arama kutusunda kalmalı. Esc ile kesiti kapat.
 
 ### Satır kesiti
 
-Ornek-rc41.txt dosyasını seçip oku. `izmir` ara. İlk iki sonuçta 1 ve 2 numaralı satırları görmelisin. İki kez Enter ile üçüncü sonuca geçtiğinde boş 2. satır, › işaretli 3. satır ve 4. satır görünür. Esc kesiti kaldırır. Tam metin kalır. Çok uzun satırlarda kesit alanı kaydırılabilir.
+Ornek-rc42.txt dosyasını seçip oku. `izmir` ara. İlk iki sonuçta 1 ve 2 numaralı satırları görmelisin. İki kez Enter ile üçüncü sonuca geçtiğinde boş 2. satır, › işaretli 3. satır ve 4. satır görünür. Esc kesiti kaldırır. Tam metin kalır. Çok uzun satırlarda kesit alanı kaydırılabilir.
 
 ### Satır numarası denemesi
 

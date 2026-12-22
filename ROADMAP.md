@@ -1,5 +1,9 @@
 # Jarvis Community · Yol haritası / Roadmap
 
+## 22 Aralık 2026 · 0.57.0-rc.42
+
+C aşamasında yerel satır ve sözcük sayımı hazır. Fiziksel ses ve Windows denemeleri açık. Açık TXT içinden kullanıcının seçtiği kısa bölümü yalnızca açık istekle salt okunur alıntı önizlemesine al. Boş, belge dışı veya süresi geçmiş seçimleri reddet. Dosya değişimi, sekmenin gizlenmesi ve iptalde temizle. Komut çalıştırma, kayıt, pano ve ağ erişimi ekleme.
+
 ## 22 Aralık 2026 · 0.57.0-rc.41
 
 C aşamasında uzun komşu satırların arama konumunu gizlemesi giderildi. Fiziksel ses ve Windows denemeleri açık. Açık TXT belgesinde yalnızca yerel olarak satır ve sözcük sayısını göster. CRLF ve boş satırları, Türkçe karakterleri, sekmeleri ve seçim değişiminde temizliği sına. Dosyayı tekrar okuma ve istatistikleri saklama.

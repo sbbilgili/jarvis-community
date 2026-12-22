@@ -23,6 +23,7 @@
   }
   function resetSearch(){
     source='';find=null;hits=[];index=0;
+    el('stats').textContent='';
     query.value='';
     el('position').textContent='';
     el('line').textContent='';setContext('');
@@ -123,6 +124,8 @@
       source=result.text;
       find=JarvisTextSearch(source);
       el('searchBox').hidden=false;
+      const {lines,words}=find.stats;
+      el('stats').textContent=lines+' satır · '+words+' sözcük';
       preview.textContent=source;
       preview.scrollTop=0;
       el('text').hidden=false;

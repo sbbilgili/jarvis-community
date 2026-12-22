@@ -1,5 +1,10 @@
 # Sürüm notları / Changelog
 
+## 0.57.0-rc.42 · 22 Aralık 2026 · Ön sürüm
+
+- Açık TXT belgesinde satır ve sözcük sayısı gösterilir. Var olan satır dizini kullanılır. Dosya yeniden okunmaz.
+- Five tests cover line endings, Unicode, punctuation, the size limit and clearing counts. Chrome checks include search and file replacement.
+
 ## 0.57.0-rc.41 · 22 Aralık 2026 · Ön sürüm
 
 - Kesit paneli gizlenen veya alt kenarda kesilen satır işaretini görünür alana alır. Tam metindeki eşleşme vurgusu korunur.

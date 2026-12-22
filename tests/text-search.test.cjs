@@ -66,3 +66,20 @@ test('Single line and invalid context offsets',()=>{
 test('Trailing line break creates one final blank neighbor',()=>{
   a.equal(reader('x\r\n').contextAt(0),'› 1  │ x\n  2  │ ');
 });
+test('Counts mixed breaks, blank lines and the final empty row',()=>{
+  a.deepEqual(reader('a\r\n\r\nb\rc\n').stats,{lines:5,words:3});
+  a.deepEqual(reader('').stats,{lines:0,words:0});
+});
+test('Count Turkish suffixes, decomposed letters, tabs and digits',()=>{
+  a.deepEqual(reader("I\u0307zmir’de\tAydın'ın  42\nışık,ölçüm").stats,{lines:2,words:5});
+});
+test('Punctuation and emoji alone are not words',()=>{
+  a.deepEqual(reader('... — !\t😄\n').stats,{lines:2,words:0});
+  a.equal(reader('a-b 1/2').stats.words,4);
+});
+test('Counts stay stable across searches at the 64 KiB boundary',()=>{
+  const find=reader('a '.repeat(32768));
+  const stats=find.stats;
+  a.deepEqual(stats,{lines:1,words:32768});
+  find('a');find('b');a.equal(find.stats,stats);
+});

@@ -1,5 +1,11 @@
 # Jarvis Community
 
+## v0.57.0-rc.42 · Belge ölçüleri / Document counts
+
+[Yerel TXT okuyucusu](PILOT.md) belge açıldığında satır ve sözcük sayısını gösterir. Arama sayıları değiştirmez. Dosya değişince veya sekme gizlenince sayılar temizlenir.
+
+Counts are computed once locally. Blank lines count, including a final empty row. Words are letter or number sequences with combining marks and internal apostrophes. Hyphens separate words. This is a simple count for Turkish and English text.
+
 ## v0.57.0-rc.41 · Etkin satırı izleme / Follow the active row
 
 [Yerel TXT okuyucusunda](PILOT.md) bir önceki satır çok uzunsa kesit paneli etkin satırın başlangıcına kayar. Enter ve Shift+Enter ile aramaya devam edebilirsin.

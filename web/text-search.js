@@ -33,6 +33,11 @@
     }
     return hits;
   };
+  // Count once on the original text. Internal apostrophes keep Turkish suffixes attached.
+  const word=/[\p{L}\p{N}][\p{L}\p{M}\p{N}]*(?:['’][\p{L}\p{N}][\p{L}\p{M}\p{N}]*)*/gu;
+  let words=0;
+  while(word.test(source))words++;
+  find.stats=Object.freeze({lines:source.length?starts.length:0,words});
   find.lineAt=offset=>{
     if(!Number.isInteger(offset)||offset<0||offset>=source.length)return null;
     let lo=0,hi=starts.length;

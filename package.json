@@ -1,6 +1,6 @@
 {
   "name": "jarvis-community",
-  "version": "0.57.0-rc.41",
+  "version": "0.57.0-rc.42",
   "private": true,
   "description": "Parse Turkish and English task commands locally. Preview each change before confirming it.",
   "engines": {

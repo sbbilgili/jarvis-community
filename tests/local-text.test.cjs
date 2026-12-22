@@ -182,3 +182,15 @@ test('A partially clipped row must also move into view',async()=>{
   n.next.onclick();a.ok(box.scrollTop>0);
   n.clear.onclick();a.equal(box.scrollTop,0);a.equal(box.textContent,'');
 });
+test('Stats follow the open document, not the search or a later selection',async()=>{
+  for(const action of ['replace','clear','hide','exit']){
+    const {n,reads,choose,events,document,query}=await opened();
+    query('izmir');n.next.onclick();query('missing');query('');
+    a.equal(n.stats.textContent,'1 satır · 5 sözcük');a.equal(reads.length,1);
+    if(action==='replace')choose(make());
+    if(action==='clear')n.clear.onclick();
+    if(action==='hide'){document.hidden=true;events.visibilitychange()}
+    if(action==='exit')events.pagehide();
+    a.equal(n.stats.textContent,'');
+  }
+});
