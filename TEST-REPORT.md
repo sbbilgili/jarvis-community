@@ -1,4 +1,31 @@
-# Jarvis Community · v0.57.0-rc.28 · 21 Aralık 2026
+# Jarvis Community · v0.57.0-rc.29 · 22 Aralık 2026
+
+## 1–7 · Kapsam ve başlangıç
+
+Taban [rc.28 · 7d4e0ec](https://github.com/sbbilgili/jarvis-community/commit/7d4e0ec9ee0770b552338af4c3664190f7633d74), [önceki CI](https://github.com/sbbilgili/jarvis-community/actions/runs/50877380522). Önceki teslimin SHA-256 listesi ve Windows paketi doğrulandı. rc.28 içinde ön kontrol komutu olmadığı için sekiz yeni senaryo başarısız oldu. Testler/before29.log ilk koşunun başlangıcını gösterir.
+
+[WAKE-EVALUATION.md](WAKE-EVALUATION.md) desteklenen düzeni açıklar. Yalnız Windows Python sanal ortamı ve iki seçili küçük model adı için dosya yapısına bakılır. Yeniden adlandırılmış veya bozuk dosyalar geçebilir. Sürücü harfiyle eşlenmiş ağ klasörleri ayırt edilemez. Deneyde yalnız geçici yerel klasörler kullanıldı.
+
+## 8–13 · Kanıtlar
+
+Linux Node 24.24.0 · 939 eski ve sekiz yeni test. 947 geçti. 204 odak kontrolü alt kümedir. Testler/final29.log ve Testler/focused29.log içinde.
+
+| Yapay senaryo | Beklenen ve gözlenen | Sonuç |
+|---|---|---|
+| İki model düzeni ve Windows ortamı | Yalnız yapı eşleşmesi | Geçti |
+| Dil ve klasör adı uyuşmuyor | Ret | Geçti |
+| Eksik grafik ve boş DLL | İki ayrı sorun | Geçti |
+| Eksik modern düzen ve program yerine dizin | Ret | Geçti |
+| Bağlantılı üst klasör, ortam veya grafik | Ret | Geçti |
+| Göreli, eksik, üst dizine çıkan veya UNC yol | Ret | Geçti |
+| Sabit adlara bakma | İçerik okuma, yazma ve listeleme yok | Geçti |
+| Komut çıktısı | Hata kodu ve özel yol gizliliği korundu | Geçti |
+
+## 14–20 · Teslim ve sınırlar
+
+Uygulama ve izinleri değişmedi. Komut kapatılabilir, ayrı klasördeki rc.28 ile devam edilebilir. Gerçek Vosk, Python çalıştırma, model, ses veya mikrofon kabulü yok. Fiziksel W01–W08 bekliyor, eski W03 kısmi.
+
+## Arşiv · v0.57.0-rc.28
 
 ## 1–7 · Kapsam ve başlangıç
 
@@ -807,6 +834,10 @@ c8193d7 tabanlı rc.25 kısa WAV biçimini bellekte doğrular. 918 yerel test ge
 
 0df0a76 tabanlı rc.27 on iki yapay WAV örneğini birlikte ölçer. 932 yerel test geçti. Fiziksel W01–W08 açık. Sonraki tek iş, yanıt vermeyen yapay tanıyıcı için süre sınırı ve iptal eklemek. Süre dolunca grup puansız bitsin, geç yanıt yok sayılsın ve sonraki koşu etkilenmesin. PCM kopyası temizlensin. Gerçek model, mikrofon ve ağ kullanma.
 
-## Sonraki tur
+### rc.28 teslimindeki plan
 
 e7f6957 tabanlı rc.28 yapay tanıyıcıya süre sınırı ve iptal ekler. 939 yerel test geçti. Fiziksel W01–W08 açık. Sonraki tek iş, isteğe bağlı yerel Vosk deneyi için kurulum öncesi uygunluk kontrolü. Yalnız açıkça belirtilen konumda dil modeli ve yerel çalışma ortamı eksiklerini bildir. Eksik veya uyuşmayan modelle tanıma başlatma. Yapay klasörlerle sına. Otomatik kurulum, genel disk taraması, mikrofon ve ağ kullanma.
+
+## Sonraki tur
+
+7d4e0ec tabanlı rc.29 model ve ortam klasör yapısını kontrol eder. 947 yerel test geçti. Fiziksel W01–W08 açık. Sonraki tek iş, isteğe bağlı yerel deneye geçmeden önce seçilen model arşivinin bütünlüğünü güvenilir, bağımsız bir SHA-256 değeriyle doğrulamak. Eksik referansı doğrulanmış sayma. Yapay örneklerde eşleşme, değişiklik ve kesinti durumlarını sına. Arşivi açma, kurulum yapma, mikrofon ve ağ kullanma.

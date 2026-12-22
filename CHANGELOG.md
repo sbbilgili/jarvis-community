@@ -1,5 +1,10 @@
 # Sürüm notları / Changelog
 
+## 0.57.0-rc.29 · 22 Aralık 2026 · Ön sürüm
+
+- İsteğe bağlı Windows Vosk deneyi için model ve sanal ortam klasörlerinde eksik dosyaları bildiren komut ve sekiz test eklendi.
+- Check two model layouts and selected Windows virtual environment markers. No directory enumeration, file content reads, automatic installation or model loading.
+
 ## 0.57.0-rc.28 · 21 Aralık 2026 · Ön sürüm
 
 - Yanıt vermeyen yapay tanıyıcı için çağrı başına zaman aşımı ve iptal desteği eklendi. Yedi yeni senaryo kaydedildi.

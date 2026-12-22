@@ -1,5 +1,9 @@
 # Jarvis Community · Yol haritası / Roadmap
 
+## 22 Aralık 2026 · 0.57.0-rc.29
+
+B aşamasında [Windows klasör ön kontrolü](WAKE-EVALUATION.md) hazır. Sonraki tek iş, isteğe bağlı yerel deneye geçmeden önce seçilen model arşivinin bütünlüğünü güvenilir, bağımsız bir SHA-256 değeriyle doğrulamak. Eksik referansı doğrulanmış sayma. Yapay örneklerde eşleşme, değişiklik ve kesinti durumlarını sına. Arşivi açma, kurulum yapma, mikrofon ve ağ kullanma. Dört referansın revizyonları rc.28 ile aynı. Fiziksel Windows kabulü açık.
+
 ## 21 Aralık 2026 · 0.57.0-rc.28
 
 B aşamasında [yapay tanıyıcı süre sınırı ve iptali](WAKE-EVALUATION.md) hazır. Sonraki tek iş, isteğe bağlı yerel Vosk deneyi için kurulum öncesi uygunluk kontrolü. Yalnız açıkça belirtilen konumda dil modeli ve yerel çalışma ortamı eksiklerini bildir. Eksik veya uyuşmayan modelle tanıma başlatma. Yapay klasörlerle sına. Otomatik kurulum, genel disk taraması, mikrofon ve ağ kullanma. Dört referansın revizyonları rc.27 ile aynı. Fiziksel Windows kontrolleri açık.
