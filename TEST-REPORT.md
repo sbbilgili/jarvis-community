@@ -1,4 +1,22 @@
-# Jarvis Community · v0.57.0-rc.54 · 22 Aralık 2026
+# Jarvis Community · v0.57.0-rc.54 · 26 Aralık 2026
+
+## İkinci turda gecikmiş mikrofon izni
+
+[main · ba6c6d7](https://github.com/sbbilgili/jarvis-community/commit/ba6c6d75dd0be9decda49aaf55f4b5a4fc6eef8c) ve 22 Aralık kaynak paketi rc.54. Önceki testler odak dönüşünü ve eski izin yanıtlarını ayrı ayrı ele alıyordu. İzin yanıtı odaktan önce işlenirse süresi geçmiş onayın açılması ve istenmeyen dinleme riski vardı. web/practice.js izni aldıktan sonra web/voice-session.js içindeki requestVoice, valid ve checkDeadline ilk süreyi denetliyor. Bu akışta hata gözlenmedi. Çalışan kod, depolama, izinler, MIT lisansı ve bağımlılıklar değişmedi.
+
+| TR ve EN kontrolü | Sonuç | Kanıt |
+|---|---|---|
+| Başlangıçtan 59.999 ms | GEÇTİ. İzin tek başına başlatmadı. Açık onay iki kez çağrıldığında ikinci tur bir kez başladı ve 1 ms sonra kapandı | tests/practice.test.cjs |
+| 60.000 ve 60.001 ms, izin önce ve sayfa dönüşü önce | GEÇTİ. Yeni onay, dinleme veya ek yanıt yok. Geciken zamanlayıcılar oturumu başlatmadı. İzin ve ağ dinleyicileri temizlendi | Aynı test, iki dilde sekiz durum |
+| Eski izin yeni yazı turundayken ulaştı | GEÇTİ. Yeni taslak ve ilk yanıt korundu. Taslak kendi süresi sonunda temizlendi | Aynı test, iki dil |
+
+Linux, Node 24.24.0. İlk node --test tests/practice.test.cjs koşusu 55/55, eklemelerle 67/67. Yardımcı ilk 2.500 ms süreyi tüketir. jump yalnız duvar saatini ilerletir. İlgili dört dosya 386/386. node --test toplam 1.118 geçti, 0 hata ve 0 atlama. Alt kümeler toplama eklenmedi. checks/browser.mjs üzerinden checkChat, checkVoicePractice çağırır. Chrome için 61 saniyelik saat sıçraması eklendi. Milisaniye sınırlarının kanıtı Node testleridir.
+
+## Kapsam ve açık kontroller
+
+J10, J12, J13 için otomatik senaryolar GEÇTİ. J16 için deneme günlüğünde ek yanıt yok. Sahte sağlayıcı, yapay görev ve geçici oturum kullanıldı. Ücretli servis, gerçek mikrofon ve kalıcı konuşma kaydı yok. Fiziksel W01–W08 BEKLEMEDE. W03 yalnız eski sürümde KISMEN GEÇTİ. Windows uyku dönüşü, gerçek ses ve iki sekmede tek uyarı ayrıca açık. W01 silme denetimi korundu. Yeni dış kaynak kullanılmadı.
+
+## Arşiv · 22 Aralık 2026 · rc.54
 
 ## W01 · 18.1 / 21.1 · Görev silme
 
@@ -1379,6 +1397,10 @@ rc.52 bağlantı ve düzeltme uyarılarını korur. W01 için iki sekmede aynı 
 
 rc.53 görev düzenleme onayını korur. Sıradaki W01 kontrolü, görev silme onayı beklerken diğer sekmede görev yeniden adlandırıldığında eski silme isteğini sınamak. Yeni başlık korunmalı, yeni onay olmadan silme ve geçmiş kaydı oluşmamalı. Var olan testleri karşılaştır.
 
-## Sonraki tur
+## Önceki hedef · 22 Aralık
 
 rc.54 eski silme onayını devre dışı bırakır. Sıradaki tek iş, üç turlu provada mikrofona dönüş izni beklenirken uyku süresini yapay saatle ilerletmek. Süre dolduğunda odak geri gelmeden hemen önce ulaşan izin yanıtı onayı açmamalı, dinleme başlatmamalı ve süreyi uzatmamalı. Var olan testleri karşılaştır.
+
+## Sonraki tur
+
+Taban ba6c6d7, aday rc.54. 1.118 Node testi geçti. Gecikmiş olumlu izin yanıtı otomatik olarak doğrulandı. Fiziksel kabul açık. Aynı uyku dönüşünde izin isteği reddedilir veya sorgu hata verirse süresi dolan yazı alanının odak olayı gelmeden kapanıp kapanmadığını test et. Yeni onay veya dinleme olmamalı, eski taslak temizlenmeli. Önce mevcut testlerle karşılaştır.

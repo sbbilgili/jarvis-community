@@ -714,6 +714,19 @@ export async function checkVoicePractice(browser,folder){
       assert.equal(await p.evaluate(()=>localStorage.length+sessionStorage.length),0);
       assert.deepEqual(errors,[]);
       console.log('PASS Chrome · '+name+' · third draft, delayed second grant, IME Enter, single submit');
+      // Simulate a suspended page. Deliver the grant before any focus event.
+      await loseSecond();await changePermission('granted');
+      const startsBeforeSleep=await count();
+      await delayPermission();await click('resumeVoice');
+      await p.clock.setSystemTime(new Date(await p.evaluate(()=>Date.now()+61000)));
+      await p.evaluate(async()=>{window.resolvePracticeGrant();await Promise.resolve()});
+      await expired();await expectProgress(1);assert.equal(await count(),startsBeforeSleep);
+      await p.evaluate(()=>window.dispatchEvent(new Event('focus')));
+      await p.clock.runFor(61000);await expired();await expectProgress(1);
+      assert.equal(await count(),startsBeforeSleep);
+      assert.equal(await p.evaluate(()=>localStorage.length+sessionStorage.length),0);
+      assert.deepEqual(errors,[]);
+      console.log('PASS Chrome · '+name+' · expired grant before focus');
     }finally{await p.close()}
   }
 }

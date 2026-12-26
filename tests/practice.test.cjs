@@ -57,11 +57,12 @@ function page(language='en',engine=null){
   }
   function interrupted(){
     elements.withMic.click();elements.startPractice.click();
-    inputs[0].onresult({results:[[{transcript:'Solar energy'}]]});inputs[0].onend();
-    advance(2500);inputs[1].onerror({error:'no-speech'});
+    const first=inputs.at(-1);
+    first.onresult({results:[[{transcript:language==='tr'?'Güneş enerjisi':'Solar energy'}]]});first.onend();
+    advance(2500);inputs.at(-1).onerror({error:'no-speech'});
     elements.typeInstead.click();a.equal(elements.writing.hidden,false);
   }
-  return {document,jump(ms){now+=ms},wake(type="focus"){window.dispatchEvent(new Event(type))},grant,e:elements,app,inputs,requests,network,advance,interrupted,timers,navigator};
+  return {document,window,jump(ms){now+=ms},wake(type="focus"){window.dispatchEvent(new Event(type))},grant,e:elements,app,inputs,requests,network,advance,interrupted,timers,navigator};
 }
 
 test('A disconnect while checking permission invalidates a grant even after reconnection',async()=>{
@@ -587,4 +588,49 @@ for(const lang of ['tr','en']){
       a.equal(p.inputs.length,2);a.equal(p.timers.size,0);
     });
   }
+}
+
+// Sleep advances wall time without running timers. The writer opens at 2500 ms.
+for(const lang of ['tr','en']){
+  function pending(){
+    const p=page(lang);p.interrupted();
+    const wait=p.e.resumeVoice.click();
+    return {p,e:p.e,resolve:async()=>{p.requests[1]();await wait}};
+  }
+  function closed(p,starts){
+    const {getEventListeners}=require('node:events');
+    a.ok(p.e.practiceConsent.hidden&&p.e.writing.hidden&&p.e.stopPractice.hidden);
+    a.equal(p.e.typedWords.value,'');a.equal(p.e.practiceLog.children.length,1);
+    a.equal(p.inputs.length,starts);a.equal(p.timers.size,0);
+    for(const [target,event] of [[p.window,'online'],[p.window,'offline'],[p.grant,'change']])
+      a.equal(getEventListeners(target,event).length,0,event);
+  }
+  test(lang+' · grant at 59999 ms requires one explicit turn-two approval and retains 1 ms',async()=>{
+    const {p,e,resolve}=pending();p.jump(59999-2500);await resolve();
+    a.equal(e.practiceConsent.hidden,false);a.equal(p.inputs.length,2);
+    p.wake();const approve=e.startPractice.onclick;approve();approve();
+    a.equal(p.inputs.length,3);
+    a.ok(e.practiceStatus.textContent.includes(lang==='tr'?'Örnek ver':'Give an example'));
+    p.advance(1);closed(p,3);
+  });
+  for(const elapsed of [60000,60001]){
+    for(const first of ['grant','wake']){
+      test(lang+' · delayed permission at '+elapsed+' ms, '+first+' first',async()=>{
+        const {p,resolve}=pending(),late=[...p.timers.keys()];
+        p.jump(elapsed-2500);
+        if(first==='wake')p.wake('pageshow');
+        await resolve();closed(p,2);
+        p.wake();p.wake('pageshow');for(const fn of late)fn();
+        p.advance(60000);closed(p,2);
+      });
+    }
+  }
+  test(lang+' · permission from expired practice cannot change a new draft or deadline',async()=>{
+    const {p,e,resolve}=pending();p.jump(60000-2500);p.wake();closed(p,2);
+    p.interrupted();e.typedWords.value='draft';e.typedWords.oninput();
+    await resolve();p.wake('pageshow');p.advance(57499);
+    a.equal(e.typedWords.value,'draft');a.equal(e.practiceLog.children.length,1);
+    a.ok(e.practiceConsent.hidden&&!e.writing.hidden);a.equal(p.inputs.length,4);
+    p.advance(1);closed(p,4);
+  });
 }

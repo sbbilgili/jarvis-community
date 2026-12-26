@@ -1,5 +1,9 @@
 # Jarvis Community · Yol haritası / Roadmap
 
+## 26 Aralık 2026 · rc.54 · Uyku dönüşü
+
+İzin verildi yanıtının ilk son tarihle çakışması yapay saatle doğrulandı. Aynı uyku dönüşünde izin isteği reddedilir veya sorgu hata verirse süresi dolan yazı alanının odak olayı gelmeden kapanıp kapanmadığını test et. Yeni onay veya dinleme olmamalı, eski taslak temizlenmeli. Önce mevcut testlerle karşılaştır. Gerçek mikrofon, Windows uyku dönüşü ve iki sekmede tek uyarı ayrıca açık.
+
 ## 22 Aralık 2026 · 0.57.0-rc.54
 
 W01 eski silme onayını bildirimde ve kayıt anında reddeder. Sıradaki tek iş, üç turlu provada mikrofona dönüş izni beklenirken uyku süresini yapay saatle ilerletmek. Süre dolduğunda odak geri gelmeden hemen önce ulaşan izin yanıtı onayı açmamalı, dinleme başlatmamalı ve süreyi uzatmamalı. Var olan testleri karşılaştır. Gerçek mikrofon, Windows uyku dönüşü ve iki sekmede tek uyarı ayrıca açık.

@@ -1,5 +1,10 @@
 # Sürüm notları / Changelog
 
+## 26 Aralık 2026 · rc.54 · Test kapsamı
+
+- İkinci turda gecikmiş izin yanıtı ve uyku dönüşünün sırası iki dilde sınandı. Uygulama ve paket sürümü değişmedi.
+- Regression coverage only. Exercise both wake and grant orderings at the original deadline and verify isolation of a subsequent session.
+
 ## 0.57.0-rc.54 · 22 Aralık 2026 · Ön sürüm
 
 - Diğer sekmede yapılan değişiklik, silme önizlemesi açılmadan önce veya sonra algılandığında işlem durur. İptal düğmesi açık kalır.
