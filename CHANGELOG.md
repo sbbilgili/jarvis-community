@@ -1,5 +1,10 @@
 # Sürüm notları / Changelog
 
+## 0.57.0-rc.59 · 26 Aralık 2026 · Ön sürüm
+
+- İlk turdan başlayarak üç örnek ifadeyi mikrofonsuz yazabilirsin. Düzeltmeler ilk 60 saniyeyi uzatmaz.
+- Start all three turns with the keyboard offline. Four bilingual regression tests cover completion and expiry.
+
 ## 0.57.0-rc.58 · 26 Aralık 2026 · Ön sürüm
 
 - Kesintiden sonra kalan seçim süresi görünür. Mikrofona dönüş onayı sırasında izin kaybolursa yalnızca yazı seçeneğiyle aynı sayaç geri gelir.

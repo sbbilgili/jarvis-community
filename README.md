@@ -1,5 +1,11 @@
 # Jarvis Community
 
+## v0.57.0-rc.59 · Yazıyla başla / Start typing
+
+[Üç turlu provada](PILOT.md) “Yazıyla başla” seç. Ekrandaki üç ifadeyi sırayla yaz ve her birini Enter ile gönder. Mikrofon gerekmez.
+
+Choose “Start typing” in 3-turn practice. Type each displayed phrase and press Enter. All three turns share one minute and work offline.
+
 ## v0.57.0-rc.58 · Kesintide kalan süre / Time left after interruption
 
 [Üç turlu provada](PILOT.md) kesinti yaşarsan yeniden deneme veya yazıya geçiş seçeneklerinin üzerinde kalan saniyeyi görürsün. İlk 60 saniyelik süre seçim sırasında da işler.

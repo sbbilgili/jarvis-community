@@ -19,15 +19,16 @@
     const typingHint=t('Enter ile gönder. Yalnızca bu örneğin ifadesi kabul edilir.',
       'Press Enter to submit. Only the current example is accepted.');
     let retry=null;
-    const version='0.57.0-rc.58';
+    const version='0.57.0-rc.59';
     const meter=Array.from(get('practiceMeter').children);
     const ordinaryIntro=get('intro').textContent;
     let active=null,disposed=false,permission=null;
     const copy={
       single:['Tek komut','Single turn'],guided:['3 turlu prova','3-turn practice'],
       practiceTitle:['Bir konuyu üç adımda anlat','Explain a topic in three steps'],
-      practiceInfo:['En çok 60 saniye. Önce mikrofonsuz izle veya ekrandaki cümleleri sırayla söyle.',
-        'Up to 60 seconds. Watch a silent rehearsal or say the prompts in order.'],
+      practiceInfo:['En çok 60 saniye. Ekrandaki ifadeleri sırayla yaz, mikrofonsuz izle veya sesli söyle.',
+        'Up to 60 seconds. Type the prompts, watch a silent rehearsal or say them in order.'],
+      startTyping:['Yazıyla başla','Start typing'],
       simulate:['Mikrofonsuz dene','Simulate without mic'],withMic:['Mikrofonla dene','Try with mic'],
       simulateBreak:['3. turda kesintiyi dene · Mikrofonsuz','Simulate a turn 3 interruption · No mic'],
       simulateLoss:['2. turda izin kaybını dene · Mikrofonsuz','Simulate lost permission on turn 2 · No mic'],
@@ -436,7 +437,9 @@
     function start({simulated=false,offer=null,interrupt=null,typing=false,manualTurns=!!(offer?.wait||wait.checked)}={}){
       if(disposed||active||document.hidden||get('practice').hidden)return;
       if(!typing&&!simulated&&audio?.stopPending)return;
-      if(typing&&(!offer?.keyboard||retryBox.hidden))return;
+      const direct=typing&&!offer;
+      if(direct&&actions.hidden)return;
+      if(typing&&offer&&(!offer.keyboard||retryBox.hidden))return;
       if((simulated||typing)&&!consent.hidden)return;
       if(!simulated&&!typing&&(consent.hidden||!speech.supported))return;
       if(offer&&!typing&&!offer.voice)return;
@@ -449,10 +452,12 @@
       if(!offer){log.replaceChildren();log.hidden=true}
       get('readoutExamples').open=false;
       const readoutExample=simulated&&(interrupt==='no-start'||interrupt==='no-end');
-      const run={online:globalThis.navigator?.onLine,simulated,spoken,typing,readoutExample,wait:manualTurns,keyboardOnly:!!offer?.keyboardOnly,
-        disconnected:typing&&!simulated&&offer.offline&&navigator.onLine===false};
+      const run={online:globalThis.navigator?.onLine,simulated,spoken,typing,readoutExample,wait:manualTurns,keyboardOnly:direct||!!offer?.keyboardOnly,
+        disconnected:typing&&!simulated&&offer?.offline&&navigator.onLine===false};
       let index=0;
-      const create=typing?offer.keyboard.create:offer?offer.voice.create:globalThis.JarvisVoiceSession.create;
+      const sessions=globalThis.JarvisVoiceSession;
+      const create=offer?(typing?offer.keyboard.create:offer.voice.create):
+        direct?sessions.createKeyboard:sessions.create;
       run.session=create({
         diagnostics:timing.checked,waitForChoice:run.wait,
         enabled:()=>active===run&&!disposed&&!document.hidden&&!get('practice').hidden,
@@ -577,6 +582,7 @@
     }
     get('single').onclick=()=>mode(false);
     get('guided').onclick=()=>mode(true);
+    get('startTyping').onclick=()=>start({typing:true});
     get('simulate').onclick=()=>start({simulated:true});
     get('simulateBreak').onclick=()=>start({simulated:true,interrupt:'miss'});
     get('simulateLoss').onclick=()=>start({simulated:true,interrupt:'loss'});

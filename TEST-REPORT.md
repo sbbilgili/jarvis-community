@@ -1,4 +1,14 @@
-# Jarvis Community · v0.57.0-rc.58 · 26 Aralık 2026
+# Jarvis Community · v0.57.0-rc.59 · 26 Aralık 2026
+
+## İlk turdan yazıyla giriş
+
+[main · 86a5e1e](https://github.com/sbbilgili/jarvis-community/commit/86a5e1e6bb687675cd249f7470e3ebfab68d7314) ve rc.58 tesliminin 207 dosya özeti doğrulandı. Mikrofonsuz örnek otomatik ilerliyordu. web/talk.html ve web/practice.js artık ayrı bir klavye seçeneği sunuyor. web/voice-session.js aynı oturumun yalnızca yazı yolunu ilk turdan başlatıyor.
+
+Linux Node 24.24.0. node --test tests/practice.test.cjs başlangıç 89/89. Dört yeni test eski kodda BAŞARISIZ. Düzeltmeyle 93/93 GEÇTİ. Ses ve sohbet alt kümesi 193/193 GEÇTİ. node --test toplam 1.149 geçti, hata ve atlama yok. TR ve EN çevrimdışı üç yanıt, sıfır mikrofon izin sorgusu ve sıfır dinleme doğrulandı. Hatalı giriş ve tekrar başlatma süreyi uzatmadı. İlk 60 saniyede süre dolduğunda geç gönderim reddedildi. checks/voice-practice.mjs Enter ile üç yanıtı ve sıfır ses çıkışını da denetler.
+
+J02, J10, J12 ve J13 kapsamında veri saklama, izinler ve ilk süre sınırı korundu. Dış kod, ücretli hizmet, yeni bağımlılık veya lisans değişikliği yok. Fiziksel Windows W01–W08, gerçek mikrofon, ekran okuyucu, uyku ve iki sekme BEKLEMEDE. W03 yalnız eski sürümde KISMEN GEÇTİ. [Deneme](PILOT.md).
+
+## Arşiv · rc.58 · 26 Aralık 2026
 
 ## Kesinti sonrası karar süresi
 
@@ -1483,6 +1493,10 @@ Taban d61ba4d, aday rc.56. 1.135 Node testi geçti. İki sekme devir denetimi ot
 
 Taban ea8ef80, aday rc.57. 1.139 Node testi geçti. Yazı alanında süre görünür. Fiziksel kabul açık. Kesintiden sonra kullanıcı yeniden deneme ile yazıya geçiş arasında seçim yaparken kalan süreyi de görebilsin. Mevcut seçim ekranını incele. İlk süre korunmalı, seçenekler süre dolunca kapanmalı, ek dinleme ve saniyelik anons oluşmamalı.
 
-## Sonraki tur
+## Önceki hedef · rc.58
 
 Taban 850f7fc, aday rc.58. 1.145 Node testi geçti. Kesinti sırasında süre görünür. Fiziksel kabul açık. Mikrofonu olmayan kullanıcı üç turlu provaya ilk turdan doğrudan yazıyla başlayabilsin. Önce mevcut seçenekleri doğrula. TR ve EN için üç yanıt, tek süre sınırı, sıfır izin sorgusu ve sıfır dinleme ile sına.
+
+## Sonraki tur
+
+Taban 86a5e1e, aday rc.59. Yazıyla başlayan provada bitiş, iptal ve süre dolumu sonrasında klavye odağı “Yazıyla başla” düğmesine dönsün. TR ve EN için Tab ve Enter ile yeniden başlatmayı, sıfır izin sorgusunu ve sesli akışın korunmasını doğrula.

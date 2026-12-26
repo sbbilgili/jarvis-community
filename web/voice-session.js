@@ -239,5 +239,8 @@
     return Object.freeze({start,stop,remainingMs,checkDeadline,
       writeInstead,typeBetweenTurns,continueTurn,submit,requestVoice,report:()=>report,retry:()=>retry,keyboard:()=>keyboard});
   }
-  return Object.freeze({create:options=>open(options)});
+  return Object.freeze({
+    create:options=>open(options),
+    createKeyboard:options=>open(options,0,undefined,undefined,true,true)
+  });
 });

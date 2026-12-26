@@ -34,7 +34,19 @@ export async function checkVoicePractice(browser,folder){
       if(!tr)await click('en');
       assert.equal(await p.getAttribute('#single','aria-pressed'),'true');
       await p.fill('.chat-input','Draft');
-      await click('guided');await click('simulate');
+      await click('guided');await click('startTyping');
+      for(const line of lines){
+        assert.equal(await p.evaluate(()=>document.activeElement.id),'typedWords');
+        assert.ok(await p.isHidden('#resumeVoice'));
+        await p.fill('#typedWords',line);
+        await p.keyboard.press('Enter');
+      }
+      await stopped();
+      assert.equal(await p.locator('#practiceLog strong').count(),3);
+      assert.equal(await p.evaluate(()=>window.queries||0),0);
+      assert.equal(await p.evaluate(()=>window.outputs.length),0);assert.equal(await count(),0);
+      console.log('PASS Chrome · '+name+' · keyboard from turn one');
+      await click('simulate');
       await p.clock.runFor(12500);await stopped();
       assert.equal(await p.locator('#practiceLog strong').count(),3);
       assert.equal(await p.evaluate(()=>window.queries||0),0);

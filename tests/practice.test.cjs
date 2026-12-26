@@ -712,3 +712,30 @@ for(const lang of ['tr','en']){
     a.ok(e.retryTime.hidden);a.equal(p.timers.size,0);a.equal(p.inputs.length,2);
   });
 }
+
+for(const lang of ['tr','en']){
+  const phrases=lang==='tr'?['Güneş enerjisi','Örnek ver','Özetle']:['Solar energy','Give an example','Summarize'];
+  test(lang+' · start offline with the keyboard and finish three replies without audio',()=>{
+    const p=page(lang),{e}=p;p.network(false);e.waitForChoice.checked=true;
+    e.startTyping.click();
+    for(const [i,value] of phrases.entries()){
+      a.ok(!e.writing.hidden&&e.resumeVoice.hidden);
+      a.equal(p.document.activeElement,e.typedWords);
+      a.ok(e.writingLabel.textContent.endsWith(value));
+      e.resumeVoice.click();p.advance(10000);
+      e.typedWords.value=value;e.sendWords.click();
+      a.equal(e.practiceLog.children.length,i+1);
+    }
+    a.ok(e.writing.hidden);a.equal(p.inputs.length+p.requests.length+p.timers.size,0);
+  });
+  test(lang+' · correction and repeated start cannot extend the keyboard deadline',()=>{
+    const p=page(lang),{e}=p;e.startTyping.click();p.advance(30000);
+    e.typedWords.value='?';e.sendWords.click();e.startTyping.click();
+    a.equal(e.practiceLog.children.length,0);
+    e.typedWords.value=phrases[0];e.sendWords.click();
+    p.advance(29999);a.ok(!e.writing.hidden);
+    const send=e.sendWords.onclick;p.jump(1);e.typedWords.value=phrases[1];send();
+    a.ok(e.writing.hidden);a.equal(e.practiceLog.children.length,1);
+    a.equal(p.inputs.length+p.requests.length+p.timers.size,0);
+  });
+}
