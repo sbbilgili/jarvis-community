@@ -1,42 +1,48 @@
 # Jarvis Community · Deneme ve geri bildirim / Practice and feedback
 
-## v0.57.0-rc.60 · Klavye ile yeniden dene
+## v0.57.0-rc.61 · Ses tanıma desteği olmayan tarayıcı
+
+1. Jarvis-Community-v0.57.0-rc.61-SesliSohbet.html dosyasını aç. Mikrofon iznini reddetmek ile tarayıcıda ses tanıma desteği bulunmaması farklı durumlardır.
+2. Ses tanıma yoksa “3 turlu prova” seçince “Yazıyla başla” vurgulanır. Enter tuşuna basana veya düğmeye dokunana kadar süre başlamaz.
+3. Aşağıdaki üç ifadeyi sırayla yaz. Son yanıttan sonra Enter ile yeniden başlat. Mikrofon izni sorulmamalı. EN için “3-turn practice” ve “Start typing” düğmelerini kullan.
+
+## v0.57.0-rc.61 · Klavye ile yeniden dene
 
 1. Aşağıdaki yazılı provayı tamamla. Odak “Yazıyla başla” düğmesine dönmeli. Enter ile yeni, boş bir prova aç.
 2. Yazı alanında iki kez Tab ile durdurma düğmesine git. Enter ile iptal et. Sonraki Enter yazılı provayı başlatmalı.
 3. Yazı alanında bekle. İlk 60 saniye dolunca aynı düğmeye dönmelisin. EN ile “Start typing” seçeneğini de sına.
 
-## v0.57.0-rc.60 · İlk turdan yazıyla başla
+## v0.57.0-rc.61 · İlk turdan yazıyla başla
 
-1. Jarvis-Community-v0.57.0-rc.60-SesliSohbet.html dosyasında “3 turlu prova” ve “Yazıyla başla” seçeneklerini aç.
+1. Jarvis-Community-v0.57.0-rc.61-SesliSohbet.html dosyasında “3 turlu prova” ve “Yazıyla başla” seçeneklerini aç.
 2. Güneş enerjisi → Örnek ver → Özetle. Her ifadeden sonra Enter tuşuna bas. Üç yanıt görünmeli. Mikrofon izni sorulmamalı.
 3. EN ile Solar energy → Give an example → Summarize dizisini dene. Ayrı bir denemede yanlış ifadeyi düzelt. Süre baştan başlamamalı.
 
-## v0.57.0-rc.60 · Kesintide süreyi gör
+## v0.57.0-rc.61 · Kesintide süreyi gör
 
-1. Jarvis-Community-v0.57.0-rc.60-SesliSohbet.html dosyasını aç. “3 turlu prova” ve “3. turda kesintiyi dene · Mikrofonsuz” seçeneklerini kullan.
+1. Jarvis-Community-v0.57.0-rc.61-SesliSohbet.html dosyasını aç. “3 turlu prova” ve “3. turda kesintiyi dene · Mikrofonsuz” seçeneklerini kullan.
 2. İki örnek yanıtın ardından seçim kutusundaki kalan süreyi izle. Birkaç saniye bekle ve “Yazıyla devam et” seç. Süre 60 saniyeye dönmemeli. “Özetle” yazıp Enter ile tamamla.
 3. Ayrı bir denemede seçim yapmadan bekle. İlk 60 saniye sonunda seçenekler ve sayaç kapanmalı. Bu örnekte mikrofon kullanılmaz.
 
-## v0.57.0-rc.60 · Yazarken süreyi gör
+## v0.57.0-rc.61 · Yazarken süreyi gör
 
-1. Jarvis-Community-v0.57.0-rc.60-SesliSohbet.html dosyasını aç. “3 turlu prova” ve “2. turda izin kaybını dene · Mikrofonsuz” seçeneklerini kullan.
+1. Jarvis-Community-v0.57.0-rc.61-SesliSohbet.html dosyasını aç. “3 turlu prova” ve “2. turda izin kaybını dene · Mikrofonsuz” seçeneklerini kullan.
 2. “Yazıyla devam et” seç. Giriş alanının üzerinde kalan saniyeleri gör. “Örnek ver” yazıp birkaç saniye bekle. Metin ve klavye odağı korunmalı.
 3. Enter ile gönder. Üçüncü turda aynı geri sayım sürmeli. “Özetle” yazıp gönderdiğinde sayaç kapanmalı. Süreyi geçirirsen gönderilmeyen metin temizlenir.
 4. İngilizce karşılıklar “Give an example” ve “Summarize”. Ekran okuyucu ile denemede her saniye otomatik anons duyulmamalı.
 
-## v0.57.0-rc.60 · Uykudan dönüşte iki sekme
+## v0.57.0-rc.61 · Uykudan dönüşte iki sekme
 
-1. Mikrofonsuz örnek için Jarvis-Community-v0.57.0-rc.60-Iki-Sekme.html dosyasını aç. “İlk sekmeyi kapat ve ikinci kaydı iptal et” düğmesiyle yalnızca toplantının kaldığını kontrol et. Bu tek dosya kavramı gösterir.
+1. Mikrofonsuz örnek için Jarvis-Community-v0.57.0-rc.61-Iki-Sekme.html dosyasını aç. “İlk sekmeyi kapat ve ikinci kaydı iptal et” düğmesiyle yalnızca toplantının kaldığını kontrol et. Bu tek dosya kavramı gösterir.
 2. Fiziksel denemede Web Locks destekleyen tarayıcıda geçici bir profil kullan. Aynı yerel paneli iki sekmede aç. Birbirinden birkaç dakika aralıklı iki yapay hatırlatıcı kur.
 3. İlk zamanı bilgisayar uyurken geçir. İkinci hatırlatıcının zamanı gelmeden uyandır. İlk özet gösterilmeden bir sekmeyi kapat. Özet daha önce görüntülendiyse bu koşuyu kapanış öncesi kanıt sayma.
 4. Açık kalan sekmede bir sessiz özet, değişmemiş liste ve zamanı geldiğinde ikinci hatırlatıcı beklenir. Aynı hatırlatıcı için odak değişimi yeni bir anons başlatmamalı. Kayıt için dil, tarayıcı sürümü, iki planlı saat ve gözlenen özet sayısı yeterlidir.
 
-## v0.57.0-rc.60 · Yazıyla devam ve süre sonu
+## v0.57.0-rc.61 · Yazıyla devam ve süre sonu
 
 SesliSohbet.html dosyasında mikrofonsuz ikinci tur denemesini aç. Yazıyla devam et seçeneğiyle yapay bir taslak yaz. İlk 60 saniye sonunda alan kapanmalı ve taslak temizlenmeli. Bu deneme zaman sınırını gösterir. Geciken izin reddi ve sorgu hatası otomatik testlerde üretilir.
 
-## v0.57.0-rc.60 · İş panelinde iki sekmeli silme denemesi
+## v0.57.0-rc.61 · İş panelinde iki sekmeli silme denemesi
 
 1. Geçici tarayıcı profilinde yerel sunucudan iki sekmede aynı İş alanını aç. Yalnızca yapay görev kullan.
 2. İlk sekmede görevi düzenle ve Görevi sil seçeneğiyle önizlemeyi aç. Henüz onaylama.
@@ -44,35 +50,35 @@ SesliSohbet.html dosyasında mikrofonsuz ikinci tur denemesini aç. Yazıyla dev
 4. Pencereyi kapat ve güncel başlığı kontrol et. Silme işlemini yeniden açıp iptal et. Başlık ve geçmiş değişmemeli.
 5. Tek dosyalık IsPaneli.html geçici örneklerle çalışır. Sekmeler arasında ortak kayıt denemesi yerel sunucu gerektirir.
 
-## v0.57.0-rc.60 · Görev düzenleme
+## v0.57.0-rc.61 · Görev düzenleme
 
-1. Jarvis-Community-v0.57.0-rc.60-IsPaneli.html dosyasında örnek bir görev seç. Başlığı değiştirip önizle, ardından iptal et. Kart aynı kalmalı.
+1. Jarvis-Community-v0.57.0-rc.61-IsPaneli.html dosyasında örnek bir görev seç. Başlığı değiştirip önizle, ardından iptal et. Kart aynı kalmalı.
 2. Aynı görevi yeniden aç ve farklı başlıkla onayla. Sadece son başlık görünmeli. Bu örnekte F5 verileri sıfırlar.
 3. İki sekme için geçici tarayıcı profilinde yerel sunucudan aynı İş alanını aç. Yapay görevin ilk sekmedeki önizlemesi açıkken diğerinde başlığı değiştirip kaydet. İlk sekmede eski onay reddedilmeli. Pencereyi kapatıp güncel karttan tekrar başla. Gecikmiş düğme olayları otomatik testte üretilir.
 
-## v0.57.0-rc.60 · Bağlantı ve yanlış ifade
+## v0.57.0-rc.61 · Bağlantı ve yanlış ifade
 
 Mikrofonsuz örnek yazı düzeltmesini gösterir. Ağ olayları için otomatik Chrome denetimi sahte ses ve izin sağlayıcısını kullanır. Üçüncü turda çevrimdışıyken “?” gönderildiğinde bağlantı ve ifade uyarıları birlikte görünmeli. Yeniden bağlanınca iki yanıt ve taslak korunmalı. Metin düzenlendiğinde düzeltme uyarısı kalkmalı. “Özetle” veya “Summarize” ancak açık gönderimle üçüncü yanıtı üretmeli. İlk 60 saniyelik süre değişmez.
 
-## v0.57.0-rc.60 · Mikrofonsuz üçüncü tur
+## v0.57.0-rc.61 · Mikrofonsuz üçüncü tur
 
-1. **Jarvis-Community-v0.57.0-rc.60-SesliSohbet.html** dosyasını aç. **3 turlu prova** ve **2. turda izin kaybını dene · Mikrofonsuz** seçeneklerini kullan.
+1. **Jarvis-Community-v0.57.0-rc.61-SesliSohbet.html** dosyasını aç. **3 turlu prova** ve **2. turda izin kaybını dene · Mikrofonsuz** seçeneklerini kullan.
 2. **Yazıyla devam et** seç. “Örnek ver” yazıp Enter ile gönder. İki yanıt görünmeli.
 3. “Özetle” yaz. İfadeyi göndermeden önce üçüncü yanıt oluşmamalı. Normal Enter ile tek yanıt eklenmeli. Toplam süre ilk başlatmadan itibaren 60 saniye.
 4. İngilizce karşılıkları “Give an example” ve “Summarize” ifadeleridir. Gecikmiş izin ve 229 tuş kodu otomatik testte üretilir. Bu adımlar fiziksel mikrofon veya özel giriş yöntemi testi yerine geçmez.
 
-## v0.57.0-rc.60 · Mikrofonsuz sekme denemesi
+## v0.57.0-rc.61 · Mikrofonsuz sekme denemesi
 
-1. **Jarvis-Community-v0.57.0-rc.60-SesliSohbet.html** dosyasını aç. **3 turlu prova** ve **2. turda izin kaybını dene · Mikrofonsuz** seçeneklerini kullan.
+1. **Jarvis-Community-v0.57.0-rc.61-SesliSohbet.html** dosyasını aç. **3 turlu prova** ve **2. turda izin kaybını dene · Mikrofonsuz** seçeneklerini kullan.
 2. İlk yanıttan sonra **Yazıyla devam et** düğmesini seç. “Örnek” yazıp gönderme. Başka bir sekmeye geç ve geri dön. Eski prova durmuş ve yazı alanı temizlenmiş olmalı.
 3. Aynı denemeyi yeniden başlat. Yazıyla devam edip “Örnek ver” ve “Özetle” ifadelerini sırayla gönder. Yeni prova kendi yanıtlarıyla tamamlanmalı.
 4. İngilizce için **3-turn practice** ve **Simulate lost permission on turn 2 · No mic** seçenekleriyle “Give an example” ve “Summarize” kullan.
 
 Bu deneme gerçek mikrofon açmaz. Geciken izin yanıtının ve eski olayların aynı anda gelmesi otomatik testte üretilir. Gizli sekmede bırakılan eski taslak geri yüklenmez. Yeni oturumdaki yazı korunur.
 
-## v0.57.0-rc.60 · Yerel TXT denemesi
+## v0.57.0-rc.61 · Yerel TXT denemesi
 
-1. **Jarvis-Community-v0.57.0-rc.60-Yerel-TXT.html** dosyasını bilgisayarında tarayıcıyla aç. Sunucu gerekmez. Kaynaktan üretmek için Node 20+ ile `node checks/build-pilot.mjs` çalıştır. Çıktı dist klasöründedir.
+1. **Jarvis-Community-v0.57.0-rc.61-Yerel-TXT.html** dosyasını bilgisayarında tarayıcıyla aç. Sunucu gerekmez. Kaynaktan üretmek için Node 20+ ile `node checks/build-pilot.mjs` çalıştır. Çıktı dist klasöründedir.
 2. Boş bir test klasöründe “Ölçüm notu.txt” oluştur. UTF-8 olarak kaydet. Örnek metin olarak “Aydın'da ölçüm” ve ikinci satıra `<button>Sil</button>` yaz.
 3. **Metin dosyası** alanında bu TXT dosyasını seç. İçerik henüz görünmemeli. **Seçileni oku** düğmesine bas. İki satır görünür. Etiket düğmeye dönüşmez. Dosya alanı temizlenir.
 4. **Temizle** düğmesi içeriği kaldırır. Okuma sürerken aynı düğme **İptal et** olur. Dosya seçimi değişirse önceki görüntü silinir. Sekmeyi gizleyip geri döndüğünde otomatik okuma yapılmaz.

@@ -1,5 +1,11 @@
 # Jarvis Community
 
+## v0.57.0-rc.61 · Ses tanıma olmadan prova / Practice without recognition
+
+[Üç turlu provayı](PILOT.md) aç. Tarayıcıda ses tanıma yoksa “Yazıyla başla” düğmesi seçilir. Enter ile ilk ifadeye geç. Üç ifade için toplam 60 saniyen var.
+
+If speech recognition is unavailable, opening 3-turn practice focuses Start typing. Press Enter to start the one-minute exercise.
+
 ## v0.57.0-rc.60 · Klavyeyle yeniden başlat / Restart with the keyboard
 
 [Yazılı provayı](PILOT.md) tamamladığında, durdurduğunda veya süre dolduğunda odak “Yazıyla başla” düğmesine döner. Yeni bir yazılı prova için Enter tuşuna bas.

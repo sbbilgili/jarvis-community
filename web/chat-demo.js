@@ -29,6 +29,13 @@
       detail:['“Örnek ver” de ve bölümü göster.','Say “Give an example” and show the section.'],
       summary:['“Özetle” ile bitir ve yanıtı dinle.','Finish with “Summarize” and play the reply.']
     });
+    if(voice&&!globalThis.JarvisSpeech.supported)Object.assign(copy,{
+      intro:['Ses tanıma kullanılamıyor. Komutunu yaz veya “3 turlu prova” seçeneğini aç.',
+        'Speech recognition is unavailable. Type a command or choose “3-turn practice”.'],
+      topic:['“Güneş enerjisi” yaz ve planı oluştur.','Type “Solar energy” to create the outline.'],
+      detail:['“Örnek ver” yaz ve ayrıntıyı gör.','Type “Give an example” to see the details.'],
+      summary:['“Özetle” yazarak bitir.','Type “Summarize” to finish.']
+    });
     if(memory)Object.assign(copy,{
       eyebrow:['Yerel hafıza denemesi','Local memory practice'],
       title:['Kaldığın yerden devam et','Pick up where you left off'],

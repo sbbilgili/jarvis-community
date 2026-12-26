@@ -795,5 +795,42 @@ export async function checkVoicePractice(browser,folder){
       assert.deepEqual(errors,[]);
       console.log('PASS Chrome · '+name+' · expired denial and query failure before focus');
     }finally{await p.close()}
+
+    const offline=await browser.newPage({viewport:{width,height:840},reducedMotion:'reduce'});
+    try{
+      offline.setDefaultTimeout(6000);
+      offline.on('pageerror',e=>errors.push(e.message));
+      offline.on('request',r=>{if(!r.url().startsWith('file:'))errors.push('external request')});
+      await offline.addInitScript(()=>{
+        for(const key of ['SpeechRecognition','webkitSpeechRecognition'])
+          Object.defineProperty(window,key,{value:undefined});
+        window.queries=0;
+        Object.defineProperty(navigator,'permissions',{value:{
+          query:async()=>{window.queries++;return {state:'denied'}}
+        }});
+      });
+      await offline.context().setOffline(true);
+      await offline.goto(pathToFileURL(join(folder,'talk.html')).href);
+      const tr=lang==='tr';
+      if(!tr)await offline.click('#en');
+      assert.ok((await offline.textContent('#topic')).includes(tr?'yaz':'Type'));
+      await offline.click('#guided');
+      const focused=()=>offline.evaluate(()=>document.activeElement.id);
+      assert.equal(await focused(),'startTyping');
+      assert.ok(await offline.isDisabled('#withMic'));
+      assert.ok(await offline.isHidden('#writing'));
+      assert.ok((await offline.textContent('#practiceStatus')).includes(tr?'Yazıyla başla':'Start typing'));
+      await offline.keyboard.press('Enter');
+      for(const line of tr?['Güneş enerjisi','Örnek ver','Özetle']:['Solar energy','Give an example','Summarize']){
+        assert.equal(await focused(),'typedWords');
+        await offline.fill('#typedWords',line);await offline.keyboard.press('Enter');
+      }
+      assert.equal(await offline.locator('#practiceLog strong').count(),3);
+      assert.equal(await focused(),'startTyping');
+      await offline.keyboard.press('Enter');assert.equal(await focused(),'typedWords');
+      assert.equal(await offline.evaluate(()=>window.queries),0);
+      assert.deepEqual(errors,[]);
+      console.log('PASS Chrome · '+name+' · no recognition keyboard path');
+    }finally{await offline.close()}
   }
 }

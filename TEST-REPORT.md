@@ -1,4 +1,14 @@
-# Jarvis Community · v0.57.0-rc.60 · 26 Aralık 2026
+# Jarvis Community · v0.57.0-rc.61 · 26 Aralık 2026
+
+## Ses tanıma olmadan yazılı provaya erişim
+
+[main · 53a13b1](https://github.com/sbbilgili/jarvis-community/commit/53a13b17f69010d54bb47ef7b2a1d423a73096df) ve rc.60 tesliminin 221 dosya özeti doğrulandı. Tarayıcı ses tanımayı desteklemese bile konuşma yönergeleri ve simülasyon önerisi görünüyordu. web/chat-demo.js yazılı adımları gösterir. web/practice.js ve web/chat.css klavye düğmesini vurgular. Kullanıcı düğmeyi etkinleştirene kadar süre başlamaz.
+
+Linux Node 24.24.0. node --test tests/practice.test.cjs başlangıç 101/101. Altı yeni testin dördü eski kodda BAŞARISIZ. TR ve EN için destekli tarayıcı kontrolleri her iki sürümde geçti. Düzeltmeyle 107/107 GEÇTİ. Ses ve sohbet alt kümesi 207/207 GEÇTİ. node --test toplam 1.163 geçti, hata ve atlama yok. checks/voice-practice.mjs her iki tanıma API’sini devre dışı bırakarak çevrimdışı üç yanıtı, yeniden başlatmayı ve izin sorgusu sayısını sınar.
+
+J02, J10, J12 ve J13 kapsamında izinler, süre sınırı ve depolama korundu. Dış kod, ücretli hizmet, yeni bağımlılık veya lisans değişikliği yok. Fiziksel Windows W01–W08, mikrofon, ekran okuyucu, uyku ve iki sekme BEKLEMEDE. W03 yalnız eski sürümde KISMEN GEÇTİ. [Deneme](PILOT.md).
+
+## Arşiv · rc.60 · 26 Aralık 2026
 
 ## Yazılı provada odak dönüşü
 
@@ -1511,6 +1521,10 @@ Taban 850f7fc, aday rc.58. 1.145 Node testi geçti. Kesinti sırasında süre g�
 
 Taban 86a5e1e, aday rc.59. Yazıyla başlayan provada bitiş, iptal ve süre dolumu sonrasında klavye odağı “Yazıyla başla” düğmesine dönsün. TR ve EN için Tab ve Enter ile yeniden başlatmayı, sıfır izin sorgusunu ve sesli akışın korunmasını doğrula.
 
-## Sonraki tur
+## Önceki hedef · rc.60
 
 Taban 9c8791d, aday rc.60. Ses tanıma desteği olmayan tarayıcıda kullanıcıyı doğrudan yazılı provaya yönlendir. TR ve EN için ses tanıma API’si olmadan üç yanıt, sıfır izin sorgusu ve klavyeyle yeniden başlatma doğrulansın.
+
+## Sonraki tur
+
+Taban 53a13b1, aday rc.61. İlk turda mikrofon izni reddedildiğinde yazıyla devam seçeneği sun. TR ve EN için ilk 60 saniyelik süreyi koru, yeniden izin isteme ve kullanıcı seçmeden yazılı provayı başlatma.

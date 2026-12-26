@@ -5,7 +5,7 @@ const {readFileSync}=require('node:fs');
 const {join}=require('node:path');
 const vm=require('node:vm');
 
-function page(language='en',engine=null){
+function page(language='en',engine=null,recognition=true){
   const elements={},timers=new Map(),inputs=[],requests=[];
   let now=0;
   class Element{
@@ -27,7 +27,7 @@ function page(language='en',engine=null){
   const window=new EventTarget();
   const grant=Object.assign(new EventTarget(),{state:'granted'});
   const navigator={onLine:true,permissions:{query:()=>new Promise(resolve=>requests.push(()=>resolve(grant)))}};
-  window.SpeechRecognition=class {
+  if(recognition)window.SpeechRecognition=class {
     start(){inputs.push(this);this.onstart()}
     abort(){this.onend()}
   };
@@ -769,5 +769,39 @@ for(const lang of ['tr','en']){
     a.equal(p.document.activeElement,e.simulate);
     e.startTyping.click();e.stopPractice.focus();p.document.hidden=true;p.app.stop();
     a.equal(p.document.activeElement,e.stopPractice);
+  });
+}
+
+for(const lang of ['tr','en']){
+  const prompts=lang==='tr'?['Güneş enerjisi','Örnek ver','Özetle']:['Solar energy','Give an example','Summarize'];
+  test(lang+' · no recognizer offers typing without starting the clock or requesting access',()=>{
+    const p=page(lang,null,false),{e}=p;
+    a.ok(e.withMic.disabled&&e.writing.hidden&&e.practiceConsent.hidden);
+    a.ok(e.practiceStatus.textContent.includes(e.startTyping.textContent));
+    a.ok(p.document.activeElement===e.startTyping);
+    p.advance(61000);a.equal(p.timers.size,0);
+    e.withMic.onclick();a.ok(e.practiceConsent.hidden);
+    e.single.click();e.guided.focus();e.guided.click();
+    a.ok(p.document.activeElement===e.startTyping);
+    a.equal(p.inputs.length+p.requests.length,0);
+  });
+  test(lang+' · without recognition the focused button completes and restarts a local lesson',()=>{
+    const p=page(lang,null,false),{e}=p;p.network(false);
+    e.writing.children=[e.typedWords];p.document.activeElement?.click();
+    for(const line of prompts){
+      a.ok(!e.writing.hidden&&e.resumeVoice.hidden);
+      e.typedWords.value=line;e.sendWords.click();
+    }
+    a.equal(e.practiceLog.children.length,3);
+    a.ok(p.document.activeElement===e.startTyping);
+    p.document.activeElement.click();a.equal(e.practiceLog.children.length,0);
+    a.ok(!e.writing.hidden);p.app.stop();
+    a.equal(p.inputs.length+p.requests.length+p.timers.size,0);
+  });
+  test(lang+' · supported recognition preserves the mode selector and mic choice',()=>{
+    const p=page(lang),{e}=p;e.single.click();e.guided.focus();e.guided.click();
+    a.ok(p.document.activeElement===e.guided&&!e.withMic.disabled);
+    e.withMic.click();a.ok(!e.practiceConsent.hidden);
+    a.equal(p.inputs.length+p.requests.length,0);
   });
 }

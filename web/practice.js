@@ -19,7 +19,7 @@
     const typingHint=t('Enter ile gönder. Yalnızca bu örneğin ifadesi kabul edilir.',
       'Press Enter to submit. Only the current example is accepted.');
     let retry=null;
-    const version='0.57.0-rc.60';
+    const version='0.57.0-rc.61';
     const meter=Array.from(get('practiceMeter').children);
     const ordinaryIntro=get('intro').textContent;
     let active=null,disposed=false,permission=null;
@@ -61,6 +61,12 @@
       timingClear:['Raporu temizle','Clear report'],
       stopPractice:['Durdur · Esc','Stop · Esc']
     };
+    if(!speech.supported){
+      copy.practiceInfo=['Üç ifadeyi sırayla yaz veya örneği izle. Yazılı prova için 60 saniyen var.',
+        'Type the three prompts in order or watch the example. You have 60 seconds to type.'];
+      get('startTyping').setAttribute('aria-describedby','practiceInfo');
+    }
+    actions.setAttribute('data-primary',speech.supported?'simulate':'typing');
     for(const [id,labels] of Object.entries(copy))if(id!=='waitWarning')get(id).textContent=t(...labels);
     get('practiceModes').setAttribute('aria-label',t('Konuşma biçimi','Conversation mode'));
     const audio=globalThis.JarvisChatVoice;
@@ -84,7 +90,8 @@
     read.checked=false;
     read.disabled=!(window.speechSynthesis&&window.SpeechSynthesisUtterance);
     const idle=speech.supported?t('Hazır · Mikrofon kapalı','Ready · Mic off'):
-      t('Ses tanıma yok. Mikrofonsuz deneyebilirsin.','Recognition unavailable. Try the simulation.');
+      t('Bu tarayıcıda ses tanıma yok. “Yazıyla başla” seçeneğini kullan.',
+        'Speech recognition is unavailable in this browser. Choose “Start typing”.');
     const reasons={
       complete:t('3 / 3 · Prova tamamlandı.','3 / 3 · Practice complete.'),
       timeout:t('60 saniyelik prova sınırına ulaşıldı.','The 60-second practice limit was reached.'),
@@ -276,6 +283,7 @@
       get('single').setAttribute('aria-pressed',String(!guided));
       get('guided').setAttribute('aria-pressed',String(guided));
       get('manual').hidden=guided;get('practice').hidden=!guided;
+      if(guided&&!speech.supported&&!document.hidden&&!audio?.stopPending)get('startTyping').focus();
       get('intro').textContent=guided?t('Güneş enerjisi hakkında kısa bir sunum. Örnek yanıtlar cihazda hazırlanır.',
         'A short talk about solar energy. Sample replies are prepared on this device.'):ordinaryIntro;
     }

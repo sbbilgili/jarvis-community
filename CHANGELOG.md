@@ -1,5 +1,10 @@
 # Sürüm notları / Changelog
 
+## 0.57.0-rc.61 · 26 Aralık 2026 · Ön sürüm
+
+- Ses tanıma yoksa sohbet denemesi yazılı örnekleri gösterir. Üç turlu provada “Yazıyla başla” öne çıkar. Enter veya tıklama ile süre başlar.
+- Guide browsers without speech recognition to the keyboard exercise. Keep the simulation available and wait for explicit activation.
+
 ## 0.57.0-rc.60 · 26 Aralık 2026 · Ön sürüm
 
 - Klavyeyle başlatılan provada tamamlanma, iptal ve süre sonu odağı “Yazıyla başla” düğmesine döndürür. Kullanıcı odağı başka yere taşıdıysa odak korunur.
