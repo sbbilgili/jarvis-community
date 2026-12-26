@@ -1,5 +1,9 @@
 # Jarvis Community · Yol haritası / Roadmap
 
+## 26 Aralık 2026 · 0.57.0-rc.58
+
+Kesinti sonrası süre ve yazıya geçiş doğrulandı. Mikrofonu olmayan kullanıcı üç turlu provaya ilk turdan doğrudan yazıyla başlayabilsin. Önce mevcut seçenekleri doğrula. TR ve EN için üç yanıt, tek süre sınırı, sıfır izin sorgusu ve sıfır dinleme ile sına. Fiziksel Windows uykusu, mikrofon, ekran okuyucu ve iki sekme kabulü açık.
+
 ## 26 Aralık 2026 · 0.57.0-rc.57
 
 Yazı alanındaki geri sayım ilk oturum süresini kullanır. Kesintiden sonra kullanıcı yeniden deneme ile yazıya geçiş arasında seçim yaparken kalan süreyi de görebilsin. Mevcut seçim ekranını incele. İlk süre korunmalı, seçenekler süre dolunca kapanmalı, ek dinleme ve saniyelik anons oluşmamalı. Fiziksel Windows uykusu, mikrofon, ekran okuyucu ve iki sekme kabulü açık.

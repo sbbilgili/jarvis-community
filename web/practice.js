@@ -19,7 +19,7 @@
     const typingHint=t('Enter ile gönder. Yalnızca bu örneğin ifadesi kabul edilir.',
       'Press Enter to submit. Only the current example is accepted.');
     let retry=null;
-    const version='0.57.0-rc.57';
+    const version='0.57.0-rc.58';
     const meter=Array.from(get('practiceMeter').children);
     const ordinaryIntro=get('intro').textContent;
     let active=null,disposed=false,permission=null;
@@ -193,7 +193,17 @@
       permission=null;
       window.removeEventListener('offline',offline);
     }
+    const retryClock=get('retryTime');
+    function hideRetryClock(){
+      if(retry){clearTimeout(retry.tick);retry.refresh=null}
+      retryClock.hidden=true;retryClock.textContent='';
+    }
+    function showRetryClock(offer){
+      countdown(offer,retryClock,()=>retry===offer&&!retryBox.hidden&&!document.hidden&&!disposed,
+        ()=>offer.ticket.remaining());
+    }
     function dropRetry(){
+      hideRetryClock();
       if(retry){
         retry.ticket.cancel();
         clearTimeout(retry.timer);
@@ -226,7 +236,7 @@
         (run.simulated||!voice?t(' Yazarken mikrofon kapalı.',' Mic off while typing.') :
           t(' Mikrofon için yeniden onay gerekir.',' Fresh mic consent required.'));
       meter.forEach((el,i)=>{el.className=i<ticket.turn?'filled':''});
-      retryBox.hidden=false;
+      retryBox.hidden=false;showRetryClock(offer);
     }
     let stopConnectionWatch;
     function closeWriter(){
@@ -281,7 +291,7 @@
       offer.voice=offer.grant=null;
       offer.keyboardOnly=true;
       retryButton.hidden=true;
-      retryBox.hidden=typeInstead.hidden=false;
+      retryBox.hidden=typeInstead.hidden=false;showRetryClock(offer);
       get('retryInfo').textContent=t('Sıradaki ifade “','Next prompt “')+lesson[offer.ticket.turn].prompt+
         t('”. Yalnız yazıyla devam edebilirsin. Süre yeniden başlamaz.',
           '”. Keyboard only. The timer does not restart.');
@@ -306,12 +316,12 @@
       let timer;
       return {start(){timer=setTimeout(fn,ms)},stop(){clearTimeout(timer)}};
     }
-    // Both views use the session deadline, including after a delayed wake.
-    function countdown(run,display,current){
+    // All views use the original deadline, including after a delayed wake.
+    function countdown(run,display,current,remaining=()=>run.session.checkDeadline()){
       function refresh(){
         if(run.refresh!==refresh||!current())return;
         clearTimeout(run.tick);
-        const ms=run.session.checkDeadline();
+        const ms=remaining();
         if(!ms)return;
         const seconds=Math.ceil(ms/1000);
         display.textContent=t('Kalan süre · '+seconds+' sn','Time left · '+seconds+' s');
@@ -583,7 +593,7 @@
       if(offer){
         if(offer!==retry||!offer.voice||offer.simulated)return;
         if(!offer.ticket.remaining()){expire(offer);return}
-        retryBox.hidden=true;
+        retryBox.hidden=true;hideRetryClock();
       }else dropRetry();
       read.checked=false;
       const manualTurns=!!(offer?.wait||wait.checked);
@@ -611,6 +621,7 @@
     function checkOnReturn(){
       if(active){if(active.session.checkDeadline())active.refresh?.()}
       else if(retry&&!retry.ticket.remaining())expire(retry);
+      else retry?.refresh?.();
     }
     window.addEventListener('focus',checkOnReturn);
     window.addEventListener('pageshow',checkOnReturn);

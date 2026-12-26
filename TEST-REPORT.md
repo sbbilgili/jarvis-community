@@ -1,4 +1,20 @@
-# Jarvis Community · v0.57.0-rc.57 · 26 Aralık 2026
+# Jarvis Community · v0.57.0-rc.58 · 26 Aralık 2026
+
+## Kesinti sonrası karar süresi
+
+[main · 850f7fc](https://github.com/sbbilgili/jarvis-community/commit/850f7fca600689621196de8b7e2ff5941c233b65) ve rc.57 özel paketinin 200 dosya özeti doğrulandı. Yazarken sayaç vardı ancak yeniden deneme ve yazı arasında seçim yaparken süre görünmüyordu. web/practice.js mevcut seçim süresini okur. web/talk.html ve web/chat.css içinde ayrı bir timer öğesi kullanılır. aria-live off ile saniyelik anonslar önlenmek istenir.
+
+| TR ve EN kontrolü | Önce | Sonra |
+|---|---|---|
+| Üçüncü tur kesintisi | Gösterge yok | GEÇTİ · 9.600 ms sonra 51 saniye, 10.000 ms sonra 50 saniye. Yazıya geçerken süre korunur |
+| Yalnızca yazı, uykudan dönüş | Gösterge yok | GEÇTİ · Son 1 ms içinde 1 saniye görünür, süre dolunca geç tıklama etkisiz kalır |
+| Mikrofona dönüş onayında bağlantı kaybı | Gösterge yok | GEÇTİ · 7 saniye sonra 53 saniye kalır. Ek dinleme yok |
+
+Linux Node 24.24.0. node --test tests/practice.test.cjs başlangıç 83/83. Yeni altı test rc.57 üzerinde BAŞARISIZ. Düzeltme sonrası 89/89 GEÇTİ. Ses ve panel testleri 413/413 GEÇTİ. node --test toplam 1.145 geçti. Hata ve atlama yok. Alt kümeler tekrar sayılmadı. checks/browser.mjs üzerinden checks/chat.mjs ve checks/voice-practice.mjs çağrılır.
+
+J10, J12 ve J13 kapsamında mevcut açık onay, ilk süre sınırı ve geç tıklama kontrolleri korundu. Yapay ses ve saat kullanıldı. Lisans, bağımlılıklar ve depolama değişmedi. Gerçek mikrofon ve ücretli hizmet kullanılmadı. Fiziksel W01–W08 BEKLEMEDE. W03 yalnız eski sürümde KISMEN GEÇTİ. Gerçek ekran okuyucu, uyku dönüşü, mikrofon ve iki sekme açık. [Deneme](PILOT.md).
+
+## Arşiv · rc.57 · 26 Aralık 2026
 
 ## Üç turlu provada yazarken kalan süre
 
@@ -1463,6 +1479,10 @@ Taban cb40f4f, aday rc.55. 1.130 Node testi geçti. Gecikmiş ret ve hata sonras
 
 Taban d61ba4d, aday rc.56. 1.135 Node testi geçti. İki sekme devir denetimi otomatik ortamda geçti. Fiziksel kabul açık. Üç turlu provada ses kesilip yazıya geçilince kullanıcı taslağını göndermek için kaç saniyesi kaldığını görebilsin. Mevcut tur arası sayacı incele. Yazı alanında ilk 60 saniyelik son tarihi koru, süreyi yeniden başlatma ve her saniye sesli anons üretme. TR ve EN ile doğrula.
 
-## Sonraki tur
+## Önceki hedef · rc.57
 
 Taban ea8ef80, aday rc.57. 1.139 Node testi geçti. Yazı alanında süre görünür. Fiziksel kabul açık. Kesintiden sonra kullanıcı yeniden deneme ile yazıya geçiş arasında seçim yaparken kalan süreyi de görebilsin. Mevcut seçim ekranını incele. İlk süre korunmalı, seçenekler süre dolunca kapanmalı, ek dinleme ve saniyelik anons oluşmamalı.
+
+## Sonraki tur
+
+Taban 850f7fc, aday rc.58. 1.145 Node testi geçti. Kesinti sırasında süre görünür. Fiziksel kabul açık. Mikrofonu olmayan kullanıcı üç turlu provaya ilk turdan doğrudan yazıyla başlayabilsin. Önce mevcut seçenekleri doğrula. TR ve EN için üç yanıt, tek süre sınırı, sıfır izin sorgusu ve sıfır dinleme ile sına.

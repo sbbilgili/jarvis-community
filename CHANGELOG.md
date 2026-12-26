@@ -1,5 +1,10 @@
 # Sürüm notları / Changelog
 
+## 0.57.0-rc.58 · 26 Aralık 2026 · Ön sürüm
+
+- Kesintiden sonra kalan seçim süresi görünür. Mikrofona dönüş onayı sırasında izin kaybolursa yalnızca yazı seçeneğiyle aynı sayaç geri gelir.
+- Reuse the existing countdown for retry choices. Six TR/EN regression tests cover keyboard handoff, expiry, wake and permission loss.
+
 ## 0.57.0-rc.57 · 26 Aralık 2026 · Ön sürüm
 
 - Üç turlu provada yazıya geçince kalan süre Türkçe ve İngilizce gösterilir. Odak geri geldiğinde kalan süre oturum saatinden hesaplanır.

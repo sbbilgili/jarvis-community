@@ -1,5 +1,11 @@
 # Jarvis Community
 
+## v0.57.0-rc.58 · Kesintide kalan süre / Time left after interruption
+
+[Üç turlu provada](PILOT.md) kesinti yaşarsan yeniden deneme veya yazıya geçiş seçeneklerinin üzerinde kalan saniyeyi görürsün. İlk 60 saniyelik süre seçim sırasında da işler.
+
+The retry panel shows time left in the original session. Choosing a retry or typing does not restart the countdown.
+
 ## v0.57.0-rc.57 · Yazarken kalan süre / Time left while typing
 
 [Üç turlu prova](PILOT.md) sırasında yazıya geçtiğinde giriş alanının üzerinde kalan saniyeyi görürsün. İlk 60 saniyelik süre tüm turlar için ortaktır. Süre dolunca gönderilmemiş yazı temizlenir.

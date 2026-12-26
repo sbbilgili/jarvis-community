@@ -682,3 +682,33 @@ for(const lang of ['tr','en']){
     p.app.stop();a.ok(e.writingTime.hidden);a.equal(p.timers.size,0);
   });
 }
+
+for(const lang of ['tr','en']){
+  const label=n=>lang==='tr'?'Kalan süre · '+n+' sn':'Time left · '+n+' s';
+  test(lang+' · retry choice counts down silently and hands the deadline to typing',()=>{
+    const p=page(lang),{e}=p;e.simulateBreak.click();p.advance(9600);
+    const clock=e.retryTime,info=e.retryInfo.textContent,focus=p.document.activeElement;
+    a.equal(clock?.textContent,label(51));a.ok(!clock.hidden&&!e.retryTurn.hidden&&!e.typeInstead.hidden);
+    p.advance(400);a.equal(clock.textContent,label(50));a.equal(e.retryInfo.textContent,info);
+    a.equal(p.document.activeElement,focus);a.equal(e.practiceLog.children.length,2);
+    const late=[...p.timers.keys()];e.typeInstead.click();for(const fn of late)fn();
+    a.ok(clock.hidden&&e.retryBox.hidden);a.equal(e.writingTime.textContent,label(50));
+    p.advance(49999);a.equal(e.writingTime.textContent,label(1));p.advance(1);
+    a.ok(e.writing.hidden);a.equal(p.inputs.length+p.requests.length+p.timers.size,0);
+  });
+  test(lang+' · keyboard-only retry refreshes on wake and closes before late clicks',()=>{
+    const p=page(lang),{e}=p;e.simulateLoss.click();p.advance(5300);
+    a.equal(e.retryTime?.textContent,label(55));a.ok(e.retryTurn.hidden&&!e.typeInstead.hidden);
+    p.jump(54699);p.wake('pageshow');a.equal(e.retryTime.textContent,label(1));
+    p.jump(1);p.wake();e.typeInstead.click();e.retryTurn.click();
+    a.ok(e.retryTime.hidden&&e.retryBox.hidden&&e.writing.hidden&&e.practiceConsent.hidden);
+    a.equal(e.retryTime.textContent,'');a.equal(p.inputs.length+p.requests.length+p.timers.size,0);
+  });
+  test(lang+' · consent downgrade restores the retry clock with no fresh time',async()=>{
+    const p=page(lang),{e}=p;p.interrupted();
+    const wait=e.resumeVoice.click();p.requests[1]();await wait;p.advance(4500);p.network(false);
+    a.equal(e.retryTime?.textContent,label(53));a.ok(!e.retryTime.hidden&&e.retryTurn.hidden);
+    p.advance(1000);a.equal(e.retryTime.textContent,label(52));p.app.stop();
+    a.ok(e.retryTime.hidden);a.equal(p.timers.size,0);a.equal(p.inputs.length,2);
+  });
+}

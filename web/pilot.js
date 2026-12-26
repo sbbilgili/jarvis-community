@@ -4,7 +4,7 @@
   else root.JarvisPilot=build(root.JarvisCommands,root.JarvisReply);
 })(globalThis,(C,replies)=>{
   'use strict';
-  const version='0.57.0-rc.57';
+  const version='0.57.0-rc.58';
   const stages=[
     {action:'add',tr:'Görev ekle Sunum provası',en:'Add task Presentation rehearsal'},
     {action:'rename',tr:'Görev 1 adını Son prova olarak değiştir',en:'Rename task 1 to Final rehearsal'},
