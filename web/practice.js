@@ -19,7 +19,7 @@
     const typingHint=t('Enter ile gönder. Yalnızca bu örneğin ifadesi kabul edilir.',
       'Press Enter to submit. Only the current example is accepted.');
     let retry=null;
-    const version='0.57.0-rc.61';
+    const version='0.57.0-rc.62';
     const meter=Array.from(get('practiceMeter').children);
     const ordinaryIntro=get('intro').textContent;
     let active=null,disposed=false,permission=null;
@@ -211,6 +211,8 @@
         ()=>offer.ticket.remaining());
     }
     function dropRetry(){
+      if(retry?.ticket.turn===0&&document.activeElement===typeInstead&&!document.hidden&&!stopButton.hidden)
+        stopButton.focus();
       hideRetryClock();
       if(retry){
         retry.ticket.cancel();
@@ -231,7 +233,7 @@
       const voice=run.session.retry(),keyboard=run.session.keyboard();
       const ticket=voice||keyboard;
       if(!ticket||disposed||document.hidden||!ticket.remaining())return;
-      const offer={ticket,voice,keyboard,wait:run.wait,simulated:run.simulated,offline:reason==='offline'};
+      const offer={ticket,voice,keyboard,keyboardOnly:ticket.turn===0,wait:run.wait,simulated:run.simulated,offline:reason==='offline'};
       retryButton.hidden=!voice;
       typeInstead.hidden=!keyboard;
       retry=offer;
@@ -259,8 +261,9 @@
         writing.contains(document.activeElement);
       closeWriter();
       active=null;if(!retry?.voice)clean();
-      stopButton.hidden=consent.hidden=true;actions.hidden=false;
-      read.checked=timing.checked=false;choice.hidden=turnChoice.hidden=false;wait.checked=false;
+      const firstDenial=retry?.ticket.turn===0;
+      consent.hidden=true;stopButton.hidden=!firstDenial;actions.hidden=firstDenial;
+      read.checked=timing.checked=false;choice.hidden=turnChoice.hidden=firstDenial;wait.checked=false;
       status.textContent=message;syncStop();
       if(moveFocus&&!document.hidden)(retry?(retry.voice?retryButton:typeInstead):get(launcher)).focus();
     }
@@ -446,6 +449,7 @@
       if(disposed||active||document.hidden||get('practice').hidden)return;
       if(!typing&&!simulated&&audio?.stopPending)return;
       const direct=typing&&!offer;
+      if(!offer&&retry?.ticket.turn===0)return;
       if(direct&&actions.hidden)return;
       if(typing&&offer&&(!offer.keyboard||retryBox.hidden))return;
       if((simulated||typing)&&!consent.hidden)return;
@@ -551,7 +555,7 @@
               t('Örnek izin kaybı · İlk tur tamamlandı.','Simulated permission loss · First turn complete.'):
               simulated&&interrupt&&state==='no-speech'?
               t('Örnek kesinti · İki tur tamamlandı.','Simulated interruption · Two turns complete.'):reason;
-            finish(summary+t(' Mikrofon kapalı.',' Mic off.'),direct?'startTyping':'simulate');
+            finish(summary+t(' Mikrofon kapalı.',' Mic off.'),(direct||offer?.ticket.turn===0)?'startTyping':'simulate');
             showReport(run);
             return;
           }
@@ -602,7 +606,7 @@
       if(retry?.keyboard&&!retryBox.hidden)start({simulated:retry.simulated,offer:retry,typing:true});
     };
     function requestMic(offer=null){
-      if(audio?.stopPending)return;
+      if(audio?.stopPending||retry?.ticket.turn===0)return;
       if(disposed||active||document.hidden||get('practice').hidden||!speech.supported||!consent.hidden)return;
       if(offer){
         if(offer!==retry||!offer.voice||offer.simulated)return;

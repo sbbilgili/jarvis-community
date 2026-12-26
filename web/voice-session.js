@@ -14,7 +14,8 @@
   // recognizer, transcript, readout choice or diagnostics setting in the offer.
   function offer(turn,begin,now,returning=false){
     const issued=now();
-    let used=false,keyboardOnly=false;
+    // A turn-zero continuation is offered only after microphone denial.
+    let used=false,keyboardOnly=turn===0;
     function remaining(){
       const time=now();
       if(used||!Number.isFinite(time)||!(time>=issued&&issued>=begin)||time-begin>=60000){
@@ -61,12 +62,13 @@
       // A completed text reply can outlive its failed readout. Never assume a
       // headless client has shown it or count the failed audio as complete.
       const kept=phaseName==='speaking'&&displayed&&(reason==='playback'||reason==='no-voice');
-      if(!from){
+      if(!from&&!typing){
         const input=['opening','listening','closing'].includes(phaseName);
         const available=input&&retryable.has(reason);
         const lost=(input||phaseName==='pause')&&unavailable.has(reason);
         const index=phaseName==='pause'||kept?turn+1:turn;
-        if(index>0&&index<3&&(available||lost||kept)){
+        const deniedAtStart=index===0&&input&&(reason==='not-allowed'||reason==='permission-lost');
+        if(deniedAtStart||(index>0&&index<3&&(available||lost||kept))){
           const choices=offer(index,begin,now);
           if(choices.keyboard.remaining()){
             keyboard=choices.keyboard;
@@ -226,7 +228,8 @@
     function start(){
       if(started||closed)return;
       started=true;begin=now();
-      if(!from)original=issued=begin;
+      // A resumed first turn also has index zero. Preserve its original clock.
+      if(original===undefined)original=issued=begin;
       const remaining=60000-(begin-original);
       if(!Number.isFinite(remaining)||begin<issued||remaining<=0){end('timeout');return}
       deadline=delay(()=>end('timeout'),remaining);

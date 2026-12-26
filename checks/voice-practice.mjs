@@ -794,6 +794,23 @@ export async function checkVoicePractice(browser,folder){
       assert.equal(await p.evaluate(()=>localStorage.length+sessionStorage.length),0);
       assert.deepEqual(errors,[]);
       console.log('PASS Chrome · '+name+' · expired denial and query failure before focus');
+      await p.reload();if(!tr)await click('en');
+      await click('guided');await start();await p.clock.runFor(6000);
+      await p.evaluate(()=>window.inputs[0].onerror({error:'not-allowed'}));
+      await expectFocus('typeInstead');
+      assert.ok(await p.isHidden('#writing')&&await p.isHidden('#withMic'));
+      await p.clock.runFor(4000);await p.keyboard.press('Enter');
+      assert.ok(parseInt((await p.textContent('#writingTime')).match(/\d+/)[0])<=50);
+      for(const line of lines){
+        assert.ok(await p.isHidden('#resumeVoice'));
+        await p.fill('#typedWords',line);await p.keyboard.press('Enter');
+      }
+      await stopped();await expectFocus('startTyping');
+      assert.equal(await p.locator('#practiceLog strong').count(),3);
+      assert.equal(await count(),1);assert.equal(await p.evaluate(()=>window.queries),1);
+      assert.equal(await p.evaluate(()=>window.outputs.length),0);
+      assert.deepEqual(errors,[]);
+      console.log('PASS Chrome · '+name+' · first denial keyboard handoff');
     }finally{await p.close()}
 
     const offline=await browser.newPage({viewport:{width,height:840},reducedMotion:'reduce'});

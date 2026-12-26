@@ -1,5 +1,9 @@
 # Jarvis Community · Yol haritası / Roadmap
 
+## 26 Aralık 2026 · 0.57.0-rc.62
+
+İlk turda izin reddi sonrasında yazılı devam eklendi. İlk turdaki izin reddini gerçek mikrofon açmadan deneyebilmek için ayrı bir çevrimdışı örnek ekle. TR ve EN için seçim, üç yazılı yanıt, iptal ve süre sonunu sıfır izin sorgusu ve sıfır dinlemeyle doğrula.
+
 ## 26 Aralık 2026 · 0.57.0-rc.61
 
 Ses tanıma olmayan tarayıcılarda yazılı yönlendirme eklendi. İlk turda mikrofon izni reddedildiğinde yazıyla devam seçeneği sun. TR ve EN için ilk 60 saniyelik süreyi koru, yeniden izin isteme ve kullanıcı seçmeden yazılı provayı başlatma.

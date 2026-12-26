@@ -1,5 +1,11 @@
 # Jarvis Community
 
+## v0.57.0-rc.62 · İlk turda mikrofon izni / First-turn microphone permission
+
+[Üç turlu provada](PILOT.md) ilk mikrofon izni reddedilirse “Yazıyla devam et” veya “Durdur” seç. İlk 60 saniyelik süre seçim sırasında da işler.
+
+If microphone access is denied on the first turn, choose Continue by typing or Stop. The keyboard continuation keeps the original deadline and cannot reopen the mic.
+
 ## v0.57.0-rc.61 · Ses tanıma olmadan prova / Practice without recognition
 
 [Üç turlu provayı](PILOT.md) aç. Tarayıcıda ses tanıma yoksa “Yazıyla başla” düğmesi seçilir. Enter ile ilk ifadeye geç. Üç ifade için toplam 60 saniyen var.

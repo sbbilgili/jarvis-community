@@ -1,5 +1,10 @@
 # Sürüm notları / Changelog
 
+## 0.57.0-rc.62 · 26 Aralık 2026 · Ön sürüm
+
+- İlk turda mikrofon izni reddedilirse kullanıcı yazıyla devam edebilir veya durabilir. İlk süre sınırı korunur. İkinci kez izin sorulmaz.
+- Offer a single keyboard-only continuation after first-turn microphone denial. Keep the original deadline and reject late actions.
+
 ## 0.57.0-rc.61 · 26 Aralık 2026 · Ön sürüm
 
 - Ses tanıma yoksa sohbet denemesi yazılı örnekleri gösterir. Üç turlu provada “Yazıyla başla” öne çıkar. Enter veya tıklama ile süre başlar.

@@ -1,4 +1,14 @@
-# Jarvis Community · v0.57.0-rc.61 · 26 Aralık 2026
+# Jarvis Community · v0.57.0-rc.62 · 26 Aralık 2026
+
+## İlk turda izin reddi
+
+[main · 9d0ba69](https://github.com/sbbilgili/jarvis-community/commit/9d0ba6921ff6417085d6b32d195b6a7e1cee7562) ve rc.61 tesliminin 228 dosya özeti doğrulandı. web/voice-session.js ilk turda not-allowed veya permission-lost alınca tek kullanımlık yazılı devam hakkı verir. İlk tur numarası artık süreyi yenilemez. web/practice.js seçim yapılana kadar yazmayı başlatmaz. Yalnız yazılı devam ve durdurma sunulur.
+
+Linux Node 24.24.0. node --test tests/practice.test.cjs tests/voice-session.test.cjs başlangıç 170/170. Önceki ilk tur reddi beklentisi yeni hedefe göre değiştirildi. Cihaz, servis ve ağ hataları ayrı tutuldu. Yedi yeni test eski kodda BAŞARISIZ. Düzeltmeden sonra 177/177 GEÇTİ. Ses ve sohbet alt kümesi 214/214 GEÇTİ. node --test toplam 1.170 geçti, hata ve atlama yok. 6. saniyede ret, 10. saniyede yazıya geçiş ile 50 saniye kaldı. İptal, uykudan dönüş ve geç tıklama sınandı. checks/voice-practice.mjs TR ve EN için üç yanıtı, tek ilk sorguyu ve ek dinleme olmadığını denetler.
+
+J02, J10, J12 ve J13 kapsamında izinler, süre ve depolama korundu. Dış kod, ücretli hizmet, yeni bağımlılık veya lisans değişikliği yok. Fiziksel Windows W01–W08, gerçek izin penceresi, mikrofon, ekran okuyucu, uyku ve iki sekme BEKLEMEDE. W03 yalnız eski sürümde KISMEN GEÇTİ. [Deneme](PILOT.md).
+
+## Arşiv · rc.61 · 26 Aralık 2026
 
 ## Ses tanıma olmadan yazılı provaya erişim
 
@@ -1525,6 +1535,10 @@ Taban 86a5e1e, aday rc.59. Yazıyla başlayan provada bitiş, iptal ve süre dol
 
 Taban 9c8791d, aday rc.60. Ses tanıma desteği olmayan tarayıcıda kullanıcıyı doğrudan yazılı provaya yönlendir. TR ve EN için ses tanıma API’si olmadan üç yanıt, sıfır izin sorgusu ve klavyeyle yeniden başlatma doğrulansın.
 
-## Sonraki tur
+## Önceki hedef · rc.61
 
 Taban 53a13b1, aday rc.61. İlk turda mikrofon izni reddedildiğinde yazıyla devam seçeneği sun. TR ve EN için ilk 60 saniyelik süreyi koru, yeniden izin isteme ve kullanıcı seçmeden yazılı provayı başlatma.
+
+## Sonraki tur
+
+Taban 9d0ba69, aday rc.62. İlk turdaki izin reddini gerçek mikrofon açmadan deneyebilmek için ayrı bir çevrimdışı örnek ekle. TR ve EN için seçim, üç yazılı yanıt, iptal ve süre sonunu sıfır izin sorgusu ve sıfır dinlemeyle doğrula.

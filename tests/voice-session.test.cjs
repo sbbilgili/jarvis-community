@@ -405,9 +405,9 @@ test('Permission loss between turns advances from the finished reply without rep
   const next=x.session.keyboard().create(x.options);next.start();a.ok(next.submit(1,'ok'));
   next.stop();a.equal(x.timers.size,0);
 });
-test('A stop, first-turn denial, hidden page, readout error or expired practice cannot start typing',()=>{
+test('A stop, first-turn device failure, hidden page, readout error or expired practice cannot start typing',()=>{
   for(const code of ['stop','unknown','playback'])a.equal(interrupted(1,code).session.keyboard(),null);
-  for(const code of ['not-allowed','audio-capture','network'])a.equal(interrupted(0,code).session.keyboard(),null);
+  for(const code of ['audio-capture','network','service-not-allowed'])a.equal(interrupted(0,code).session.keyboard(),null);
   for(const reason of ['hidden','stopped','timeout']){
     const x=rig();x.session.start();x.inputs[0].heard('ok');x.outputs[0].done();x.advance(600);
     if(reason==='timeout')x.advance(59400);else x.session.stop(reason);
@@ -785,4 +785,14 @@ test('A manual pause shares the original deadline and rejects expired or stopped
     a.equal(x.session.report().reason,reason);a.equal(x.session.report().completed,1);
     a.equal(x.timers.size,0);
   }
+});
+
+test('First-turn denial offers a single keyboard continuation with the original zero-based deadline',()=>{
+  const x=rig();x.session.start();x.advance(6000);x.inputs[0].fail('not-allowed');
+  const ticket=x.session.keyboard();a.equal(ticket?.turn,0);a.equal(x.session.retry(),null);
+  x.advance(4000);const next=ticket.create(x.options);a.equal(ticket.create(x.options),null);
+  next.start();a.equal(next.remainingMs(),50000);a.equal(next.requestVoice(0),null);
+  a.ok(next.submit(0,'ok'));a.equal(next.requestVoice(1),null);
+  x.advance(50000,false);a.equal(next.submit(1,'ok'),false);
+  a.equal(x.last(),'timeout');a.equal(x.inputs.length,1);a.equal(x.outputs.length+x.timers.size,0);
 });

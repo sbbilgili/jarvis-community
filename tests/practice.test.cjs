@@ -805,3 +805,38 @@ for(const lang of ['tr','en']){
     a.equal(p.inputs.length+p.requests.length,0);
   });
 }
+
+for(const lang of ['tr','en']){
+  const prompts=lang==='tr'?['Güneş enerjisi','Örnek ver','Özetle']:['Solar energy','Give an example','Summarize'];
+  test(lang+' · first denial waits for an explicit choice and never reopens voice',async()=>{
+    const p=page(lang),{e}=p;e.withMic.click();e.startPractice.click();p.advance(6000);
+    const first=p.inputs[0];first.onerror({error:'not-allowed'});
+    a.ok(!e.retryBox.hidden&&!e.typeInstead.hidden&&e.retryTurn.hidden&&e.writing.hidden);
+    a.ok(e.practiceActions.hidden&&!e.stopPractice.hidden);
+    a.equal(p.document.activeElement,e.typeInstead);
+    p.requests[0]();await new Promise(r=>setImmediate(r));first.onend();
+    p.advance(4000);e.typeInstead.click();
+    a.match(e.writingTime.textContent,/50 /);
+    for(const line of prompts){
+      a.ok(!e.writing.hidden&&e.resumeVoice.hidden);
+      e.resumeVoice.click();e.typedWords.value=line;e.sendWords.click();
+    }
+    a.equal(e.practiceLog.children.length,3);a.equal(p.inputs.length,1);
+    a.equal(p.requests.length,1);a.equal(p.timers.size,0);
+  });
+  test(lang+' · first permission denial expires on wake without processing late actions',async()=>{
+    const p=page(lang),{e}=p;e.withMic.click();e.startPractice.click();
+    p.grant.state='denied';p.requests[0]();await new Promise(r=>setImmediate(r));
+    a.ok(!e.typeInstead.hidden&&e.retryTurn.hidden);
+    p.jump(60000);p.wake();e.typeInstead.click();
+    a.ok(e.retryBox.hidden&&e.writing.hidden&&!e.practiceActions.hidden);
+    a.equal(p.inputs.length,1);a.equal(p.requests.length,1);a.equal(p.timers.size,0);
+  });
+  test(lang+' · cancelling the first denial discards the offer',()=>{
+    const p=page(lang),{e}=p;e.withMic.click();e.startPractice.click();
+    p.inputs[0].onerror({error:'not-allowed'});a.ok(!e.stopPractice.hidden);
+    e.stopPractice.click();e.typeInstead.click();
+    a.ok(e.retryBox.hidden&&e.writing.hidden&&!e.practiceActions.hidden);
+    a.equal(p.inputs.length,1);a.equal(p.requests.length,1);a.equal(p.timers.size,0);
+  });
+}
