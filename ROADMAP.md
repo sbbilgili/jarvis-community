@@ -1,5 +1,9 @@
 # Jarvis Community · Yol haritası / Roadmap
 
+## 26 Aralık 2026 · 0.57.0-rc.63
+
+İlk izin reddi çevrimdışı denenebilir. İlk turda mikrofon aygıtına erişilemediğinde (audio-capture) yazıyla devam seçeneği sun. Bu hatayı izin reddinden ayır. Türkçe ve İngilizce olarak ilk süre sınırını, açık seçimi ve ek dinleme olmamasını doğrula.
+
 ## 26 Aralık 2026 · 0.57.0-rc.62
 
 İlk turda izin reddi sonrasında yazılı devam eklendi. İlk turdaki izin reddini gerçek mikrofon açmadan deneyebilmek için ayrı bir çevrimdışı örnek ekle. TR ve EN için seçim, üç yazılı yanıt, iptal ve süre sonunu sıfır izin sorgusu ve sıfır dinlemeyle doğrula.

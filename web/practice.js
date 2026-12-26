@@ -19,7 +19,7 @@
     const typingHint=t('Enter ile gönder. Yalnızca bu örneğin ifadesi kabul edilir.',
       'Press Enter to submit. Only the current example is accepted.');
     let retry=null;
-    const version='0.57.0-rc.62';
+    const version='0.57.0-rc.63';
     const meter=Array.from(get('practiceMeter').children);
     const ordinaryIntro=get('intro').textContent;
     let active=null,disposed=false,permission=null;
@@ -30,6 +30,7 @@
         'Up to 60 seconds. Type the prompts, watch a silent rehearsal or say them in order.'],
       startTyping:['Yazıyla başla','Start typing'],
       simulate:['Mikrofonsuz dene','Simulate without mic'],withMic:['Mikrofonla dene','Try with mic'],
+      simulateDenial:['1. turda izin reddini dene · Mikrofonsuz','Simulate permission denial on turn 1 · No mic'],
       simulateBreak:['3. turda kesintiyi dene · Mikrofonsuz','Simulate a turn 3 interruption · No mic'],
       simulateLoss:['2. turda izin kaybını dene · Mikrofonsuz','Simulate lost permission on turn 2 · No mic'],
       simulateOffline:['2. turda bağlantı kesintisini dene · Mikrofonsuz','Simulate connection loss on turn 2 · No mic'],
@@ -475,6 +476,7 @@
         enabled:()=>active===run&&!disposed&&!document.hidden&&!get('practice').hidden,
         listen({ready,heard,fail,pending}){
           if(simulated)return timed(1000,()=>{
+            if(interrupt==='denial'&&index===0)return fail('not-allowed');
             if(interrupt==='offline'&&index===1){
               pending();
               run.session.stop('offline');
@@ -545,6 +547,9 @@
               if(interrupt==='output')reason=t('Örnek ses kesintisi.','Simulated readout loss.');
               reason+=t(' Yanıt ekranda kaldı.',' Reply kept on screen.');
             }
+            if(interrupt==='denial'&&state==='not-allowed')
+              reason=t('Simülasyon · İlk turda izin reddedildi. Gerçek izin istenmedi.',
+                'Simulation · Permission denied on turn 1. No actual permission was requested.');
             offerRetry(run,state);
             if(state==='offline'&&retry?.keyboard){
               reason=interrupt==='offline'?
@@ -596,6 +601,7 @@
     get('guided').onclick=()=>mode(true);
     get('startTyping').onclick=()=>start({typing:true});
     get('simulate').onclick=()=>start({simulated:true});
+    get('simulateDenial').onclick=()=>start({simulated:true,interrupt:'denial'});
     get('simulateBreak').onclick=()=>start({simulated:true,interrupt:'miss'});
     get('simulateLoss').onclick=()=>start({simulated:true,interrupt:'loss'});
     get('simulateOffline').onclick=()=>start({simulated:true,interrupt:'offline'});

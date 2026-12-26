@@ -1,5 +1,11 @@
 # Jarvis Community
 
+## v0.57.0-rc.63 · Mikrofonsuz izin reddi örneği / Offline denial rehearsal
+
+[Üç turlu provada](PILOT.md) “1. turda izin reddini dene · Mikrofonsuz” seç. Bir saniye sonra “Yazıyla devam et” veya “Durdur” seçebilirsin. Tarayıcı izinleri değişmez.
+
+Choose “Simulate permission denial on turn 1 · No mic” in 3-turn practice. After one second, choose Continue by typing or Stop. No permission query or audio device is needed.
+
 ## v0.57.0-rc.62 · İlk turda mikrofon izni / First-turn microphone permission
 
 [Üç turlu provada](PILOT.md) ilk mikrofon izni reddedilirse “Yazıyla devam et” veya “Durdur” seç. İlk 60 saniyelik süre seçim sırasında da işler.

@@ -840,3 +840,41 @@ for(const lang of ['tr','en']){
     a.equal(p.inputs.length,1);a.equal(p.requests.length,1);a.equal(p.timers.size,0);
   });
 }
+
+for(const lang of ['tr','en']){
+  const prompts=lang==='tr'?['Güneş enerjisi','Örnek ver','Özetle']:['Solar energy','Give an example','Summarize'];
+  const noDevice=p=>{
+    a.equal(p.inputs.length,0);a.equal(p.requests.length,0);a.equal(p.timers.size,0);
+  };
+  test(lang+' · simulated first denial waits for typing and finishes without any recognition API',()=>{
+    const p=page(lang,null,false),{e}=p;p.network(false);
+    e.practiceTiming.checked=true;e.simulateDenial.click();p.advance(1000);
+    a.match(e.practiceStatus.textContent,lang==='tr'?/Simülasyon/:/Simulation/);
+    a.match(e.timingText.value,/mode=simulation[\s\S]+result=not-allowed/);
+    a.ok(!e.typeInstead.hidden&&e.retryTurn.hidden&&e.writing.hidden);
+    a.equal(p.document.activeElement,e.typeInstead);
+    p.advance(9000);a.equal(e.practiceLog.children.length,0);
+    e.typeInstead.click();a.match(e.writingTime.textContent,/50 /);
+    for(const line of prompts){
+      a.ok(!e.writing.hidden&&e.resumeVoice.hidden);
+      e.typedWords.value=line;e.sendWords.click();
+    }
+    a.equal(e.practiceLog.children.length,3);noDevice(p);
+  });
+  test(lang+' · simulated denial respects cancellation before and after the choice appears',()=>{
+    for(const ms of [999,1000]){
+      const p=page(lang),{e}=p;e.simulateDenial.click();p.advance(ms);
+      e.stopPractice.click();p.advance(61000);e.typeInstead.click();
+      a.ok(e.retryBox.hidden&&e.writing.hidden&&!e.practiceActions.hidden);noDevice(p);
+    }
+  });
+  test(lang+' · simulated denial expires at the original deadline before and after switching',()=>{
+    for(const typing of [true,false]){
+      const p=page(lang),{e}=p;e.simulateDenial.click();p.advance(10000);
+      if(typing)e.typeInstead.click();
+      p.advance(49999);a.ok(typing?!e.writing.hidden:!e.retryBox.hidden);
+      p.advance(1);e.typeInstead.click();
+      a.ok(e.retryBox.hidden&&e.writing.hidden&&!e.practiceActions.hidden);noDevice(p);
+    }
+  });
+}

@@ -137,7 +137,7 @@
 #practiceActions button,#practiceConsent button{flex-basis:140px}
 #practiceActions[data-primary=simulate] #simulate,
 #practiceActions[data-primary=typing] #startTyping,#practice #startPractice{background:var(--a);color:#062622;border-color:transparent}
-#practice #simulateBreak,#practice #simulateLoss,#practice #simulateOutput{flex-basis:100%;color:#c8dbf6}
+#practice #simulateDenial,#practice #simulateBreak,#practice #simulateLoss,#practice #simulateOutput{flex-basis:100%;color:#c8dbf6}
 #readoutExamples{flex:1 0 100%;min-width:0;border:1px solid #38506a;border-radius:12px;padding:0 12px}
 #readoutExamples summary{font-size:14px;color:#d1ebff;font-weight:600;cursor:pointer;padding:12px 0}
 #readoutExamples summary:focus-visible{outline:2px solid var(--a);outline-offset:2px}

@@ -57,6 +57,23 @@ export async function checkVoicePractice(browser,folder){
       assert.equal(await p.evaluate(()=>window.queries||0),0);
       assert.equal(await p.evaluate(()=>window.outputs.length),0);assert.equal(await count(),0);
       console.log('PASS Chrome · '+name+' · keyboard restart focus');
+      const denyWithoutMic=async()=>{
+        await click('simulateDenial');await p.clock.runFor(1200);
+        await expectFocus('typeInstead');
+        assert.ok(await p.isHidden('#retryTurn')&&await p.isHidden('#writing'));
+        assert.match(await p.textContent('#practiceStatus'),tr?/Simülasyon/:/Simulation/);
+      };
+      await denyWithoutMic();await p.keyboard.press('Escape');await stopped();
+      await denyWithoutMic();await p.clock.fastForward(60000);await stopped();
+      assert.ok(await p.isHidden('#retryBox'));
+      await denyWithoutMic();await p.keyboard.press('Enter');
+      for(const line of lines){
+        await expectFocus('typedWords');assert.ok(await p.isHidden('#resumeVoice'));
+        await p.fill('#typedWords',line);await p.keyboard.press('Enter');
+      }
+      await stopped();assert.equal(await p.locator('#practiceLog strong').count(),3);
+      assert.deepEqual(await p.evaluate(()=>[inputs.length,outputs.length,window.queries||0]),[0,0,0]);
+      console.log('PASS Chrome · '+name+' · simulated first denial offline');
       await click('simulate');
       await p.clock.runFor(12500);await stopped();
       assert.equal(await p.locator('#practiceLog strong').count(),3);

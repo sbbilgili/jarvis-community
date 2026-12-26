@@ -1,4 +1,14 @@
-# Jarvis Community · v0.57.0-rc.62 · 26 Aralık 2026
+# Jarvis Community · v0.57.0-rc.63 · 26 Aralık 2026
+
+## İlk turda mikrofonsuz izin reddi simülasyonu
+
+[main · 0d4958d](https://github.com/sbbilgili/jarvis-community/commit/0d4958d18a78cd7f81e94c73820bc34489e70da5) ve rc.62 tesliminin 235 dosya özeti doğrulandı. web/talk.html ve web/chat.css içinde ayrı düğme eklendi. web/practice.js bir saniye sonra yapay not-allowed olayı üretir. Mevcut ilk tur seçim ve süre mantığı kullanılır. Gerçek izin istenmediği açıklanır.
+
+Linux Node 24.24.0. node --test tests/practice.test.cjs tests/voice-session.test.cjs başlangıç 177/177. Altı yeni test eski kodda BAŞARISIZ. Düzeltmeden sonra 183/183 GEÇTİ. Ses ve sohbet alt kümesi 220/220 GEÇTİ. node --test toplam 1.176 geçti, hata ve atlama yok. İlk 10 saniye sonra 50 saniye kaldı. 999 ve 1.000 ms anlarında iptal, seçim ve yazım sırasında süre sonu, üç örnek yanıt ve sıfır izin sorgusu doğrulandı. checks/chat.mjs üzerinden checks/voice-practice.mjs çağrılır.
+
+J02, J10, J12 ve J13 kapsamında izinler, süre ve veri saklama korundu. Dış kod, ücretli hizmet, yeni bağımlılık veya lisans değişikliği yok. Fiziksel Windows W01–W08, gerçek izin penceresi, mikrofon, ekran okuyucu, uyku ve iki sekme BEKLEMEDE. W03 yalnız eski sürümde KISMEN GEÇTİ. [Deneme](PILOT.md).
+
+## Arşiv · rc.62 · 26 Aralık 2026
 
 ## İlk turda izin reddi
 
@@ -1539,6 +1549,10 @@ Taban 9c8791d, aday rc.60. Ses tanıma desteği olmayan tarayıcıda kullanıcı
 
 Taban 53a13b1, aday rc.61. İlk turda mikrofon izni reddedildiğinde yazıyla devam seçeneği sun. TR ve EN için ilk 60 saniyelik süreyi koru, yeniden izin isteme ve kullanıcı seçmeden yazılı provayı başlatma.
 
-## Sonraki tur
+## Önceki hedef · rc.62
 
 Taban 9d0ba69, aday rc.62. İlk turdaki izin reddini gerçek mikrofon açmadan deneyebilmek için ayrı bir çevrimdışı örnek ekle. TR ve EN için seçim, üç yazılı yanıt, iptal ve süre sonunu sıfır izin sorgusu ve sıfır dinlemeyle doğrula.
+
+## Sonraki tur
+
+Taban 0d4958d, aday rc.63. İlk turda mikrofon aygıtına erişilemediğinde (audio-capture) yazıyla devam seçeneği sun. Bu hatayı izin reddinden ayır. Türkçe ve İngilizce olarak ilk süre sınırını, açık seçimi ve ek dinleme olmamasını doğrula.

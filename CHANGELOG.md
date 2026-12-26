@@ -1,5 +1,10 @@
 # Sürüm notları / Changelog
 
+## 0.57.0-rc.63 · 26 Aralık 2026 · Ön sürüm
+
+- İlk turdaki izin reddi çevrimdışı denenebilir. Simülasyon olduğu açıkça gösterilir. Gerçek izin sorgusu ve mikrofon açılışı yapılmaz.
+- Simulate first-turn denial offline, then continue by typing or stop. The original one-minute deadline applies.
+
 ## 0.57.0-rc.62 · 26 Aralık 2026 · Ön sürüm
 
 - İlk turda mikrofon izni reddedilirse kullanıcı yazıyla devam edebilir veya durabilir. İlk süre sınırı korunur. İkinci kez izin sorulmaz.
