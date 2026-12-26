@@ -1,5 +1,10 @@
 # Sürüm notları / Changelog
 
+## 0.57.0-rc.57 · 26 Aralık 2026 · Ön sürüm
+
+- Üç turlu provada yazıya geçince kalan süre Türkçe ve İngilizce gösterilir. Odak geri geldiğinde kalan süre oturum saatinden hesaplanır.
+- Reuse the choice timer logic in the keyboard view. Retired callbacks cannot update the next turn. Added four bilingual tests and browser checks.
+
 ## 0.57.0-rc.56 · 26 Aralık 2026 · Ön sürüm
 
 - Ana panel, sayfa gizlenmeye başladığında bekleyen hatırlatma seçimini geçersiz kılar. Geri dönülen sayfa, eski isteğin tamamlanmasını beklemeden güncel listeyi kontrol eder.

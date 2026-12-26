@@ -1,5 +1,11 @@
 # Jarvis Community
 
+## v0.57.0-rc.57 · Yazarken kalan süre / Time left while typing
+
+[Üç turlu prova](PILOT.md) sırasında yazıya geçtiğinde giriş alanının üzerinde kalan saniyeyi görürsün. İlk 60 saniyelik süre tüm turlar için ortaktır. Süre dolunca gönderilmemiş yazı temizlenir.
+
+The countdown above the typing field follows the original practice deadline. It does not move focus or send per-second live announcements.
+
 ## v0.57.0-rc.56 · Uykudan dönüşte hatırlatıcılar / Reminder handoff
 
 İki sekmede aynı liste açıkken bir sayfadan ayrılırsan, ayrılan sayfanın bekleyen işlemi gecikmiş hatırlatıcıyı artık üstlenmez. Web Locks destekleyen tarayıcılarda açık kalan sekme özeti sessizce gösterebilir. [İki sekmeli deneme](PILOT.md).

@@ -1,5 +1,9 @@
 # Jarvis Community · Yol haritası / Roadmap
 
+## 26 Aralık 2026 · 0.57.0-rc.57
+
+Yazı alanındaki geri sayım ilk oturum süresini kullanır. Kesintiden sonra kullanıcı yeniden deneme ile yazıya geçiş arasında seçim yaparken kalan süreyi de görebilsin. Mevcut seçim ekranını incele. İlk süre korunmalı, seçenekler süre dolunca kapanmalı, ek dinleme ve saniyelik anons oluşmamalı. Fiziksel Windows uykusu, mikrofon, ekran okuyucu ve iki sekme kabulü açık.
+
 ## 26 Aralık 2026 · 0.57.0-rc.56
 
 Hatırlatıcı seçiminde kapanan sayfanın gecikmiş işlemleri ayrıldı. Gerçek Windows uykusu, ses ve iki sekme fiziksel kabulü açık. Üç turlu provada ses kesilip yazıya geçilince kullanıcı taslağını göndermek için kaç saniyesi kaldığını görebilsin. Mevcut tur arası sayacı incele. Yazı alanında ilk 60 saniyelik son tarihi koru, süreyi yeniden başlatma ve her saniye sesli anons üretme. TR ve EN ile doğrula.

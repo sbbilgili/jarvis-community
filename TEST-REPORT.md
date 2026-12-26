@@ -1,4 +1,19 @@
-# Jarvis Community · v0.57.0-rc.56 · 26 Aralık 2026
+# Jarvis Community · v0.57.0-rc.57 · 26 Aralık 2026
+
+## Üç turlu provada yazarken kalan süre
+
+[main · ea8ef80](https://github.com/sbbilgili/jarvis-community/commit/ea8ef809a7bc13925ecacc566ddec7f95938f125) ve rc.56 tesliminin 193 dosya özeti doğrulandı. Tur aralarında süre görünüyordu. Yazıya geçince sayaç kayboluyor, kullanıcı taslağı göndermek için kalan süreyi göremiyordu. web/practice.js iki görünüm için aynı zaman hesabını kullanır. web/talk.html ve web/chat.css yazı alanına ayrı bir timer ekler. aria-live off ayarı otomatik saniye anonslarını önlemeyi amaçlar.
+
+| TR ve EN kontrolü | Önce | Şimdi |
+|---|---|---|
+| İkinci turda yazıya geçiş, taslak ve üçüncü tur | Gösterge yok | GEÇTİ · 2.500 ms sonra 58 saniye, 3.000 ms sonra 57 saniye görünür. Odak ve taslak korunur. İlk son tarihte kapanır |
+| Tur arası seçimden yazıya geçiş, saatin 15 saniye atlaması | Gösterge yok | GEÇTİ · Dönüşte 42 saniye görünür. Tek güncelleme zamanlayıcısı ve oturum son tarihi korunur |
+
+Linux Node 24.24.0. node --test tests/practice.test.cjs başlangıçta 79/79. Dört yeni test eski kodda BAŞARISIZ. Düzeltme sonrası 83/83 GEÇTİ. İlgili panel ve ses testleri 407/407 GEÇTİ. node --test toplam 1.139 geçti. Hata ve atlama yok. Alt kümeler tekrar sayılmadı. checks/browser.mjs üzerinden checks/chat.mjs ve checks/voice-practice.mjs çağrılır.
+
+J12, J13 ve J16 kapsamında yapay ses, yapay saat ve geçici metin kullanıldı. İzin, depolama biçimi, lisans ve bağımlılıklar değişmedi. Gerçek mikrofon ve ücretli servis kullanılmadı. Fiziksel W01–W08 BEKLEMEDE. W03 yalnız eski sürümde KISMEN GEÇTİ. Gerçek ekran okuyucu, uyku dönüşü, mikrofon ve iki sekme açık. [Deneme](PILOT.md).
+
+## Arşiv · rc.56 · 26 Aralık 2026
 
 ## Uykudan dönüşte bekleyen hatırlatıcıyı açık sekmenin göstermesi
 
@@ -1444,6 +1459,10 @@ Taban ba6c6d7, aday rc.54. 1.118 Node testi geçti. Gecikmiş olumlu izin yanıt
 
 Taban cb40f4f, aday rc.55. 1.130 Node testi geçti. Gecikmiş ret ve hata sonrası kapanış doğrulandı. Fiziksel kabul açık. Uyku dönüşünde iki sekmeden biri hatırlatıcıyı göstermek üzereyken kapanırsa diğer sekmede tek uyarı kalmasını denetle. Mevcut tests/ui.test.cjs denemeleriyle karşılaştır. Aynı hatırlatıcı kaybolmamalı, ikinci kez duyurulmamalı, sonraki hatırlatıcı korunmalı.
 
-## Sonraki tur
+## Önceki hedef · rc.56
 
 Taban d61ba4d, aday rc.56. 1.135 Node testi geçti. İki sekme devir denetimi otomatik ortamda geçti. Fiziksel kabul açık. Üç turlu provada ses kesilip yazıya geçilince kullanıcı taslağını göndermek için kaç saniyesi kaldığını görebilsin. Mevcut tur arası sayacı incele. Yazı alanında ilk 60 saniyelik son tarihi koru, süreyi yeniden başlatma ve her saniye sesli anons üretme. TR ve EN ile doğrula.
+
+## Sonraki tur
+
+Taban ea8ef80, aday rc.57. 1.139 Node testi geçti. Yazı alanında süre görünür. Fiziksel kabul açık. Kesintiden sonra kullanıcı yeniden deneme ile yazıya geçiş arasında seçim yaparken kalan süreyi de görebilsin. Mevcut seçim ekranını incele. İlk süre korunmalı, seçenekler süre dolunca kapanmalı, ek dinleme ve saniyelik anons oluşmamalı.

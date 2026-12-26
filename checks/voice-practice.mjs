@@ -266,6 +266,18 @@ export async function checkVoicePractice(browser,folder){
       await optIn();await click('typeInstead');await empty();
       assert.equal(await p.getAttribute(':focus','id'),'typedWords');
       assert.ok(await p.isHidden('#resumeVoice'));
+      const writerClock=p.locator('#writingTime');
+      assert.ok(await writerClock.isVisible());assert.ok(await clock.isHidden());
+      assert.equal(await writerClock.getAttribute('role'),'timer');
+      assert.equal(await writerClock.getAttribute('aria-live'),'off');
+      assert.match(await writerClock.textContent(),tr?/^Kalan süre · [0-9]+ sn$/:/^Time left · [0-9]+ s$/);
+      const writerSeconds=async()=>Number((await writerClock.textContent()).match(/[0-9]+/)[0]);
+      const initialSeconds=await writerSeconds();
+      assert.ok(initialSeconds<=55&&initialSeconds>0);
+      await field.fill('draft');await p.clock.runFor(2100);
+      assert.ok(await writerSeconds()<=initialSeconds-2);
+      assert.equal(await field.inputValue(),'draft');
+      assert.equal(await p.getAttribute(':focus','id'),'typedWords');
       await audit(p,name+' writing');
       assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
       for(const value of ['','PRIVATE','<b>PRIVATE</b>',lines[2]]){
@@ -279,6 +291,8 @@ export async function checkVoicePractice(browser,folder){
       assert.equal(await field.inputValue(),'');
       assert.equal(await p.evaluate(()=>window.queries||0),0);
       assert.equal(await p.evaluate(()=>window.outputs.length),0);assert.equal(await count(),0);
+      assert.ok(await writerClock.isHidden());
+      console.log('PASS Chrome · '+name+' · typing countdown, focus and draft');
       console.log('PASS Chrome · '+name+' · private keyboard continuation without devices, wrong turn, duplicate, axe');
 
       await loseSecond();await click('resumeVoice');

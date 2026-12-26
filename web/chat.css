@@ -146,6 +146,7 @@
 #practice #writeInstead,#practice #typeInstead{width:100%;font-weight:650;border-color:var(--a);color:var(--a)}
 #practice #retryTurn:not([hidden])+#typeInstead{margin-top:9px}
 #writing{background:#102c34;border:1px solid #457e7b;padding:14px;border-radius:14px;margin-bottom:12px}
+#writingTime:not([hidden]){display:block;width:fit-content;margin:0 0 10px;padding:4px 10px;border-radius:8px;background:#173e46;color:#95f5de;font-size:14px;font-weight:650;font-variant-numeric:tabular-nums}
 #writingLabel{display:block;font-weight:600;font-size:15px;line-height:1.5}
 #chatDemo #typedWords{width:100%;min-width:0;background:#071622;color:#fff;font-size:17px;border:1px solid #7794a9;border-radius:9px;padding:12px;margin-top:9px}
 #practice #writingHint{font-size:14px;color:#d3e8ed;margin:9px 0 12px}

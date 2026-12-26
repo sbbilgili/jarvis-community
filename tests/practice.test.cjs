@@ -657,3 +657,28 @@ for(const lang of ['tr','en']){
     p.advance(1);closed(p,4);
   });
 }
+
+for(const lang of ['tr','en']){
+  const label=n=>lang==='tr'?'Kalan süre · '+n+' sn':'Time left · '+n+' s';
+  test(lang+' · typing countdown keeps the original deadline across drafts and turns',()=>{
+    const p=page(lang),{e}=p;p.interrupted();
+    const clock=e.writingTime,first=e.practiceStatus.textContent;
+    a.equal(clock?.textContent,label(58));a.ok(!clock.hidden&&e.turnTime.hidden);
+    const late=[...p.timers.keys()].at(-1);
+    e.typedWords.value='draft';e.typedWords.oninput();p.advance(500);
+    a.equal(clock.textContent,label(57));a.equal(e.typedWords.value,'draft');
+    a.equal(e.practiceStatus.textContent,first);a.equal(p.document.activeElement,e.typedWords);
+    e.typedWords.value=lang==='tr'?'Örnek ver':'Give an example';e.sendWords.click();
+    late();a.equal(e.practiceLog.children.length,2);a.equal(p.timers.size,2);
+    a.equal(clock.textContent,label(57));p.advance(56999);a.equal(clock.textContent,label(1));
+    p.advance(1);a.ok(clock.hidden&&e.writing.hidden);a.equal(clock.textContent,'');a.equal(p.timers.size,0);
+  });
+  test(lang+' · keyboard handoff transfers one timer and refreshes immediately on wake',()=>{
+    const p=page(lang),{e}=p;e.waitForChoice.checked=true;e.simulate.click();p.advance(3600);
+    const old=e.turnTime.textContent;e.writeInstead.click();
+    a.equal(e.writingTime?.textContent,old);a.ok(e.turnTime.hidden);
+    p.jump(15000);p.wake('pageshow');p.wake();
+    a.equal(e.writingTime.textContent,label(42));a.equal(p.timers.size,2);
+    p.app.stop();a.ok(e.writingTime.hidden);a.equal(p.timers.size,0);
+  });
+}

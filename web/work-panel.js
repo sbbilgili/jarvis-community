@@ -114,7 +114,7 @@ globalThis.JarvisWorkPanel=function(options){
   let checkDeletion;
   popup.onclose=()=>{if(!popup.open){checkDeletion=null;popup.replaceChildren()}};
   const foot=element('footer');
-  foot.append(element('span','Jarvis Community  /  v0.57.0-rc.56'),element('span',demo?
+  foot.append(element('span','Jarvis Community  /  v0.57.0-rc.57'),element('span',demo?
     t('Geçici örnek veriler','Temporary sample data'):t('Yerel kayıt · Şifresiz','Local storage · Unencrypted')));
   const area=element('div'),reportHost=element('div');
   area.id='workTasks';reportHost.id='projectReport';reportHost.hidden=true;

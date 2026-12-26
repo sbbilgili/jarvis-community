@@ -14,12 +14,12 @@
     const typeInstead=get('typeInstead'),writing=get('writing'),words=get('typedWords');
     const voiceButton=get('resumeVoice'),hintText=get('writingHint');
     const writeButton=get('writeInstead'),proceed=get('continueTurn');
-    const clock=get('turnTime');
+    const clock=get('turnTime'),writingClock=get('writingTime');
     const wait=get('waitForChoice'),turnChoice=get('turnChoice');
     const typingHint=t('Enter ile gönder. Yalnızca bu örneğin ifadesi kabul edilir.',
       'Press Enter to submit. Only the current example is accepted.');
     let retry=null;
-    const version='0.57.0-rc.56';
+    const version='0.57.0-rc.57';
     const meter=Array.from(get('practiceMeter').children);
     const ordinaryIntro=get('intro').textContent;
     let active=null,disposed=false,permission=null;
@@ -306,6 +306,21 @@
       let timer;
       return {start(){timer=setTimeout(fn,ms)},stop(){clearTimeout(timer)}};
     }
+    // Both views use the session deadline, including after a delayed wake.
+    function countdown(run,display,current){
+      function refresh(){
+        if(run.refresh!==refresh||!current())return;
+        clearTimeout(run.tick);
+        const ms=run.session.checkDeadline();
+        if(!ms)return;
+        const seconds=Math.ceil(ms/1000);
+        display.textContent=t('Kalan süre · '+seconds+' sn','Time left · '+seconds+' s');
+        display.hidden=false;
+        run.tick=setTimeout(refresh,ms%1000||1000);
+      }
+      run.refresh=refresh;
+      refresh();
+    }
     function showWriter(run,index){
       stopConnectionWatch?.();stopConnectionWatch=null;
       writing.hidden=false;
@@ -318,6 +333,7 @@
       // not replace a correction, a later prompt or a different user decision.
       let check=0;
       const current=()=>active===run&&run.index===index&&!disposed&&!document.hidden;
+      countdown(run,writingClock,current);
       // A disconnect retires an outstanding permission check. The next
       // connection notification never authorizes a query, a mic or a reply.
       const offlineHint=t('Bağlantı kesildi. Mikrofon kapalı. Yazıyla devam edebilirsin.',
@@ -454,7 +470,8 @@
         change(state,n,text){
           if(active!==run)return;
           index=run.index=n;
-          clearTimeout(run.tick);
+          clearTimeout(run.tick);run.refresh=null;
+          writingClock.hidden=true;writingClock.textContent='';
           clock.hidden=true;clock.textContent='';
           run.between=state==='pause';
           if(document.activeElement===proceed&&!document.hidden)stopButton.focus();
@@ -463,17 +480,7 @@
             const entry=log.children[0];
             const current=()=>active===run&&run.between&&run.index===n&&!disposed&&!document.hidden&&
               !get('practice').hidden&&!log.hidden&&log.children.length===n+1&&log.children[0]===entry;
-            // Recompute from the session clock so delayed callbacks never add time.
-            function refreshTime(){
-              if(!current())return;
-              const ms=run.session.checkDeadline();
-              if(!ms)return;
-              const seconds=Math.ceil(ms/1000);
-              clock.textContent=t('Kalan süre · '+seconds+' sn','Time left · '+seconds+' s');
-              clock.hidden=false;
-              run.tick=setTimeout(refreshTime,ms%1000||1000);
-            }
-            refreshTime();
+            countdown(run,clock,current);
             proceed.hidden=writeButton.hidden=false;
             proceed.textContent=simulated?t('Sonraki örneği göster','Show next example'):
               t('Sonraki tur için mikrofonu aç','Use mic for next turn');
@@ -602,7 +609,7 @@
     stopButton.onclick=stop;
     clear();
     function checkOnReturn(){
-      if(active)active.session.checkDeadline();
+      if(active){if(active.session.checkDeadline())active.refresh?.()}
       else if(retry&&!retry.ticket.remaining())expire(retry);
     }
     window.addEventListener('focus',checkOnReturn);
