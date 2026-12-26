@@ -1,5 +1,10 @@
 # Sürüm notları / Changelog
 
+## 0.57.0-rc.55 · 26 Aralık 2026 · Ön sürüm
+
+- Prova süresi dolduğunda geç gelen izin reddi veya sorgu hatası artık yazı alanını açık bırakmıyor. İlk süre ve açık mikrofon onayı korunuyor.
+- Added bilingual coverage for denial and query failure before focus, including input edited while the permission request was pending.
+
 ## 26 Aralık 2026 · rc.54 · Test kapsamı
 
 - İkinci turda gecikmiş izin yanıtı ve uyku dönüşünün sırası iki dilde sınandı. Uygulama ve paket sürümü değişmedi.

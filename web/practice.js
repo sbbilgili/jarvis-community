@@ -19,7 +19,7 @@
     const typingHint=t('Enter ile gönder. Yalnızca bu örneğin ifadesi kabul edilir.',
       'Press Enter to submit. Only the current example is accepted.');
     let retry=null;
-    const version='0.57.0-rc.54';
+    const version='0.57.0-rc.55';
     const meter=Array.from(get('practiceMeter').children);
     const ordinaryIntro=get('intro').textContent;
     let active=null,disposed=false,permission=null;
@@ -385,7 +385,9 @@
         voiceButton.disabled=true;
         let grant;
         try{grant=await navigator.permissions.query({name:'microphone'})}catch{/* Keep typing. */}
-        if(!current()||id!==check)return;
+        // Permission can settle before wake timers, even after an edit.
+        // Expire only the active turn before processing any outcome.
+        if(!current()||!run.session.checkDeadline()||id!==check)return;
         if(online===true&&navigator.onLine===false){disconnect();return}
         voiceButton.disabled=false;
         if(words.value)return;

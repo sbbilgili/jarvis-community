@@ -1,5 +1,9 @@
 # Jarvis Community · Yol haritası / Roadmap
 
+## 26 Aralık 2026 · 0.57.0-rc.55
+
+Gecikmiş izin reddi ve sorgu hatası, ilk süre sınırı ve taslak temizliği otomatik olarak doğrulandı. Uyku dönüşünde iki sekmeden biri hatırlatıcıyı göstermek üzereyken kapanırsa diğer sekmede tek uyarı kalmasını denetle. Mevcut tests/ui.test.cjs denemeleriyle karşılaştır. Aynı hatırlatıcı kaybolmamalı, ikinci kez duyurulmamalı, sonraki hatırlatıcı korunmalı. Gerçek mikrofon, Windows uyku dönüşü ve iki sekmede tek uyarı fiziksel kabul bekliyor.
+
 ## 26 Aralık 2026 · rc.54 · Uyku dönüşü
 
 İzin verildi yanıtının ilk son tarihle çakışması yapay saatle doğrulandı. Aynı uyku dönüşünde izin isteği reddedilir veya sorgu hata verirse süresi dolan yazı alanının odak olayı gelmeden kapanıp kapanmadığını test et. Yeni onay veya dinleme olmamalı, eski taslak temizlenmeli. Önce mevcut testlerle karşılaştır. Gerçek mikrofon, Windows uyku dönüşü ve iki sekmede tek uyarı ayrıca açık.

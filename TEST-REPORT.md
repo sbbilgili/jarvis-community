@@ -1,4 +1,20 @@
-# Jarvis Community · v0.57.0-rc.54 · 26 Aralık 2026
+# Jarvis Community · v0.57.0-rc.55 · 26 Aralık 2026
+
+## Mikrofona dönüşte ret ve sorgu hatası
+
+[main · cb40f4f](https://github.com/sbbilgili/jarvis-community/commit/cb40f4fe2e4e0953a8ca8545621f380ec8ab4292) ile aynı rc.54 özel kaynak paketinin önceki 178 özeti doğrulandı. Olumlu izin için süre denetimi vardı. Ret ve sorgu hatası, odak veya zamanlayıcı gelene kadar süresi dolmuş alanı açık bırakıyordu. İstenmeyen mikrofon açılışı gözlenmedi. web/practice.js etkin turu belirledikten sonra önce ilk son tarihi denetler. Yazı değişikliği eski sorguyu geçersiz kılsa da süre kontrolü çalışır.
+
+| TR ve EN · ret ve sorgu hatası | Önce | Sonra |
+|---|---|---|
+| 59.999 ms | GEÇTİ | Yazı alanı son 1 ms kullanılabilir, ardından kapanır |
+| 60.000 ms | BAŞARISIZ | Odaktan önce kapanır |
+| 60.001 ms · arada taslak değişti | BAŞARISIZ | Alan kapanır, eski taslak silinir |
+
+Linux Node 24.24.0. node --test tests/practice.test.cjs ilk 67/67. Eklenen 12 vaka ile eski kodda 71 geçti ve 8 başarısız. Düzeltmeyle 79/79 GEÇTİ. Prova, ses oturumu, sohbet sesi ve panel alt kümesi 398/398 GEÇTİ. node --test 1.130 geçti, 0 hata, 0 atlama. Alt kümeler ayrıca toplanmadı. tests/practice.test.cjs yapay saatte 2.500 ms başlangıç süresini düşer. checks/voice-practice.mjs tarayıcıda 61 saniyelik sıçrama uygular.
+
+J10, J12, J13 ve J16 kapsamında yeni onay, dinleme veya ek yanıt yok. Eski taslak, zamanlayıcı ve oturum dinleyicileri temizlendi. Yapay giriş ve izin sağlayıcısı kullanıldı. Lisans, depolama ve bağımlılıklar değişmedi. Ücretli hizmet, canlı mikrofon veya özel işletme verisi kullanılmadı. Fiziksel W01–W08 BEKLEMEDE. W03 yalnız eski sürümde KISMEN GEÇTİ. Gerçek ses, uyku ve iki sekme kabulü açık.
+
+## Arşiv · rc.54 · 26 Aralık 2026
 
 ## İkinci turda gecikmiş mikrofon izni
 
@@ -1401,6 +1417,10 @@ rc.53 görev düzenleme onayını korur. Sıradaki W01 kontrolü, görev silme o
 
 rc.54 eski silme onayını devre dışı bırakır. Sıradaki tek iş, üç turlu provada mikrofona dönüş izni beklenirken uyku süresini yapay saatle ilerletmek. Süre dolduğunda odak geri gelmeden hemen önce ulaşan izin yanıtı onayı açmamalı, dinleme başlatmamalı ve süreyi uzatmamalı. Var olan testleri karşılaştır.
 
-## Sonraki tur
+## Önceki hedef · rc.54
 
 Taban ba6c6d7, aday rc.54. 1.118 Node testi geçti. Gecikmiş olumlu izin yanıtı otomatik olarak doğrulandı. Fiziksel kabul açık. Aynı uyku dönüşünde izin isteği reddedilir veya sorgu hata verirse süresi dolan yazı alanının odak olayı gelmeden kapanıp kapanmadığını test et. Yeni onay veya dinleme olmamalı, eski taslak temizlenmeli. Önce mevcut testlerle karşılaştır.
+
+## Sonraki tur
+
+Taban cb40f4f, aday rc.55. 1.130 Node testi geçti. Gecikmiş ret ve hata sonrası kapanış doğrulandı. Fiziksel kabul açık. Uyku dönüşünde iki sekmeden biri hatırlatıcıyı göstermek üzereyken kapanırsa diğer sekmede tek uyarı kalmasını denetle. Mevcut tests/ui.test.cjs denemeleriyle karşılaştır. Aynı hatırlatıcı kaybolmamalı, ikinci kez duyurulmamalı, sonraki hatırlatıcı korunmalı.

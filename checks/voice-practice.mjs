@@ -635,9 +635,10 @@ export async function checkVoicePractice(browser,folder){
       await loseSecond();await changePermission('granted');
       const delayPermission=()=>p.evaluate(()=>{
         const query=navigator.permissions.query;
-        navigator.permissions.query=()=>new Promise(resolve=>{
+        navigator.permissions.query=()=>new Promise((resolve,reject)=>{
           navigator.permissions.query=query;
           window.resolvePracticeGrant=()=>resolve(window.permission);
+          window.denyReturn=error=>error?reject(Error('simulated')):resolve({state:'denied'});
         });
       });
       await delayPermission();await click('resumeVoice');
@@ -727,6 +728,22 @@ export async function checkVoicePractice(browser,folder){
       assert.equal(await p.evaluate(()=>localStorage.length+sessionStorage.length),0);
       assert.deepEqual(errors,[]);
       console.log('PASS Chrome · '+name+' · expired grant before focus');
+      for(const error of [false,true]){
+        await loseSecond();await changePermission('granted');
+        const beforeReturn=await count();
+        await delayPermission();await click('resumeVoice');
+        if(error)await field.fill('draft');
+        await p.clock.setSystemTime(new Date(await p.evaluate(()=>Date.now()+61000)));
+        await p.evaluate(async failed=>{window.denyReturn(failed);await Promise.resolve()},error);
+        await expired();await expectProgress(1);
+        assert.equal(await field.inputValue(),'');assert.ok(await field.isHidden());
+        await p.evaluate(()=>window.dispatchEvent(new Event('focus')));
+        await p.clock.runFor(61000);await expired();await expectProgress(1);
+        assert.equal(await count(),beforeReturn);
+      }
+      assert.equal(await p.evaluate(()=>localStorage.length+sessionStorage.length),0);
+      assert.deepEqual(errors,[]);
+      console.log('PASS Chrome · '+name+' · expired denial and query failure before focus');
     }finally{await p.close()}
   }
 }

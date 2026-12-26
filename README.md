@@ -1,5 +1,11 @@
 # Jarvis Community
 
+## v0.57.0-rc.55 · Mikrofona dönüş / Returning to voice
+
+Yazıyla devam ederken mikrofon izni doğrulanamazsa kalan süre içinde yazabilirsin. İzin yanıtı 60 saniyelik prova süresi dolduktan sonra gelirse yazı alanı kapanır ve gönderilmemiş taslak temizlenir.
+
+A denied or failed microphone check does not extend the original practice deadline. After expiry, start a new practice to continue.
+
 ## v0.57.0-rc.54 · Güncelliğini yitiren silme onayı / Stale deletion
 
 İş panelinde liste değişikliği algılanırsa eski silme onayı kapanmadan devre dışı kalır. Pencereyi kapat, güncel görevi incele ve gerekiyorsa silmeyi yeniden seç. [İki sekmeli deneme](PILOT.md).

@@ -605,6 +605,29 @@ for(const lang of ['tr','en']){
     for(const [target,event] of [[p.window,'online'],[p.window,'offline'],[p.grant,'change']])
       a.equal(getEventListeners(target,event).length,0,event);
   }
+  for(const outcome of ['denied','error']){
+    for(const elapsed of [59999,60000,60001]){
+      test(lang+' · '+outcome+' before focus at '+elapsed+' ms respects the writer deadline',async()=>{
+        const p=page(lang),{e}=p;p.interrupted();
+        let deliver;
+        p.navigator.permissions.query=()=>new Promise((resolve,reject)=>{
+          deliver=()=>outcome==='error'?reject(Error('test only')):resolve({state:'denied'});
+        });
+        const waiting=e.resumeVoice.click(),late=[...p.timers.keys()];
+        // A user editing the draft invalidates the pending permission check.
+        if(elapsed===60001){e.typedWords.value='draft';e.typedWords.oninput()}
+        p.jump(elapsed-2500);deliver();await waiting;
+        if(elapsed<60000){
+          a.ok(!e.writing.hidden&&e.practiceConsent.hidden&&!e.resumeVoice.disabled);
+          a.match(e.writingHint.textContent,lang==='tr'?/İzin doğrulanamadı/:/Access could not be verified/);
+          p.advance(1);
+        }
+        closed(p,2);p.wake();p.wake('pageshow');
+        for(const fn of late)fn();
+        closed(p,2);
+      });
+    }
+  }
   test(lang+' · grant at 59999 ms requires one explicit turn-two approval and retains 1 ms',async()=>{
     const {p,e,resolve}=pending();p.jump(59999-2500);await resolve();
     a.equal(e.practiceConsent.hidden,false);a.equal(p.inputs.length,2);
