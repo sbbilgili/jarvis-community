@@ -2412,7 +2412,7 @@ function wakeTabs(){
     }
     a.fail('lock queue did not drain');
   }
-  return {save,open,db,held,flush,at:t=>{now=t}};
+  return {save,open,db,held,locks,flush,at:t=>{now=t}};
 }
 test('Wake tabs show one silent summary per occurrence and preserve both lists and later alarms',async()=>{
   const s=wakeTabs();s.save([firstAlarm,secondAlarm]);const tabs=[s.open(),s.open()];
@@ -2433,6 +2433,48 @@ test('Wake tabs show one silent summary per occurrence and preserve both lists a
   s.save([]);for(const tab of tabs)tab.events.focus();
   await s.flush();a.equal(s.held.size,0);
 });
+// pagehide may precede visibilitychange. Keep document.hidden false and
+// let the outgoing page's callbacks run, including a fast BFCache restore.
+for(const phase of ['queued','claimed','restored']){
+  test('Wake handoff retires a departing page while '+phase,async()=>{
+    const s=wakeTabs();s.save([firstAlarm,{...secondAlarm,at:18000}]);
+    const raw=[...s.db];
+    const outgoing=s.open(new Map(),{request(name,options,cb){
+      if(!cb||phase!=='claimed')return s.locks.request(name,options,cb);
+      return s.locks.request(name,options,lock=>{
+        outgoing.events.pagehide();
+        return cb(lock);
+      });
+    }});
+    const survivor=s.open();s.at(12000);
+    outgoing.events.focus();survivor.events.focus();
+    if(phase!=='claimed')outgoing.events.pagehide();
+    if(phase==='restored')outgoing.events.pageshow({persisted:true});
+    await s.flush();
+    a.equal(survivor.el.info.textContent,'Alpha');
+    a.notEqual(outgoing.el.info.textContent,'Alpha');
+    survivor.click('clock');
+    for(const panel of [outgoing,survivor]){panel.events.focus();panel.timers[0]()}
+    await s.flush();
+    for(const panel of [outgoing,survivor])a.notEqual(panel.el.info.textContent,'Alpha');
+    s.at(18000);survivor.events.focus();outgoing.events.focus();await s.flush();
+    a.equal(survivor.el.info.textContent,'Beta');
+    a.notEqual(outgoing.el.info.textContent,'Beta');a.deepEqual([...s.db],raw);
+  });
+}
+test('Wake handoff lets a restored page reselect current reminders without a timer',async()=>{
+  const s=wakeTabs();s.save([firstAlarm]);const panel=s.open();
+  s.at(12000);panel.events.focus();panel.events.pagehide();
+  s.save([secondAlarm]);panel.events.pageshow({persisted:true});await s.flush();
+  a.equal(panel.el.info.textContent,'Beta');
+});
+test('Wake handoff ignores late focus and ticks until pageshow without Web Locks',()=>{
+  const s=wakeTabs();s.save([firstAlarm]);const panel=s.open(new Map(),null);
+  panel.events.pagehide();s.at(12000);panel.events.focus();panel.timers[0]();
+  a.notEqual(panel.el.info.textContent,'Alpha');
+  panel.events.pageshow({persisted:true});a.equal(panel.el.info.textContent,'Alpha');
+});
+
 test('Wake tabs keep Personal and Work independent across editor and viewer modes',async()=>{
   const s=wakeTabs();s.save([firstAlarm]);s.save([firstAlarm],workKey);
   const personal=s.open(),work=[s.open(profileTab()),s.open(profileTab('work:viewer'))];

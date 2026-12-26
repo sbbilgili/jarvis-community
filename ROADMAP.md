@@ -1,5 +1,9 @@
 # Jarvis Community · Yol haritası / Roadmap
 
+## 26 Aralık 2026 · 0.57.0-rc.56
+
+Hatırlatıcı seçiminde kapanan sayfanın gecikmiş işlemleri ayrıldı. Gerçek Windows uykusu, ses ve iki sekme fiziksel kabulü açık. Üç turlu provada ses kesilip yazıya geçilince kullanıcı taslağını göndermek için kaç saniyesi kaldığını görebilsin. Mevcut tur arası sayacı incele. Yazı alanında ilk 60 saniyelik son tarihi koru, süreyi yeniden başlatma ve her saniye sesli anons üretme. TR ve EN ile doğrula.
+
 ## 26 Aralık 2026 · 0.57.0-rc.55
 
 Gecikmiş izin reddi ve sorgu hatası, ilk süre sınırı ve taslak temizliği otomatik olarak doğrulandı. Uyku dönüşünde iki sekmeden biri hatırlatıcıyı göstermek üzereyken kapanırsa diğer sekmede tek uyarı kalmasını denetle. Mevcut tests/ui.test.cjs denemeleriyle karşılaştır. Aynı hatırlatıcı kaybolmamalı, ikinci kez duyurulmamalı, sonraki hatırlatıcı korunmalı. Gerçek mikrofon, Windows uyku dönüşü ve iki sekmede tek uyarı fiziksel kabul bekliyor.

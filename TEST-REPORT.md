@@ -1,4 +1,23 @@
-# Jarvis Community · v0.57.0-rc.55 · 26 Aralık 2026
+# Jarvis Community · v0.57.0-rc.56 · 26 Aralık 2026
+
+## Uykudan dönüşte bekleyen hatırlatıcıyı açık sekmenin göstermesi
+
+[main · d61ba4d](https://github.com/sbbilgili/jarvis-community/commit/d61ba4d4cba06fba53758f672d824764e94586c5) ve rc.55 özel paketinin 185 dosya özeti karşılaştırıldı. Mevcut Chrome denetimi bir sekmeyi gerçekten kapatıyordu. Yeni test, pagehide gelirken document.hidden henüz false olduğunda bekleyen işlemlerin çalışmasını sağlar. Bu sıralamada ayrılan sayfa hatırlatıcıyı seçiyor ve açık sekmede özet görünmüyordu.
+
+web/app.js sayfa ayrılırken bekleyen seçimi geçersiz kılar. Kilit alınmadan ve gösterimden önce geçerlilik denetlenir. Geri yüklemede yeni sayfa kendi seçimini yapar. Önceden gösterilmiş bildirimler tekrar okunmaz. Kayıt yapısı, görev kilitleri ve izinler aynı kaldı.
+
+| Kontrol | İlk bulgu | Düzeltme sonrası |
+|---|---|---|
+| Kilit sırası ve kilit alınırken çıkış | İki durumda açık panelde özet yok | GEÇTİ · İlk özet ve sonraki hatırlatıcı birer defa |
+| Hızlı geri yükleme | Önceki seçim yeni sayfayı etkiledi | GEÇTİ · Yeni seçim bağımsız |
+| Dönüşte değişmiş liste | Güncel başlık korundu | GEÇTİ · Ek zamanlayıcı gerekmedi |
+| Web Locks olmayan panel | Sayfadan ayrıldıktan sonra uyarı göründü | GEÇTİ · Geri dönüşe kadar bekledi |
+
+Linux Node 24.24.0. tests/ui.test.cjs içinde Wake tabs ve Wake handoff başlangıçta 9/9. Beş ek denemeyle rc.55 üzerinde 10 geçti, 4 BAŞARISIZ. İlk düzeltme 13/14, hızlı geri yükleme sırasında bekleyen ilk kontrol sırayı etkiledi. Kontrolü sayfaya bağlayınca 14/14 GEÇTİ. İlgili panel ve hatırlatıcı testleri 294/294 GEÇTİ. node --test toplam 1.135 geçti, 0 hata ve 0 atlama. Alt kümeler toplamın içinde. checks/browser.mjs, checks/reminder-alerts.mjs üzerinden Türkçe ve İngilizce tarayıcı denetimini çağırır.
+
+J08 profil ayrımı ve J13 yinelenen işlem denetimleri otomatik kapsamda GEÇTİ. J12 ve J16 için yapay ses, yapay zaman ve geçici liste kullanıldı. Gerçek mikrofon veya ücretli servis yok. Özel veri, yeni bağımlılık ve lisans değişikliği yok. Web Locks kullanılamazsa uyarılar panel bazındadır. Fiziksel W01–W08 BEKLEMEDE. W03 yalnız eski sürümde KISMEN GEÇTİ. Gerçek Windows uykusu, mikrofon ve iki sekme [fiziksel denemesi](PILOT.md) açık.
+
+## Arşiv · rc.55 · 26 Aralık 2026
 
 ## Mikrofona dönüşte ret ve sorgu hatası
 
@@ -1421,6 +1440,10 @@ rc.54 eski silme onayını devre dışı bırakır. Sıradaki tek iş, üç turl
 
 Taban ba6c6d7, aday rc.54. 1.118 Node testi geçti. Gecikmiş olumlu izin yanıtı otomatik olarak doğrulandı. Fiziksel kabul açık. Aynı uyku dönüşünde izin isteği reddedilir veya sorgu hata verirse süresi dolan yazı alanının odak olayı gelmeden kapanıp kapanmadığını test et. Yeni onay veya dinleme olmamalı, eski taslak temizlenmeli. Önce mevcut testlerle karşılaştır.
 
-## Sonraki tur
+## Önceki hedef · rc.55
 
 Taban cb40f4f, aday rc.55. 1.130 Node testi geçti. Gecikmiş ret ve hata sonrası kapanış doğrulandı. Fiziksel kabul açık. Uyku dönüşünde iki sekmeden biri hatırlatıcıyı göstermek üzereyken kapanırsa diğer sekmede tek uyarı kalmasını denetle. Mevcut tests/ui.test.cjs denemeleriyle karşılaştır. Aynı hatırlatıcı kaybolmamalı, ikinci kez duyurulmamalı, sonraki hatırlatıcı korunmalı.
+
+## Sonraki tur
+
+Taban d61ba4d, aday rc.56. 1.135 Node testi geçti. İki sekme devir denetimi otomatik ortamda geçti. Fiziksel kabul açık. Üç turlu provada ses kesilip yazıya geçilince kullanıcı taslağını göndermek için kaç saniyesi kaldığını görebilsin. Mevcut tur arası sayacı incele. Yazı alanında ilk 60 saniyelik son tarihi koru, süreyi yeniden başlatma ve her saniye sesli anons üretme. TR ve EN ile doğrula.

@@ -1,5 +1,11 @@
 # Jarvis Community
 
+## v0.57.0-rc.56 · Uykudan dönüşte hatırlatıcılar / Reminder handoff
+
+İki sekmede aynı liste açıkken bir sayfadan ayrılırsan, ayrılan sayfanın bekleyen işlemi gecikmiş hatırlatıcıyı artık üstlenmez. Web Locks destekleyen tarayıcılarda açık kalan sekme özeti sessizce gösterebilir. [İki sekmeli deneme](PILOT.md).
+
+When a page leaves before showing a catch-up reminder, its pending callbacks retire. A restored page checks the current list again. Cross-tab coordination requires Web Locks. Without them each visible panel handles its own alerts.
+
 ## v0.57.0-rc.55 · Mikrofona dönüş / Returning to voice
 
 Yazıyla devam ederken mikrofon izni doğrulanamazsa kalan süre içinde yazabilirsin. İzin yanıtı 60 saniyelik prova süresi dolduktan sonra gelirse yazı alanı kapanır ve gönderilmemiş taslak temizlenir.

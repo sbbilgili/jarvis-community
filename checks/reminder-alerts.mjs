@@ -606,6 +606,34 @@ async function checkWakePair(p,q,key,lang){
   await resume(12000,'Wake A',first);
   await resume(24000,'Wake B',await save(2,'Wake B',20000));
   console.log('PASS Chrome · two-tab wake, one summary and rescheduled occurrence · '+lang);
+
+  // Keep visibility unchanged and dispatch pagehide in the same task as
+  // focus. Unlike the actual close below, the old callbacks can still run.
+  const raw=await save(3,'Handoff',26000);
+  await p.evaluate(async()=>{
+    sample.time=32000;
+    window.dispatchEvent(new Event('focus'));
+    window.dispatchEvent(new Event('pagehide'));
+    await navigator.locks.request('jarvis.reminders.personal.main',()=>{});
+  });
+  await q.evaluate(async()=>{
+    sample.time=32000;
+    window.dispatchEvent(new Event('focus'));
+    await navigator.locks.request('jarvis.reminders.personal.main',()=>{});
+  });
+  assert.notEqual(await p.textContent('#info'),'Handoff');
+  assert.equal(await q.textContent('#info'),'Handoff');
+  await p.evaluate(async()=>{
+    window.dispatchEvent(new PageTransitionEvent('pageshow',{persisted:true}));
+    await navigator.locks.request('jarvis.reminders.personal.main',()=>{});
+  });
+  assert.notEqual(await p.textContent('#info'),'Handoff');
+  assert.equal(await q.textContent('#info'),'Handoff');
+  for(const tab of tabs){
+    assert.equal(await tab.evaluate(k=>localStorage.getItem(k),key),raw);
+    assert.deepEqual(await tab.evaluate(()=>sample.spoken),[]);
+  }
+  console.log('PASS Chrome · pagehide before visibility, silent handoff and restore · '+lang);
 }
 
 // Close a real owner after the browser has granted its occurrence lock,

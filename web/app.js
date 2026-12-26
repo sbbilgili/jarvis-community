@@ -307,9 +307,13 @@ function renderAlarms(now){
 }
 // Timers and storage events can both arrive late. Check the saved workspace
 // before delivering a batch. Never consume an alert during a review or input.
-let lastTick=Date.now(),retryReturn=false,checkingReturn=false;
+let lastTick=Date.now(),retryReturn=false;
+// pagehide can precede the visibility change. A restored page gets a
+// fresh identity so an old lock callback cannot deliver on its behalf.
+let alarmPage={checking:false};
 function checkAlarms(returning=false,allowRefresh=true){
-  if(checkingReturn)return;
+  const page=alarmPage;
+  if(!page||page.checking)return;
   const now=Date.now(),previousTick=lastTick;
   returning=returning||retryReturn||now<lastTick||now-lastTick>5000;
   lastTick=now;
@@ -333,23 +337,23 @@ function checkAlarms(returning=false,allowRefresh=true){
       const snapshot=data;
       let changed=false;
       const valid=()=>{
-        if(document.hidden||draft||active||$('dialog').open||invalid||
+        if(page!==alarmPage||document.hidden||draft||active||$('dialog').open||invalid||
           !session.can('read')||Date.now()<now)return false;
         try{
           changed=data!==snapshot||JSON.stringify(read())!==JSON.stringify(snapshot);
           return !changed;
         }catch{return false}
       };
-      checkingReturn=true;
+      page.checking=true;
       retryReturn=true;
       const deliver=()=>{retryReturn=false;announceAlarms(now)};
       alarms.catchUp(locks,session.id+'.'+(session.space?.id||'main'),items,valid,deliver)
         .catch(()=>{if(valid())deliver()})
         .finally(()=>{
-          checkingReturn=false;
+          page.checking=false;
           // Another tab can change the batch and close before its storage
           // event arrives. Re-read once, after releasing the selection lock.
-          if(changed&&allowRefresh)checkAlarms(true,false);
+          if(page===alarmPage&&changed&&allowRefresh)checkAlarms(true,false);
         });
       return;
     }
@@ -473,8 +477,10 @@ function checkPacks(){
 window.addEventListener('pageshow',event=>{
   if(event?.persisted && (session.id==='work'||!session.modules.current())){location.reload();return}
   if(!session.problem&&!session.current()){location.reload();return}
+  const restored=!alarmPage;
+  if(restored)alarmPage={checking:false};
   checkPacks();
-  if(event?.persisted)checkAlarms(true);
+  if(restored||event?.persisted)checkAlarms(true);
 });
 window.addEventListener('focus',()=>checkAlarms(true));
 window.addEventListener('storage',ev=>{
@@ -912,7 +918,10 @@ $('voiceCheck').onclick=voiceCheck;
 $('dialog').oncancel=leaveDialog;
 $('dialog').onclose=()=>{if(!$('dialog').open)leaveDialog()};
 $('text').oninput=()=>{if(active)endVoice()};
-window.addEventListener('pagehide',()=>{alarmList.clearGuide();stopListening();if(chatWindow)close()});
+window.addEventListener('pagehide',()=>{
+  alarmPage=null;
+  alarmList.clearGuide();stopListening();if(chatWindow)close();
+});
 $('command').onsubmit=e=>{
   e.preventDefault();
   if(active)endVoice();

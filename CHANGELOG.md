@@ -1,5 +1,10 @@
 # Sürüm notları / Changelog
 
+## 0.57.0-rc.56 · 26 Aralık 2026 · Ön sürüm
+
+- Ana panel, sayfa gizlenmeye başladığında bekleyen hatırlatma seçimini geçersiz kılar. Geri dönülen sayfa, eski isteğin tamamlanmasını beklemeden güncel listeyi kontrol eder.
+- Five regression tests cover departure before visibility updates, in-flight claims, restoration and fallback delivery. No new storage keys, dependencies or notification permissions.
+
 ## 0.57.0-rc.55 · 26 Aralık 2026 · Ön sürüm
 
 - Prova süresi dolduğunda geç gelen izin reddi veya sorgu hatası artık yazı alanını açık bırakmıyor. İlk süre ve açık mikrofon onayı korunuyor.
