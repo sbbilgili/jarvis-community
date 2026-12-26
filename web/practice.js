@@ -19,7 +19,7 @@
     const typingHint=t('Enter ile gönder. Yalnızca bu örneğin ifadesi kabul edilir.',
       'Press Enter to submit. Only the current example is accepted.');
     let retry=null;
-    const version='0.57.0-rc.59';
+    const version='0.57.0-rc.60';
     const meter=Array.from(get('practiceMeter').children);
     const ordinaryIntro=get('intro').textContent;
     let active=null,disposed=false,permission=null;
@@ -247,7 +247,7 @@
       voiceButton.disabled=false;
       voiceButton.onclick=get('sendWords').onclick=words.onkeydown=words.oninput=null;
     }
-    function finish(message){
+    function finish(message,launcher='simulate'){
       const moveFocus=document.activeElement===stopButton||consent.contains(document.activeElement)||
         writing.contains(document.activeElement);
       closeWriter();
@@ -255,7 +255,7 @@
       stopButton.hidden=consent.hidden=true;actions.hidden=false;
       read.checked=timing.checked=false;choice.hidden=turnChoice.hidden=false;wait.checked=false;
       status.textContent=message;syncStop();
-      if(moveFocus&&!document.hidden)(retry?(retry.voice?retryButton:typeInstead):get('simulate')).focus();
+      if(moveFocus&&!document.hidden)(retry?(retry.voice?retryButton:typeInstead):get(launcher)).focus();
     }
     function stop(reason){
       if(active)active.session.stop(reason);
@@ -543,7 +543,7 @@
               t('Örnek izin kaybı · İlk tur tamamlandı.','Simulated permission loss · First turn complete.'):
               simulated&&interrupt&&state==='no-speech'?
               t('Örnek kesinti · İki tur tamamlandı.','Simulated interruption · Two turns complete.'):reason;
-            finish(summary+t(' Mikrofon kapalı.',' Mic off.'));
+            finish(summary+t(' Mikrofon kapalı.',' Mic off.'),direct?'startTyping':'simulate');
             showReport(run);
             return;
           }

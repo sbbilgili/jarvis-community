@@ -1,5 +1,9 @@
 # Jarvis Community · Yol haritası / Roadmap
 
+## 26 Aralık 2026 · 0.57.0-rc.60
+
+Yazılı provada klavyeyle yeniden başlatma düzeltildi. Ses tanıma desteği olmayan tarayıcıda kullanıcıyı doğrudan yazılı provaya yönlendir. TR ve EN için ses tanıma API’si olmadan üç yanıt, sıfır izin sorgusu ve klavyeyle yeniden başlatma doğrulansın.
+
 ## 26 Aralık 2026 · 0.57.0-rc.59
 
 İlk turdan yazıyla giriş eklendi. Yazıyla başlayan provada bitiş, iptal ve süre dolumu sonrasında klavye odağı “Yazıyla başla” düğmesine dönsün. TR ve EN için Tab ve Enter ile yeniden başlatmayı, sıfır izin sorgusunu ve sesli akışın korunmasını doğrula.

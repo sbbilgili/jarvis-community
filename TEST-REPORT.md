@@ -1,4 +1,14 @@
-# Jarvis Community · v0.57.0-rc.59 · 26 Aralık 2026
+# Jarvis Community · v0.57.0-rc.60 · 26 Aralık 2026
+
+## Yazılı provada odak dönüşü
+
+[main · 9c8791d](https://github.com/sbbilgili/jarvis-community/commit/9c8791d27db2f656a5033c84e83c4c35189c36d8) ve rc.59 tesliminin 214 dosya özeti doğrulandı. web/practice.js içinde bitişte genel simülasyon düğmesi seçiliyordu. Artık doğrudan yazıyla başlayan oturum kendi düğmesine döner. Yeniden deneme seçenekleri önceliğini korur. Odak başka yerdeyse veya sekme gizliyse odak taşınmaz.
+
+Linux Node 24.24.0. node --test tests/practice.test.cjs başlangıç 93/93. Eklenen sekiz testten altısı eski kodda BAŞARISIZ. TR ve EN için tamamlama, iptal ve süre sonu düzeltildi. İki koruma testi her iki sürümde de geçti. Düzeltmeyle 101/101 GEÇTİ. Ses ve sohbet alt kümesi 201/201 GEÇTİ. node --test toplam 1.157 geçti. Hata ve atlama yok. checks/voice-practice.mjs Enter ve Tab tuşlarını, süreyi, odağı ve izin sorgularını denetler.
+
+J02, J10, J12 ve J13 kapsamında veri saklama, izinler ve süre sınırı korundu. Dış proje kodu, ücretli hizmet, yeni bağımlılık veya lisans değişikliği yok. Fiziksel Windows W01–W08, mikrofon, ekran okuyucu, uyku ve iki sekme BEKLEMEDE. W03 yalnız önceki bir sürümde KISMEN GEÇTİ. [Deneme](PILOT.md).
+
+## Arşiv · rc.59 · 26 Aralık 2026
 
 ## İlk turdan yazıyla giriş
 
@@ -1497,6 +1507,10 @@ Taban ea8ef80, aday rc.57. 1.139 Node testi geçti. Yazı alanında süre görü
 
 Taban 850f7fc, aday rc.58. 1.145 Node testi geçti. Kesinti sırasında süre görünür. Fiziksel kabul açık. Mikrofonu olmayan kullanıcı üç turlu provaya ilk turdan doğrudan yazıyla başlayabilsin. Önce mevcut seçenekleri doğrula. TR ve EN için üç yanıt, tek süre sınırı, sıfır izin sorgusu ve sıfır dinleme ile sına.
 
-## Sonraki tur
+## Önceki hedef · rc.59
 
 Taban 86a5e1e, aday rc.59. Yazıyla başlayan provada bitiş, iptal ve süre dolumu sonrasında klavye odağı “Yazıyla başla” düğmesine dönsün. TR ve EN için Tab ve Enter ile yeniden başlatmayı, sıfır izin sorgusunu ve sesli akışın korunmasını doğrula.
+
+## Sonraki tur
+
+Taban 9c8791d, aday rc.60. Ses tanıma desteği olmayan tarayıcıda kullanıcıyı doğrudan yazılı provaya yönlendir. TR ve EN için ses tanıma API’si olmadan üç yanıt, sıfır izin sorgusu ve klavyeyle yeniden başlatma doğrulansın.

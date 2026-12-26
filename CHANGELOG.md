@@ -1,5 +1,10 @@
 # Sürüm notları / Changelog
 
+## 0.57.0-rc.60 · 26 Aralık 2026 · Ön sürüm
+
+- Klavyeyle başlatılan provada tamamlanma, iptal ve süre sonu odağı “Yazıyla başla” düğmesine döndürür. Kullanıcı odağı başka yere taşıdıysa odak korunur.
+- Restore focus to Start typing after completion, cancellation or timeout. Preserve retry choices and avoid moving focus in hidden tabs.
+
 ## 0.57.0-rc.59 · 26 Aralık 2026 · Ön sürüm
 
 - İlk turdan başlayarak üç örnek ifadeyi mikrofonsuz yazabilirsin. Düzeltmeler ilk 60 saniyeyi uzatmaz.

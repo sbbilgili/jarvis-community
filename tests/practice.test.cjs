@@ -739,3 +739,35 @@ for(const lang of ['tr','en']){
     a.equal(p.inputs.length+p.requests.length+p.timers.size,0);
   });
 }
+
+for(const lang of ['tr','en']){
+  const prompts=lang==='tr'?['Güneş enerjisi','Örnek ver','Özetle']:['Solar energy','Give an example','Summarize'];
+  for(const outcome of ['complete','cancel','timeout']){
+    test(lang+' · keyboard focus returns to the typing launcher after '+outcome,()=>{
+      const p=page(lang),{e}=p;
+      e.writing.children=[e.typedWords,e.sendWords];
+      e.startTyping.click();
+      if(outcome==='complete'){
+        for(const line of prompts){e.typedWords.value=line;e.sendWords.click()}
+      }else if(outcome==='cancel'){
+        e.stopPractice.focus();e.stopPractice.click();
+      }else{
+        e.sendWords.focus();p.advance(60000);
+      }
+      a.equal(p.document.activeElement===e.startTyping,true);
+      p.document.activeElement.click();
+      a.ok(!e.writing.hidden&&p.document.activeElement===e.typedWords);
+      a.equal(e.practiceLog.children.length,0);
+      a.equal(p.requests.length+p.inputs.length,0);
+      p.app.stop();a.equal(p.timers.size,0);
+    });
+  }
+  test(lang+' · expiry respects focus outside the writer and preserves simulation focus',()=>{
+    const p=page(lang),{e}=p;e.startTyping.click();e.guided.focus();p.advance(60000);
+    a.equal(p.document.activeElement,e.guided);
+    e.simulate.click();e.stopPractice.focus();e.stopPractice.click();
+    a.equal(p.document.activeElement,e.simulate);
+    e.startTyping.click();e.stopPractice.focus();p.document.hidden=true;p.app.stop();
+    a.equal(p.document.activeElement,e.stopPractice);
+  });
+}

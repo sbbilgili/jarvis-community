@@ -1,5 +1,11 @@
 # Jarvis Community
 
+## v0.57.0-rc.60 · Klavyeyle yeniden başlat / Restart with the keyboard
+
+[Yazılı provayı](PILOT.md) tamamladığında, durdurduğunda veya süre dolduğunda odak “Yazıyla başla” düğmesine döner. Yeni bir yazılı prova için Enter tuşuna bas.
+
+After the keyboard exercise ends, press Enter on Start typing to try again. Focus stays put if you moved outside the exercise controls.
+
 ## v0.57.0-rc.59 · Yazıyla başla / Start typing
 
 [Üç turlu provada](PILOT.md) “Yazıyla başla” seç. Ekrandaki üç ifadeyi sırayla yaz ve her birini Enter ile gönder. Mikrofon gerekmez.

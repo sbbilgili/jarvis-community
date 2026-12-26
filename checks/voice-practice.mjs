@@ -46,6 +46,17 @@ export async function checkVoicePractice(browser,folder){
       assert.equal(await p.evaluate(()=>window.queries||0),0);
       assert.equal(await p.evaluate(()=>window.outputs.length),0);assert.equal(await count(),0);
       console.log('PASS Chrome · '+name+' · keyboard from turn one');
+      const expectFocus=async id=>assert.equal(await p.evaluate(()=>document.activeElement.id),id);
+      await expectFocus('startTyping');
+      await p.keyboard.press('Enter');await expectFocus('typedWords');
+      await p.keyboard.press('Tab');await expectFocus('sendWords');
+      await p.keyboard.press('Tab');await expectFocus('stopPractice');
+      await p.keyboard.press('Enter');await stopped();await expectFocus('startTyping');
+      await p.keyboard.press('Enter');await expectFocus('typedWords');
+      await p.clock.fastForward(61000);await stopped();await expectFocus('startTyping');
+      assert.equal(await p.evaluate(()=>window.queries||0),0);
+      assert.equal(await p.evaluate(()=>window.outputs.length),0);assert.equal(await count(),0);
+      console.log('PASS Chrome · '+name+' · keyboard restart focus');
       await click('simulate');
       await p.clock.runFor(12500);await stopped();
       assert.equal(await p.locator('#practiceLog strong').count(),3);
