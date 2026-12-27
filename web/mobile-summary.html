@@ -1,0 +1,26 @@
+<!doctype html><html lang="tr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Jarvis · Mobil görev özeti</title>
+<link rel="stylesheet" href="keyboard-demo.css">
+</head><body><main>
+<header>JARVIS COMMUNITY　 /　 F · 03 <small>rc.133</small></header>
+<h1>Mobil görev özeti</h1>
+<p>Yapay veri · Gerçek erişim kapalı. Mobil kartta yalnız onayladığın özet, kaynak ve görev tarihi görünür.</p>
+<section><div class="row"><h2 id="profile"></h2><button id="switch">Profil değiştir</button><button id="pair">Mobil eşleşmeyi onayla</button></div></section>
+<div class="grid">
+<section><h2>Masaüstü · Paylaşım</h2>
+<label>Bir görev seç<select id="task"></select></label>
+<pre id="preview"></pre>
+<div class="row"><button id="approve">Özeti aktar</button><button id="hold">Onayla ve beklet</button></div>
+<p>Onay 30 deneme saniyesi geçerlidir. Seçimi değiştirmek önceki paylaşımı kaldırır.</p></section>
+<article id="mobile" aria-live="polite"><h2>Mobil · Görev kartı</h2>
+<strong id="connection"></strong><pre id="summary"></pre>
+<div id="source"></div><div id="date"></div><div id="access"></div>
+</article></div>
+<div id="bar"><output id="status" role="status"></output><button id="stop">Özet iznini kaldır</button></div>
+<section><h2>Kesinti ve gecikme deneyi</h2>
+<div class="row"><button id="toggle">Bağlantıyı kes</button><button id="late">Bekleyen yanıtı dene</button><button id="time">30 sn ilerle</button><button id="unpair">Eşleşmeyi kaldır</button></div>
+<p>Onayla ve beklet ile yanıtı geciktir. İzni kaldır veya profili değiştir. Bekleyen yanıtı denediğinde eski kart açılmamalı.</p>
+<div id="trace"></div></section>
+</main><script src="client-lab.js"></script>
+<script src="mobile-summary.js"></script></body></html>

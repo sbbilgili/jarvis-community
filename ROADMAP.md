@@ -1,5 +1,16 @@
 # Jarvis Community · Yol haritası / Roadmap
 
+## 0.57.0-rc.133 · Simülasyon kapsamı
+
+- Görev onayı, hatırlatıcı, yedekleme ve geri yükleme akışlarında veri koruma kontrolleri eklendi.
+- Sesli etkileşim ve sağlayıcı geçişlerinde iptal, gecikme ve profil ayrımı sınandı.
+- Yerel belge ve kod okuyucuları kaynak gösteriyor. Web araştırması yapay sonuçlarla çalışıyor.
+- Pencere, OCR, klavye, fare, istemci eşleştirme ve aydınlatma provaları yapay verilerle sınırlı.
+- Smart Hub yeniden başlatıldığında eski izinler geçersiz kalıyor. Eksik işlemler için yeni önizleme ve onay gerekiyor.
+
+Sırada yapay sıcaklık ve hareket verilerinde gecikme, tekrar, birim ve izin kontrolleri var.
+Gerçek Windows başlangıcı ve fiziksel cihaz kabulü ayrıca doğrulanmalı.
+
 ## 27 Aralık 2026 · 0.57.0-rc.93
 
 Etkin sesli provada ikinci tur dinlenirken Durdur üzerinde art arda iki Enter tuşunu incele. Chromium 143, TR 360 px ve EN 1280 px deneyinde ilk Enter odağı Mikrofonsuz dene düğmesine döndürdü. İkinci Enter yeni simülasyon başlatıp ilk yanıtı sildi. Durdurma sonrasında ikinci Enter yeni prova başlatmamalı, geçmiş korunmalı ve yeni mikrofon çağrısı olmamalı. Özel denemelerde mevcut bölüm odağını koru.

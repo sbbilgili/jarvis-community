@@ -10,8 +10,10 @@ const session=globalThis.JarvisProfiles.open({
 });
 const db=session.storage;
 const packs=globalThis.JarvisPackStore.open(db);
-let disposePack=null;
+let disposeHub=null,disposePack=null,disposeContext=null;
 const words={
+  tools:['Belge ve araştırma','Documents and research'],
+  taskContext:['Görev hafızası','Task memory'],
   spaces:['Çalışma alanları','Workspaces'],spaceNow:['Etkin çalışma alanı','Active workspace'],
   defaultSpace:['Ana alan','Default workspace'],
   otherSpace:['Yedek bu çalışma alanına ait değil. Doğru alanı aç. Eksik bir alanı Çalışma alanları bölümünden geri yükleyebilirsin.',
@@ -191,6 +193,8 @@ function deny(operation){
   return true;
 }
 function drawProfile(){
+  $('tools').disabled=!session.can('edit')||invalid;
+  $('taskContext').disabled=!session.can('chat')||!persistent||invalid;
   const view=!session.can('edit');
   $('workBoard').hidden=session.id!=='work'||!session.can('read')||!persistent||invalid;
   $('workBoard').textContent=t('workBoard');
@@ -239,6 +243,7 @@ function countText(){
   return tr()?completed+' / '+data.tasks.length+' tamamlandı':completed+' of '+data.tasks.length+' complete';
 }
 function render(now=Date.now()){
+  rowGuide.clear();
   const editable=session.can('edit');
   const completed=data.tasks.filter(task=>task.done).length;
   const pct=data.tasks.length?Math.round(100*completed/data.tasks.length):0;
@@ -266,6 +271,7 @@ function render(now=Date.now()){
     const remove=button(name('remove'),()=>begin({kind:'remove',id:task.id}),'icon','close');
     remove.id='task-'+task.id+'-remove';
     if(!editable)toggle.disabled=rename.disabled=remove.disabled=true;
+    rowGuide.bind(row,'task',task,title);
     row.append(toggle,title,rename,remove);
     $('tasks').append(row);
   }
@@ -285,6 +291,13 @@ function currentFilterView(){
   // Storage events can arrive after the typed request. Never refresh or write here.
   try{return JSON.stringify(read())===JSON.stringify(data)}catch{return false}
 }
+const rowGuide=globalThis.JarvisShowOnly.mount({
+  getData:()=>data,current:()=>!draft&&currentFilterView(),lang:()=>lang,hint:$('rowGuide'),
+  lists:{task:$('tasks'),reminder:$('reminders')},stopOther:()=>alarmList.clearGuide()
+});
+// Wait for the click target to be fixed before removing a hint that may change layout.
+document.addEventListener('click',rowGuide.clear,true);
+document.addEventListener('keydown',e=>{if(e.key==='Tab')rowGuide.clear()},true);
 function canApplyFilter(){return !draft&&currentFilterView()}
 let pendingAlarm=false;
 function renderAlarms(now){
@@ -293,7 +306,9 @@ function renderAlarms(now){
   const focusedRow=focusedItem('reminder-');
   alarmList.render(data.reminders,now,lang,r=>{
     const row=node('div','row'),item=node('div','name',r.title),stamp=node('small');
+    stamp.dataset.ref='#'+r.id;
     item.prepend(stamp);
+    rowGuide.bind(row,'reminder',r,item);
     const dismiss=button(t('dismiss')+' #'+r.id+' · '+r.title,()=>begin({kind:'dismiss',id:r.id}),'icon','close');
     dismiss.id='reminder-'+r.id+'-dismiss';
     dismiss.disabled=!editable;
@@ -487,6 +502,7 @@ window.addEventListener('pageshow',event=>{
 });
 window.addEventListener('focus',()=>checkAlarms(true));
 window.addEventListener('storage',ev=>{
+  rowGuide.clear();
   if(ev.key===db.keyFor(globalThis.JarvisPackStore.key)||ev.key===null)checkPacks();
   if(!persistent || (ev.key!==db.keyFor(localKey) && ev.key!==null))return;
   const listening=!!active;
@@ -510,6 +526,7 @@ function replyCounts(){
   return {lang,done,open:data.tasks.length-done,due,scheduled:data.reminders.length-due};
 }
 function run(value){
+  rowGuide.clear();
   alarmList.clearGuide();
   if(deny('read'))return;
   const command=C.parse(value);
@@ -535,6 +552,7 @@ function run(value){
   }
 }
 function dialog(title) {
+  rowGuide.clear();
   readout.stop();
   alarmList.clearGuide();
   if(active) endVoice();
@@ -542,6 +560,9 @@ function dialog(title) {
   $('dialog').showModal();return $('body');
 }
 function leaveDialog(){
+  disposeHub?.();disposeHub=null;
+  $('dialog').classList.remove('hub-open');
+  disposeContext?.();disposeContext=null;
   chatWindow?.dispose();chatWindow=null;
   leaveCheck();
   backupWindow?.dispose();backupWindow=null;
@@ -720,6 +741,8 @@ function help() {
   const examples=tr()?['Görev ekle sunum hazırla','Görevlerimi göster','Görev '+id+' adını Yeni sunum olarak değiştir',
     id+'. görevi tamamla','10 saniye sonra mola ver','Kaç görevim kaldı?','Görev özeti','Bugün günlerden ne?']:
     ['Add task prepare slides','List my tasks','Rename task '+id+' to New slides','Complete task '+id,'Remind me in 10 seconds to stretch','How many tasks are left?','Task summary','What day is it?'];
+  if(data.tasks.length)examples.push((tr()?'Yalnızca göster görev #':'Show only task #')+data.tasks[0].id);
+  if(data.reminders.length)examples.push((tr()?'Yalnızca göster hatırlatıcı #':'Show only reminder #')+data.reminders[0].id);
   if(data.reminders.length)examples.push(tr()?'Yaklaşan hatırlatıcıların düğmesini göster':'Show the upcoming reminders button',
     tr()?'Filtreleri tanıt':'Tour filters');
   for(const s of examples){
@@ -913,6 +936,20 @@ $('spaces').onclick=()=>{
   globalThis.JarvisSpacePanel({host,session,lang,close,trials:packs.items.filter(x=>!x.saved).length,
     visible:panel=>$('dialog').open&&host.contains(panel),saved:()=>{close();location.reload()}});
 };
+$('tools').onclick=()=>{
+  if(location.protocol==='file:')return message(t('tools'),tr()?'BASLAT.cmd ile aç veya Belge-Arastirma.html önizlemesini kullan.':'Use BASLAT.cmd or the portable Belge-Arastirma.html preview.',false);
+  if(!session.can('edit')||block()||$('dialog').open)return;
+  const host=dialog(t('tools'));
+  $('dialog').classList.add('hub-open');
+  disposeHub=globalThis.JarvisToolHub({host,lang,profile:t(session.id)+(session.space?' · '+session.space.name:''),
+    close,allowed:()=>session.can('edit')&&$('dialog').open,
+    change(){close();openProfiles()},
+    memory:$('taskContext').disabled?null:()=>{close();$('taskContext').onclick()}});
+};
+$('taskContext').onclick=()=>{
+  if(deny('chat')||!persistent||block()||$('dialog').open)return;
+  disposeContext=globalThis.JarvisTaskContextPanel({host:dialog(t('taskContext')),session,read,lang,close});
+};
 $('profiles').onclick=()=>openProfiles();
 $('modules').onclick=()=>{if(session.can('read'))openProfiles(true)};
 $('workBoard').onclick=()=>{
@@ -927,8 +964,9 @@ $('workBoard').onclick=()=>{
 $('voiceCheck').onclick=voiceCheck;
 $('dialog').oncancel=leaveDialog;
 $('dialog').onclose=()=>{if(!$('dialog').open)leaveDialog()};
-$('text').oninput=()=>{if(active)endVoice()};
+$('text').oninput=()=>{rowGuide.clear();if(active)endVoice()};
 window.addEventListener('pagehide',()=>{
+  rowGuide.clear();
   alarmPage=null;
   alarmList.clearGuide();stopListening();if(chatWindow)close();
 });
@@ -938,6 +976,7 @@ $('command').onsubmit=e=>{
   const s=$('text').value.trim();
   if(!s)return;
   $('text').value='';
+  if(rowGuide.show(s))return;
   const key=C.commandKey(s);
   if(alarmList.tourCommand(key,currentFilterView))return;
   if(alarmList.applyGuide(key,canApplyFilter))return;
@@ -957,6 +996,7 @@ $('sound').onclick=()=>{
   readout.toggle(t('speak'));
 };
 document.addEventListener('visibilitychange',()=>{
+  rowGuide.clear();
   if(document.hidden){alarmList.clearGuide();stopListening()}
   else checkAlarms(true);
 });
@@ -965,7 +1005,7 @@ document.addEventListener('keydown',e=>{
   if(e.defaultPrevented || e.isComposing || $('dialog').open)return;
   if(e.repeat && e.key==='Enter' && draft){e.preventDefault();return}
   if(e.key!=='Escape' || e.repeat)return;
-  if(alarmList.clearGuide()){e.preventDefault();return}
+  if(rowGuide.clear()||alarmList.clearGuide()){e.preventDefault();return}
   if(active)endVoice();else if(draft)cancel();
 });
 if(isServer&&session.can('chat')){

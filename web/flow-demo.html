@@ -1,0 +1,25 @@
+<!doctype html><html lang="tr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Jarvis · Görev provası</title>
+<link rel="stylesheet" href="keyboard-demo.css">
+</head><body><main>
+<header>JARVIS COMMUNITY　 /　 E · 04 <small>rc.133</small></header>
+<h1>Bir taslağa yaz</h1>
+<p>Çevrimdışı prova · Gerçek erişim kapalı. İki yapay pencerenin adı aynı. Hedefi kimliğiyle seç.</p>
+<section>
+<label>Hedef pencere<select id="target"><option value="">Pencere seç…</option><option value="A">Rapor · A</option><option value="B">Rapor · B</option></select></label>
+<h2 id="stage"></h2>
+<pre id="detail"></pre>
+<div class="row"><button id="grant">Önizle</button><button disabled id="approve">Bu adıma izin ver</button><button id="reject" disabled>Reddet</button></div>
+<p id="trace"></p>
+</section>
+<div id="bar"><output id="status" role="status"></output><button id="stop">Durdur · Esc</button></div>
+<div class="grid"><article><h2>Rapor A · Taslak</h2><pre id="A"></pre></article><article><h2>Rapor B · Taslak</h2><pre id="B"></pre></article></div>
+<section><h2>Kesinti dene</h2><div class="row"><button id="switch">Odağı değiştir</button><button id="role">Yanlış alan</button><button id="external-edit">Dışarıdan düzenle</button><button id="takeover">Devral</button><button id="revoked">İzni kaldır</button></div></section>
+<button id="reset">Yeni prova başlat</button>
+<p>Yeni prova, iki yapay taslağı da sıfırlar. Geri almak için önce sonucu doğrula, ardından geri almayı ve son kontrolü ayrı ayrı onayla.</p>
+</main><script src="window-target.js"></script>
+<script src="keymap.js"></script>
+<script src="input-lab.js"></script>
+<script src="flow-session.js"></script>
+<script src="flow-demo.js"></script></body></html>

@@ -1,5 +1,11 @@
 # Cihaz hafızası / Device memory
 
+## rc.110 · Görev hafızası / Task memory
+
+Görev hafızası, sohbet kayıtlarından ayrı bir kopya saklar. Dil değiştirmek aynı profil ve çalışma alanındaki kopyayı değiştirmez. Dosyalardan otomatik metin aktarımı, geri yükleme, bulut gönderimi ve yedek kapsamına ekleme yok. Tarayıcı verisi silinirse kayıt kaybolur. Parola unutulursa bu panelden açma veya unutma işlemi yapılamaz. Asıl görevler ile geçmiş yedekler bağımsızdır.
+
+The task-context adapter uses the existing encrypted snapshot codec in a separate authenticated storage slot. It does not send data to chat. Profiles separate local data but are not user authentication. Web Locks, a secure context and browser storage are required for changes. The passphrase stays in memory while the copy is unlocked. Forget removes only the current snapshot, not original records or other copies. The chat-specific rules below apply to chat saves only.
+
 ## Türkçe
 
 Sohbeti kapattığında sonradan geri dönebilmek için seçtiğin metni kaydet. **Hafıza** düğmesini açmak tek başına kayıt oluşturmaz. Taslaklar, ses, görev listesi ve API anahtarı kopyaya eklenmez. Mesajın içine kendin yazdığın her bilgi seçili metne dahil olabilir. Özel bilgi kullanma.

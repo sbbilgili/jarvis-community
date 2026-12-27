@@ -1,4 +1,28 @@
-# Jarvis Community · v0.57.0-rc.93 · 27 Aralık 2026
+# Jarvis Community · v0.57.0-rc.133 · 27 Aralık 2026
+
+## rc.94–rc.133 · Yerel doğrulama
+
+Linux ve Node.js 24.24.0 üzerinde, yapay verilerle çalıştırıldı.
+
+| Komut | Sonuç |
+| --- | --- |
+| `node --test --test-concurrency=2` | 2.640 geçti, 0 hata, 0 atlandı |
+| `node examples/demo.cjs --confirm` | Geçti |
+| `node checks/extension.cjs` | Geçti |
+| `node checks/build-pilot.mjs` | 55 çıktı |
+| `node checks/run-scene.mjs` | 360 ve 1100 piksel genişlikte geçti |
+| `node checks/run-hub-restart.mjs` | 360 ve 1100 piksel genişlikte geçti |
+
+### Kısmi sahnede yeniden başlatma
+
+- A ampulü renk değişimini uyguladıktan sonra yanıt kaybolur. Hub yeniden başlatılır. Eski onay reddedilir. Durum kontrolü komutu tekrarlamaz.
+- B yeniden bağlandığında önizleme yalnızca eksik işlemleri içerir. Yeni onayla sahne tamamlanır.
+- Kullanıcının devraldığı cihazın değeri korunur. Kesilmiş geçiş kendiliğinden sürmez.
+
+Simülasyonlar gerçek cihaz, sensör, hesap, mikrofon veya Windows masaüstü erişimini doğrulamaz.
+Gerçek Windows başlangıcı için W03 kısmen doğrulanmış durumda. Fiziksel kabul ayrı tutuluyor.
+
+## Önceki doğrulamalar
 
 ## rc.64–rc.93 · Sesli prova güncellemeleri
 

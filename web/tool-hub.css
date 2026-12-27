@@ -1,0 +1,12 @@
+#dialog.hub-open{width:min(850px,96vw);padding:16px;max-height:96dvh}
+#dialog.hub-open #body{margin-top:8px}
+.tool-hub{margin:0;padding:0;background:transparent;color:#e7f3ff}
+.hub-top,.hub-bar{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.hub-top{margin-bottom:12px}
+.hub-scope{color:#90efda;flex:1;overflow-wrap:anywhere}
+.tool-hub button{border-radius:10px;min-width:0;font:600 14px/1.3 system-ui;padding:9px 11px;border:1px solid #40576c;background:#172a3d;color:#e7f3ff;flex:0 1 auto}
+.hub-bar{display:grid;grid-template-columns:repeat(5,minmax(0,1fr)) minmax(110px,1.5fr)}
+.hub-bar button[aria-pressed=true]{background:#9fe7d7;color:#0c2731;border-color:#9fe7d7}
+#dialog.hub-open .hub-state,.hub-state{font-size:14px;color:#b7cede;margin:10px 0}
+.hub-stage iframe{display:block;width:100%;height:clamp(300px,60dvh,720px);border:1px solid #374f68;border-radius:14px;background:#0c1723}
+@media(max-width:620px){.hub-bar{grid-template-columns:repeat(3,minmax(0,1fr))}.tool-hub button{padding:8px 3px;font-size:13px}.hub-top{font-size:13px}.hub-stage iframe{height:54dvh}}

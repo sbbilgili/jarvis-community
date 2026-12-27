@@ -1,0 +1,34 @@
+<!doctype html><html lang="tr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Jarvis · Ampul güncelleme provası</title>
+<link rel="stylesheet" href="keyboard-demo.css">
+<link rel="stylesheet" href="bulb-demo.css">
+</head><body><main>
+<header>JARVIS COMMUNITY　 /　 G · 03 <small>rc.133</small></header>
+<h1>Sağlam sürüme dönüş</h1>
+<p>A ampulü · Giriş katı · Yapay paketler ve deneme saati. Gerçek cihaz erişimi kapalı.</p>
+<section>
+<div id="readout"><div>Son sağlam<b id="stable"></b></div><div>Çalışan<b id="running"></b></div><div>Aday<b id="candidate"></b></div></div>
+<div id="trace"></div>
+</section>
+<div id="bar"><output id="status" role="status"></output><button id="stop">Durdur</button></div>
+<section><h2>1 · Paket seç</h2>
+<label>Deneme paketi<select id="fixture">
+<option value="good">Sağlam güncelleme</option><option value="corrupt">Bozuk içerik</option>
+<option value="incompatible">Uyumsuz donanım</option><option value="untrusted">Güvenilmeyen kaynak</option>
+<option value="old">Aynı sürümü tekrar yükleme</option><option value="write-fault">Yazma sırasında bozulma</option>
+<option value="boot-failure">Başarısız açılış</option></select></label>
+<p>Önizleme bakım modunu başlatır. Ampul kapanıp %0 ayarla açılır. Önceki parlaklık komutu ve izinler silinir.</p>
+<div class="row"><button id="grant">Bakıma gir ve önizle</button><button id="approve">Bir kez izin ver</button></div>
+<pre id="plan"></pre></section>
+<section><h2>2 · Yeni sürümü dene</h2>
+<div class="row"><button id="write">Yedek alana yaz</button><button id="trial">Kontrol et ve aç</button><button id="health">Açılışı sına</button></div>
+<p>Aday sürüm açılış kontrolünü geçene kadar son sağlam sürüm korunur. Deneme için istediğin aşamada gücü kes.</p>
+<div class="row"><button id="loss">Gücü kes</button><button id="start">Gücü geri ver</button><button id="time">30 sn ilerle</button></div></section>
+<section><h2>3 · Eski komutları kontrol et</h2>
+<p>Prova, A için kabul edilmiş ama henüz uygulanmamış yapay %30 komutuyla başlar. Güncellemeden sonra eski paketi dene. Uygulama sayısı sıfır kalmalı.</p>
+<div class="row"><button id="replay">Eski paketi dene</button><button id="revoke">Erişimi kaldır</button></div>
+<pre id="audit"></pre></section>
+<button id="reset">Yeni prova</button>
+</main><script src="bulb-lab.js"></script>
+<script src="update-demo.js"></script></body></html>

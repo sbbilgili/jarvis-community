@@ -1,0 +1,25 @@
+<!doctype html><html lang="tr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Jarvis • Girdi provası</title>
+<link rel="stylesheet" href="input-demo.css">
+</head><body><main>
+<header>JARVIS COMMUNITY　 /　 E · 02 <small>rc.133</small></header>
+<h1>Girdi provası</h1>
+<p>Yalnız yapay pencereler. Gerçek fare, klavye ve masaüstü erişimi kapalı.</p>
+<div id="desk"><article id="A"></article><article id="B"></article></div>
+<section>
+<div class="row" id="modes" role="group" aria-label="İzin türü"><button id="mouse">Fare</button><button id="keyboard">Klavye</button><button id="window">Pencere</button></div>
+<div id="plan"></div>
+<div class="row" id="actions"><button id="grant">Tek izin ver</button><button id="preview">Önizle</button><button id="reject">Reddet</button><button id="confirm">Onayla</button><button id="verify">Yeniden doğrula</button></div>
+<div class="audit"><span id="held"></span><span id="released"></span><span id="count"></span></div>
+<div class="row"><button id="take">Devral</button><button id="switch">Hedef değiştir</button><button id="fault">Okuma hatası dene</button></div>
+</section>
+<div class="stopbar"><output id="status" role="status"></output><button id="stop">Acil durdur · Esc</button></div>
+<h2>Nasıl denenir?</h2>
+<p>Bir izin türü seç, önizlemeyi incele ve onayla. Üç saniye içinde devralmayı veya hedef değiştirmeyi dene. Tamamlanan işlemi geri almak için aynı türde yeni izin ver.</p>
+<p>Acil durdurma bekleyen işlemi iptal eder ve provayı kilitler. Yeni prova yalnızca yapay durumları sıfırlar.</p>
+<button id="reset">Yeni prova</button>
+</main><script src="window-target.js"></script>
+<script src="keymap.js"></script>
+<script src="input-lab.js"></script>
+<script src="input-demo.js"></script></body></html>

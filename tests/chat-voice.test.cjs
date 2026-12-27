@@ -279,3 +279,26 @@ test('Provider handoff does not play an answer if focus clears the panel during 
   a.equal(x.el('log').children.length,0);
   a.equal(x.spoken.length+x.mics.length,0);a.ok(x.el('play').hidden);
 });
+
+for(const lang of ['tr','en']){
+  test('Conversation stop needs a new press to restart listening or playback '+lang,async()=>{
+    const x=providerPanel(lang);
+    function press(name,repeat=false){
+      let blocked=false;
+      x.el('panel').onkeydown({key:'Enter',repeat,target:{tagName:'BUTTON'},preventDefault(){blocked=true}});
+      if(!blocked)x.el(name).click();
+    }
+    press('mic');press('allow',true);a.equal(x.mics.length,0);
+    press('allow');a.equal(x.mics.length,1);
+    press('mic');press('mic',true);a.equal(x.mics.length,1);
+    a.ok(x.mics[0].aborted);
+    press('mic');a.equal(x.mics.length,2);
+    x.hear('stale',x.mics[0]);a.equal(x.panel.input.value,'');
+    x.hear('follow-up');a.equal(x.panel.input.value,'follow-up');
+    a.equal(x.queue.length,0);
+    const pending=x.send('follow-up');x.queue[0].resolve('local reply');await pending;
+    press('play');press('play',true);a.equal(x.spoken.length,1);
+    press('play');a.equal(x.spoken.length,2);
+    x.el('panel').onkeydown({key:'Enter',repeat:true,target:{tagName:'TEXTAREA'},preventDefault(){a.fail('typing blocked')}});
+  });
+}

@@ -259,3 +259,46 @@ test('The command builder is isolated and only serves its static resources',asyn
   }
   a.equal((await fetch(origin+'/examples/day-review.json')).status,404);
 });
+
+test('Keyless mode never contacts a provider, including explicit follow-up posts',async t=>{
+  let calls=0;
+  const url=await serve(t,{key:'',request:async()=>{calls++;return reply()}});
+  a.equal((await ask(url)).status,503);
+  a.equal((await ask(url,'Next',{headers:{Origin:url,'Content-Type':'application/json','X-Jarvis-Intent':'follow-up'},
+    body:JSON.stringify({question:'Next',language:'en',history:[]})})).status,503);
+  a.equal(calls,0);
+});
+
+for(const phase of ['headers','body'])for(const mode of ['timeout','cancel']){
+  test('Uncooperative provider at '+phase+' after '+mode+' cannot retain or replace the next request',
+    {timeout:4000},async t=>{
+      let calls=0,time=10000,start,release,signal;
+      const started=new Promise(r=>start=r),late=new Promise(r=>release=r);
+      t.after(()=>release());
+      const url=await serve(t,{key:'fake',now:()=>time,providerTimeoutMs:mode==='timeout'?100:2500,
+        request:async(_,options)=>{
+          if(++calls>1)return reply('fresh');
+          signal=options.signal;
+          const wait=async()=>{start();await late;return reply('Delete task 1')};
+          return phase==='headers'?wait():{ok:true,json:async()=> (await wait()).json()};
+        }});
+      const controller=new AbortController();
+      const pending=ask(url,'Wait',{signal:controller.signal});
+      const stopped=mode==='cancel'?a.rejects(pending,{name:'AbortError'}):null;
+      await started;
+      const aborted=once(signal,'abort');
+      if(stopped)controller.abort();
+      await aborted;
+      if(stopped)await stopped;
+      else{
+        const result=await pending;
+        a.equal(result.status,502);a.deepEqual(await result.json(),{});
+      }
+      a.equal((await ask(url,'Too soon')).status,429);
+      time+=5000;
+      const fresh=await ask(url,'Next');
+      release();
+      a.deepEqual(await fresh.json(),{answer:'fresh'});
+      a.equal(calls,2);
+    });
+}

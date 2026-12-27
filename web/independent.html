@@ -1,0 +1,21 @@
+<!doctype html><html lang="tr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Jarvis • Bağımsız OCR ölçümü</title>
+<link rel="stylesheet" href="independent.css">
+</head><body><main>
+<header>JARVIS COMMUNITY　 /　 D <small>rc.118 · Arşiv</small></header>
+<h1>Türkçe OCR deneyi</h1>
+<p>Bağımsız görüntüler · 3 yazı tipi · 2 tema · 3 ölçek · 10 etiket</p>
+<div class="banner"><strong>Okuyucu tüm görüntüleri reddetti.</strong> Net yazılarda da doğru kabul yok. Bu nedenle bozulmaların ek etkisi ölçülemedi.</div>
+<div class="cards"><div>Yanlış ret<b>%100</b>1.620 / 1.620</div><div>Yanlış kabul<b>%0</b>0 / 3.240</div><div>İç kontrol<b>180 / 180</b>Tarayıcı örnekleri</div></div>
+<section><label>Deney koşulu <select id="condition"></select></label>
+<p id="desc"></p>
+<div class="samples" id="samples"></div>
+<output id="summary" aria-live="polite"></output>
+</section>
+<section><h2>Doğru etiket neden reddedildi?</h2>
+<div id="causes"></div>
+<p>Her koşuldaki 180 doğru görüntü, sınıflandırmadan sonra beklenen tarayıcı şablonuyla karşılaştırıldı. Ayrıntılı sonuçlar CSV dosyasında.</p>
+</section>
+<p>Pillow / FreeType ile oluşturulmuş deney örneklerini inceliyorsun. Bu sayfa kaydedilmiş sonuçları gösterir. Gerçek ekran erişimi ve canlı OCR kapalı.</p>
+</main><script src="independent.js"></script></body></html>

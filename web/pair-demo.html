@@ -1,0 +1,25 @@
+<!doctype html><html lang="tr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Jarvis · Ortak taslak</title>
+<link rel="stylesheet" href="keyboard-demo.css">
+</head><body><main>
+<header>JARVIS COMMUNITY　 /　 E · 05 <small>rc.133</small></header>
+<h1>İki görev, tek taslak</h1>
+<p>Çevrimdışı prova · Gerçek erişim kapalı. İki görevi de yazma önizlemesine getir. İlk geçerli yazma onayı diğer görevi durdurur.</p>
+<div class="grid">
+<section><h2>Görev A · İzmir</h2><strong id="stepA"></strong><pre id="detailA"></pre>
+<div class="row"><button id="planA">Önizle</button><button id="okA">A için izin ver</button></div></section>
+<section><h2>Görev B · Ankara</h2><strong id="stepB"></strong><pre id="detailB"></pre>
+<div class="row"><button id="planB">Önizle</button><button id="okB">B için izin ver</button></div></section>
+</div>
+<div id="bar"><output role="status" id="status"></output><button id="stop">Durdur · Esc</button></div>
+<article><h2>Rapor A · Ortak taslak</h2><pre id="value"></pre><div id="stats"></div></article>
+<section><h2>Kesinti dene</h2><div class="row"><button id="edit">Kullanıcı notu ekle</button><button id="fault">Sonuç okunamasın</button><button id="revoke">İzinleri kaldır</button></div>
+<p>Yazarken durdurursan iki görev de yeni izin ister. Yazma bittiyse yalnız kontrol edebilirsin. Kullanıcı düzenlemesi her iki görevi de kilitler.</p></section>
+<button id="reset">Yeni boş prova</button>
+<p>Her onay yalnız gösterilen adım için 30 saniye geçerlidir. Yeni prova, bellekteki örnek taslağı sıfırlar.</p>
+</main><script src="window-target.js"></script>
+<script src="keymap.js"></script>
+<script src="input-lab.js"></script>
+<script src="flow-session.js"></script>
+<script src="pair-demo.js"></script></body></html>

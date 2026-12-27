@@ -57,7 +57,7 @@ aside>.board{flex-basis:auto;flex-shrink:0}
 .alarm-filters [data-guide]::after{content:"";position:absolute;inset:-3px;border:2px dashed #ffce72;border-radius:11px;pointer-events:none}
 #alarmGuide{pointer-events:none;color:#ffda91;font-size:14px;text-align:center;margin:0}
 #alarmGuide:not(:empty){margin-top:8px}
-#alarmGuide:not(:empty)+#keyHint{display:none}
+#alarmGuide:not(:empty)~#keyHint{display:none}
 #alarmGuide[data-tour]{text-align:left;border-inline-start:3px solid currentColor;border-radius:4px 12px 12px 4px;padding:9px 12px;background:#122c32;color:#9bf5e4}
 #alarmGuide[data-tour=paused]{color:#ffda91;background:#30281e}
 @media(forced-colors:active){.alarm-filters button[aria-pressed=true]{border:3px solid Highlight}}
@@ -216,3 +216,6 @@ header nav{order:2;margin-left:auto}
 #workBoard:hover{background:#21524b}
 
 #panelMicWarning{margin:14px 0 0;padding:12px 14px;border:1px solid #c99346;border-radius:12px;background:#30261d;color:#ffe1ae;font-size:15px;line-height:1.5;overflow-wrap:anywhere;text-align:left}
+#ctx-review{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;padding:12px;background:var(--bg);border-radius:12px}
+#ctx-approve{background:#9fe7d7;color:#0c2731}
+#ctx-state{color:var(--a)}

@@ -1,0 +1,9 @@
+input{box-sizing:border-box;width:100%;display:block;padding:12px;margin:9px 0 16px;color:inherit;background:#0d1c2a;font:inherit;border:1px solid #64829b;border-radius:10px}
+input::file-selector-button{background:#25465a;color:#edfffb;border:0;border-radius:5px;padding:8px;cursor:pointer}
+#state,#help,details{margin:14px 0;overflow-wrap:anywhere}
+#ask{background:#9fe7d7;color:#0c2731;width:100%}
+#answer{overflow-wrap:anywhere}
+#answer strong{display:block;margin-top:18px;font-size:21px;color:#9fe7d7}
+blockquote{margin:8px 0;border-left:3px solid #84e6cf;padding:8px 12px;background:#0d1c2a;white-space:pre-wrap}
+#answer p{margin-top:16px;font-size:14px}
+details{font-size:13px;color:#bed3e1}summary{cursor:pointer}

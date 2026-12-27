@@ -5,11 +5,17 @@
 })(globalThis,detect=>{
   'use strict';
   return function create(notify){
-    let active=null;
+    let active=null,enabled=true;
+    function setEnabled(value){
+      enabled=value===true;
+      if(!enabled)cancel();
+    }
     function cancel(){active=null}
     function begin(language){
       cancel();
       if(language!=='tr'&&language!=='en')throw TypeError('language');
+      // A callback issued while off must remain inert after re-enabling.
+      if(!enabled)return ()=>{};
       function receive(event){
         if(active!==receive||event?.final!==true)return;
         active=null;
@@ -18,6 +24,6 @@
       active=receive;
       return receive;
     }
-    return Object.freeze({begin,cancel});
+    return Object.freeze({begin,cancel,setEnabled});
   };
 });

@@ -1850,3 +1850,368 @@ for(const lang of ['tr','en'])for(const via of ['initial','retry','return']){
     });
   }
 }
+
+for(const lang of ['tr','en'])for(const turn of [1,2,3]){
+  const lines=lang==='tr'?['Güneş enerjisi','Örnek ver','Özetle']:['Solar energy','Give an example','Summarize'];
+  for(const action of ['stop','escape','outside'])for(const writing of turn===1?[false]:[false,true]){
+    test(lang+' · voice stop focus on turn '+turn+' · '+action+(writing?' handoff':''),()=>{
+      const p=page(lang),{e}=p,escape=p.wireDemo();
+      e.withMic.click();e.startPractice.click();
+      const deliver=(mic,transcript)=>{
+        mic.onresult({results:[[{transcript}]]});mic.onend();
+      };
+      for(let i=1;i<turn;i++){
+        deliver(p.inputs.at(-1),lines[i-1]);p.advance(2500);
+      }
+      a.equal(p.inputs.length,turn);
+      const mic=p.inputs.at(-1);
+      if(writing){
+        mic.onerror({error:'no-speech'});e.typeInstead.click();
+        a.ok(!e.writing.hidden);
+      }
+      const stop=e.stopPractice.onclick;
+      const history=[...e.practiceLog.children],late=[...p.timers.keys()];
+      a.equal(history.length,turn-1);
+      if(action==='outside')e.guided.focus();else e.stopPractice.focus();
+      if(action==='stop')stop();else escape();
+      a.equal(p.document.activeElement,action==='outside'?e.guided:e.practiceStatus);
+      a.match(e.practiceStatus.textContent,lang==='tr'?/Prova durdu/:/Practice stopped/);
+      a.ok(e.stopPractice.hidden&&e.practiceConsent.hidden&&!e.practiceActions.hidden);
+      a.equal(p.timers.size,0);
+      stop();deliver(mic,lines[turn-1]);for(const fn of late)fn();
+      p.advance(61000);p.wake('pageshow');
+      a.deepEqual(e.practiceLog.children,history);
+      a.equal(p.inputs.length,turn);a.equal(p.timers.size,0);
+      e.withMic.click();stop();a.ok(!e.practiceConsent.hidden);
+      e.cancelPractice.click();
+    });
+  }
+}
+
+// No timers run while the page is suspended. The first reply is already visible.
+for(const lang of ['tr','en'])for(const phase of ['listening','retry','writing']){
+  function secondTurn(){
+    const p=page(lang,null,true,true,true),{e}=p;
+    e.withMic.click();e.startPractice.click();
+    const mic=p.inputs[0];
+    mic.onresult({results:[[{transcript:lang==='tr'?'Güneş enerjisi':'Solar energy'}]]});
+    mic.onend();p.advance(2500);
+    if(phase!=='listening')p.inputs[1].onerror({error:'no-speech'});
+    if(phase==='writing'){
+      e.writing.children=[e.typedWords];e.typeInstead.click();
+      e.typedWords.value='draft';e.typedWords.oninput();
+    }
+    a.equal(e.practiceLog.children.length,1);
+    a.equal(p.document.activeElement,e[{listening:'stopPractice',retry:'retryTurn',writing:'typedWords'}[phase]]);
+    return p;
+  }
+  for(const event of ['focus','pageshow'])for(const ms of [59999,60000,60001]){
+    test(lang+' · voice expiry focus · '+phase+' '+event+' at '+ms,()=>{
+      const p=secondTurn(),{e}=p,first=e.practiceLog.children[0],focus=p.document.activeElement;
+      const late=[...p.timers.keys()];
+      p.jump(ms-2500);p.shiftWall(-20000);p.wake(event);
+      if(ms===59999){
+        a.equal(p.document.activeElement,focus);a.doesNotMatch(e.practiceStatus.textContent,/60/);
+        if(phase==='writing')a.equal(e.typedWords.value,'draft');
+        p.jump(1);p.wake(event);
+      }
+      a.equal(p.document.activeElement,e.practiceStatus);
+      a.match(e.practiceStatus.textContent,/60/);
+      for(const fn of late)fn();
+      p.inputs[1].onend();p.wake();p.wake('pageshow');
+      a.deepEqual(e.practiceLog.children,[first]);a.equal(p.inputs.length,2);
+      a.equal(e.typedWords.value,'');a.equal(p.timers.size,0);
+      a.ok(e.practiceConsent.hidden&&e.retryBox.hidden&&e.stopPractice.hidden&&e.writing.hidden);
+      a.equal(p.document.activeElement,e.practiceStatus);
+    });
+  }
+  for(const outside of [false,true]){
+    test(lang+' · voice expiry focus · '+phase+' timer outside='+outside,()=>{
+      const p=secondTurn(),{e}=p;
+      if(outside)e.guided.focus();
+      p.advance(57500);
+      a.equal(p.document.activeElement,outside?e.guided:e.practiceStatus);
+      a.match(e.practiceStatus.textContent,/60/);a.equal(e.practiceLog.children.length,1);
+      a.equal(p.timers.size,0);a.equal(p.inputs.length,2);
+    });
+  }
+}
+
+for(const lang of ['tr','en'])for(const completed of [0,1,2]){
+  for(const at of [59999,60000,60001,'timer','outside']){
+    test(lang+' · direct expiry focus · '+completed+' answers at '+at,()=>{
+      const p=page(lang,null,true,true,true),{e}=p;
+      e.writing.children=[e.typedWords,e.sendWords];
+      e.startTyping.click();
+      const lines=lang==='tr'?['Güneş enerjisi','Örnek ver']:['Solar energy','Give an example'];
+      for(const line of lines.slice(0,completed)){
+        e.typedWords.value=line;e.typedWords.oninput();e.sendWords.click();
+      }
+      const history=[...e.practiceLog.children],late=[...p.timers.keys()];
+      a.equal(history.length,completed);
+      e.typedWords.value='draft';e.typedWords.oninput();
+      if(at==='outside')e.guided.focus();
+      if(at==='timer')p.advance(60000);
+      else{
+        p.jump(at==='outside'?60001:at);p.wake('pageshow');
+        if(at===59999){
+          a.equal(p.document.activeElement,e.typedWords);a.equal(e.typedWords.value,'draft');
+          p.jump(1);p.wake();
+        }
+      }
+      for(const fn of late)fn();
+      p.wake('pageshow');
+      a.equal(p.document.activeElement,at==='outside'?e.guided:completed?e.practiceStatus:e.startTyping);
+      a.match(e.practiceStatus.textContent,/60/);
+      a.deepEqual(e.practiceLog.children,history);
+      a.equal(p.timers.size,0);a.equal(p.inputs.length+p.requests.length,0);
+      a.equal(e.typedWords.value,'');a.ok(e.writing.hidden&&e.stopPractice.hidden);
+    });
+  }
+}
+
+for(const lang of ['tr','en'])for(const completed of [0,1,2]){
+  for(const action of ['stop','escape','send','outside']){
+    test(lang+' · direct stop focus · '+completed+' answers via '+action,()=>{
+      const p=page(lang,null,true,true,true),{e}=p,escape=p.wireDemo();
+      e.writing.children=[e.typedWords,e.sendWords];
+      e.startTyping.click();
+      const lines=lang==='tr'?['Güneş enerjisi','Örnek ver']:['Solar energy','Give an example'];
+      for(const line of lines.slice(0,completed)){
+        e.typedWords.value=line;e.typedWords.oninput();e.sendWords.click();
+      }
+      e.typedWords.value='draft';e.typedWords.oninput();
+      const history=[...e.practiceLog.children],late=[...p.timers.keys()],stop=e.stopPractice.onclick;
+      a.equal(history.length,completed);
+      if(action==='stop')e.stopPractice.focus();
+      if(action==='send')e.sendWords.focus();
+      if(action==='outside')e.guided.focus();
+      if(action==='stop')stop();else escape();
+      const target=action==='outside'?e.guided:completed?e.practiceStatus:e.startTyping;
+      a.equal(p.document.activeElement,target);
+      a.match(e.practiceStatus.textContent,lang==='tr'?/Prova durdu/:/Practice stopped/);
+      a.ok(e.writing.hidden&&e.stopPractice.hidden&&!e.practiceActions.hidden);
+      a.equal(e.typedWords.value,'');a.equal(p.timers.size,0);
+      stop();for(const fn of late)fn();
+      p.advance(61000);p.wake('pageshow');
+      a.deepEqual(e.practiceLog.children,history);a.equal(p.document.activeElement,target);
+      e.startTyping.click();stop();
+      a.equal(p.document.activeElement,e.typedWords);a.equal(e.practiceLog.children.length,0);
+      a.equal(p.inputs.length+p.requests.length,0);p.app.stop();
+    });
+  }
+}
+
+for(const lang of ['tr','en']){
+  for(const [phase,ms,count] of [['empty',0,0],['pause',3800,1],['second',8100,2],['choice',3800,1]]){
+    for(const action of ['stop','escape','outside',...(phase==='choice'?['timeout']:[])]){
+      test(lang+' · simulation exit focus · '+phase+' via '+action,()=>{
+        const p=page(lang,null,true,true,true),{e}=p,escape=p.wireDemo();
+        e.waitForChoice.checked=phase==='choice';
+        e.simulate.click();p.advance(ms);
+        const history=[...e.practiceLog.children],late=[...p.timers.keys()],stop=e.stopPractice.onclick;
+        a.equal(history.length,count);
+        if(action==='outside')e.guided.focus();
+        else if(phase==='choice'&&action!=='stop')e.continueTurn.focus();
+        else e.stopPractice.focus();
+        if(action==='timeout')p.advance(60000-ms);
+        else if(action==='stop')stop();
+        else escape();
+        const target=action==='outside'?e.guided:count?e.practiceStatus:e.simulate;
+        a.equal(p.document.activeElement,target);
+        a.match(e.practiceStatus.textContent,action==='timeout'?/60/:lang==='tr'?/Prova durdu/:/Practice stopped/);
+        a.ok(e.stopPractice.hidden&&e.continueTurn.hidden&&!e.practiceActions.hidden);
+        stop();for(const fn of late)fn();
+        p.advance(61000);p.wake('pageshow');
+        a.deepEqual(e.practiceLog.children,history);a.equal(p.document.activeElement,target);
+        a.equal(p.timers.size+p.inputs.length+p.requests.length,0);
+        e.simulate.click();stop();
+        a.equal(p.document.activeElement,e.stopPractice);a.equal(e.practiceLog.children.length,0);
+        p.app.stop();
+      });
+    }
+  }
+}
+
+for(const lang of ['tr','en'])for(const handoff of [false,true]){
+  for(const submit of ['typedWords','sendWords'])for(const restart of ['Enter','click']){
+    test(lang+' · held Enter · handoff='+handoff+' via '+submit+' then '+restart,()=>{
+      const p=page(lang),{e}=p;
+      e.writing.children=[e.typedWords,e.sendWords];
+      const lines=lang==='tr'?['Güneş enerjisi','Örnek ver','Özetle']:['Solar energy','Give an example','Summarize'];
+      if(handoff){
+        e.waitForChoice.checked=true;e.simulate.click();p.advance(3800);e.writeInstead.click();
+      }else e.startTyping.click();
+      const keydown=(target,key,repeat)=>{
+        let prevented=false;
+        target.onkeydown?.({key,repeat,preventDefault(){prevented=true}});
+        return prevented;
+      };
+      for(const line of lines.slice(handoff?1:0)){
+        e.typedWords.value=line;e.typedWords.oninput();e[submit].focus();
+        if(!keydown(e[submit],'Enter',false))e[submit].click();
+      }
+      const launcher=handoff?e.simulate:e.startTyping,history=[...e.practiceLog.children];
+      a.equal(history.length,3);a.equal(p.document.activeElement,launcher);
+      for(let i=0;i<3;i++)a.ok(keydown(launcher,'Enter',true));
+      for(const key of ['Tab',' ','Escape'])a.equal(keydown(launcher,key,true),false);
+      a.deepEqual(e.practiceLog.children,history);a.equal(p.timers.size,0);
+      if(restart==='Enter')a.equal(keydown(launcher,'Enter',false),false);
+      launcher.click();a.equal(e.practiceLog.children.length,0);
+      a.equal(p.document.activeElement,handoff?e.stopPractice:e.typedWords);
+      a.equal(p.requests.length+p.inputs.length,0);p.app.stop();
+    });
+  }
+}
+
+for(const lang of ['tr','en'])for(const manual of [false,true]){
+  for(const exit of ['Enter','Escape','click','early']){
+    test(lang+' · held simulation start · manual='+manual+' via '+exit,()=>{
+      const p=page(lang),{e}=p,escape=p.wireDemo();
+      const key=(key,repeat)=>{
+        let prevented=false;
+        e.stopPractice.onkeydown?.({key,repeat,preventDefault(){prevented=true}});
+        if(key==='Enter'&&!prevented)e.stopPractice.click();
+        return prevented;
+      };
+      e.waitForChoice.checked=manual;e.simulate.focus();e.simulate.click();
+      a.equal(p.document.activeElement,e.stopPractice);
+      for(const ms of [0,200,300]){
+        p.advance(ms);a.ok(key('Enter',true));
+        a.ok(!e.stopPractice.hidden);
+      }
+      for(const other of ['Tab',' ','Escape'])a.equal(key(other,true),false);
+      if(exit!=='early'){
+        p.advance(600);a.equal(e.practiceLog.children.length,1);
+        a.ok(key('Enter',true));
+      }
+      if(exit==='Escape')escape();
+      else if(exit==='click')e.stopPractice.click();
+      else a.equal(key('Enter',false),false);
+      a.ok(e.stopPractice.hidden);
+      a.equal(p.document.activeElement,exit==='early'?e.simulate:e.practiceStatus);
+      p.advance(61000);
+      a.equal(e.practiceLog.children.length,exit==='early'?0:1);
+      a.equal(p.requests.length+p.inputs.length+p.timers.size,0);
+    });
+  }
+}
+
+for(const lang of ['tr','en']){
+  test(lang+' · held simulation start · voice stop remains available',()=>{
+    const p=page(lang),{e}=p;
+    e.simulate.click();e.stopPractice.click();
+    e.withMic.click();e.startPractice.click();
+    a.equal(p.inputs.length,1);a.equal(p.document.activeElement,e.stopPractice);
+    e.stopPractice.onkeydown({key:'Enter',repeat:true,preventDefault(){a.fail('Voice stop blocked')}});
+    e.stopPractice.click();
+    a.ok(e.stopPractice.hidden);a.equal(p.timers.size,0);
+  });
+}
+
+for(const lang of ['tr','en']){
+  const phrases=lang==='tr'?['Güneş enerjisi','Örnek ver','Özetle']:['Solar energy','Give an example','Summarize'];
+  const key=(button,name='Enter',repeat=false)=>{
+    let prevented=false;
+    button.onkeydown?.({key:name,repeat,preventDefault(){prevented=true}});
+    if(name==='Enter'&&!prevented)button.click();
+    return prevented;
+  };
+  for(const via of ['initial','retry','return']){
+    for(const action of ['Enter','Escape','click','approve']){
+      test(lang+' · consent repeat · '+via+' via '+action,async()=>{
+        const p=page(lang),{e}=p,escape=p.wireDemo();
+        e.practiceConsent.children=[e.cancelPractice,e.startPractice];
+        const say=turn=>{
+          const mic=p.inputs.at(-1);
+          mic.onresult({results:[[{transcript:phrases[turn]}]]});mic.onend();p.advance(2500);
+        };
+        if(via==='initial'){
+          e.withMic.focus();key(e.withMic);
+        }else if(via==='retry'){
+          e.withMic.click();e.startPractice.click();say(0);
+          p.inputs[1].onerror({error:'no-speech'});key(e.retryTurn);
+        }else{
+          p.interrupted();const request=e.resumeVoice.click();p.requests[1]();await request;
+        }
+        const history=[...e.practiceLog.children],count=p.inputs.length,queries=p.requests.length;
+        a.equal(history.length,via==='initial'?0:1);
+        a.equal(count,via==='initial'?0:2);
+        a.equal(p.document.activeElement,e.cancelPractice);
+        const target=action==='approve'?e.startPractice:e.cancelPractice;
+        a.equal(key(e.cancelPractice,'Tab',true),false);target.focus();
+        for(let i=0;i<3;i++){
+          key(target,'Enter',true);p.advance(100);
+          a.equal(p.inputs.length,count);a.equal(p.requests.length,queries);
+          a.equal(p.document.activeElement,target);a.ok(!e.practiceConsent.hidden);
+          a.deepEqual(e.practiceLog.children,history);
+        }
+        if(action==='Escape')escape();
+        else if(action==='click')target.click();
+        else a.equal(key(target),false);
+        a.ok(e.practiceConsent.hidden);
+        if(action==='approve'){
+          a.equal(p.inputs.length,count+1);
+          for(let i=history.length;i<3;i++)say(i);
+          a.equal(p.inputs.length,count+3-history.length);
+          a.equal(e.practiceLog.children.length,3);
+        }else{
+          p.advance(61000);a.equal(p.inputs.length,count);
+          a.deepEqual(e.practiceLog.children,history);a.equal(p.document.activeElement,e.practiceStatus);
+        }
+        a.equal(p.timers.size,0);
+      });
+    }
+  }
+}
+
+// Model the browser's default button activation after a repeated keydown.
+function repeatOn(button){
+  button.focus();
+  let blocked=false;
+  button.onkeydown?.({key:'Enter',repeat:true,preventDefault(){blocked=true}});
+  if(!blocked)button.click();
+}
+test('consent repeat · manual choices require fresh activation',()=>{
+  const p=gatedMic(),{e}=p;
+  repeatOn(e.continueTurn);a.equal(p.inputs.length,1);
+  repeatOn(e.writeInstead);a.ok(e.writing.hidden);
+  e.continueTurn.click();a.equal(p.inputs.length,2);
+  p.say(1,'Give an example');e.writeInstead.click();
+  e.typedWords.value='Summarize';e.typedWords.oninput();
+  repeatOn(e.sendWords);a.equal(e.practiceLog.children.length,2);
+  a.equal(e.typedWords.value,'Summarize');
+  e.sendWords.click();a.equal(e.practiceLog.children.length,3);
+  a.equal(p.timers.size,0);
+});
+test('consent repeat · no implicit entry, retry, handoff or permission query',()=>{
+  const p=page(),{e}=p;
+  repeatOn(e.withMic);a.ok(e.practiceConsent.hidden);
+  e.withMic.click();e.startPractice.click();
+  const first=p.inputs[0];
+  first.onresult({results:[[{transcript:'Solar energy'}]]});first.onend();p.advance(2500);
+  p.inputs[1].onerror({error:'no-speech'});
+  repeatOn(e.retryTurn);a.ok(e.practiceConsent.hidden);
+  repeatOn(e.typeInstead);a.ok(e.writing.hidden);
+  e.typeInstead.click();a.ok(!e.writing.hidden);
+  const queries=p.requests.length;
+  repeatOn(e.resumeVoice);a.equal(p.requests.length,queries);
+  a.equal(p.inputs.length,2);a.equal(e.practiceLog.children.length,1);
+  p.app.stop();a.equal(p.timers.size,0);
+});
+for(const lang of ['tr','en']){
+  test(lang+' · consent repeat · held approval never renews original deadline',()=>{
+    const p=page(lang),{e}=p;
+    e.practiceConsent.children=[e.cancelPractice,e.startPractice];
+    e.withMic.click();e.startPractice.click();
+    const first=p.inputs[0],phrase=lang==='tr'?'Güneş enerjisi':'Solar energy';
+    first.onresult({results:[[{transcript:phrase}]]});first.onend();p.advance(2500);
+    p.inputs[1].onerror({error:'no-speech'});e.retryTurn.click();
+    const old=e.startPractice.onclick;
+    p.advance(57499);repeatOn(e.startPractice);
+    a.ok(!e.practiceConsent.hidden);a.equal(p.inputs.length,2);
+    p.advance(1);a.ok(e.practiceConsent.hidden);old();
+    a.equal(p.inputs.length,2);a.equal(e.practiceLog.children.length,1);
+    a.equal(p.timers.size,0);a.equal(p.document.activeElement,e.practiceStatus);
+  });
+}

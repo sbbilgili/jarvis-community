@@ -1,0 +1,24 @@
+<!doctype html><html lang="tr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Jarvis • Güvenli OCR</title>
+<link rel="stylesheet" href="ocr-demo.css">
+</head><body><main>
+<header>JARVIS　 /　 GÖRÜNTÜ <small>rc.133</small></header>
+<h1>Seçili alanı oku</h1>
+<p>Yapay görüntü provası. Gerçek ekran, dosya ve ağ erişimi kapalı.</p>
+<div class="grid"><section><h2>Yapay pencere <small>88 × 80 px</small></h2>
+<div class="window"><div class="targets"><b id="left">Sol etiket</b><b id="right">Sağ etiket</b></div>
+<div id="masks"></div></div>
+<p id="coords"></p>
+</section><section>
+<label>Okuma alanı<select id="area"><option value="left">Sol etiket</option><option value="right">Sağ etiket</option><option value="tall">Sol etiket ve 6 hassas satır</option><option value="cut">Kesik etiket</option><option value="out">Pencere dışı</option></select></label>
+<label>Görüntü senaryosu<select id="kind"><option value="clean">Net yazı</option><option value="wrong">Yanlış karakter</option><option value="uncertain">Belirsiz O / 0</option><option value="damaged">Bozuk harf</option><option value="instruction">Komut içeren yazı</option><option value="unverified">Doğrulanamayan maske</option><option value="late">Gecikmiş yanıt</option></select></label>
+<div class="actions"><button id="read">Bir kez oku</button><button id="stop">Durdur · Esc</button></div>
+</section></div>
+<section id="result"><div role="status" id="status">İzin kapalı</div>
+<canvas width="360" height="70" id="pixels" hidden aria-label="Doğrulanan yapay pikseller"></canvas>
+<div id="text"></div></section>
+<div class="actions"><button id="profile">Profil değiştir</button><button id="lock">Kilidi dene</button><button id="desktop">Masaüstü değiştir</button></div>
+<p>Yalnızca tanımlı iki etiket doğrulanabilir. Hatalı okuma işlem başlatmaz. Sonuç 12 saniye sonra silinir.</p>
+</main><script src="synthetic-ocr.js"></script>
+<script src="ocr-demo.js"></script></body></html>

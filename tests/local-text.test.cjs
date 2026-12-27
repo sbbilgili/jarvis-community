@@ -30,7 +30,7 @@ async function page(clock=performance){
 test('Local text requires a button and reads the exact selected File once',async()=>{
   const {n,reads,choose}=await page(),f=make();
   choose(f);a.equal(reads.length,0);
-  const done=n.read.onclick();n.read.onclick();
+  const done=n.read.onclick({isTrusted:true});n.read.onclick({isTrusted:true});
   a.equal(reads.length,1);a.equal(reads[0].file,f);
   reads[0].finish([195,135,97,121]);await done;
   a.equal(n.text.textContent,'Çay');a.equal(n.file.files.length,0);
@@ -40,44 +40,44 @@ test('Reject missing, multiple, folder, binary MIME, excessive, empty and path s
   const {n,reads,choose}=await page();
   for(const items of [[],[make(),make()],[{...make(),webkitRelativePath:'x/a.txt'}],[make('a.txt','image/png')],
     [make('a.txt','',65537)],[make('a.txt','',0)],[make('a.txt.exe')],[make('../a.txt')]]){
-    choose(...items);await n.read.onclick();a.equal(reads.length,0);a.equal(n.text.textContent,'');
+    choose(...items);await n.read.onclick({isTrusted:true});a.equal(reads.length,0);a.equal(n.text.textContent,'');
   }
 });
 test('Same-name replacement cancels a read and a late callback cannot overwrite the next result',async()=>{
   const {n,reads,choose}=await page();
-  choose(make());const old=n.read.onclick();choose(make());a.ok(reads[0].aborted);
-  const next=n.read.onclick();reads[1].finish([65,66,67,68]);await next;
+  choose(make());const old=n.read.onclick({isTrusted:true});choose(make());a.ok(reads[0].aborted);
+  const next=n.read.onclick({isTrusted:true});reads[1].finish([65,66,67,68]);await next;
   reads[0].finish([88,88,88,88]);await old;
   a.equal(n.text.textContent,'ABCD');
 });
 test('Recheck file identity before reading and before rendering',async()=>{
   const {n,reads,choose,swap}=await page();
-  choose(make());swap(make());await n.read.onclick();a.equal(reads.length,0);
-  choose(make());const done=n.read.onclick();swap(make());reads[0].finish([65,66,67,68]);await done;
+  choose(make());swap(make());await n.read.onclick({isTrusted:true});a.equal(reads.length,0);
+  choose(make());const done=n.read.onclick({isTrusted:true});swap(make());reads[0].finish([65,66,67,68]);await done;
   a.equal(n.text.textContent,'');
 });
 test('Clear, picker cancel, hiding, and exit abort actual reader handles',async()=>{
   const {n,reads,choose,events,document}=await page();
   for(const end of [n.clear.onclick,n.file.oncancel,events.pagehide,()=>{document.hidden=true;events.visibilitychange()}]){
-    choose(make());const done=n.read.onclick();end();await done;
+    choose(make());const done=n.read.onclick({isTrusted:true});end();await done;
     a.ok(reads.at(-1).aborted);a.equal(n.file.files.length,0);a.equal(n.text.textContent,'');
   }
 });
 test('Timeout aborts FileReader without retry',async()=>{
   const {n,reads,choose,timers}=await page();choose(make());
-  const done=n.read.onclick();[...timers][0]();await done;
+  const done=n.read.onclick({isTrusted:true});[...timers][0]();await done;
   a.ok(reads[0].aborted);a.equal(reads.length,1);a.equal(timers.size,0);a.match(n.state.textContent,/saniye/);
 });
 test('Missing MIME still requires strict UTF-8 and actual length',async()=>{
   const {n,reads,choose}=await page();
   for(const bytes of [[65,66],[0,1,2,3],[195,40,65,66]]){
-    choose(make('a.TXT',''));const done=n.read.onclick();reads.at(-1).finish(bytes);await done;
+    choose(make('a.TXT',''));const done=n.read.onclick({isTrusted:true});reads.at(-1).finish(bytes);await done;
     a.equal(n.text.textContent,'');a.equal(n.file.files.length,0);
   }
 });
 test('Read failure clears the file and never displays private paths',async()=>{
   const {n,reads,choose}=await page();choose(make('private.txt'));
-  const done=n.read.onclick();reads[0].error=Error('private.txt');reads[0].onerror();await done;
+  const done=n.read.onclick({isTrusted:true});reads[0].error=Error('private.txt');reads[0].onerror();await done;
   a.doesNotMatch(n.state.textContent,/private/);a.equal(n.file.files.length,0);
 });
 async function opened(){
@@ -85,7 +85,7 @@ async function opened(){
   const content='İzmir Işık <b>İZMİR</b>';
   const bytes=new TextEncoder().encode(content);
   ui.choose(make('test.txt','text/plain',bytes.length));
-  const done=ui.n.read.onclick();ui.reads[0].finish(bytes);await done;
+  const done=ui.n.read.onclick({isTrusted:true});ui.reads[0].finish(bytes);await done;
   const query=value=>{ui.n.query.value=value;ui.n.query.oninput()};
   return {...ui,query,content};
 }
@@ -124,7 +124,7 @@ test('Line follows navigation and disappears on a miss, Escape or replacement',a
   const {n,reads,choose}=await page();
   const bytes=new TextEncoder().encode('İzmir\r\n\r\nİZMİR\rİzmir');
   choose(make('satır.txt','text/plain',bytes.length));
-  const read=n.read.onclick();reads[0].finish(bytes);await read;
+  const read=n.read.onclick({isTrusted:true});reads[0].finish(bytes);await read;
   const search=q=>{n.query.value=q;n.query.oninput()};
   search('izmir');a.equal(n.line.textContent,'Satır 1');
   n.next.onclick();a.equal(n.line.textContent,'Satır 3');
@@ -140,7 +140,7 @@ test('Context follows navigation without another read and clears on dismissal',a
   const {n,reads,choose}=await page();
   const bytes=new TextEncoder().encode('a\nb\nc\na');
   choose(make('test.txt','text/plain',bytes.length));
-  const read=n.read.onclick();reads[0].finish(bytes);await read;
+  const read=n.read.onclick({isTrusted:true});reads[0].finish(bytes);await read;
   const search=q=>{n.query.value=q;n.query.oninput()};
   search('a');a.equal(n.context.textContent,'› 1  │ a\n  2  │ b');a.equal(n.context.hidden,false);
   n.next.onclick();a.equal(n.context.textContent,'  3  │ c\n› 4  │ a');
@@ -153,7 +153,7 @@ async function tallNeighbor(bottom){
   const {n,reads,choose,document}=await page();
   const bytes=new TextEncoder().encode('İzmir\n› 3  │ '+'uzun '.repeat(150)+'\r\nİZMİR');
   choose(make('test.txt','text/plain',bytes.length));
-  const read=n.read.onclick();reads[0].finish(bytes);await read;
+  const read=n.read.onclick({isTrusted:true});reads[0].finish(bytes);await read;
   const box=n.context;
   box.clientHeight=180;box.clientTop=1;
   box.getBoundingClientRect=()=>({top:100});
@@ -200,7 +200,7 @@ async function quotePage(content='İzmir <button>Sil</button>'){
   const {n,reads,events,document,choose}=ui;
   const bytes=new TextEncoder().encode(content);
   choose(make('test.txt','text/plain',bytes.length));
-  const done=n.read.onclick();reads[0].finish(bytes);await done;
+  const done=n.read.onclick({isTrusted:true});reads[0].finish(bytes);await done;
   n.text.contains=node=>node===n.text;
   document.getSelection=()=>({rangeCount:range?1:0,getRangeAt:()=>range,
     removeAllRanges(){range=null}});
@@ -510,13 +510,13 @@ function focusModel({n,document}){
 test('Reading from the keyboard moves focus to search only after success',async()=>{
   const ui=await page(),{n,reads,document,choose}=ui;
   focusModel(ui);choose(make());n.read.focus();
-  const done=n.read.onclick();a.equal(document.activeElement,n.state);
+  const done=n.read.onclick({isTrusted:true});a.equal(document.activeElement,n.state);
   reads[0].finish([65,66,67,68]);await done;a.equal(document.activeElement,n.query);
 });
 test('A slow read respects focus moved by the user',async()=>{
   const ui=await page(),{n,reads,document,choose}=ui;
   focusModel(ui);choose(make());n.read.focus();
-  const done=n.read.onclick();n.clear.focus();reads[0].finish([65,66,67,68]);await done;
+  const done=n.read.onclick({isTrusted:true});n.clear.focus();reads[0].finish([65,66,67,68]);await done;
   a.equal(document.activeElement,n.clear);
 });
 test('Adding transfers focus to the list, never directly to undo',async()=>{
@@ -538,4 +538,39 @@ test('Add and undo leave unrelated focus alone',async()=>{
   const ui=await undoPage(),{n,document,add}=ui;focusModel(ui);
   n.clear.focus();add('A');a.equal(document.activeElement,n.clear);
   n.undoDemo.onclick();a.equal(document.activeElement,n.clear);
+});
+
+test('A file with the same name needs another grant and never inherits cited answers',async()=>{
+  const ui=await page(),{n,reads}=ui;
+  const load=async text=>{
+    const bytes=new TextEncoder().encode(text);
+    ui.choose(make('not.txt','text/plain',bytes.length));
+    a.equal(n.fieldValue.textContent,'');a.equal(n.citation.textContent,'');
+    const done=n.read.onclick({isTrusted:true});reads.at(-1).finish(bytes);await done;
+    n.question.value='Yer nedir?';n.askField.onclick();
+  };
+  await load('Yer: Didim');
+  a.equal(n.fieldValue.textContent,'Didim');
+  a.equal(n.citation.textContent,'Kaynak · not.txt · Satır 1');
+  await load('Yeni\nYer: Aydın');
+  a.equal(n.fieldValue.textContent,'Aydın');
+  a.equal(n.citation.textContent,'Kaynak · not.txt · Satır 2');
+  ui.document.hidden=true;ui.events.visibilitychange();
+  n.question.value='Yer';n.askField.onclick();
+  a.equal(n.fieldValue.textContent,'');a.equal(n.citation.textContent,'');
+  a.equal(n.text.textContent,'');a.equal(reads.length,2);
+});
+test('Selection without approval and cancelled reads cannot supply a citation',async()=>{
+  const {n,reads,choose}=await page();
+  choose(make());n.question.value='A';n.askField.onclick();
+  a.equal(reads.length,0);a.ok(n.evidence.hidden);
+  const done=n.read.onclick({isTrusted:true});n.clear.onclick();reads[0].finish([65,58,32,66]);await done;
+  n.question.value='A';n.askField.onclick();
+  a.ok(n.evidence.hidden);a.equal(n.citation.textContent,'');
+});
+test('TXT rejects missing and synthetic reader events before file access',async()=>{
+  const {n,choose,reads}=await page();
+  choose(make());
+  await n.read.onclick();await n.read.onclick({isTrusted:false});
+  a.equal(reads.length,0);
 });

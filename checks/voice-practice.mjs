@@ -7,7 +7,13 @@ import {simulateConversation} from './talk.mjs';
 import {audit} from './keyboard.mjs';
 
 export async function checkVoicePractice(browser,folder){
+  await checkConsentRepeat(browser,folder);
+  await checkSimulationStart(browser,folder);
+  await checkHeldEnter(browser,folder);
+  await checkSimulationExit(browser,folder);
+  await checkDirectExpiry(browser,folder);
   await checkPermissionRollback(browser,folder);
+  await checkVoiceStop(browser,folder);
   for(const [lang,width] of [['tr',360],['en',1280]]){
     const name='guided voice · '+lang+' · '+width+'px';
     const p=await browser.newPage({viewport:{width,height:840},reducedMotion:'reduce'});
@@ -996,7 +1002,10 @@ export async function checkVoicePractice(browser,folder){
 // Deliver the pending grant before focus and before any overdue timer.
 export async function checkPermissionRollback(browser,folder){
   const cases=[[59999,59999],[60000,null],[60001,null],[59999,60000],[59999,60001],[45000,null,'Enter'],[59999,null,'Escape']];
-  for(const [lang,width] of [['tr',360],['en',1280]])for(const [elapsed,approval,cancelKey] of cases){
+  for(const phase of ['listening','retry','writing']){
+    for(const ms of [59999,60000,60001])cases.push([ms,null,null,phase]);
+  }
+  for(const [lang,width] of [['tr',360],['en',1280]])for(const [elapsed,approval,cancelKey,phase] of cases){
     const p=await browser.newPage({offline:true,viewport:{width,height:840}});
     const errors=[];
     p.on('pageerror',e=>errors.push(e.message));
@@ -1025,6 +1034,32 @@ export async function checkPermissionRollback(browser,folder){
         window.elapsed=2500;
       },lang==='tr');
       await p.clock.runFor(2500);
+      if(phase){
+        if(phase!=='listening')await p.evaluate(()=>window.inputs[1].onerror({error:'no-speech'}));
+        if(phase==='writing')await p.evaluate(()=>document.getElementById('typeInstead').click());
+        const focus=()=>p.evaluate(()=>document.activeElement.id);
+        const before=await focus();
+        const replies=()=>p.locator('#practiceLog strong').allTextContents();
+        const first=await replies();assert.equal(first.length,1);
+        const resume=ms=>p.evaluate(value=>{
+          window.elapsed=value;window.dispatchEvent(new Event('pageshow'));
+        },ms);
+        await resume(elapsed);
+        if(elapsed===59999){
+          assert.equal(await focus(),before);
+          assert.doesNotMatch(await p.textContent('#practiceStatus'),/60/);
+          await resume(60000);
+        }
+        assert.equal(await focus(),'practiceStatus');
+        assert.match(await p.textContent('#practiceStatus'),/60/);
+        await p.keyboard.press('Enter');await p.clock.fastForward(61000);
+        assert.deepEqual(await replies(),first);
+        assert.equal(await p.evaluate(()=>window.inputs.length),2);
+        for(const id of ['stopPractice','practiceConsent','retryBox','writing'])assert.ok(await p.isHidden('#'+id));
+        assert.deepEqual(errors,[]);
+        console.log('PASS Chrome · voice expiry focus',lang,width,phase,elapsed);
+        continue;
+      }
       await p.evaluate(()=>{
         window.inputs.at(-1).onerror({error:'no-speech'});
         document.getElementById('typeInstead').click();
@@ -1091,6 +1126,354 @@ export async function checkPermissionRollback(browser,folder){
       assert.ok(await p.isHidden('#stopPractice'));
       assert.deepEqual(errors,[]);
       console.log('PASS Chrome · permission rollback',lang,width,elapsed,'approval',cancelKey??approval);
+    }finally{await p.close()}
+  }
+}
+
+// A repeated key after stopping must never activate the next launcher.
+export async function checkVoiceStop(browser,folder){
+  for(const [lang,width] of [['tr',360],['en',1280]])for(const key of ['Enter','Escape'])for(const writing of [false,true]){
+    const p=await browser.newPage({offline:true,viewport:{width,height:840}});
+    const errors=[];
+    p.on('pageerror',e=>errors.push(e.message));
+    p.on('request',r=>{if(!r.url().startsWith('file:'))errors.push('external request')});
+    try{
+      await p.addInitScript(simulateConversation);
+      await p.addInitScript(()=>{
+        const permission=Object.assign(new EventTarget(),{state:'granted'});
+        Object.defineProperty(navigator,'permissions',{value:{query:async()=>permission}});
+      });
+      await p.clock.install();
+      await p.goto(pathToFileURL(join(folder,'talk.html')).href);
+      if(lang==='en')await p.click('#en');
+      await p.click('#guided');await p.click('#withMic');await p.click('#startPractice');
+      await p.evaluate(s=>window.sayToChat(s),lang==='tr'?'Güneş enerjisi':'Solar energy');
+      await p.clock.runFor(2500);
+      const rows=()=>p.locator('#practiceLog strong').allTextContents();
+      const first=await rows();assert.equal(first.length,1);
+      assert.equal(await p.evaluate(()=>window.inputs.length),2);
+      if(writing){
+        await p.evaluate(()=>window.inputs[1].onerror({error:'no-speech'}));
+        await p.click('#typeInstead');
+        assert.ok(await p.isVisible('#typedWords'));
+      }
+      await p.focus('#stopPractice');await p.keyboard.press(key);await p.keyboard.press('Enter');
+      assert.deepEqual(await rows(),first);
+      assert.equal(await p.evaluate(()=>document.activeElement.id),'practiceStatus');
+      assert.ok(await p.isHidden('#stopPractice')&&await p.isHidden('#practiceConsent'));
+      if(!writing)assert.ok(await p.evaluate(()=>window.inputs[1].cancelled));
+      await p.evaluate(s=>window.sayToChat(s,1),lang==='tr'?'Örnek ver':'Give an example');
+      await p.clock.fastForward(61000);
+      assert.deepEqual(await rows(),first);assert.equal(await p.evaluate(()=>window.inputs.length),2);
+      await p.keyboard.press('Tab');
+      assert.equal(await p.evaluate(()=>document.activeElement.id),'waitForChoice');
+      assert.deepEqual(errors,[]);
+      console.log('PASS Chrome · voice stop',lang,width,writing?'handoff':'listening',key,'then Enter');
+    }finally{await p.close()}
+  }
+}
+
+export async function checkDirectExpiry(browser,folder){
+  for(const [lang,width] of [['tr',360],['en',1280]])for(const completed of [0,1,2])for(const at of [60000,60001,'Enter','Escape']){
+    const p=await browser.newPage({viewport:{width,height:840},offline:true,reducedMotion:'reduce'});
+    const errors=[];
+    p.on('pageerror',err=>errors.push(err.message));
+    p.on('request',r=>{if(/^https?:/.test(r.url()))errors.push(r.url())});
+    try{
+      await p.addInitScript(simulateConversation);
+      await p.addInitScript(()=>{
+        window.queries=0;
+        Object.defineProperty(navigator,'permissions',{value:{query:async()=>{window.queries++;return {state:'denied'}}}});
+      });
+      await p.clock.install({time:new Date('2026-01-01T00:00:00Z')});
+      await p.clock.pauseAt(new Date('2026-01-01T00:00:01Z'));
+      await p.goto(pathToFileURL(join(folder,'talk.html')).href);
+      await p.evaluate(({tr,completed})=>{
+        const get=id=>document.getElementById(id);
+        if(!tr)get('en').click();
+        get('guided').click();
+        window.elapsed=0;
+        Date.now=()=>1000000+window.elapsed;
+        Object.defineProperty(performance,'now',{value:()=>window.elapsed});
+        get('startTyping').click();
+        const lines=tr?['Güneş enerjisi','Örnek ver']:['Solar energy','Give an example'];
+        for(const line of lines.slice(0,completed)){
+          get('typedWords').value=line;get('sendWords').click();
+        }
+      },{tr:lang==='tr',completed});
+      const rows=()=>p.locator('#practiceLog strong').allTextContents();
+      const focus=()=>p.evaluate(()=>document.activeElement.id);
+      const resume=ms=>p.evaluate(t=>{window.elapsed=t;window.dispatchEvent(new Event('pageshow'))},ms);
+      const before=await rows();
+      assert.equal(before.length,completed);
+      await resume(59999);assert.equal(await focus(),'typedWords');
+      if(typeof at==='number')await resume(at);
+      else{
+        if(at==='Enter')await p.focus('#stopPractice');
+        await p.keyboard.press(at);
+      }
+      assert.equal(await focus(),completed?'practiceStatus':'startTyping');
+      await p.keyboard.press('Enter');
+      assert.deepEqual(await rows(),before);
+      assert.equal(await focus(),completed?'practiceStatus':'typedWords');
+      assert.equal(await p.isHidden('#stopPractice'),completed>0);
+      assert.equal(await p.evaluate(()=>window.inputs.length+window.queries+window.outputs.length),0);
+      assert.deepEqual(errors,[]);
+      console.log('PASS Chrome · direct',typeof at==='number'?'expiry':'stop',lang,width,completed,at);
+    }finally{await p.close()}
+  }
+}
+
+export async function checkSimulationExit(browser,folder){
+  for(const [lang,width] of [['tr',360],['en',1280]]){
+    const cases=[[0,0],[3800,1],[8100,2]];
+    for(const [ms,count] of cases)for(const key of ['Enter','Escape',...(ms===3800?['timeout']:[])]){
+      const p=await browser.newPage({viewport:{width,height:840},offline:true,reducedMotion:'reduce'});
+      const errors=[];
+      p.on('pageerror',err=>errors.push(err.message));
+      p.on('request',r=>{if(/^https?:/.test(r.url()))errors.push(r.url())});
+      try{
+        await p.addInitScript(simulateConversation);
+        await p.addInitScript(()=>{
+          window.queries=0;
+          Object.defineProperty(navigator,'permissions',{value:{query:async()=>{window.queries++;return {state:'denied'}}}});
+        });
+        await p.clock.install({time:new Date('2026-01-01T00:00:00Z')});
+        await p.clock.pauseAt(new Date('2026-01-01T00:00:01Z'));
+        await p.goto(pathToFileURL(join(folder,'talk.html')).href);
+        await p.evaluate(({lang,key})=>{
+          const get=id=>document.getElementById(id);
+          if(lang==='en')get('en').click();
+          get('guided').click();
+          if(key==='timeout')get('waitForChoice').click();
+          get('simulate').click();
+        },{lang,key});
+        if(ms)await p.clock.runFor(ms);
+        const rows=()=>p.locator('#practiceLog > div').allTextContents();
+        const focus=()=>p.evaluate(()=>document.activeElement.id);
+        const before=await rows();
+        assert.equal(before.length,count);
+        if(key==='timeout'){
+          await p.focus('#continueTurn');
+          await p.clock.fastForward(60000-ms);
+        }else{
+          await p.focus('#stopPractice');
+          await p.keyboard.press(key);
+        }
+        assert.equal(await focus(),count?'practiceStatus':'simulate');
+        await p.keyboard.press('Enter');
+        assert.deepEqual(await rows(),before);
+        assert.equal(await focus(),count?'practiceStatus':'stopPractice');
+        assert.equal(await p.isHidden('#stopPractice'),count>0);
+        assert.equal(await p.evaluate(()=>window.inputs.length+window.queries+window.outputs.length),0);
+        assert.deepEqual(errors,[]);
+        console.log('PASS Chrome · simulation exit',lang,width,ms,key);
+      }finally{await p.close()}
+    }
+  }
+}
+
+export async function checkHeldEnter(browser,folder){
+  for(const [lang,width] of [['tr',360],['en',1280]])for(const handoff of [false,true]){
+    for(const submit of ['typedWords','sendWords']){
+      const p=await browser.newPage({viewport:{width,height:840},offline:true,reducedMotion:'reduce'});
+      const errors=[];
+      p.on('pageerror',err=>errors.push(err.message));
+      p.on('request',r=>{if(/^https?:/.test(r.url()))errors.push(r.url())});
+      try{
+        await p.addInitScript(simulateConversation);
+        await p.addInitScript(()=>{
+          window.queries=0;
+          Object.defineProperty(navigator,'permissions',{value:{query:async()=>{window.queries++;return {state:'denied'}}}});
+        });
+        await p.clock.install({time:new Date('2026-01-01T00:00:00Z')});
+        await p.clock.pauseAt(new Date('2026-01-01T00:00:01Z'));
+        await p.goto(pathToFileURL(join(folder,'talk.html')).href);
+        await p.evaluate(({lang,handoff})=>{
+          const get=id=>document.getElementById(id);
+          if(lang==='en')get('en').click();
+          get('guided').click();
+          if(handoff)get('waitForChoice').click();
+          get(handoff?'simulate':'startTyping').click();
+          window.repeats=[];
+          document.addEventListener('keydown',e=>{
+            if(e.key==='Enter'&&e.repeat)window.repeats.push([e.target.id,e.defaultPrevented]);
+          });
+        },{lang,handoff});
+        if(handoff){
+          await p.clock.runFor(3800);
+          await p.locator('#writeInstead').click();
+        }
+        const lines=lang==='tr'?['Güneş enerjisi','Örnek ver','Özetle']:['Solar energy','Give an example','Summarize'];
+        const launcher=handoff?'simulate':'startTyping';
+        const rows=()=>p.locator('#practiceLog > div').allTextContents();
+        const focus=()=>p.evaluate(()=>document.activeElement.id);
+        for(const line of lines.slice(handoff?1:0,2)){
+          await p.fill('#typedWords',line);await p.keyboard.press('Enter');
+        }
+        await p.fill('#typedWords',lines[2]);await p.focus('#'+submit);
+        await p.keyboard.down('Enter');
+        const before=await rows();
+        assert.equal(before.length,3);assert.equal(await focus(),launcher);
+        for(let i=0;i<3;i++)await p.keyboard.down('Enter');
+        await p.keyboard.up('Enter');
+        assert.deepEqual(await rows(),before);
+        assert.equal(await focus(),launcher);
+        assert.deepEqual(await p.evaluate(()=>window.repeats),Array(3).fill([launcher,true]));
+        if(submit==='typedWords')await p.keyboard.press('Enter');
+        else await p.locator('#'+launcher).click();
+        assert.equal((await rows()).length,0);
+        assert.equal(await focus(),handoff?'stopPractice':'typedWords');
+        assert.equal(await p.evaluate(()=>window.inputs.length+window.queries+window.outputs.length),0);
+        assert.deepEqual(errors,[]);
+        console.log('PASS Chrome · held Enter',lang,width,launcher,submit);
+      }finally{await p.close()}
+    }
+  }
+}
+
+export async function checkSimulationStart(browser,folder){
+  for(const [lang,width] of [['tr',360],['en',1280]]){
+    const p=await browser.newPage({viewport:{width,height:840},offline:true,reducedMotion:'reduce'});
+    const errors=[];
+    p.on('pageerror',err=>errors.push(err.message));
+    p.on('request',r=>{if(/^https?:/.test(r.url()))errors.push(r.url())});
+    try{
+      await p.addInitScript(simulateConversation);
+      await p.addInitScript(()=>{
+        window.queries=0;
+        Object.defineProperty(navigator,'permissions',{value:{query:async()=>{window.queries++;return {state:'denied'}}}});
+      });
+      await p.clock.install({time:new Date('2026-01-01T00:00:00Z')});
+      await p.clock.pauseAt(new Date('2026-01-01T00:00:01Z'));
+      await p.goto(pathToFileURL(join(folder,'talk.html')).href);
+      await p.evaluate(lang=>{
+        if(lang==='en')document.getElementById('en').click();
+        document.getElementById('guided').click();
+        window.repeats=[];
+        document.addEventListener('keydown',e=>{
+          if(e.key==='Enter'&&e.repeat)window.repeats.push([e.target.id,e.defaultPrevented]);
+        });
+      },lang);
+      const focus=()=>p.evaluate(()=>document.activeElement.id);
+      const rows=()=>p.locator('#practiceLog > div').allTextContents();
+      for(const exit of ['Enter','Escape','click','early']){
+        await p.evaluate(()=>{window.repeats=[]});
+        await p.focus('#simulate');
+        await p.keyboard.down('Enter');
+        assert.equal(await focus(),'stopPractice');
+        for(const ms of [200,300,exit==='early'?100:600]){
+          await p.clock.runFor(ms);await p.keyboard.down('Enter');
+          assert.equal(await focus(),'stopPractice');
+        }
+        await p.keyboard.up('Enter');
+        assert.deepEqual(await p.evaluate(()=>window.repeats),Array(3).fill(['stopPractice',true]));
+        const before=await rows();
+        assert.equal(before.length,exit==='early'?0:1);
+        if(exit==='click')await p.locator('#stopPractice').click();
+        else await p.keyboard.press(exit==='early'?'Enter':exit);
+        assert.ok(await p.isHidden('#stopPractice'));
+        assert.equal(await focus(),exit==='early'?'simulate':'practiceStatus');
+        await p.clock.fastForward(61000);
+        assert.deepEqual(await rows(),before);
+        assert.equal(await p.evaluate(()=>window.inputs.length+window.queries+window.outputs.length),0);
+        assert.deepEqual(errors,[]);
+        console.log('PASS Chrome · held simulation start',lang,width,exit);
+      }
+    }finally{await p.close()}
+  }
+}
+
+// Hold the physical key across focus changes. A click or a fresh press is a new decision.
+export async function checkConsentRepeat(browser,folder){
+  for(const [lang,width] of [['tr',360],['en',1280]]){
+    const p=await browser.newPage({viewport:{width,height:840},offline:true,reducedMotion:'reduce'});
+    const errors=[];
+    p.setDefaultTimeout(5000);
+    p.on('pageerror',err=>errors.push(err.message));
+    p.on('request',r=>{if(/^https?:/.test(r.url()))errors.push(r.url())});
+    try{
+      await p.addInitScript(simulateConversation);
+      await p.addInitScript(()=>{
+        window.queries=0;
+        const grant=Object.assign(new EventTarget(),{state:'granted'});
+        Object.defineProperty(navigator,'permissions',{value:{query:async()=>{window.queries++;return grant}}});
+        window.repeats=[];
+        document.addEventListener('keydown',e=>{
+          if(e.key==='Enter'&&e.repeat)window.repeats.push([e.target.id,e.defaultPrevented]);
+        });
+      });
+      await p.clock.install({time:new Date('2026-01-01T00:00:00Z')});
+      await p.clock.pauseAt(new Date('2026-01-01T00:00:01Z'));
+      const key=p.keyboard,press=k=>key.press(k),down=()=>key.down('Enter'),up=()=>key.up('Enter');
+      const focus=()=>p.evaluate(()=>document.activeElement.id);
+      const counts=()=>p.evaluate(()=>[window.inputs.length,window.queries,window.outputs.length]);
+      const rows=()=>p.locator('#practiceLog > div').allTextContents();
+      const lines=lang==='tr'?['Güneş enerjisi','Örnek ver','Özetle']:['Solar energy','Give an example','Summarize'];
+      const say=async n=>{
+        await p.evaluate(line=>window.sayToChat(line),lines[n]);
+        await p.clock.runFor(2500);
+      };
+      for(const via of ['withMic','retryTurn','resumeVoice']){
+        for(const action of ['approve','Enter','Escape','click']){
+          await p.goto(pathToFileURL(join(folder,'talk.html')).href);
+          await p.evaluate(({lang,via})=>{
+            const get=id=>document.getElementById(id);
+            if(lang==='en')get('en').click();
+            get('guided').click();
+            if(via!=='withMic'){get('withMic').click();get('startPractice').click()}
+          },{lang,via});
+          if(via!=='withMic'){
+            await say(0);
+            await p.evaluate(()=>window.inputs[1].onerror({error:'no-speech'}));
+            if(via==='resumeVoice'){
+              await p.locator('#typeInstead').click();
+              await p.fill('#typedWords',lines[1]);await press('Enter');
+            }
+          }
+          const before=await rows();
+          assert.equal(before.length,{withMic:0,retryTurn:1,resumeVoice:2}[via]);
+          await p.focus('#'+via);await down();
+          assert.equal(await focus(),'cancelPractice');
+          const snapshot=await counts();
+          assert.equal(snapshot[0],via==='withMic'?0:2);
+          if(via==='withMic')assert.deepEqual(snapshot,[0,0,0]);
+          const approve=action==='approve';
+          if(approve)await press('Tab');
+          const target=approve?'startPractice':'cancelPractice';
+          for(let i=0;i<3;i++){
+            await down();await p.clock.runFor(100);
+            assert.deepEqual(await counts(),snapshot);
+            assert.equal(await focus(),target);
+            assert.ok(await p.isVisible('#practiceConsent'));
+            assert.deepEqual(await rows(),before);
+          }
+          await up();
+          assert.deepEqual(await p.evaluate(()=>window.repeats),Array(3).fill([target,true]));
+          if(action==='click')await p.locator('#cancelPractice').click();
+          else await press(approve?'Enter':action);
+          assert.ok(await p.isHidden('#practiceConsent'));
+          if(approve){
+            assert.equal((await counts())[0],snapshot[0]+1);
+            for(let i=before.length;i<3;i++)await say(i);
+            assert.equal((await counts())[0],snapshot[0]+3-before.length);
+            const done=await rows();
+            assert.equal(done.length,3);
+            assert.deepEqual(done.slice(3-before.length),before);
+            for(let i=0;i<3;i++)assert.ok(done[2-i].includes(lines[i]));
+          }else{
+            assert.equal(await focus(),'practiceStatus');
+            assert.deepEqual(await counts(),snapshot);
+            assert.deepEqual(await rows(),before);
+          }
+          const final=await counts(),log=await rows();
+          await p.clock.fastForward(61000);
+          assert.deepEqual(await counts(),final);assert.deepEqual(await rows(),log);
+          assert.ok(await p.isHidden('#stopPractice'));
+          assert.deepEqual(errors,[]);
+          console.log('PASS Chrome · consent repeat',lang,width,via,action);
+        }
+      }
     }finally{await p.close()}
   }
 }

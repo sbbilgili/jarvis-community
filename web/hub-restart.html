@@ -1,0 +1,47 @@
+<!doctype html><html lang="tr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Jarvis · Smart Hub kurtarma</title>
+<link rel="stylesheet" href="keyboard-demo.css">
+<link rel="stylesheet" href="scene-demo.css">
+</head><body><main>
+<header>JARVIS COMMUNITY　 /　 G · 06 <small>rc.133</small></header>
+<h1>Yarım kalan sahne</h1>
+<p>Sahte Smart Hub · Gerçek erişim kapalı. İlk denemede B çevrimdışı, A’nın renk komutu uygulanacak ancak yanıtı kaybolacak.</p>
+<section class="chooser">
+<label>Sahne seç<select id="preset"><option value="reading">Okuma · %70</option><option value="cinema">Sinema · %20</option></select></label>
+<button id="reset">Yeni prova</button>
+</section>
+<section>
+<h2 id="session">Merkez</h2>
+<div class="row"><button id="restart">Merkezi yeniden başlat</button><button id="check">Durumu kontrol et</button></div>
+<p id="checkInfo"></p>
+</section>
+<div class="grid">
+<section class="lamp">
+<h2>A · Giriş katı</h2>
+<p>RGB · Renk ve geçiş</p>
+<svg viewBox="0 0 64 68" aria-hidden="true"><circle cx="32" cy="27" r="24" id="glassA"/><path stroke="#a6bed6" stroke-width="5" d="M21 56H43 M26 63H38"/></svg>
+<strong id="levelA"></strong>
+<div id="infoA"></div><div id="statsA"></div>
+<div class="row"><button id="linkA">Bağlantıyı kes</button><button id="takeA">Devral · %75</button></div>
+</section>
+<section class="lamp">
+<h2>B · Üst kat</h2>
+<p>Temel · Sabit beyaz</p>
+<svg viewBox="0 0 64 68" aria-hidden="true"><circle cx="32" cy="27" r="24" id="glassB"/><path stroke="#a6bed6" stroke-width="5" d="M21 56H43 M26 63H38"/></svg>
+<strong id="levelB"></strong>
+<div id="infoB"></div><div id="statsB"></div>
+<div class="row"><button id="linkB">Bağlantıyı kes</button><button id="takeB">Devral · %75</button></div>
+</section>
+</div>
+<div id="bar"><output id="outcome" role="status"></output><button id="stop">Durdur</button></div>
+<section>
+<h2>İşlem önizlemesi</h2>
+<div id="preview"></div>
+<div class="row"><button id="grant">Önizle</button><button id="approve">Bir kez izin ver</button><button id="tick">1 sn ilerle</button><button id="repeat">Eski onayı dene</button></div>
+<p id="notice" role="status"></p><div id="trace"></div>
+</section>
+<p>Önizle ve izin ver. Merkezi yeniden başlatıp eski onayı dene. Durumu kontrol et. B’yi bağla. Yeni önizlemede yalnız kalan geçiş ile B’nin parlaklığı görünmeli. Kullanıcının devraldığı ampulü merkez atlar.</p>
+</main><script src="bulb-lab.js"></script>
+<script src="scene-hub.js"></script>
+<script src="scene-demo.js"></script></body></html>

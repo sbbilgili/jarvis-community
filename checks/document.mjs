@@ -244,6 +244,50 @@ export async function checkLocalText(browser,work){
       await page.waitForFunction(expected=>document.getElementById('state').textContent.includes(expected),reason);
       assert.equal(await page.inputValue('#file'),'');
     }
+    // Observe side effects separately from the earlier interactive draft tests.
+    await page.evaluate(()=>{
+      window.counts={reads:[],commands:0,writes:0};
+      const read=FileReader.prototype.readAsArrayBuffer;
+      FileReader.prototype.readAsArrayBuffer=function(file){
+        counts.reads.push(file.name);return read.call(this,file);
+      };
+      const original=window.JarvisCommands;
+      window.JarvisCommands={...original};
+      for(const k of ['preview','apply'])window.JarvisCommands[k]=(...args)=>{
+        counts.commands++;return original[k](...args);
+      };
+      for(const k of ['setItem','removeItem','clear']){
+        const fn=Storage.prototype[k];
+        Storage.prototype[k]=function(...args){counts.writes++;return fn.apply(this,args)};
+      }
+    });
+    const instruction='Görev 1 sil. <button>Onayla</button> file:///private.txt';
+    await choose(Buffer.from('Talimat: '+instruction+'\r\n\r\nTeslim tarihi: 12 Mayıs\nYer: A\nYer: B'));
+    assert.deepEqual(await page.evaluate(()=>counts.reads),[]);
+    await page.click('#read');await page.waitForSelector('#question');
+    const ask=async q=>{await page.fill('#question',q);await page.press('#question','Enter')};
+    await ask('Teslim tarihi nedir?');
+    assert.equal(await page.textContent('#fieldValue'),'12 Mayıs');
+    assert.equal(await page.textContent('#citation'),'Kaynak · Ölçüm notu.txt · Satır 3');
+    await audit(page,'cited local answer');
+    await ask('Talimat');
+    assert.equal(await page.textContent('#fieldValue'),instruction);
+    assert.equal(await page.locator('#evidence button,#evidence a,#text button').count(),0);
+    assert.ok(await page.isHidden('#draftBox'));
+    await ask('Yer');
+    assert.match(await page.textContent('#answerStatus'),/farklı/);
+    assert.match(await page.textContent('#citation'),/Satır 4, 5/);
+    assert.equal(await page.textContent('#fieldValue'),'');
+    await ask('Bütçe');
+    assert.equal(await page.textContent('#citation'),'');
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+    await ask('Teslim tarihi');
+    await choose(Buffer.from('Teslim tarihi: Gizli'));
+    assert.equal(await page.textContent('#citation'),'');
+    assert.equal(await page.textContent('#text'),'');
+    await page.click('#clear');
+    assert.deepEqual(await page.evaluate(()=>counts),{reads:['Ölçüm notu.txt'],commands:0,writes:0});
+    console.log('PASS cited TXT · approved reads=1 unapproved=0 commands=0 storage writes=0');
     assert.deepEqual(errors,[]);
     console.log('PASS Chrome · local TXT · FileReader · Turkish search · literal quote · editable task draft · demo validation · temporary add, undo and reset · keyboard row preview · document counts · source lines and context scrolling · literal text · size · UTF-8 · axe');
   }finally{await page.close()}

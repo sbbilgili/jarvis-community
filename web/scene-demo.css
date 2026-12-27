@@ -1,0 +1,11 @@
+.chooser{display:flex;align-items:end;gap:12px}.chooser label{flex:1;margin:0}
+.lamp{position:relative}.lamp h2{margin-right:52px}.lamp p{margin:0 52px 12px 0;font-size:14px}
+svg{position:absolute;right:12px;top:14px;width:53px}
+.lamp strong{display:block;font-size:26px}
+.lamp div{font-size:14px;color:#c9dbe9}
+.row{margin-top:12px}#bar{z-index:1}
+#outcome[data-status=partial]{color:#ffd486}
+#preview{color:#d9e9fb;font-size:15px;white-space:pre-line;line-height:1.7}
+#notice{margin:14px 0 0;color:#9ff5de}
+button:disabled{cursor:default;opacity:.48}
+@media(max-width:560px){.lamp p{margin-bottom:4px}.lamp strong{font-size:22px}.row{margin-top:8px}.chooser{gap:5px}.lamp div{font-size:13px}}

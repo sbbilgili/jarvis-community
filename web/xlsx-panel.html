@@ -1,0 +1,29 @@
+<!doctype html><html lang="tr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Jarvis · XLSX’e sor</title>
+<link rel="stylesheet" href="document.css">
+<link rel="stylesheet" href="pdf-panel.css">
+</head><body>
+<main>
+<header>JARVIS COMMUNITY <span>v0.57.0-rc.133</span></header>
+<h1>XLSX’e sor</h1>
+<p>Formül içermeyen bir XLSX seç. Yalnızca izin verdiğin dosya bu cihazda okunur. Belgedeki bağlantılar açılmaz.</p>
+<div class="limits">XLSX <span>5 MiB</span><span>16 sayfa</span><span>10.000 hücre</span></div>
+<label for="file">Dosya seç</label><input type="file" id="file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet">
+<div class="actions"><button id="read" disabled>Seçileni oku</button><button id="clear">Temizle</button></div>
+<p id="state" role="status">Dosya seçilmedi.</p>
+<section id="panel" hidden aria-label="Belge sorgusu">
+<label for="sheet">Çalışma sayfası</label>
+<select id="sheet"></select>
+<label for="question">Hücre adresi</label>
+<p id="help">Örnek belgede önce Teslim, sonra Ekip sayfasında B4 hücresini dene.</p>
+<input type="text" id="question" maxlength="16" autocomplete="off" spellcheck="false" aria-describedby="help" placeholder="B4">
+<button id="ask">Yanıtı bul</button>
+<div id="answer" role="status" aria-atomic="true"></div>
+</section>
+<footer>Sayılar dosyada kayıtlı ham değerleriyle gösterilir. Tarih, yüzde ve para biçimleri uygulanmaz. Formüller ve gizli sayfalar desteklenmez. Sekmeyi gizlediğinde belge temizlenir.</footer>
+</main>
+<script src="docx-zip.js"></script>
+<script src="xlsx-fields.js"></script>
+<script src="xlsx-panel.js"></script>
+</body></html>

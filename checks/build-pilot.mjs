@@ -1,3 +1,4 @@
+import {buildPdf} from './build-pdf.mjs';
 // Produce the same standalone HTML on Windows and Linux, using only checked-in text.
 import {createHash} from 'node:crypto';
 import {mkdir,readFile,writeFile} from 'node:fs/promises';
@@ -24,15 +25,62 @@ export const buildCalendar=async()=>(await buildWork()).replace('<body>','<body 
 export const buildReport=async()=>(await buildWork()).replace('<body>','<body data-start="report">');
 export const buildPilot=()=>bundle('pilot',['commands.js','extensions.js','pilot.js','pilot-ui.js']);
 export const buildTalk=()=>bundle('talk',['chat.js','speech.js','chat-voice.js','chat-panel.js','voice-session.js','practice.js','chat-demo.js'],['chat']);
+export const buildHubRestart=()=>bundle('hub-restart',['bulb-lab.js','scene-hub.js','scene-demo.js'],['keyboard-demo','scene-demo']);
+export const buildScene=()=>bundle('scene-demo',['bulb-lab.js','scene-hub.js','scene-demo.js'],['keyboard-demo','scene-demo']);
+export const buildLight=()=>bundle('light-demo',['bulb-lab.js','light-demo.js'],['keyboard-demo','light-demo']);
+export const buildUpdate=()=>bundle('update-demo',['bulb-lab.js','update-demo.js'],['keyboard-demo','bulb-demo']);
+export const buildPower=()=>bundle('power-demo',['bulb-lab.js','power-demo.js'],['keyboard-demo','bulb-demo']);
+export const buildBulb=()=>bundle('bulb-demo',['bulb-lab.js','bulb-demo.js'],['keyboard-demo','bulb-demo']);
+export const buildMobileSummary=()=>bundle('mobile-summary',['client-lab.js','mobile-summary.js'],['keyboard-demo']);
+export const buildRecovery=()=>bundle('recovery-demo',['client-lab.js','recovery-demo.js'],['keyboard-demo']);
+export const buildClients=()=>bundle('clients-demo',['client-lab.js','clients-demo.js'],['keyboard-demo']);
+export const buildPair=()=>bundle('pair-demo',['window-target.js','keymap.js','input-lab.js','flow-session.js','pair-demo.js'],['keyboard-demo']);
+export const buildFlow=()=>bundle('flow-demo',['window-target.js','keymap.js','input-lab.js','flow-session.js','flow-demo.js'],['keyboard-demo']);
+export const buildKeyboard=()=>bundle('keyboard-demo',['window-target.js','keymap.js','input-lab.js','keyboard-demo.js']);
+export const buildInput=()=>bundle('input-demo',['window-target.js','keymap.js','input-lab.js','input-demo.js']);
+export const buildAction=()=>bundle('action-demo',['window-target.js','action-session.js','action-demo.js']);
+export const buildNormalized=()=>bundle('normalized',['normalized.js'],['independent','normalized']);
+export const buildIndependent=()=>bundle('independent',['independent.js']);
+export const buildType=()=>bundle('type-demo',['type-ocr.js','type-demo.js']);
+export const buildOcr=()=>bundle('ocr-demo',['synthetic-ocr.js','ocr-demo.js']);
+export const buildFixture=()=>bundle('fixture-demo',['fixture-session.js','fixture-demo.js']);
+export const buildWindow=()=>bundle('window-demo',['window-target.js','window-demo.js']);
+export const buildShow=()=>bundle('show-demo',['show-only.js','show-demo.js'],['document','show-only','show-demo']);
+export const buildResearch=()=>bundle('research',['research.js','research-panel.js'],['document','research']);
+export const buildTaskContext=()=>bundle('context-demo',['commands.js','spaces.js','modules.js','profiles.js','chat.js','chat-memory.js','task-context.js','task-context-panel.js','context-demo.js'],['document','pdf-panel','context-demo']);
 export const buildMemory=()=>bundle('memory',['chat.js','chat-memory.js','memory-panel.js','chat-panel.js','chat-demo.js'],['chat']);
 export const buildBuilder=()=>bundle('builder',['commands.js','extensions.js','builder.js']);
 export const buildChat=()=>bundle('chat',['chat.js','chat-panel.js','chat-demo.js']);
+export const buildSource=()=>bundle('source-panel',['document-reader.js','source-reader.js','source-panel.js'],['document','pdf-panel']);
+export const buildXlsx=()=>bundle('xlsx-panel',['docx-zip.js','xlsx-fields.js','xlsx-panel.js'],['document','pdf-panel']);
+export const buildDocx=()=>bundle('docx-panel',['text-search.js','docx-zip.js','docx-fields.js','docx-panel.js'],['document','pdf-panel']);
 export const buildLocalText=()=>bundle('local-text',['commands.js','document-reader.js','text-search.js','local-text.js'],['document','local-text']);
 export const buildDocument=()=>bundle('document',['document-reader.js','document-demo.js']);
 export const buildConsent=()=>bundle('consent',['wake.js','wake-events.js','chat.js','wake-request.js','consent.js']);
 export const buildWake=()=>bundle('wake',['wake.js','wake-events.js','wake-demo.js']);
 export const buildLevel=()=>bundle('level',['input-meter.js','level.js']);
 export const buildVoice=()=>bundle('voice',['commands.js','extensions.js','speech.js','voice-check.js','voice.js'],['level','voice-check']);
+export const toolPages=Object.freeze({txt:buildLocalText,pdf:buildPdf,docx:buildDocx,xlsx:buildXlsx,source:buildSource,research:buildResearch});
+export async function buildHub(){
+  // srcdoc inherits the outer policy. Permit only the exact reviewed script and style hashes.
+  const pages={},scripts=new Set(),styles=new Set();
+  for(const [id,generate] of Object.entries(toolPages)){
+    const page=await generate();
+    pages[id]=Buffer.from(page).toString('base64');
+    for(const [kind,set] of [['script',scripts],['style',styles]]){
+      const directive=page.match(new RegExp(kind+'-src ([^;"]+)'))?.[1];
+      if(!directive)throw Error('Missing tool policy');
+      for(const item of directive.split(' ')){
+        if(!/^'sha256-[A-Za-z0-9+/]+=*'$/.test(item))throw Error('Unexpected tool policy');
+        set.add(item);
+      }
+    }
+  }
+  const page=await bundle('hub-demo',['tool-hub.js','hub-demo.js'],['document','tool-hub']);
+  return page.replace('script-src ',()=> "frame-src 'self'; worker-src blob:; script-src "+[...scripts].join(' ')+' ')
+    .replace('style-src ',()=>'style-src '+[...styles].join(' ')+' ')
+    .replace('<body>',()=>'<body><script type="application/json" id="bundles">'+JSON.stringify(pages)+'</script>');
+}
 async function bundle(page,files,styles=[page]){
   const scripts=await Promise.all(files.map(name=>read('web/'+name)));
   const style=(await Promise.all(styles.map(name=>read('web/'+name+'.css')))).join('\n');
@@ -54,7 +102,7 @@ async function bundle(page,files,styles=[page]){
 if(process.argv[1] && resolve(process.argv[1])===fileURLToPath(import.meta.url)){
   const {version}=JSON.parse(await read('package.json'));
   await mkdir(join(root,'dist'),{recursive:true});
-  for(const [label,generate] of [['Deneme',buildPilot],['Mikrofon',buildLevel],['SesTesti',buildVoice],['Sohbet',buildChat],['SesliSohbet',buildTalk],['Hafiza',buildMemory],['Komut',buildBuilder],['IsPaneli',buildWork],['ProjeRaporu',buildReport],['Takvim',buildCalendar],['Moduller',buildModules],['Alanlar',buildSpaces],['Tekrar',buildRepeat],['CalismaGunleri',buildWorkdays],['PlanYuku',buildCapacity],['Saatler',buildTimes],['Planla',buildSchedule],['Planlar',buildBatch],['Notlar',buildNotes],['Yedek',buildComparison],['AltGorevler',buildSteps],['AdimGecmisi',buildStepHistory],['IsYuku',buildWorkload],['Uyandirma',buildWake],['TekOnay',buildConsent],['Belge',buildDocument],['Yerel-TXT',buildLocalText]]){
+  for(const [label,generate] of [['Deneme',buildPilot],['Mikrofon',buildLevel],['SesTesti',buildVoice],['Sohbet',buildChat],['SesliSohbet',buildTalk],['Hafiza',buildMemory],['Komut',buildBuilder],['IsPaneli',buildWork],['ProjeRaporu',buildReport],['Takvim',buildCalendar],['Moduller',buildModules],['Alanlar',buildSpaces],['Tekrar',buildRepeat],['CalismaGunleri',buildWorkdays],['PlanYuku',buildCapacity],['Saatler',buildTimes],['Planla',buildSchedule],['Planlar',buildBatch],['Notlar',buildNotes],['Yedek',buildComparison],['AltGorevler',buildSteps],['AdimGecmisi',buildStepHistory],['IsYuku',buildWorkload],['Uyandirma',buildWake],['TekOnay',buildConsent],['Belge',buildDocument],['Yerel-TXT',buildLocalText],['Yerel-PDF',buildPdf],['Yerel-DOCX',buildDocx],['Yerel-XLSX',buildXlsx],['Yerel-Kod',buildSource],['Gorev-Hafizasi',buildTaskContext],['Web-Arastirma',buildResearch],['Belge-Arastirma',buildHub],['Yalnizca-Goster',buildShow],['Pencere-Hedefi',buildWindow],['Izin-Provasi',buildFixture],['Guvenli-OCR',buildOcr],['Turkce-OCR',buildType],['Bagimsiz-OCR',buildIndependent],['OCR-Olcum',buildNormalized],['Islem-Provasi',buildAction],['Girdi-Provasi',buildInput],['Klavye-Provasi',buildKeyboard],['Gorev-Provasi',buildFlow],['Ortak-Taslak',buildPair],['Istemci-Provasi',buildClients],['Kuyruk-Kurtarma',buildRecovery],['Mobil-Ozet',buildMobileSummary],['Ampul-Provasi',buildBulb],['Guc-Provasi',buildPower],['Guncelleme-Provasi',buildUpdate],['Isik-Provasi',buildLight],['Sahne-Provasi',buildScene],['Merkez-Kurtarma',buildHubRestart]]){
     const output=join(root,'dist','Jarvis-Community-v'+version+'-'+label+'.html');
     await writeFile(output,await generate(),'utf8');
     console.log(output);

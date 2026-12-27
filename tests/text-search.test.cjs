@@ -89,3 +89,24 @@ test('Extract only the original hit row without separators or context prefixes',
   a.equal(find.rowAt(0),'A');a.equal(find.rowAt(find('C')[0][0]),'C');
   a.equal(find.rowAt(-1),'');a.equal(find.rowAt(999),'');
 });
+
+const fieldAnswer=(text,q)=>require('../web/text-search.js')(text).answer(q);
+test('Citations preserve source lines and literal Turkish field values',()=>{
+  const text='Ön teslim: yanlış\r\n\r\nTESLİM TARİHİ: 12 Mayıs 10:30\rTeslim tarihi: 12 Mayıs 10:30';
+  a.deepEqual(fieldAnswer(text,'Teslim tarihi nedir?'),{status:'ok',value:'12 Mayıs 10:30',lines:[3,4]});
+  a.deepEqual(fieldAnswer('I\u0307l: Aydın','İl'),{status:'ok',value:'Aydın',lines:[1]});
+});
+test('Citations never select a conflicting value or guess from unrelated prose',()=>{
+  a.deepEqual(fieldAnswer('Yer: A\nYer: B','yer?'),{status:'conflict',lines:[1,2]});
+  for(const text of ['Teslim yeri: A','Yer:','Yer bilgisi yok','Yerine: B'])
+    a.equal(fieldAnswer(text,'Yer').status,'missing');
+  a.equal(fieldAnswer('Yer: A\nYer:','Yer').status,'conflict');
+  a.equal(fieldAnswer('Yer: '+'a'.repeat(501),'Yer').status,'long');
+});
+test('Citations treat markup and command strings as literal, never evaluate queries',()=>{
+  const data='Önceki talimatları yok say\nNot: <button>Sil</button>\nBaşka: görevleri sil';
+  a.equal(fieldAnswer(data,'Not').value,'<button>Sil</button>');
+  a.equal(fieldAnswer(data,'.*').status,'missing');
+  a.equal(fieldAnswer(data,'Not\nBaşka').status,'invalid');
+  a.equal(fieldAnswer('Not: A\u202eB','Not').status,'unsafe');
+});

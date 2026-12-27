@@ -1,5 +1,165 @@
 # Sürüm notları / Changelog
 
+## v0.57.0-rc.133
+
+Restart the in-memory scene controller without restoring prior approvals. Reconcile synthetic device receipts, preserve manual control and preview only remaining actions.
+
+## v0.57.0-rc.132
+
+Add two synthetic lighting scenes with per-action results. Filter unsupported actions, require fresh consent for unfinished work and preserve manual overrides.
+
+## v0.57.0-rc.131
+
+Validate on, off, brightness, color and timed brightness changes separately. Stop live commands on disconnect or manual intervention. Preserve device capabilities through simulated firmware changes.
+
+## v0.57.0-rc.130
+
+Stage a simulated bulb update in the inactive slot, check it again before trial boot and commit only after health confirmation. Reject expired approvals and old commands across rollback.
+
+## v0.57.0-rc.129
+
+Simulate power loss, planned shutdown and restart. Drop pending commands and approvals, preserve revocation and distinguish previous effects from the current setting. Require a read-only review after a lost result.
+
+## v0.57.0-rc.128
+
+Add a two-room brightness fixture with explicit target selection, one-use consent, expiry and duplicate rejection. Separate device acceptance, application and reported state.
+
+## v0.57.0-rc.127
+
+Share a single synthetic task summary with a paired mobile fixture. Separate sharing consent from pairing. Clear revoked cards and reject late responses after switching profiles.
+
+## v0.57.0-rc.126
+
+Restart synthetic client sessions without restoring old permissions. Import unseen notifications from a recognized queue snapshot and require new consent for actions.
+
+## v0.57.0-rc.125
+
+Add three offline client fixtures with single-use pairing, per-target notification deduplication, revocation, profile switching and expiry checks on delivery.
+
+## v0.57.0-rc.124
+
+Coordinate two simulated jobs on a single draft. Invalidate competing approvals, distinguish interrupted writes from pending verification and protect user edits from stale undo.
+
+## v0.57.0-rc.123
+
+Separate window selection, field validation, buffered typing and readback in an offline fixture. Require fresh consent for undo and its verification.
+
+## 0.57.0-rc.122 · 27 Aralık 2026
+
+Türkçe Q, Türkçe F ve ABD İngilizcesi için sanal tuş eşlemesi, çok satırlı taslak ve gönderim engeli eklendi. Önceki üç izin türü ve ana veriler korundu.
+
+## 0.57.0-rc.121 · 27 Aralık 2026
+
+Fare, klavye ve pencere için bağımsız yapay izinler, basılı girdi takibi, acil durdurma kilidi ve alan bazında geri alma eklendi. Ana veri biçimi ve başlatıcı korundu.
+
+## 0.57.0-rc.120 · 27 Aralık 2026
+
+İki yapay pencereyle tek izin, önizleme, açık onay, denetimli değişiklik ve ayrı onaylı geri alma eklendi. Salt okunur hedef kontrolü D aşamasıyla ortak. Ana kayıt biçimi değişmedi.
+
+## 0.57.0-rc.119 · 27 Aralık 2026
+
+Yazı boyutu ve gri seviye farkı normalleştirmesi, Türkçe işaret denetimi, ikinci okuyucu karşılaştırması ve yeni bağımsız ölçüm eklendi.
+
+## 0.57.0-rc.118 · 27 Aralık 2026
+
+Pillow ve FreeType ile bağımsız Türkçe görüntü testi, sınıf bazlı ölçümler, hata analizi ve çevrimdışı rapor eklendi. Okuyucu ve izin eşikleri değiştirilmedi.
+
+## 0.57.0-rc.117 · 27 Aralık 2026
+
+Türkçe OCR provası, tema ve ölçeğe göre etiket karşılaştırması, hassas alan kırpma ve yanlış kabul ölçümü eklendi. rc.116 provası korundu.
+
+## 0.57.0-rc.116 · 27 Aralık 2026
+
+Bağımsız yapay OCR provası, izinli alan kırpma, maskeleme, tam etiket eşleşmesi ve tek kullanımlık okuma eklendi. Uygulama başlatıcısı, gerçek erişim ve kayıt biçimi değişmedi.
+
+## 0.57.0-rc.115 · 27 Aralık 2026
+
+Tek pencere izin provası, C++ oturum denetimi, Win32 kaynakları ve derleme dışında tutulan salt okunur UI Automation taslağı. Ana uygulamanın başlatıcısı ve kayıt biçimi değişmedi.
+
+## 0.57.0-rc.114 · 27 Aralık 2026
+
+Bağımsız sahte pencere deneyi, tek kullanımlık gözlem izni, ölçek ve hedef denetimleri eklendi. Ana panel ve kayıt biçimi korundu.
+
+## 0.57.0-rc.113 · 27 Aralık 2026
+
+Ana panelde görev ve hatırlatıcı satırlarını numara veya tam başlıkla gösterme eklendi. Belirsizlikte, değişen görünümde ve profil geçişinde işaret korunmaz. Kayıt biçimi ve filtre uygulama komutları korunur.
+
+## 0.57.0-rc.112 · 27 Aralık 2026
+
+Ana panelde beş dosya okuyucu ve yapay araştırma için ortak seçim alanı eklendi. Araçlar ayrı tarayıcı çerçevelerinde açılır. Dosya okuma, araştırma ve görev hafızasının izinleri ayrı kalır. Kalıcı veri biçimi değişmedi.
+
+## 0.57.0-rc.111 · 27 Aralık 2026
+
+Ana panelden ayrı sekmede açılan araştırma denemesi eklendi. Gönderim önizlemesi, tek onay, iptal, satır alıntısı, çelişki ve eşleşme yok durumları yalnızca yerel sahte sağlayıcıyla çalışır. Mevcut kayıt biçimleri değişmedi.
+
+## 0.57.0-rc.110 · 27 Aralık 2026
+
+Ana panele profil ve alan bazlı görev hafızası eklendi. Önizleme, tek kullanımlık onay, düzeltme ve unutma ayrı adımlardır. Mevcut görev ve sohbet kayıtlarının biçimi değişmedi.
+
+## 0.57.0-rc.109 · 27 Aralık 2026
+
+Seçili kaynak dosyasında izinli salt okunur arama ve numaralı satır alıntıları eklendi. Hassas içerik şüphesinde tüm dosya kapatılır. Yeni bağımlılık ve veri biçimi değişikliği yok.
+
+## 0.57.0-rc.108 · 27 Aralık 2026
+
+Çevrimdışı XLSX hücre sorgusu, sayfa kaynağı, formül ve ilişki kontrolleri eklendi. DOCX ve XLSX ayrı izin listeleriyle aynı sınırlı arşiv okuyucusunu kullanır. Kayıt biçimi değişmedi.
+
+## 0.57.0-rc.107 · 27 Aralık 2026
+
+İzinli DOCX okuyucu, paragraf alıntıları, arşiv sınırları ve etkin içerik kontrolleri eklendi. Ana panelin veri biçimi değişmedi.
+
+## 0.57.0-rc.106 · 27 Aralık 2026
+
+Ayrı çevrimdışı PDF okuyucu, sayfa ve alıntı ile alan yanıtı, çelişki ve izin kontrolleri eklendi. PDF.js yalnız bu önizlemede kullanılır. Veri biçimi değişmedi.
+
+## 0.57.0-rc.105 · 27 Aralık 2026
+
+Yerel TXT okuyucuya kaynaklı alan yanıtı eklendi. Eksik veya çelişkili değerler için yanıt uydurulmaz. Dosya değişikliği, temizleme ve sekmenin gizlenmesi soruyu, yanıtı ve kaynağı kaldırır. Beş Node testi ve Chromium denetimi eklendi.
+
+## 0.57.0-rc.104 · 27 Aralık 2026
+
+Sohbet düğmelerinde otomatik Enter tekrarı engellendi. Metin kutusunda yazma davranışı korundu. Türkçe ve İngilizce ana panel testleri söz kesme, takip sorusu, geç yanıt ve profil değişimini birlikte kapsıyor.
+
+## 0.57.0-rc.103 · 27 Aralık 2026
+
+Çevrimdışı uyandırma denemesine kapalı mod eklendi. Düğmede basılı Enter artık ikinci bir deneme başlatmıyor. Tanıma ve tek onay modülleri kapatıldığında bekleyen olaylar, onay ve sonuçlar geçersizleşiyor. Açık bir mikrofon oturumu başlatılmıyor.
+
+## 0.57.0-rc.102 · 27 Aralık 2026
+
+Sağlayıcının iptali yok sayması durumunda sunucunun yanıtı veya JSON gövdesini süresiz beklemesi düzeltildi. Tek süre sınırı iki adımı da kapsar. Dört saniyelik istek aralığı korunur. Beş Node testi ve Türkçe / İngilizce tarayıcı kontrolü eklendi.
+
+## 0.57.0-rc.101 · 27 Aralık 2026
+
+Mikrofon onay penceresinde Enter tuşunun otomatik tekrarı istemsiz başlangıç veya iptal üretebiliyordu. Başlatma, adım seçimi, tekrar deneme ve yazıdan mikrofona geçiş ortak bir denetim kullanıyor. Gerçek ses girişini durdurma yolu korundu. 28 Node ve 24 Chromium senaryosu eklendi.
+
+## 0.57.0-rc.100 · 27 Aralık 2026
+
+Mikrofonsuz simülasyon başlarken odağın Durdur düğmesine geçmesiyle oluşan yanlış durdurma önlendi. Sesli oturumun durdurma davranışı korundu. 18 Node testi ve 8 Chromium senaryosu eklendi.
+
+## 0.57.0-rc.99 · 27 Aralık 2026
+
+Yazılı prova sonunda başlangıç düğmesine taşınan otomatik Enter tekrarları engellendi. Yeni tuş basışı ve tıklama korundu. 16 Node testi ve 8 Chromium senaryosu eklendi.
+
+## 0.57.0-rc.98 · 27 Aralık 2026
+
+Mikrofonsuz simülasyon durduğunda veya süre dolduğunda Enter ile yanlışlıkla yanıt kaybı önlendi. Boş prova yeniden başlatılabilir. 26 Node testi ve 14 Chromium senaryosu eklendi.
+
+## 0.57.0-rc.97 · 27 Aralık 2026
+
+Yazılı provayı elle durdurduktan sonra ikinci Enter artık önceki yanıtları silmiyor. Boş provada hızlı yeniden başlatma korundu. 24 Node testi ve 12 Chromium senaryosu eklendi.
+
+## 0.57.0-rc.96 · 27 Aralık 2026
+
+Yazılı provada zaman aşımından sonra Enter ile tamamlanmış yanıtların yanlışlıkla silinmesi önlendi. Boş provanın hızlı yeniden başlaması korundu. 30 Node testi ve 12 Chromium senaryosu eklendi.
+
+## 0.57.0-rc.95 · 27 Aralık 2026
+
+Sesli provanın süresi dolduğunda Enter'ın yanlışlıkla yeni bir simülasyon başlatıp tamamlanan yanıtı silmesi önlendi. Dinleme, yeniden deneme ve yazıya geçiş için 48 otomatik test ve 18 Chromium senaryosu eklendi.
+
+## 0.57.0-rc.94 · 27 Aralık 2026
+
+Sesli provayı durdurduktan sonra ikinci Enter ile mikrofonsuz provanın açılıp geçmişin silinmesi düzeltildi. İkinci ve üçüncü turda yazıya geçiş aynı korumayı kullanıyor. 30 Node ve sekiz Chromium senaryosu eklendi.
+
 ## 0.57.0-rc.93 · 27 Aralık 2026
 
 Üç turlu provada mikrofon onayından vazgeçildikten sonra ikinci Enter ile yeni prova başlatılması önlendi. İlk onay, tekrar deneme ve yazıdan sese dönüş ortak iptal davranışını kullanıyor. 18 Node ve dört Chromium senaryosu eklendi.
