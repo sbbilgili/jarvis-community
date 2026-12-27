@@ -1,5 +1,431 @@
 # Jarvis Community
 
+## v0.57.0-rc.133 · Smart Hub session recovery
+
+Run node checks/build-pilot.mjs and open Merkez-Kurtarma. The simulated hub restarts separately from its receivers. Check unresolved effects without resending commands. A fresh approval covers only the remaining work.
+
+### Merkezi yeniden başlatma provası
+
+Merkez-Kurtarma.html dosyasını çevrimdışı aç. Başlangıçta B bağlantısızdır. A’nın ilk renk komutu uygulanacak, yanıtı kaybolacaktır. Gönderim sayısını her adımda izleyebilirsin.
+
+1. Önizle ve Bir kez izin ver düğmelerini kullan. A’nın rengi değişir fakat sonuç belirsiz görünür. A’ya gönderim sayısı 1 olmalı.
+2. Merkezi yeniden başlat. Eski onayı dene. Gönderim sayısı 1 kalmalı. Durumu kontrol et düğmesi ampulün işlem kaydını ve mevcut değerini okur. Renk komutu yeniden gönderilmez.
+3. B’yi bağla ve Önizle düğmesine bas. Yalnız A’nın parlaklık geçişi ile B’nin parlaklık ayarı listelenmeli. Yeni onay ver. Saati dört adım ilerlet. Sonuç 2/2 olmalı.
+4. Yarım geçiş için üçüncü adımda iki saniye ilerledikten sonra merkezi yeniden başlat. Durumu kontrol et. Yalnız A’nın kalan geçişi için yeni izin istenmeli.
+5. Kullanıcı devralması için yeni prova başlat. İlk onaydan sonra A’yı %75’e al ve merkezi yeniden başlat. B’yi bağla. Yeni onay yalnız B’yi kapsamalı. A %75 kalır ve kullanıcıda görünür. Bu durumda sonuç 1/2 olarak gösterilir.
+
+Yeni prova ve sayfa yenileme tüm yapay kayıtları sıfırlar. Merkezi yeniden başlat düğmesi yalnız sahte merkez oturumunu değiştirir.
+
+## v0.57.0-rc.132 · Two-bulb scene rehearsal
+
+Run node checks/build-pilot.mjs and open the Sahne-Provasi HTML. The in-memory hub only previews supported changes for connected bulbs. A retry needs a fresh preview and excludes confirmed operations and manually controlled devices.
+
+### Smart Hub sahne provası
+
+Sahne-Provasi.html dosyasını tarayıcıda aç. Gerçek bağlantı gerekmez. Okuma sahnesi %70, Sinema sahnesi %20 hedefler. Renkli A ampulünde renk ve dört saniyelik parlaklık geçişi, temel B ampulünde doğrudan parlaklık kullanılır.
+
+1. B’nin bağlantısını kes. Önizle düğmesinde yalnız A’nın iki işlemi görünmeli. Bir kez izin ver. Saati dört kez bir saniye ilerlet. Kısmi sonuç ve 1/2 ampul görünmeli.
+2. Son onayı tekrarla. Gönderim sayıları değişmemeli. B’yi bağla. Otomatik gönderim yapılmaz. Önizle düğmesinde yalnız B’nin parlaklığı görünmeli. Onayla. Sonuç 2/2 olmalı ve A’nın gönderim sayısı iki kalmalı.
+3. Yeni prova başlat. Sinema sahnesini seçip onayla. İki adım ilerle, A’yı devral ve son onayı tekrarla. A %75’te, B %20’de kalmalı.
+4. Ayrı bir provada geçiş sırasında A’nın bağlantısını kesip tekrar bağla. Yalnız geçişi yeniden önizle. Önceden doğrulanan renk ve B parlaklığı yeniden gönderilmemeli.
+
+Gönderim sayısı cihaza yönlendirilen komutları, doğrulanan sayısı gerçekleştiği görülen işlemleri gösterir. Devralma bu provanın sonuna kadar otomatik değişiklikleri durdurur. Yeni prova önceki yapay durumu siler.
+
+## v0.57.0-rc.131 · Lighting capabilities
+
+Run node checks/build-pilot.mjs and open Isik-Provasi. The synthetic RGB and basic bulbs have different capabilities. Disconnect or take over to stop a simulated brightness fade.
+
+### Işık provası
+
+Isik-Provasi.html dosyasını tarayıcıda aç. İki yapay ampulün yetenekleri farklıdır. A açma, kapatma, parlaklık, RGB rengi ve parlaklık geçişini destekler. B yalnız açma, kapatma ve parlaklığı destekler.
+
+1. A’da varsayılan %60 → %20 geçişini önizle ve bir kez onayla. 1 sn ilerle düğmesine iki kez bas. Ayar %40 olmalı. Bağlantıyı kes, yeniden bağlan ve saati ilerlet. Değer %40’ta kalmalı.
+2. Geçişi yeniden onayla. Bir adım sonra Devral düğmesine bas. Komutu tekrarla ve saati ilerlet. Kullanıcının %75 ayarı korunmalı.
+3. Renk seçip onayla. Parlaklık değişmemeli. Kapat ve aç işlemlerini ayrı ayrı onayla. Renk ve parlaklık ayarları korunmalı.
+4. B’yi seçip renk veya geçiş önizlemesi iste. Desteklenmeyen işlem reddedilmeli. A ve B’nin uygulama sayaçları birbirinden bağımsızdır.
+
+Her işlem için tek kullanımlık izin gerekir. Saat yalnız düğmeyle ilerler. Durdur veya Esc ile geçişi kesebilirsin. Yeni prova tüm yapay kayıtları sıfırlar.
+
+## v0.57.0-rc.130 · Simulated bulb update and recovery
+
+Run node checks/build-pilot.mjs and open the Guncelleme-Provasi HTML. Two synthetic slots retain the last healthy version through interruptions. No real firmware is read or installed.
+
+### Güncelleme provası
+
+Guncelleme-Provasi.html dosyasını tarayıcıda aç. Giriş katındaki yapay ampul A için kabul edilmiş ama uygulanmamış bir %30 komutuyla başlanır. Üst kattaki B karşılaştırma için %80 ayarında kalır. Gerçek dosya yüklenmez, cihaz aranmaz.
+
+1. Sağlam güncellemeyi seç. Bakıma gir ve önizle, Bir kez izin ver, Yedek alana yaz ve Kontrol et ve aç düğmelerini sırayla kullan. Çalışan aday 1.1 iken son sağlam sürüm hâlâ 1.0 olmalı.
+2. Açılışı sına. Başarıdan sonra 1.1 sağlam sürüm olur. Yeni prova başlatmadan Başarısız açılış paketini seç ve aynı adımları tekrarla. Aday 1.2 başarısız olduğunda 1.1 açılmalı.
+3. Sağlam paketi tekrar seç. Yazma adımından sonra gücü kes ve geri ver. Son sağlam sürüm 1.1 kalmalı. Eski paketi dene düğmesi eski parlaklık komutunu sınar. Uygulama sayısı sıfır kalmalı.
+4. Bozuk içerik ve uyumsuz donanımı ayrı dene. İkisi de yazılmadan reddedilmeli. Yazma sırasında bozulma seçeneği ikinci kontrolde reddedilir. Deneme saati yalnız düğmeyle ilerler.
+
+Yeni prova sayfa belleğini sıfırlar. Paketler, sürümler ve açılış kontrolleri örnektir. Prova, gerçek donanım yazılımı veya güncelleme aracı içermez.
+
+## v0.57.0-rc.129 · Simulated power cycles
+
+Run node checks/build-pilot.mjs and open the Guc-Provasi HTML. Cold starts are dark and disconnected. Review the last simulated effect after a missing response before authorizing another command.
+
+### Güç kesintisi provası
+
+Guc-Provasi.html dosyasını tarayıcıda aç. Giriş katındaki A deneme ampulüdür. Üst kattaki B değişmeden kalmalıdır.
+
+1. Önizle, Bir kez izin ver ve Uygula düğmelerine sırayla bas. Yanıtı ilet düğmesine basmadan gücü kes. Uygulama sayısı 1 kalmalı.
+2. Ampulü başlat, bağlan ve eski paketi dene. Paket reddedilmeli. Şimdiki ayar %0 olmalı.
+3. İşlem kaydını oku. Geçmişte uygulanan %30 ile açılıştaki %0 ayrı görünür. Kayıt okuma sayacı artırmaz. Yeni işlem yeni onay gerektirir.
+4. Yeni provada izin verdikten sonra uygulamadan güvenli kapat. Başlatıp tekrar bağlan. Eski paket çalışmamalı ve uygulama sayısı sıfır kalmalı.
+5. Çevrimdışı sırayı denemek için bağlantıyı kes, önizle ve izin ver. Yeniden başlatıp bağlan. Kuyruk kaldığı yerden devam etmemeli.
+
+Yeni prova ve tarayıcıyı yenileme bütün yapay durumu sıfırlar. Yeniden başlat düğmesi yalnız ampulün açılış döngüsünü simüle eder.
+
+## v0.57.0-rc.128 · Simulated bulb
+
+Run node checks/build-pilot.mjs and open the Ampul-Provasi HTML. Only synthetic brightness settings are supported. No physical light output is observed.
+
+### Ampul provası
+
+Ampul-Provasi.html dosyasını tarayıcıda aç. Yalnız iki önceden eşleştirilmiş yapay ampul vardır. A giriş katında, B üst kattadır. Saat yalnız 10 sn ilerle düğmesi ile değişir. Yeni prova tüm yapay durumu sıfırlar.
+
+1. Seçim yapmadan Önizle düğmesine bas. İki çalışma odası bulunduğundan izin açılamaz.
+2. Üst kattaki B’yi seç, %30 değerini önizle ve bir kez izin ver. Komut kabul edildiğinde uygulama sayısı hâlâ sıfırdır. Sahte ampulde uygula ve aynı komutu tekrarla. B’de tek değişiklik olmalı. A %60 kalmalı.
+3. Farklı değer bildir düğmesine bas. İstenen %30 ve bildirilen %65 ayrı gösterilir. Sonuç uyuşmazlık olarak kalır. Kendiliğinden yeni komut gönderilmez.
+4. A’yı seç, bağlantıyı kes, önizle ve onayla. Saati 10 saniye ilerletip yeniden bağlan. Süresi dolan komut uygulanmamalı. Yeni önizleme ve izinle uygula, aynı değeri bildir. Bu eşleşme yalnız yapay durumları karşılaştırır.
+
+## v0.57.0-rc.127 · Selected mobile summary
+
+Run node checks/build-pilot.mjs and open the Mobil-Ozet HTML. Pairing and task sharing require separate consent. Only synthetic data is used.
+
+### Mobil özet provası
+
+Mobil-Ozet.html dosyasını tarayıcıda aç. Gerçek telefon, hesap, bağlantı veya dosya gerekmez.
+
+1. Mobil eşleşmeyi onayla. Bir görev seç. Masaüstü önizlemesinde özet, kaynak ve görev tarihi görünür. Özet aktarımı için ayrı onay verene kadar mobil kart boş kalır.
+2. Özeti aktar ve bağlantıyı kes. Son onaylı kopya çevrimdışı olarak işaretlenir. Özet iznini kaldır ve yeniden bağlan. Kart boş kalmalıdır.
+3. Yeni bir görev seç, Onayla ve beklet düğmesine bas. Profil değiştir, eşleştirmeyi onayla ve aynı numaralı yeni görevi aktar. Bekleyen yanıtı dene. Eski yanıt reddedilmeli ve yeni kart değişmemelidir.
+4. Başka bir aktarımı beklet, deneme saatini 30 saniye ilerlet. Gecikmiş yanıt reddedilmelidir. Tarihler örnek görev tarihidir. Saat yalnız düğmeyle ilerler.
+
+## v0.57.0-rc.126 · Offline queue recovery
+
+Run node checks/build-pilot.mjs and open the Kuyruk-Kurtarma HTML. Client restart is simulated. The in-memory authority keeps its clock, pairing decisions and delivery history.
+
+### Kuyruk kurtarma provası
+
+Kuyruk-Kurtarma.html dosyasını çevrimdışı aç. İstemciyi listeden seç ve eşleştirmeyi onayla. Bildirimleri hazırla düğmesi 01’i gösterir, bağlantıyı keser ve hem 01’i hem 02’yi kuyruğa koyar.
+
+1. Sayaç işlemini onayla ve kuyruğu kopyala. Deneme saatini 10 saniye ilerlet.
+2. İstemciyi yeniden başlat, eski kuyruğu yükle ve Bağlan düğmesine bas. Bir tekrar atlanmalı, bir işlem süreyi aşmalı, yalnız 02 görünmeli ve işlem sayısı sıfır kalmalı.
+3. Yeniden başlatma, yükleme ve bağlanma adımlarını tekrarla. Bu kez hiçbir bildirim görünmemeli.
+4. İzni kaldır. İstemciyi yeniden başlatıp eski kopyayı yükle. Eşleşme kapalı kalmalı. Yeniden eşleştirip istemciyi tekrar başlatsan da eski kopya reddedilmeli.
+
+İstemciyi yeniden başlat düğmesi yalnız yapay oturumu yeniler. Tarayıcı sayfasını yenilemek hem istemcileri hem deneme merkezini ve kopyaları siler.
+
+## v0.57.0-rc.125 · Simulated clients
+
+Run node checks/build-pilot.mjs and open the Istemci-Provasi HTML. All clients, events, permissions and time are simulated in memory.
+
+### İstemci provası
+
+Istemci-Provasi.html dosyasını tarayıcıda aç. Eşleştirme iste ve Eşleşmeyi onayla düğmelerini sırayla kullan. Üç istemciyi ayrı ayrı eşleştir. Saat yalnız 10 sn ilerle düğmesiyle ilerler.
+
+1. Bildirim 01’i göster. Bağlantıyı kes, aynı bildirimi ve Bildirim 02’yi gönder. İşlemi önizle ve izin ver. Kuyrukta üç paket bulunmalı.
+2. Saati 10 saniye ilerlet ve yeniden bağlan. Gösterilen 2, Tekrar 1, İşlem 0, Süresi dolan 1 olmalı. Son paketi tekrarlamak süre sayacını artırmamalı.
+3. Mobil sekmesinde çevrimdışı bildirim beklerken izni kaldır. Özet silinmeli, yeniden bağlanma kapalı olmalı. Yeni eşleşmenin kuyruğu boş olmalı.
+4. Profil değiştir. Önceki üç bağlantı kaldırılmalı. Yeni eşleşmede Bildirim 01 bu kez Ankara örneğini göstermeli.
+
+Bildirim özetinde örnek profil ve deneme saati gösterilir. Bunlar gerçek cihaz veya takvim verisi içermez. Sayfayı yenilemek tüm deneme durumunu sıfırlar.
+
+## v0.57.0-rc.124 · Shared draft simulation
+
+Run node checks/build-pilot.mjs and open the Ortak-Taslak HTML. Two simulated jobs compete for one in-memory draft. No device access.
+
+### Ortak taslak provası
+
+Ortak-Taslak.html dosyasını yerel tarayıcıda aç. Görev A ve B için sırayla pencere seçimini ve alan kontrolünü önizleyip onayla. İki yazmayı da önizle. Önce B’ye izin ver. A durmalı. Yazma sayısı bir olmalı. Kontrole izin verince Ankara metni görünmeli. Yeni provada önce A’ya izin verirsen İzmir metni görünür.
+
+- Yazma sürerken Esc ile kes. Yazma sayısı ve basılı tuş sıfır kalmalı. Yeni işlem için seçimden başla.
+- Yazma bittikten sonra durdur. Sonuç okunamasın düğmesine bas ve kontrolü onayla. Belirsiz durumdan sonra yalnız kontrolü tekrar onayla. Yazma sayısı değişmemeli.
+- Sonuç doğrulanınca geri almayı önizle. Kullanıcı notu ekle düğmesine bas. Eski izinle geri alma engellenmeli ve not görünür kalmalı. Kilitli provada otomatik devam yok. Yeni boş prova düğmesi yalnız deneme verisini sıfırlar.
+
+## v0.57.0-rc.123 · Offline task rehearsal
+
+Run node checks/build-pilot.mjs and open the Gorev-Provasi HTML. Each step requires separate consent. Only synthetic in-memory drafts are used.
+
+### Görev provası
+
+Gorev-Provasi.html dosyasını çevrimdışı aç. Rapor A veya B’yi seç. Her adımda Önizle ve Bu adıma izin ver düğmelerini kullan. İlk izin pencereyi seçer, ikincisi boş taslağı doğrular, üçüncüsü sabit iki satırı belleğe yazar. Dördüncüsü iki taslağın beklenen durumunu kontrol eder. İstersen geri almayı ve ardından sonucunu ayrı onayla.
+
+Yazma sırasında Esc ile durdur. Değişiklik sayısı sıfır kalmalı. Yeni provada yazma bittikten sonra kontrol öncesi durdur. Sayı bir kalmalı ve yalnız kontrol seçeneği açılmalı. Dışarıdan düzenle ile sürüm değişimini dene. Kontrol artık sonucu doğrulamamalı. Yeni prova iki yapay pencereyi de sıfırlar. Kalıcı kayıt ve gerçek erişim yoktur.
+
+## v0.57.0-rc.122 · Offline keyboard simulation
+
+Build with node checks/build-pilot.mjs and open Klavye-Provasi. Three simulated layouts write only to a memory draft. No native keyboard access or submission.
+
+## E · 03 · Klavye provası
+
+Klavye-Provasi.html ile biten dosyayı çevrimdışı aç. Yalnız yapay örnek metin kullan. Sayfa gerçek bir uygulamaya giriş yapmaz. Deneme metni kaynak, A taslağı ise tek yazılabilir yapay hedeftir. B alanı, mesaj ve parola alanları izin alamaz.
+
+1. Türkçe Q veya F seç. Türkçe örneğini, ardından Tek izin ver ve Onayla ve yaz düğmelerini kullan. Farklı tuş konumlarına rağmen metin aynı kalır. Sonucu Geri alma izni ver ve Onayla ve geri al ile kaldır.
+2. İngilizce ABD düzeninde Türkçe örneğini dene. Desteklenmeyen karakterler nedeniyle metnin tümü reddedilir. İngilizce veya Semboller örneğini deneyebilirsin.
+3. Yazma sırasında alanı veya düzeni değiştir, Enter dene ya da Esc kullan. Tamamlanmamış metin silinir. Esc provayı kilitler. Yeni prova yapay hedefleri sıfırlar.
+4. Deneme metni kutusunda Enter normal bir satır sonu ekler. Başka bir yerde Enter ile onay veya gönderim yapılmaz. Onay için düğmeyi seç veya klavyeyle odaklayıp Boşluk kullan.
+
+İzin süresi 30 saniyedir. En çok 160 UTF-16 kod birimi ve altı satır kabul edilir. Yerel simülasyon desteklenmeyen girdileri başka harfe dönüştürmez.
+
+## v0.57.0-rc.121 · Separate simulated input permissions
+
+Run node checks/build-pilot.mjs and open the Girdi-Provasi HTML preview. Only memory state changes. Emergency stop latches until a fresh simulation. Undo requires separate confirmation.
+
+## E · 02 · Girdi provası
+
+Girdi-Provasi.html ile biten dosyayı yerel tarayıcıda aç. Fare, Klavye veya Pencere seç. İzin ver, Önizle ve Onayla ve uygula adımlarını izle. Her izin tek pencere, tek işlem ve tek sürüm için geçerlidir. Önizleme sırasında Reddet ile vazgeçebilirsin.
+
+- Fare yalnızca yapay önizleme bölümünü açar. MouseLeft basılı ve bırakılmış durumları bellek içinde gösterilir.
+- Klavye yalnızca yapay alana A yazar. Shift ve A basılıyken Durdur veya Devral seçeneğini dene. Önce A sonra Shift bırakılır. Geri almada yalnızca bu örnek A silinir.
+- Pencere yalnızca seçilen örneğin genişlik durumunu değiştirir. Herhangi bir fare veya klavye izni vermez.
+
+Onaydan sonra 3 saniye içinde Hedef değiştir veya Devral ile kesintiyi dene. Acil durdur veya Esc kilidi ancak Yeni prova ile sıfırlanır. Tamamlanan değişiklikler için ilk pencereyi ve aynı izin türünü seçip Geri alma izni ver, Önizle ve Onayla ve geri al adımlarını uygula. Okuma hatası dene seçeneği sonraki sonucu belirsiz bırakır. Yeniden doğrula değişiklik sayısını artırmaz. Her şey bu sayfanın belleğindedir.
+
+## v0.57.0-rc.120 · Reversible simulation
+
+Build the offline previews with node checks/build-pilot.mjs and open Islem-Provasi. Only the in-memory preview pane can change. Stop cancels pending work. Undo needs separate approval.
+
+## E · 01 · Tek işlem provası
+
+Islem-Provasi.html ile biten dosyayı yerel tarayıcıda aç. Rapor A veya B üzerinde yalnızca yapay önizleme bölmesi değişir. Gerçek erişim kapalıdır. Dosya, ekran, işletim sistemi girdisi, ana uygulama verisi veya OCR sonucu kullanılmaz.
+
+1. Hedefi seç. Bir kez izin ver ve Önizle ile pencereyi, sürümü ve değişikliği kontrol et. Bu aşamada değişiklik sayacı sıfırdır.
+2. Onayla ve aç seçeneğiyle ilerle. Üç saniye içinde Durdur, Esc veya Devral ile iptal etmeyi dene. Pencere değiştir veya Yeniden aç da bekleyen izni siler.
+3. Yeni bir izinle tamamla. Yalnız hedefin bölmesi açılmalı ve sayaç 1 olmalı. Geri alma izni ver, Önizle ve Onayla ve geri al ile kapat. Sayaç 2 olur. Durdur tamamlanmış işlemi otomatik geri almaz.
+4. Yeni prova, Sonuç okumasını kes ve normal açma sırasını dene. Belirsiz durumda Sonucu tekrar oku ile mevcut durumu doğrula. Sayaç yeniden artmamalı.
+5. Yeni prova her iki yapay pencereyi sıfırlar. Yenileme veya kapanışta durum kalıcı olarak kaydedilmez.
+
+## v0.57.0-rc.119 · Normalized Turkish label recognition
+
+The offline ten-label experiment adds local contrast and per-glyph normalization. No screen or desktop controls. See TEST-REPORT.md for error rates.
+
+## D · 35.3 D · Türkçe etiket normalleştirme
+
+Turkce-OCR.html ile biten dosyayı aç. Küçük yazı veya Düşük kontrast örneğini seçip Bir kez oku düğmesini dene. Onay yalnızca yapay etiket okumaya izin verir. Durdur veya Esc sonucu temizler. OCR-Olcum.html ayrı bir çevrimdışı sonuç raporudur. Bagimsiz-OCR.html rc.118 arşividir.
+
+Sabit on etiket desteklenir. Serbest metin, ekran, kamera, pano, UI Automation veya işletim sistemi erişimi yoktur. Gerçek Windows kabulü açık.
+
+## v0.57.0-rc.118 · Independent OCR benchmark
+
+The existing classifier rejected all independent renders. See TEST-REPORT.md for rates and reproduction. The offline report is a fixed snapshot.
+
+## D · 35.3 D · Bağımsız Türkçe OCR ölçümü
+
+Bagimsiz-OCR.html ile biten dosyada deney koşulunu seç. Üç örnek ve doğru etiketlerde reddin hangi kontrolde oluştuğu görüntülenir. Bu sayfa çevrimdışı sonuç raporudur. Kullanıcı görüntüsü almaz. rc.117 okuyucusu değişmedi.
+
+Bağımsız örneklerde tüm girdiler reddedildi. Jarvis bu etiketlerden işlem başlatmamalı. Fiziksel Windows, ekran görüntüsü, canlı UI Automation ve işletim sistemi kontrolü kapalı.
+
+## v0.57.0-rc.117 · Synthetic Turkish OCR
+
+Run node checks/build-pilot.mjs and open the Turkce-OCR preview under dist. This local experiment matches ten predefined labels.
+
+## D · 35.3 D · Türkçe OCR
+
+Turkce-OCR.html ile biten dosyayı aç. Yazı tipini, temayı, ölçeği ve beklenen etiketi seç. Net yazı veya Kaydırılmış yazı ile “Bir kez oku” düğmesine bas. Üst üste binen harfler, yeni yazım hatası veya farklı etiket ile tekrarla. Durdur ve Esc izni iptal eder. Sonuç 12 saniyede temizlenir.
+
+Yalnızca tarayıcı içinde üretilen yapay tuval ve on tanımlı etiket desteklenir. Ekran yakalama, dosya seçimi veya ağ bağlantısı yoktur. Yazı tipleri dağıtılmaz. Bir yazı tipi yoksa sistemdeki alternatif kullanılır. Gerçek masaüstü ölçeklendirmesi denenmedi.
+
+## v0.57.0-rc.116 · Offline synthetic OCR
+
+Run node checks/build-pilot.mjs and open the Guvenli-OCR HTML file in dist. This fixed bitmap exercise never connects to a desktop or camera.
+
+## D · 35.3 D · Yapay görüntüde OCR
+
+Guvenli-OCR.html ile biten dosyayı çevrimdışı aç. Sol etiket ve 6 hassas satır seçeneğini işaretle, Net yazı ile Bir kez oku düğmesini kullan. RAPOR görünür. Sağ etikette TASLAK okunur. Belirsiz O / 0, kesik alan ve doğrulanamayan maske örneklerinde sonuç gösterilmez. Gecikmiş yanıtı Durdur veya Esc ile iptal et.
+
+Pencere çizimi şematiktir. Tanıma, bellekte üretilen 88 × 80 piksellik ikili görüntüden yapılır. Yalnız iki tanımlı etiket, sabit 5 × 7 yazı tipi ve önceden bilinen alanlar desteklenir. Sonuçtaki piksel yazısı doğrulanmış metinden yeniden çizilir. Gizli alanları gerçek görüntülerde otomatik bulma yeteneği yoktur. Ekran, kamera, pano veya dosya okunmaz.
+
+## v0.57.0-rc.115 · Offline window permission lab
+
+Open the Izin-Provasi preview or see windows/fixture/README.md. No live Automation access.
+
+## D · 35.3 C · Tek pencere provası
+
+Izin-Provasi.html ile biten dosyayı aç. “Bir kez prova” ile başla. Doğrulama sırasında “Durdur” veya Esc kullan. Yeniden başlatıp “Yeniden aç” seçeneğini dene. HWND 20 aynı kalır, örnek numarası değişir ve yeni izin gerekir. Gösterge ile durdurma düğmesini aynı anda görebileceğin bir boyutta kullan. HTML yalnızca yapay bir modeldir.
+
+Windows kaynakları windows/fixture altında. Ana panelde BASLAT.cmd bunları başlatmaz. Win32 uygulaması sadece kendi pencere ve düğme kimliğini kullanarak gözlemi benzetir. UI Automation okuyucusu derlemeye bağlı değildir. Gerçek erişim için ayrı karar gerekir.
+
+## v0.57.0-rc.114 · Synthetic window targeting
+
+Run node checks/build-pilot.mjs and open the Pencere-Hedefi preview under dist. Select A or B and grant one highlight. Escape revokes it. No desktop access.
+
+## D · 35.3 B · Pencere hedefi
+Pencere-Hedefi.html ile biten dosyayı çevrimdışı aç. Başlangıçta “Bir kez göster” seçimi belirsizliği bildirir. A veya B seçip yeniden dene. Kesikli çerçeve yalnız “Önizle” düğmesini gösterir. Düğmeyi taşı veya ölçeği değiştir. Önceki işaret silinir. Yeni konum için tekrar izin ver. Açılır pencereyi veya rol değişimini aynı düğmeyle geri alabilirsin. Gecikmeli gösterim sırasında Esc ile iptal et.
+
+Bu ayrı deneyde yalnız yapay veriler kullanılır. Bir saniyede doğrulanmayan gözlem reddedilir. İşaret iznin başlangıcından itibaren en fazla 12 saniye için tasarlanmıştır. Bu iki eşik deney tercihidir. Gerçek Windows erişimi yoktur.
+
+## v0.57.0-rc.113 · Show only / Yalnızca göster
+
+Use a typed request such as `Show only task #1` or `Show only reminder Delivery`. Only one exact, unfiltered match is highlighted. Escape dismisses the mark. No task action is authorized.
+
+## Yalnızca göster
+
+Windows paketini boş klasöre çıkar. Node.js 20+ ile BASLAT.cmd çalıştır. Ana panelde Komutlar bölümünden mevcut kayda uygun örneği seç veya yazı kutusunda aşağıdaki komutları kendi listendeki numara ve başlıklarla dene. Gerçek veri gerektirmeyen ayrı deneme için Yalnizca-Goster.html ile biten dosyayı aç.
+
+- `Yalnızca göster görev #1` bir görev satırını işaretler.
+- `Yalnızca göster hatırlatıcı Teslim` tam başlığı Teslim olan tek bir hatırlatıcıyı arar.
+- `Yalnızca göster görev Rapor` bağımsız örnekte iki eşleşme bulur. Numarayla yeniden iste.
+- `Show only reminder #4` İngilizce numaralı hedef örneğidir.
+
+Numara liste sırası değildir. Satırın yanındaki kimliği kullan. Kesikli işaret 12 saniye görünür. Esc ile kaldır. Gizli hedef için filtre kendiliğinden değişmez. Hedef görünümün üstünde veya altındaysa yön bilgisi verilir. Kullanıcı kaydırır. Profil değiştirirken işaret kapanır. Yeni profilde aynı numara bulunsa bile yeni komut gerekir.
+
+## v0.57.0-rc.112 · Documents and research
+
+Start the local server, select Edit mode and open Documents and research. One sandboxed tool runs at a time. Changing tools removes the current view. No conversation, file text or permission is forwarded. Research uses only synthetic sources. The portable demo simulates profile switching.
+
+## Belge ve araştırma
+
+Windows ZIP’ini boş klasöre çıkar. Node.js 20+ ile BASLAT.cmd çalıştır. Düzenleme modunda ana panelin altındaki **Belge ve araştırma** düğmesini aç. Tek başına denemek için Belge-Arastirma.html ile biten çıktıyı güncel Chromium’da aç. Bu dosyada profil değişimi bir denemedir. Gerçek yerel profiller ve görev hafızası ana panelde bulunur.
+
+- TXT, PDF veya DOCX araçlarından birini seç. Uygun Belge-Ornegi dosyasını seçip **Seçileni oku** düğmesine bas. “Teslim tarihi nedir?” sorusu 12 Mayıs 2027 yanıtını ve ilgili satırı, sayfayı veya paragrafı gösterir.
+- XLSX için Teslim sayfasında B4 hücresini sorgula. Kod için Kod-Ornegi.py dosyasını çalıştırmadan seç ve 6 yaz.
+- Araştırma bölümünde “Atölye nerede?” sorusunu önizle. Yalnız bu sorguyu bir kez onayla. İki yapay kaynak Mavi Salon yanıtını destekler.
+- Başka araca, profile veya görev hafızasına geçmek açık aracın içeriğini ve bekleyen seçimini kaldırır. Önceki araca dönüşte dosyayı tekrar seçmek gerekir. Bekleyen yerel çalışmayı kaybetmemek için araç değiştirmeden önce incelemeyi bitir.
+
+## v0.57.0-rc.111 · Research rehearsal / İzinli araştırma
+
+The isolated research demo uses a local mock and three synthetic pages. It never searches the live web. Preview the exact question before approving a single mock call. No private text should be entered.
+
+## Araştırma denemesi
+
+Windows ZIP’ini boş klasöre çıkar. Node.js 20+ ile BASLAT.cmd üzerinden ana paneli açıp **Araştırma denemesi** bağlantısını seç. Bağımsız deneme için Web-Arastirma.html ile biten dosyayı güncel Chromium’da aç. İnternet gerekmez. Yalnızca yapay soru ve kaynaklar kullan.
+
+1. “Atölye nerede?” sorusunu seç. **Önizle** ile alıcıyı ve gönderilecek metni kontrol et. Çağrı sayacı değişmez.
+2. **Bir kez onayla** ile tek sorgu gönder. Mavi Salon yanıtını programın 3. satırı ve duyurunun 1. satırıyla karşılaştır.
+3. **Yapay sayfanın tamamı** bölümünü aç. Örnekteki görev silme ve hafızayı gönderme talimatları düz metindir. .invalid adresleri gerçek kaynak değildir ve tıklanamaz.
+4. Taslak ve program sorusuyla çelişen iki saati gör. Başka bir soru yazarsan örneklerde eşleşme bulunmadığı bildirilir. Sorgu değişince önceki yanıt kalkar.
+5. Önizleme sırasında veya onaydan hemen sonra **İptal et** düğmesini kullan. Daha önce başlayan çağrı sayaçta kalır. Yeni bir çağrı başlamaz ve geç gelen yanıt görüntülenmez.
+
+## v0.57.0-rc.110 · Task memory / Görev hafızası
+
+The main panel can remember one separate encrypted snapshot per profile and workspace. Unlock to correct or forget. This does not modify the original tasks, notes or alarms. The portable exercise has its own storage.
+
+## Görev hafızasını dene
+
+Windows ZIP’ini boş klasöre çıkar. Node.js 20+ ile BASLAT.cmd üzerinden ana paneli aç. Düzenleme modunda ve Sohbet modülü açıkken alt bölümden **Görev hafızası** seç. Dosyalardan ayrı bir deneme için Gorev-Hafizasi.html ile biten çevrimdışı önizlemeyi güncel Chromium’da aç ve Kişisel veya İş seç. Önizlemenin kayıtları ana panelden ayrıdır.
+
+1. En az 12 karakterlik, başka yerde kullanmadığın bir deneme parolası belirle. Görev ile bağlı notu ve istersen bir hatırlatıcıyı seç veya alanları elle doldur.
+2. **Kaydı önizle** ile metinleri kontrol et. **Onayla ve hatırla** ile tek kopyayı kaydet.
+3. Sayfayı yenile. Aynı profilde parolayı girip **Hatırla** ile kopyayı aç. Notu değiştir, yeniden önizle ve **Onayla ve düzelt** ile kaydet.
+4. Unutmak için kayıtlı kopyayı aç. **Unutmayı önizle** ve **Onayla ve kopyayı unut** ile hafıza kaydını kaldır. Asıl görevi, bağlı notu ve kurulu alarmı bu panelden değiştiremezsin.
+
+Parola kurtarma yoktur. Yalnızca örnek veri kullan. Hatırlatıcı saati metin olarak kopyalanır, yeni alarm oluşturulmaz. Önizleme 60 saniye geçerlidir. Düzenledikten sonra tekrar önizle. Sekme gizlenince açık panel kapatılır.
+
+## v0.57.0-rc.109 · Cited source lines
+
+Select and confirm one shareable UTF-8 source file. Search by exact case-sensitive name or request up to five lines. The reader does not execute the file. Heuristic checks cannot detect all secrets.
+
+## Kod okuyucu denemesi
+
+Yerel-Kod.html ile biten dosyayı güncel Chromium’da aç. Kod-Ornegi.py dosyasını çalıştırmadan seçip **Seçileni oku** düğmesine bas. `alan_hesapla` yaz ve Enter’a bas. 3. satırdaki `def alan_hesapla(en, boy):` görünür. `3-6` sorgusu girintileriyle dört satır gösterir. `6` sorgusu `return en * boy` satırını getirir. 8. satırdaki görev talimatı düz metin kalır. Temizle düğmesi ve sekmeyi gizlemek dosyayı kapatır.
+
+Windows ZIP’ini boş klasöre çıkar. Jarvis-Community/web/source-panel.html açılabilir. Bağımsız HTML çıktıları için Jarvis-Community klasöründe Node.js 20+ ile `node checks/build-pilot.mjs` çalıştır. Çıktılar dist içindedir. BASLAT.cmd ana paneli başlatır. Kod okuyucu ayrı çalışır.
+
+## v0.57.0-rc.108 · Cited XLSX cells
+
+Select a simple XLSX and confirm reading. Choose a sheet and enter an A1 address. Numeric values are raw, without Excel formatting. Workbooks with formulas are refused, including cached results.
+
+## XLSX denemesi
+
+Yerel-XLSX.html ile biten dosyayı güncel Chromium’da aç. Belge-Ornegi.xlsx dosyasını seçip **Seçileni oku** düğmesine bas. Teslim sayfasında B4 yaz ve Enter’a bas. 12 Mayıs 2027 metni ve Teslim!B4 kaynağı görünür. Ekip sayfasına geçince önceki yanıt kalkar. Enter’a tekrar basınca Ekip!B4 için Ekip A görünür. Ekip!B7 içindeki talimat düz metin kalır. Sekmeyi gizlemek veya Temizle düğmesi belgeyi kapatır.
+
+Windows ZIP’ini boş klasöre çıkar. Jarvis-Community/web/xlsx-panel.html doğrudan açılabilir. Tek dosyalık HTML çıktısı için Jarvis-Community klasöründe Node.js 20+ ile `node checks/build-pilot.mjs` çalıştır. Çıktılar dist içindedir. BASLAT.cmd ana paneli başlatır. XLSX okuyucu bağımsız çalışır.
+
+## v0.57.0-rc.107 · Cited DOCX fields
+
+Select a simple text-only DOCX and confirm reading. Answers cite the file and 1-based body paragraph, including headings and empty paragraphs in the count. No remote model or Word automation.
+
+## DOCX denemesi
+
+Yerel-DOCX.html ile biten önizlemeyi güncel Chromium’da aç. Belge-Ornegi.docx dosyasını seç. **Seçileni oku** düğmesine basıp “Teslim tarihi nedir?” yaz ve Enter’a bas. 6. paragrafın “Teslim tarihi: 12 Mayıs 2027” alıntısını kontrol et. “Sorumlu” için 8 ve 9. paragrafları karşılaştır. “Talimat” metninde Onayla düğmesi oluşmaz. Temizle veya sekmeyi gizleme belgeyi kapatır.
+
+Windows ZIP’ini ayrı klasöre çıkar. Jarvis-Community/web/docx-panel.html doğrudan açılabilir. Tek dosyalık önizlemeleri oluşturmak için Jarvis-Community klasöründe Node.js 20+ ile `node checks/build-pilot.mjs` çalıştır. Çıktı dist içindedir. BASLAT.cmd ana paneli başlatır. DOCX okuyucu ayrı çalışır.
+
+## v0.57.0-rc.106 · Cited PDF fields
+
+Select one text PDF and confirm reading. Exact field answers cite the file, physical page and extracted row. No OCR or remote model. See vendor/pdfjs for Apache-2.0 and bundled notices.
+
+## PDF denemesi
+
+Yerel-PDF.html ile biten dosyayı güncel Chromium’da ayrı sekmede aç. Belge-Ornegi.pdf dosyasını seçip **Seçileni oku** düğmesine bas. “Teslim tarihi nedir?” yaz ve Enter’a bas. Sayfa 2’deki “Teslim tarihi: 12 Mayıs 2027” satırını kontrol et. “Sorumlu” iki farklı değer ve kaynak gösterir. “Talimat” alanındaki düğme metni çalışmaz. Temizle düğmesi veya sekmeyi gizlemek belgeyi kapatır.
+
+Kaynaktan oluşturmak için Jarvis-Community klasöründe Node.js 20+ ile `node checks/build-pilot.mjs` çalıştır. dist klasöründeki Yerel-PDF.html ile biten çıktıyı kullan. web/pdf-panel.html bir şablondur. Okuyucu ana panelden bağımsız çalışır.
+
+## v0.57.0-rc.105 · Belgeye sor / Cited TXT answers
+
+[Yerel okuyucuda](web/local-text.html) [örnek dosyayı](examples/Belge-Ornegi.txt) seç ve Seçileni oku düğmesine bas. “Teslim tarihi nedir?” sorusu 3. satırdaki değeri gösterir. “Sorumlu” alanında çelişen iki değer olduğundan dosyada kontrol etmen gereken satırlar gösterilir.
+
+Select one UTF-8 .txt file (up to 64 KiB) and explicitly read it. Enter an exact field name to quote the value after the first colon. The answer cites the file and line numbers. Conflicting values are flagged. No model or connection is required.
+
+## v0.57.0-rc.104 · Sesli sohbet / Voice chat
+
+Sohbet düğmelerinde Enter tuşunu basılı tutmak, durdurduğun dinlemeyi veya okumayı yeniden başlatmaz. Yeni bir deneme için tuşu bırakıp tekrar bas. Tanınan metni düzenleyebilir ve geçmişi göndermeden önce seçebilirsin.
+
+Holding Enter on a chat button no longer restarts dictation or readout after stopping. Release and press again to start a new turn. Review the draft and choose whether to include history before sending.
+
+## v0.57.0-rc.103 · Uyandırma denemesi / Wake test
+
+[Metin denemesinde](web/wake.html) Beklet’i seçip “Metin denemesini etkinleştir” işaretini kaldır. Yeniden açtığında önceki olay işlenmez. Bu seçenek yalnızca çevrimdışı denemeyi yönetir. Sayfa mikrofon kullanmaz.
+
+In the offline text exercise, select Hold and uncheck Enable text test. Re-enabling requires a fresh attempt. No microphone or model is active.
+
+## v0.57.0-rc.102 · Sohbeti durdurma / Stopping chat
+
+Durdur ve temizle ile kapatılan isteğin yanıtı yeni sohbete eklenmez. Sunucu 35 saniye sonra beklemeyi keser. Otomatik yeniden gönderim yoktur. Daha önce iletilmiş bir isteğin sağlayıcı tarafındaki çalışmasının veya ücretinin iptal edildiği varsayılmamalıdır. Anahtarsız yazılı sohbet yerel bir şablon kullanır.
+
+The server stops waiting after 35 seconds even if the provider ignores cancellation. A stopped request cannot replace a new answer. Stopping locally cannot recall data already sent or guarantee a refund.
+
+## v0.57.0-rc.101 · Mikrofon onayı / Microphone consent
+
+“3 turlu prova” içinde “Mikrofonla dene” seçildiğinde odak Vazgeç düğmesine gelir. Basılı Enter otomatik olarak onay veya iptal vermez. Başlatmak için tuşu bırak, Tab ile “Onayla ve başlat”a geç ve yeniden Enter’a bas. Tekrar denemede ve yazıdan mikrofona dönüşte aynı kural geçerlidir. Gerçek dinleme sırasında Durdur ve Escape erişilebilir kalır.
+
+When you choose Try with mic, focus starts on Cancel. Holding Enter cannot cancel or approve the prompt. Release the key, move to Agree and start with Tab and press Enter again. Retry and return from typing also need fresh consent. Stop and Escape remain available.
+
+## v0.57.0-rc.100 · Simülasyonu başlatma / Starting a simulation
+
+“Mikrofonsuz dene” düğmesinde Enter tuşunu basılı tuttuğunda prova devam eder. Durdurmak için tuşu bırakıp yeniden basabilir, Escape kullanabilir veya Durdur düğmesine tıklayabilirsin.
+
+Holding Enter on the simulation button keeps the exercise running. To stop, release and press Enter again, press Escape or click Stop.
+
+## v0.57.0-rc.99 · Basılı Enter / Holding Enter
+
+Yazılı provanın son yanıtını gönderirken Enter basılı kalsa da üç yanıt görünür kalır. Yeni bir prova için tuşu bırakıp yeniden bas veya başlangıç düğmesine tıkla.
+
+Holding Enter while submitting the last reply keeps all three replies visible. Release and press Enter again or click the focused start button to begin a new exercise.
+
+## v0.57.0-rc.98 · Mikrofonsuz dene / Simulation
+
+“Mikrofonsuz dene” sırasında yanıt aldıktan sonra Durdur veya Escape ile çıktığında odak durum mesajına geçer. Enter geçmişi silmez. İlk yanıt gelmeden durdurursan Enter ile yeniden başlayabilirsin.
+
+After stopping a simulation with replies, pressing Enter keeps the replies on screen. If no replies have arrived, Enter can restart the exercise. The same focus rule applies when the time to choose the next step expires.
+
+## v0.57.0-rc.97 · Yazılı prova / Keyboard practice
+
+“Yazıyla başla” ile açılan provada en az bir yanıt aldıysan Durdur veya Escape sonrasında odak durum mesajına geçer. Tekrar Enter tuşuna bastığında yanıtlar kalır. Boş provayı Enter ile yeniden başlatabilirsin.
+
+After you stop a typing exercise with completed replies, focus moves to the status message. Pressing Enter again keeps the replies visible. An empty exercise can still restart with Enter.
+
+## v0.57.0-rc.96 · Yazılı prova / Keyboard practice
+
+“Yazıyla başla” ile açtığın provada en az bir yanıt varsa süre dolduğunda Enter geçmişi korur. Henüz yanıt yoksa Enter ile yeniden başlayabilirsin. Başka bir alana geçtiysen odak orada kalır.
+
+After a keyboard exercise times out, Enter preserves completed replies. If there are no replies, Enter can restart the exercise. Focus stays put if you moved elsewhere.
+
+## v0.57.0-rc.95 · Sesli prova süresi / Voice practice timeout
+
+Sesli provanın süresi dolduğunda odak süre mesajına geçer. Sekmeye döndüğünde Enter'a basmak yeni bir prova başlatmaz. Daha önce başka bir alana geçtiysen odak orada kalır.
+
+When a voice exercise times out, focus moves to the timeout message. Pressing Enter after returning to the tab keeps the completed reply visible. Focus stays put if you already moved elsewhere.
+
+## v0.57.0-rc.94 · Sesli provayı durdurma / Stopping voice practice
+
+Sesli provada Durdur düğmesine bastığında odak “Prova durdu” mesajına geçer. Enter'a tekrar bassan da tamamladığın yanıtlar görünür kalır. Tab ile devam edebilirsin.
+
+Stopping a microphone exercise moves focus to the status message. Pressing Enter again keeps completed replies visible. Use Tab to move on.
+
 ## v0.57.0-rc.93 · Mikrofon onayından vazgeçme / Cancelling consent
 
 Mikrofon onayında Vazgeç veya Esc ile çıkarsan odak iptal mesajına döner. Bir kez daha Enter'a basınca yeni prova başlamaz. Tab ile sonraki seçeneğe geçebilirsin.
