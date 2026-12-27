@@ -62,5 +62,27 @@
     }
     return rows.join('\n');
   };
+  // Look up an entire label, never run a pattern or use neighbouring prose.
+  find.answer=question=>{
+    const unsafe=/[\u0000-\u001f\u007f\u2028\u2029\u202a-\u202e\u2066-\u2069]/;
+    if(typeof question!=='string'||question.length>120||unsafe.test(question))return {status:'invalid'};
+    const label=s=>s.trim().normalize('NFC').toLocaleLowerCase('tr').replace(/ +/g,' ');
+    const key=label(question).replace(/\?$/,'').trim().replace(/ nedir$/,'');
+    if(!key||key.includes(':'))return {status:'invalid'};
+    const lines=[];
+    let value;
+    for(let i=1;i<=starts.length;i++){
+      const line=row(i),colon=line.indexOf(':');
+      if(colon<1||label(line.slice(0,colon))!==key)continue;
+      const raw=line.slice(colon+1),next=raw.trim();
+      if(unsafe.test(raw.replace(/\t/g,'')))return {status:'unsafe',lines:[i]};
+      if(value!==undefined&&value!==next)return {status:'conflict',lines:[lines[0],i]};
+      value=next;
+      if(lines.length<3)lines.push(i);
+    }
+    if(!value)return {status:'missing'};
+    if(Array.from(value).length>500)return {status:'long',lines};
+    return {status:'ok',value,lines};
+  };
   return find;
 });

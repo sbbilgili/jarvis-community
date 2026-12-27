@@ -1,0 +1,26 @@
+<!doctype html><html lang="tr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Jarvis • Türkçe OCR</title>
+<link rel="stylesheet" href="type-demo.css">
+</head><body><main>
+<header>JARVIS　 /　 GÖRÜNTÜ <small>rc.133</small></header>
+<h1>Türkçe etiket okuma</h1>
+<p>Çevrimdışı prova · Yalnızca yapay görüntüler · Ekran erişimi kapalı</p>
+<div class="layout"><section>
+<h2>Görüntü ayarları</h2>
+<label>Yazı tipi<select id="font"><option>Liberation Sans</option><option>DejaVu Serif</option><option>DejaVu Sans Mono</option></select></label>
+<div class="pair"><label>Tema<select id="theme"><option value="light">Açık</option><option value="dark">Koyu</option></select></label>
+<label>Ölçek<select id="scale"><option value="1">%100</option><option value="1.25">%125</option><option value="1.5">%150</option></select></label></div>
+<label>Beklenen etiket<select id="index"></select></label>
+<label>Örnek<select id="mode"><option value="clean">Net yazı</option><option value="small">Küçük yazı · 16 px</option><option value="faint">Düşük kontrast · 80</option><option value="shift">Kaydırılmış yazı</option><option value="wrong">Benzer karakter</option><option value="unseen">Yeni yazım hatası</option><option value="blend">Üst üste binen harfler</option><option value="other">Farklı etiket</option><option value="command">Komut metni</option><option value="blank">Boş alan</option><option value="mask">Eksik maske</option><option value="late">Gecikmiş sonuç</option></select></label>
+</section><section>
+<h2>İzinli alan <small id="size"></small></h2>
+<div class="preview"><canvas id="view" hidden></canvas><span id="placeholder">Okuma bekleniyor</span></div>
+<h3>Okuma dışında kalan satırlar</h3><div id="maskList"></div>
+<p class="note">Yazı tipi cihazda yoksa tarayıcı yerel bir alternatif kullanır.</p>
+</section></div>
+<footer><div class="buttons"><button id="read">Bir kez oku</button><button id="stop">Durdur · Esc</button></div>
+<output role="status" id="status"></output></footer>
+<p>Yalnızca on tanımlı etiket doğrulanır. Bir seçim değiştiğinde veya 12 saniye dolduğunda sonuç silinir.</p>
+</main><script src="type-ocr.js"></script>
+<script src="type-demo.js"></script></body></html>

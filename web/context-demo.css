@@ -1,0 +1,6 @@
+#context section{display:grid;gap:12px;grid-template-columns:minmax(0,1fr);overflow-wrap:anywhere}
+#context [hidden]{display:none}
+textarea{display:block;width:100%;min-height:5em;background:#0d1c2a;color:inherit;border:1px solid #64829b;border-radius:10px;font:inherit;padding:12px}
+#ctx-profile,#ctx-state{color:#84e6cf}
+#ctx-approve{background:#9fe7d7;color:#0c2731}
+button:disabled{opacity:.65;cursor:default}

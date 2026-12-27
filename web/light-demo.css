@@ -1,0 +1,11 @@
+.row{margin:8px 0 14px}
+button[aria-pressed=true]{border-color:#7df0d2;color:#7df0d2;background:#123c41}
+.screen{text-align:center;background:#0b1b2e}
+svg{display:block;width:100%;max-height:155px}
+#light{font-size:28px;display:block}
+#color,#effects,#link{font-size:14px;color:#c3daee}
+#level{width:100%;accent-color:#76e8cd;display:block;height:30px}
+#detail{font-size:15px;min-height:48px;color:#9be7df}
+#bar{z-index:1}#bar .row{margin:0}
+[hidden]{display:none}
+@media(max-width:560px){svg{max-height:102px}.screen{padding:6px}.screen h2{margin:0}#light{font-size:22px}.row{margin:6px 0}}

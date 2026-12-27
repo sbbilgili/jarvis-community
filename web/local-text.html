@@ -9,7 +9,7 @@
 </head>
 <body>
 <main>
-<header>JARVIS COMMUNITY <span>v0.57.0-rc.93</span></header>
+<header>JARVIS COMMUNITY <span>v0.57.0-rc.133</span></header>
 <h1>Yerel TXT okuyucu</h1>
 <p id="help">Tek bir metin dosyası seç. İçerik yalnızca <strong>Seçileni oku</strong> düğmesine bastığında bu sayfada açılır.</p>
 <div class="limits">TXT · UTF-8 <span>En fazla 64 KiB</span><span>3 saniye</span></div>
@@ -21,6 +21,19 @@
 <p role="status" tabindex="-1" id="state">Dosya seçilmedi.</p>
 <div id="searchBox" hidden>
 <p id="stats" role="status"></p>
+<div id="qa">
+<label for="question">Belgeye sor</label>
+<p id="qaHelp">“Teslim tarihi: 12 Mayıs” gibi satırlar için alan adını veya “Teslim tarihi nedir?” yaz. Yalnızca tam alan eşleşmeleri aranır.</p>
+<div class="askRow">
+<input id="question" type="text" maxlength="120" autocomplete="off" spellcheck="false" aria-describedby="qaHelp" placeholder="Teslim tarihi nedir?">
+<button type="button" id="askField">Yanıtı bul</button>
+</div>
+<div role="status" aria-atomic="true" id="evidence" hidden>
+<strong id="answerStatus"></strong>
+<p id="fieldValue" dir="auto"></p>
+<p id="citation"></p>
+</div>
+</div>
 <label for="query">Belgede ara</label>
 <input id="query" type="search" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="keys" placeholder="Sözcük veya ifade">
 <div class="navigation">

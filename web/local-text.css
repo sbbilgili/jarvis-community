@@ -39,3 +39,13 @@ mark{color:#1c2734;background:#ffda79;border-radius:3px}
 #checkResult{overflow-wrap:anywhere}
 #checkDraft{width:100%;margin-top:10px;background:#9fe7d7;color:#0c2731}
 #checkResult:not(:empty){margin-top:10px;font-weight:600}
+#qa{padding:16px;background:#0f1f30;border:1px solid #42647b;border-radius:12px;margin:12px 0 22px}
+#qaHelp,#citation{font-size:14px;overflow-wrap:anywhere}
+#qaHelp{margin:4px 0 12px}
+.askRow{display:flex;flex-wrap:wrap;gap:8px}
+#question{flex:3 1 210px;margin:0}
+#askField{background:#9fe7d7;color:#0c2731;font-weight:650}
+#evidence{margin-top:15px;border-top:1px solid #42647b;padding-top:12px}
+#answerStatus{color:#9fe7d7}
+#fieldValue{color:#fff;font-size:18px;white-space:pre-wrap;overflow-wrap:anywhere;unicode-bidi:isolate}
+#citation{margin-top:5px}

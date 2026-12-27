@@ -76,6 +76,32 @@ export async function checkWake(browser,work){
       await page.press('#phrase','Enter');
       assert.equal(await state(),'yes');
       console.log('PASS Chrome · wake visibility simulation · '+lang);
+      await page.click('#hold');
+      await page.uncheck('#enabled');
+      assert.equal(await state(),'off');
+      for(const id of ['phrase','partial','test','hold','twice','cancel','deliver'])
+        assert.ok(await page.isDisabled('#'+id),id);
+      const frozen=await page.evaluate(()=>window.changes);
+      await page.evaluate(()=>{
+        for(const id of ['deliver','hold','twice','test'])document.getElementById(id).onclick();
+        document.querySelector('#samples button').onclick();
+      });
+      assert.equal(await page.evaluate(()=>window.changes),frozen);
+      await audit(page,'offline wake off '+lang);
+      await page.click(lang==='tr'?'#en':'#tr');
+      assert.equal(await state(),'off');
+      await page.click('#'+lang);
+      await page.check('#enabled');
+      await page.evaluate(()=>document.getElementById('deliver').onclick());
+      assert.equal(await state(),'idle');
+      await page.fill('#phrase','Jarvis');
+      await page.focus('#test');
+      const baseline=await page.evaluate(()=>window.changes);
+      await page.keyboard.down('Enter');await page.keyboard.down('Enter');await page.keyboard.up('Enter');
+      assert.equal(await state(),'yes');
+      assert.equal(await page.evaluate(()=>window.changes),baseline+1);
+      assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+      console.log('PASS Chrome · off=0 stale=0 repeated Enter=1 · '+lang);
       await page.click('#hold');await page.click(lang==='tr'?'#en':'#tr');
       assert.ok(await page.isDisabled('#deliver'));
       assert.equal(await state(),'idle');

@@ -1,0 +1,7 @@
+#rowGuide{margin:0;color:#9af5e1;overflow-wrap:anywhere;font-size:14px;pointer-events:none}
+#rowGuide:not(:empty){margin:10px 0;padding:9px 12px;background:#102e33;border-inline-start:3px solid currentColor;border-radius:6px}
+#rowGuide:not(:empty)~#keyHint{display:none}
+.row[data-show-only=true]{background:#163737;outline:2px dashed #85ffda;outline-offset:-2px;border-radius:10px;box-shadow:inset 5px 0 #85ffda}
+.row[data-show-only=true] .name{color:#effffb}
+#reminders .name small[data-ref]::before{content:attr(data-ref) " · "}
+@media(forced-colors:active){.row[data-show-only=true]{outline:3px dashed Highlight}}

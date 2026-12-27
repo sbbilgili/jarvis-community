@@ -1,0 +1,29 @@
+<!doctype html><html lang="tr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Jarvis · Güç kesintisi provası</title>
+<link rel="stylesheet" href="keyboard-demo.css">
+<link rel="stylesheet" href="bulb-demo.css">
+</head><body><main>
+<header>JARVIS COMMUNITY　 /　 G · 02 <small>rc.133</small></header>
+<h1>Güç kesintisi provası</h1>
+<p>Yalnız yapay ampuller · Gerçek erişim kapalı. A üzerinde deneme yaparken B’nin değişmediğini izle.</p>
+<div class="lamps">
+<section id="lamp"><span class="lamp"></span>Giriş katı · A<b id="level"></b><span id="power"></span></section>
+<section><span class="lamp"></span>Üst kat · B<b id="other"></b>Kontrol ampulü</section>
+</div>
+<div id="bar"><output id="status" role="status"></output></div>
+<section><h2>1 · A ampulünün parlaklığını %30 yap</h2>
+<p>Uygula düğmesinden sonra yanıtı beklet. Gücü keserek komutun uygulandığı ama yanıtın kaybolduğu anı dene.</p>
+<div class="row"><button id="grant">Önizle</button><button id="approve">Bir kez izin ver</button><button id="apply">Uygula</button><button id="ack">Yanıtı ilet</button></div>
+<div id="trace"></div></section>
+<section><h2>2 · Kesinti türünü seç</h2>
+<div class="row"><button id="stop">Gücü kes</button><button id="shutdown">Güvenli kapat</button><button id="restart">Yeniden başlat</button></div>
+<p>Gücü kestikten veya güvenli kapattıktan sonra ampulü başlat. Her yeni açılış %0 ayarla ve bağlantı kapalı başlar.</p>
+<div class="row"><button id="start">Ampulü başlat</button><button id="connect">Bağlan</button><button id="revoke">Erişimi kaldır</button></div></section>
+<section><h2>3 · Yeniden çalışmadığını doğrula</h2>
+<div id="readout"><div>Açılış<b id="boot"></b></div><div>Uygulama sayısı<b id="effects"></b></div><div>Son komut<b id="last"></b></div></div>
+<div class="row"><button id="replay">Eski paketi dene</button><button id="review">İşlem kaydını oku</button></div>
+<pre id="audit"></pre><p>Eski paket yalnız tekrar testi için tutulur. Kayıt kontrolü ampulü değiştirmez. Fiziksel ışık ölçülmez.</p></section>
+<button id="reset">Yeni prova</button>
+</main><script src="bulb-lab.js"></script>
+<script src="power-demo.js"></script></body></html>

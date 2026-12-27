@@ -1,0 +1,26 @@
+<!doctype html><html lang="tr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Jarvis · Kuyruk kurtarma</title>
+<link rel="stylesheet" href="keyboard-demo.css">
+</head><body><main>
+<header>JARVIS COMMUNITY　 /　 F · 02 <small>rc.133</small></header>
+<h1>Eski kuyruğu kurtar</h1>
+<p>Yapay veriler · Gerçek erişim kapalı. İstemciyi aşağıdaki düğmeyle yeniden başlat. Sayfayı yenilemek tüm provayı siler.</p>
+<section>
+<h2>1 · İstemciyi eşleştir</h2>
+<label>Örnek profil A<select id="target"><option value="desktop">Masaüstü</option><option value="mobile">Mobil</option><option value="device">Cihaz</option></select></label>
+<div class="row"><button id="pair">Eşleştirmeyi onayla</button><button id="revoke">İzni kaldır</button></div>
+</section>
+<div id="bar"><output id="status" role="status"></output></div>
+<article><h2 id="session"></h2><div id="stats"></div><pre id="note"></pre></article>
+<section><h2>2 · Deneme kuyruğunu oluştur</h2>
+<p>01’i göster, bağlantıyı kes ve 01 ile 02’yi kuyruğa ekle. Sayaç işlemi için ayrı izin ver. Deneme saati yalnız düğmeyle ilerler.</p>
+<div class="row"><button id="seed">Bildirimleri hazırla</button><button id="action">Sayacı 1 artırmaya izin ver · 10 sn</button><button id="save">Kuyruğu kopyala</button></div>
+<p id="copy"></p></section>
+<section><h2>3 · Oturumu yenile</h2>
+<p>10 saniye ilerle, istemciyi yeniden başlat ve kopyayı yükle. Ardından bağlan. Yalnız 02 gösterilmeli. İzni kaldırıp aynı kopyayı da deneyebilirsin.</p>
+<div class="row"><button id="time">10 sn ilerle</button><button id="restart">İstemciyi yeniden başlat</button><button id="restore">Eski kuyruğu yükle</button><button id="connect">Bağlan</button></div>
+<pre id="report"></pre></section>
+<button id="reset">Yeni prova</button>
+</main><script src="client-lab.js"></script>
+<script src="recovery-demo.js"></script></body></html>

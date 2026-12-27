@@ -1,0 +1,29 @@
+<!doctype html><html lang="tr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Jarvis · Akıllı ampul provası</title>
+<link rel="stylesheet" href="keyboard-demo.css">
+<link rel="stylesheet" href="bulb-demo.css">
+</head><body><main>
+<header>JARVIS COMMUNITY　 /　 G · 01 <small>rc.133</small></header>
+<h1>Hangi çalışma odası?</h1>
+<p>İki yapay ampul · Gerçek cihaz erişimi kapalı. Oda adı tek başına yeterli değil. Katı ve ampul kimliğini kontrol et.</p>
+<div class="lamps">
+<button id="A" aria-pressed="false"><span class="lamp"></span>Çalışma odası<b>Giriş katı · A</b><span id="stateA"></span></button>
+<button id="B" aria-pressed="false"><span class="lamp"></span>Çalışma odası<b>Üst kat · B</b><span id="stateB"></span></button>
+</div>
+<section><h2>1 · Hedefi ve parlaklığı onayla</h2>
+<label>İstenen parlaklık <strong id="level">%30</strong>
+<input id="slider" type="range" min="1" max="100" value="30"></label>
+<div class="row"><button id="grant">Önizle</button><button id="approve">Bir kez izin ver</button><button id="toggle">Bağlantıyı kes</button></div>
+<div id="trace"></div></section>
+<div id="bar"><output id="status" role="status"></output><button id="stop">Durdur</button></div>
+<section><h2>2 · Uygulama ve durum bildirimi</h2>
+<div class="row"><button id="apply">Sahte ampulde uygula</button><button id="match">Aynı değeri bildir</button><button id="mismatch">Farklı değer bildir</button></div>
+<div id="readout"><div>İstenen<b id="goal"></b></div><div>Bildirilen<b id="actual"></b></div><div>Uygulama sayısı<b id="count"></b></div></div>
+<button id="review" hidden>Son işlem kaydını kontrol et</button><div id="audit"></div>
+<p>Fiziksel ışık seviyesi ölçülmedi. Kartlardaki ayar, simülatörün uyguladığı değerdir.</p></section>
+<section><h2>3 · Güvenlik denemeleri</h2>
+<div class="row"><button id="repeat">Aynı komutu tekrarla</button><button id="time">10 sn ilerle</button><button id="revoke">Erişimi kaldır</button><button id="reset">Yeni prova</button></div>
+<p>Çevrimdışı deneme için bir ampul seç, bağlantıyı kes ve komutu onayla. Saati 10 saniye ilerletip bağlan. Süresi dolan komut uygulanmamalı.</p></section>
+</main><script src="bulb-lab.js"></script>
+<script src="bulb-demo.js"></script></body></html>

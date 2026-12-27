@@ -1,0 +1,29 @@
+<!doctype html><html lang="tr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>İzinli araştırma · Jarvis Community</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="document.css">
+<link rel="stylesheet" href="research.css">
+</head><body><main>
+<header>JARVIS COMMUNITY <span>v0.57.0-rc.133</span></header>
+<h1>İzinli araştırma</h1>
+<p>Çevrimdışı deneme. Üç örnek soru, bu sayfaya gömülü yapay kaynaklarla eşleşir. Gerçek web araması yapılmaz.</p>
+<div class="limits">Sahte sağlayıcı <span id="count">0 çağrı</span><span>Ücretsiz</span></div>
+<label for="examples">Örnek seç</label>
+<select id="examples"><option value="">Bir soru seç veya aşağıya yaz</option></select>
+<label for="query">Araştırma sorusu</label>
+<input id="query" type="text" maxlength="180" placeholder="Atölye nerede?" autocomplete="off" spellcheck="false">
+<div class="actions"><button id="preview">Önizle</button><button id="cancel">İptal et</button></div>
+<section id="review" hidden>
+<h2 id="receiver"></h2>
+<p>Yalnızca aşağıdaki sorgu iletilecek. Maliyet sıfır. Onay 30 saniye geçerli.</p>
+<pre id="payload"></pre>
+<button id="approve">Bir kez onayla</button>
+</section>
+<p id="state" role="status"></p>
+<section id="result" hidden aria-label="Araştırma sonucu"></section>
+<footer>Görevler, hafıza ve belgeler okunmaz. Soruya özel bilgi yazma. İptal veya sekmeyi gizleme etkin sorguyu temizler.</footer>
+</main>
+<script src="research.js"></script>
+<script src="research-panel.js"></script>
+</body></html>

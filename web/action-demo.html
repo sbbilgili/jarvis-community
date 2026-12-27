@@ -1,0 +1,31 @@
+<!doctype html><html lang="tr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Jarvis • İşlem provası</title>
+<link rel="stylesheet" href="action-demo.css">
+</head><body><main>
+<header>JARVIS COMMUNITY　 /　 E · 01 <small>rc.133</small></header>
+<h1>Tek işlem provası</h1>
+<p>İki yapay pencere, tek izin. Gerçek ekran, klavye ve fare erişimi kapalı.</p>
+<div id="desk">
+<article id="A"><strong>Rapor · A</strong><span id="aState"></span></article>
+<article id="B"><strong>Rapor · B</strong><span id="bState"></span></article>
+</div>
+<section>
+<div class="row"><b id="focus"></b><span id="count"></span></div>
+<ol><li>İzin</li><li>Önizleme</li><li>Onay</li><li>Doğrulama</li></ol>
+<div id="plan"></div>
+<div id="actions">
+<button id="grant">Bir kez izin ver</button><button id="preview">Önizle</button>
+<button id="reject">Reddet</button><button id="confirm">Onayla</button>
+<button id="undo">Geri alma izni ver</button><button id="verify">Sonucu tekrar oku</button>
+</div>
+<div class="strip"><output id="status" role="status"></output><button id="stop">Durdur · Esc</button></div>
+</section>
+<h2>Güvenlik senaryoları</h2>
+<p>Onaydan sonra 3 saniye içinde durdurmayı veya hedef değiştirmeyi dene. Geri alma için yeni izin ve onay gerekir.</p>
+<div class="row"><button id="switch">Pencere değiştir</button><button id="take">Devral</button><button id="reopen">Yeniden aç</button>
+<button id="fault" aria-pressed="false">Sonuç okumasını kes</button><button id="reset">Yeni prova</button></div>
+<p>İzin 30 saniye geçerlidir. Yeni prova iki örnek pencereyi sıfırlar. Sayfa kapanınca tüm prova verileri silinir.</p>
+</main><script src="window-target.js"></script>
+<script src="action-session.js"></script>
+<script src="action-demo.js"></script></body></html>

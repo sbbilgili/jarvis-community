@@ -21,13 +21,14 @@ svg{width:100%;max-width:265px}
 button,input{font:inherit;color:inherit}
 button{border:1px solid #587592;border-radius:12px;background:#132a43;cursor:pointer;padding:.55rem .85rem;min-height:44px}
 button:hover{background:#24435f}
-button[aria-pressed=true],#test{background:#80efd6;color:#08202c;font-weight:700;border-color:transparent}
+button[aria-pressed=true],#test:enabled{background:#80efd6;color:#08202c;font-weight:700;border-color:transparent}
 header button+button{margin-left:.4rem}
 :focus-visible{outline:3px solid #ffcc76;outline-offset:3px}
 #phrase{margin:.55rem 0;width:100%;background:#071523;border:1px solid #7390ae;border-radius:10px;padding:.8rem}
 #phrase::placeholder{color:#a1b5cc}
 .option{display:flex;align-items:center;gap:.6rem;padding:.45rem 0 1.2rem}
-#partial{width:1.2rem;height:1.2rem;accent-color:#80efd6}
+#screen[data-state=off]{color:#bfd0e5}
+#enabled,#partial{width:1.2rem;height:1.2rem;accent-color:#80efd6}
 #test{flex:1}
 h2{margin:1.65rem 0 .65rem}
 #samples button{font-size:.9rem}

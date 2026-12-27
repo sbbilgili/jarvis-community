@@ -1,0 +1,21 @@
+<!doctype html><html lang="tr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Jarvis • OCR karşılaştırması</title>
+<link rel="stylesheet" href="independent.css">
+<link rel="stylesheet" href="normalized.css">
+</head><body><main>
+<header>JARVIS COMMUNITY　 /　 D <small>rc.119</small></header>
+<h1>Türkçe OCR karşılaştırması</h1>
+<p>İki okuyucu, aynı 4.860 bağımsız görüntü. Gerçek ekran erişimi kapalı.</p>
+<div class="cards" id="stats"></div>
+<section><label>Koşul <select id="condition"></select></label>
+<p id="description"></p>
+<table><thead><tr><th>Okuyucu</th><th>Doğru kabul</th><th>Yanlış ret</th><th>Yanlış kabul</th></tr></thead><tbody id="comparison"></tbody></table>
+<h2>“Ölçüm” etiketinin üç örneği</h2>
+<div class="samples" id="samples"></div>
+<p>Liberation Sans · %100 · Açık zemin. Görüntüler büyütülerek gösterilir.</p>
+</section>
+<section><h2>Koşullara göre doğru kabul</h2><div id="bars"></div>
+<p>Her satırda 180 doğru örnek var. Yanlış kabul ise koşul başına 360 olumsuz örnekle ölçüldü. Bir örneğin reddedilmesi, metnin yanlış olması veya okuyucunun kararsız kalması anlamına gelebilir.</p></section>
+<p>Çevrimdışı ölçüm kaydı · Pillow ve FreeType · 10 etiket · 3 yazı tipi · 3 ölçek · 2 tema</p>
+</main><script src="normalized.js"></script></body></html>

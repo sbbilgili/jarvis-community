@@ -1,0 +1,5 @@
+
+vendor/pdfjs/*.mjs -text
+*.pdf binary
+*.xlsx binary
+*.docx binary

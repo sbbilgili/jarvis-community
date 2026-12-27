@@ -92,6 +92,8 @@ export async function checkReminderAlerts(browser,origin){
       await checkPanelSound(p,key,lang,width);
       await checkWakePair(p,q,key,lang);
       await checkOwnerClose(p,q,key,lang);
+      await p.close();
+      for(const enabled of [true,false])await checkDeliveredClose(ctx,origin,key,lang,enabled);
       assert.deepEqual(errors,[]);
       console.log('PASS Chrome · '+name);
     }finally{await ctx.close()}
@@ -678,4 +680,66 @@ async function checkOwnerClose(survivor,owner,key,lang){
   assert.equal(await survivor.evaluate(k=>localStorage.getItem(k),key),updated);
   assert.deepEqual(await survivor.evaluate(()=>sample.spoken),[]);
   console.log('PASS Chrome · owner closed while selecting, only live reminder delivered · '+lang);
+}
+
+// Count every DOM publication, including repeated writes of identical text.
+// The lock owner is discovered at runtime so either tab can win the race.
+async function checkDeliveredClose(ctx,origin,key,lang,withLocks){
+  const tabs=await Promise.all([ctx.newPage(),ctx.newPage()]);
+  const [p,q]=tabs;
+  const first={id:21,title:'First wake',at:2000};
+  const cancel={id:22,title:'Cancelled wake',at:16000};
+  const next={id:23,title:'Next wake',at:18000};
+  const raw=(revision,reminders)=>JSON.stringify({revision,nextId:24,tasks:[],reminders});
+  const initial=raw(1,[first,cancel,next]),updated=raw(2,[first,next]);
+  const save=(page,data)=>page.evaluate(([k,v])=>localStorage.setItem(k,v),[key,data]);
+  const history=page=>page.evaluate(()=>sample.alerts);
+  const wake=(page,time)=>page.evaluate(async t=>{
+    sample.hidden=true;sample.time=t;sample.tick();
+    sample.hidden=false;
+    document.dispatchEvent(new Event('visibilitychange'));
+    window.dispatchEvent(new Event('focus'));
+    sample.tick();
+    if(navigator.locks)await navigator.locks.request('jarvis.reminders.personal.main',()=>{});
+  },time);
+  try{
+    await p.goto(origin+'/');
+    await save(p,initial);
+    for(const tab of tabs){
+      if(!withLocks)await tab.addInitScript(()=>Object.defineProperty(navigator,'locks',{value:undefined}));
+      if(tab===p)await tab.reload();else await tab.goto(origin+'/');
+      assert.equal(await tab.evaluate(()=>!!navigator.locks?.request),withLocks);
+      if(await tab.getAttribute('#sound','aria-pressed')!=='true')await tab.click('#sound');
+      assert.equal(await tab.getAttribute('#sound','aria-pressed'),'true');
+      await tab.evaluate(()=>{
+        sample.focus=true;sample.spoken=[];sample.alerts=[];sample.delay=true;
+        new MutationObserver(records=>{
+          for(const record of records)for(const node of record.addedNodes)
+            if(/wake/.test(node.textContent))sample.alerts.push(node.textContent);
+        }).observe(document.getElementById('info'),{childList:true});
+      });
+    }
+    await Promise.all(tabs.map(tab=>wake(tab,12000)));
+    await Promise.all(tabs.map(tab=>wake(tab,12001)));
+    const seen=await Promise.all(tabs.map(history));
+    assert.deepEqual(seen.flat(),withLocks?[first.title]:[first.title,first.title]);
+    if(!withLocks)assert.deepEqual(seen,[[first.title],[first.title]]);
+    for(const tab of tabs){
+      assert.equal(await tab.locator('#reminders .due').count(),1);
+      assert.deepEqual(await tab.evaluate(()=>sample.spoken),[]);
+      assert.equal(await tab.evaluate(k=>localStorage.getItem(k),key),initial);
+    }
+    const [owner,other]=seen[0].length?[p,q]:[q,p];
+    await save(owner,updated);
+    await owner.close();
+    await wake(other,13000);
+    await wake(other,24000);
+    await wake(other,24001);
+    assert.deepEqual(await history(other),withLocks?[next.title]:[first.title,next.title]);
+    assert.equal(await other.locator('#reminders .due').count(),2);
+    assert.equal(await other.locator('#reminder-22-dismiss').count(),0);
+    assert.deepEqual(await other.evaluate(()=>sample.spoken),[]);
+    assert.equal(await other.evaluate(k=>localStorage.getItem(k),key),updated);
+    console.log('PASS Chrome · '+lang+' · locks='+withLocks+' · first='+seen.flat().length+' cancelled=0 next=1 spoken=0');
+  }finally{for(const tab of tabs)if(!tab.isClosed())await tab.close()}
 }

@@ -100,3 +100,47 @@ test('Provider failure never retries or restores approval',async()=>{
   a.deepEqual(await s.confirm(ticket,true),{status:'error'});
   await s.confirm(ticket,true);a.equal(calls.length,1);
 });
+
+for(const lang of ['tr','en']){
+  test('Wake request: off revokes review and cannot rearm from repeated finals '+lang,async()=>{
+    const {session,calls,prepare}=setup(lang);
+    const old=prepare();
+    session.setEnabled(false);
+    a.equal((await session.confirm(old,true)).status,'blocked');
+    const blocked=session.begin();
+    blocked({text:'Jarvis',final:true});
+    a.equal(session.preview('Test'),null);
+    session.setEnabled(true);
+    const send=session.begin();
+    blocked({text:'Jarvis',final:true});
+    a.equal(session.preview('Test'),null);
+    for(const text of ['Jarvis Jarvis',lang==='tr'?'Jarvis dedi':'I said Jarvis','Jarvis, delete']){
+      const attempt=session.begin();
+      attempt({text,final:true});attempt({text:'Jarvis',final:true});
+      a.equal(session.preview('Test'),null);
+    }
+    const current=session.begin();
+    send({text:'Jarvis',final:true});
+    a.equal(session.preview('Test'),null);
+    current({text:'Jarvis',final:true});
+    const review=session.preview('Test');
+    a.ok(review);a.equal(calls.length,0);
+    a.equal((await session.confirm(review,true)).status,'ok');
+    current({text:'Jarvis',final:true});
+    a.equal(session.preview('Test'),null);
+    a.equal(calls.length,1);
+  });
+  test('Wake request: switch off aborts the pending reply and ignores late completion '+lang,async()=>{
+    let release,signal;
+    const {session,prepare,calls}=setup(lang,s=>{signal=s;return new Promise(r=>release=r)});
+    const answer=session.confirm(prepare(),true);
+    session.setEnabled(false);
+    a.ok(signal.aborted);
+    session.setEnabled(true);
+    const next=prepare();
+    release('late');
+    a.equal((await answer).status,'stale');
+    a.equal((await session.confirm(next,false)).status,'blocked');
+    a.equal(calls.length,1);
+  });
+}

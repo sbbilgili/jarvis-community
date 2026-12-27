@@ -19,7 +19,7 @@
     const typingHint=t('Enter ile gönder. Yalnızca bu örneğin ifadesi kabul edilir.',
       'Press Enter to submit. Only the current example is accepted.');
     let retry=null;
-    const version='0.57.0-rc.93';
+    const version='0.57.0-rc.133';
     const meter=Array.from(get('practiceMeter').children);
     const ordinaryIntro=get('intro').textContent;
     let active=null,disposed=false,permission=null;
@@ -254,9 +254,8 @@
     }
     function expire(offer){
       if(retry!==offer)return;
-      // Both the inline retry and the first-turn prompt return to their launch group.
-      // A second Enter after an expired approval must not start a simulation.
-      const launcher=!consent.hidden?'practiceStatus':offer.special?'specialSummary':'simulate';
+      // An expired microphone choice must not put a new demo under Enter.
+      const launcher=!offer.simulated||!consent.hidden?'practiceStatus':offer.special?'specialSummary':'simulate';
       dropRetry(launcher);
       finish(reasons.timeout,launcher);
     }
@@ -650,6 +649,10 @@
             if(state==='stopped'||state==='timeout'){
               if(run.readoutExample)launcher='readoutSummary';
               else if(run.special)launcher='specialSummary';
+              // Enter may restart an empty exercise, but should preserve completed answers.
+              else if((direct||simulated)&&log.children.length>0)launcher='practiceStatus';
+              // Keep keyboard focus off the demo launcher after a voice deadline.
+              else if(!simulated&&!direct&&(state==='timeout'||offer?.ticket.turn!==0))launcher='practiceStatus';
             }
             finish(summary,launcher);
             showReport(run);
@@ -690,6 +693,19 @@
     }
     get('single').onclick=()=>mode(false);
     get('guided').onclick=()=>mode(true);
+    // A held Enter can follow focus across steps. Require a fresh activation
+    // for each decision, including a return to the microphone after typing.
+    function preventRepeatedEnter(event){
+      if(event.key==='Enter'&&event.repeat)event.preventDefault();
+    }
+    for(const id of ['startTyping','simulate','withMic','cancelPractice','startPractice',
+      'retryTurn','typeInstead','resumeVoice','continueTurn','writeInstead','sendWords']){
+      get(id).onkeydown=preventRepeatedEnter;
+    }
+    // Never suppress an emergency stop during microphone use.
+    stopButton.onkeydown=event=>{
+      if(active?.simulated)preventRepeatedEnter(event);
+    };
     get('startTyping').onclick=()=>start({typing:true});
     get('simulate').onclick=()=>start({simulated:true});
     get('simulateAmbiguous').onclick=()=>start({simulated:true,interrupt:'ambiguous'});

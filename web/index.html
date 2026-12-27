@@ -8,6 +8,8 @@
   <title>Jarvis Community • BilgiliMedia</title>
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="app.css">
+  <link rel="stylesheet" href="show-only.css">
+  <link rel="stylesheet" href="tool-hub.css">
   <link rel="stylesheet" href="backup-diff.css">
   <link rel="stylesheet" href="modules.css">
   <link rel="stylesheet" href="spaces.css">
@@ -78,8 +80,9 @@
       <button class="small" id="voiceCheck" aria-haspopup="dialog"><svg><use href="#i-wave"/></svg><span data-t="check"></span></button>
       <button class="small" aria-haspopup="dialog" id="examples" data-t="commands"></button>
     </div>
-    <form id="command"><input id="text" aria-describedby="alarmGuide keyHint" maxlength="300" autocomplete="off" required><button type="submit" id="send" class="primary icon"><svg><use href="#i-send"/></svg></button></form>
+    <form id="command"><input id="text" aria-describedby="alarmGuide rowGuide keyHint" maxlength="300" autocomplete="off" required><button type="submit" id="send" class="primary icon"><svg><use href="#i-send"/></svg></button></form>
     <p id="alarmGuide" role="status" aria-atomic="true"></p>
+    <p id="rowGuide" role="status" aria-atomic="true"></p>
     <p id="keyHint" class="key-hint" data-t="keyboard"></p>
   </div>
 </section>
@@ -108,6 +111,8 @@
 <footer><span><svg><use href="#i-lock"/></svg><span id="privacy"></span></span>
   <div class="local-tools">
   <a class="small pilot-link" href="pilot.html" target="_blank" rel="noopener noreferrer" data-t="pilot"></a>
+  <button id="tools" class="small" aria-haspopup="dialog" data-t="tools"></button>
+  <button id="taskContext" class="small" aria-haspopup="dialog" data-t="taskContext"></button>
   <button id="modules" class="small" aria-haspopup="dialog" data-t="modules"></button>
   <button id="extensions" class="small" aria-haspopup="dialog" data-t="packs"></button>
   <button id="backups" class="small" aria-haspopup="dialog">
@@ -115,7 +120,7 @@
     <span data-t="backups"></span>
   </button>
   </div>
-  <span>BilgiliMedia <em>·</em> v0.57.0-rc.93</span></footer>
+  <span>BilgiliMedia <em>·</em> v0.57.0-rc.133</span></footer>
 </div>
 <dialog id="dialog" aria-labelledby="dlgTitle"><div class="sectionhead"><h2 id="dlgTitle"></h2><button class="icon" id="close"><svg><use href="#i-close"/></svg></button></div><div id="body"></div></dialog>
 <script src="commands.js"></script>
@@ -141,5 +146,9 @@
 <script src="reminder-list.js"></script>
 <script src="reminder-alerts.js"></script>
 <script src="panel-readout.js"></script>
+<script src="task-context.js"></script>
+<script src="task-context-panel.js"></script>
+<script src="tool-hub.js"></script>
+<script src="show-only.js"></script>
 <script src="app.js"></script>
 </body></html>

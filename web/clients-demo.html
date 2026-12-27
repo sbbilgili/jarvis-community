@@ -1,0 +1,22 @@
+<!doctype html><html lang="tr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Jarvis · İstemci provası</title>
+<link rel="stylesheet" href="keyboard-demo.css">
+</head><body><main>
+<header>JARVIS COMMUNITY　 /　 F · 01 <small>rc.133</small></header>
+<h1>Üç istemci, ayrı izinler</h1>
+<p>Çevrimdışı prova · Gerçek erişim kapalı. Saat yalnız düğmeyle ilerler. Profil değişimi tüm eşleştirmeleri kaldırır.</p>
+<div id="bar"><output id="profile"></output><button id="time">10 sn ilerle</button><button id="switch">Profil değiştir</button></div>
+<section><h2>Bağlantılar</h2><div class="row" id="tabs"></div>
+<p id="summary"></p>
+<div class="row"><button id="request">Eşleştirme iste</button><button id="pair">Eşleşmeyi onayla</button><button id="revoke">İzni kaldır</button><button id="toggle">Bağlantıyı kes</button></div>
+<output id="status" role="status"></output></section>
+<article><h2 id="title"></h2><pre id="note"></pre><div id="stats"></div></article>
+<section><h2>Bildirim teslimi</h2><p>Aynı numarayı tekrar gönder veya son paketi yeniden dene. Her bildirim aynı hedefte bir kez gösterilir.</p>
+<div class="row"><button id="send">Bildirim 01</button><button id="second">Bildirim 02</button><button id="retry">Son paketi tekrarla</button></div></section>
+<section><h2>Tek kullanımlık işlem</h2><p>Bağlantıyı kes, işlemi onayla, 10 saniye ilerle ve yeniden bağlan. Süresi dolan işlem yapay sayacı artırmamalı.</p>
+<div class="row"><button id="plan">İşlemi önizle</button><button id="approve">İşleme izin ver</button></div>
+<pre id="detail"></pre></section>
+<button id="reset">Yeni prova</button>
+</main><script src="client-lab.js"></script>
+<script src="clients-demo.js"></script></body></html>

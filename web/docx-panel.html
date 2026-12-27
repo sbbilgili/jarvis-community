@@ -1,0 +1,28 @@
+<!doctype html><html lang="tr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Jarvis · DOCX’e sor</title>
+<link rel="stylesheet" href="document.css">
+<link rel="stylesheet" href="pdf-panel.css">
+</head><body>
+<main>
+<header>JARVIS COMMUNITY <span>v0.57.0-rc.133</span></header>
+<h1>DOCX’e sor</h1>
+<p>Metin içeren bir DOCX seç. Yalnızca izin verdiğin dosya bu cihazda okunur. Belgedeki bağlantılar açılmaz.</p>
+<div class="limits">DOCX <span>5 MiB</span><span>3.000 paragraf</span><span>160.000 karakter</span></div>
+<label for="file">Dosya seç</label><input type="file" id="file" accept=".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document">
+<div class="actions"><button id="read" disabled>Seçileni oku</button><button id="clear">Temizle</button></div>
+<p id="state" role="status">Dosya seçilmedi.</p>
+<section id="panel" hidden aria-label="Belge sorgusu">
+<label for="question">Hangi bilgiyi arıyorsun?</label>
+<p id="help">“Teslim tarihi: 12 Mayıs” biçimindeki satırlar için alan adını veya “Teslim tarihi nedir?” yaz.</p>
+<input type="text" id="question" maxlength="120" autocomplete="off" spellcheck="false" aria-describedby="help" placeholder="Teslim tarihi nedir?">
+<button id="ask">Yanıtı bul</button>
+<div id="answer" role="status" aria-atomic="true"></div>
+</section>
+<footer>Başlıklar ve boş paragraflar dâhil ana metin 1’den başlayarak sayılır. Yalnızca basit metin belgeleri desteklenir. Sekmeyi gizlediğinde belge temizlenir.</footer>
+</main>
+<script src="text-search.js"></script>
+<script src="docx-zip.js"></script>
+<script src="docx-fields.js"></script>
+<script src="docx-panel.js"></script>
+</body></html>

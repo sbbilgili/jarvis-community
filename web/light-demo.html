@@ -1,0 +1,37 @@
+<!doctype html><html lang="tr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Jarvis · Işık kontrolü</title>
+<link rel="stylesheet" href="keyboard-demo.css">
+<link rel="stylesheet" href="light-demo.css">
+</head><body><main>
+<header>JARVIS COMMUNITY　 /　 G · 04 <small>rc.133</small></header>
+<h1>Işık kontrolü</h1>
+<p>İki yapay ampul · Gerçek cihaz erişimi kapalı. Fiziksel ışık ölçülmez.</p>
+<div class="row"><button id="A">A · Renkli</button><button id="B">B · Temel</button></div>
+<div class="grid">
+<section class="screen">
+<svg viewBox="0 0 240 160" role="img" aria-label="Seçilen ampulün yapay görünümü">
+<defs><radialGradient id="glow"><stop id="center" stop-color="#ffd580"/><stop id="edge" offset="1" stop-color="#ffd580" stop-opacity="0"/></radialGradient></defs>
+<circle cx="120" cy="90" r="95" fill="url(#glow)" id="halo"/>
+<path d="M120 0V30" stroke="#718da9" stroke-width="3"/>
+<rect x="103" y="27" width="34" height="21" rx="5" fill="#58728c"/>
+<path id="glass" d="M105 47H135 Q136 62 149 74 A39 39 0 1 1 91 74 Q104 62 105 47" stroke="#e0ebf4" stroke-width="2"/>
+</svg>
+<h2 id="location"></h2><strong id="light"></strong>
+<div id="color"></div><div id="link"></div><div id="effects"></div>
+</section>
+<section><h2>Komut seç</h2>
+<label>İşlem<select id="action"><option value="transition">Parlaklık geçişi · 4 sn</option><option value="on">Aç</option><option value="off">Kapat</option><option value="brightness">Parlaklık</option><option value="color">Renk</option></select></label>
+<label id="levelBox">Hedef <b id="pct">%20</b><input type="range" id="level" min="1" max="100" value="20"></label>
+<label id="rgbBox" hidden>Renk<select id="rgb"><option value="#67D8FF">Buz mavisi</option><option value="#FF9270">Mercan</option><option value="#A48AFF">Lavanta</option><option value="#FFD580">Sıcak beyaz</option></select></label>
+<div id="detail"></div>
+<div class="row"><button id="grant">Önizle</button><button id="approve">Bir kez izin ver</button></div>
+</section></div>
+<div id="bar"><output id="status" role="status"></output><button id="stop">Durdur</button></div>
+<section><h2>Geçişi ve kesintileri dene</h2>
+<p>Geçişi onayla ve her adımda deneme saatini bir saniye ilerlet. İkinci adımda bağlantıyı kes veya kontrolü devral.</p>
+<div class="row"><button id="tick">1 sn ilerle</button><button id="toggle">Bağlantıyı kes</button><button id="manual">Devral · %75</button><button id="replay">Komutu tekrarla</button></div>
+<div id="trace"></div></section>
+<button id="reset">Yeni prova</button>
+</main><script src="bulb-lab.js"></script>
+<script src="light-demo.js"></script></body></html>

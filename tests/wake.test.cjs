@@ -147,3 +147,25 @@ test('Wake visibility: page departure clears the draft and stale callback',()=>{
   p.listeners.pagehide();p.hide(false);p.el.deliver.onclick();
   a.equal(p.el.phrase.value,'');a.equal(p.state(),'idle');a.ok(p.el.deliver.disabled);
 });
+
+for(const lang of ['tr','en']){
+  test('Wake off: no events survive off, cancel, or re-enable '+lang,()=>{
+    const seen=[],events=exercise(ok=>seen.push(ok));
+    const old=events.begin(lang);
+    old({text:'Jar',final:false});
+    events.setEnabled(false);
+    const blocked=events.begin(lang);
+    for(const fn of [old,blocked])fn(final('Jarvis'));
+    events.setEnabled('true');
+    events.begin(lang)(final('Jarvis'));
+    events.setEnabled(true);
+    const cancelled=events.begin(lang);
+    events.cancel();
+    const fresh=events.begin(lang);
+    for(const fn of [old,blocked,cancelled])fn(final('Jarvis'));
+    a.deepEqual(seen,[]);
+    fresh(final(lang==='tr'?'Merhaba Jarvis':'Hello Jarvis'));
+    fresh(final('Jarvis'));
+    a.deepEqual(seen,[true]);
+  });
+}

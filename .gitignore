@@ -28,3 +28,6 @@ desktop.ini
 dist/
 Jarvis-Community-Feedback-*.txt
 Jarvis-Community-Voice-v*.txt
+
+/windows/fixture/*.exe
+/windows/fixture/*.obj

@@ -1,0 +1,18 @@
+<!doctype html><html lang="tr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Jarvis • Pencere hedefi</title>
+<link rel="stylesheet" href="window-demo.css">
+</head><body><main>
+<header>JARVIS COMMUNITY　 /　 D · 02 <span>rc.133</span></header>
+<h1>Pencere hedefi</h1>
+<p>İki pencerenin de adı Rapor. Birini seç ve “Önizle” düğmesini işaretle. Bu çevrimdışı deney gerçek pencere okumaz veya tıklamaz.</p>
+<div id="windows"></div>
+<section><div class="bar"><label>Pencere<select id="pick"><option value="">Rapor · belirsiz</option><option>A</option><option>B</option></select></label>
+<label>Ölçek<select id="scale"><option value="1">%100</option><option value="1.25">%125</option><option value="1.5">%150</option></select></label>
+<button id="allow">Bir kez göster</button><button id="stop">İzni kaldır · Esc</button></div>
+<output role="status" id="status">İzin kapalı. A veya B seç.</output></section>
+<h2>Koşulları değiştir</h2>
+<p>İşaret açıkken bir değişiklik dene. Gecikme testi yeni bir tek seferlik gözlem başlatır.</p>
+<div class="bar"><button id="move">Düğmeyi taşı</button><button id="role">Rolü değiştir</button><button id="modal">Açılır pencere</button><button id="restart">Yeniden aç</button><button id="late">Gecikmeli göster</button><button id="reset">Sıfırla</button></div>
+</main><script src="window-target.js"></script>
+<script src="window-demo.js"></script></body></html>

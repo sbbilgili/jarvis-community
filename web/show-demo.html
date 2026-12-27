@@ -1,0 +1,29 @@
+<!doctype html><html lang="tr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Yalnızca göster · Jarvis Community</title>
+<link rel="stylesheet" href="document.css">
+<link rel="stylesheet" href="show-only.css">
+<link rel="stylesheet" href="show-demo.css">
+</head><body><main>
+<header>JARVIS COMMUNITY <span>v0.57.0-rc.133</span></header>
+<h1>Yalnızca göster</h1>
+<p>Bir görevi veya hatırlatıcıyı bul. İşaret 12 saniye sonra kaybolur. Esc ile kapatabilirsin.</p>
+<div class="actions"><strong id="profile">Kişisel</strong><button id="switch">Profili değiştir</button></div>
+<label for="target">Örnek istek</label>
+<select id="target">
+<option>Yalnızca göster görev #1</option>
+<option>Yalnızca göster hatırlatıcı Teslim</option>
+<option>Yalnızca göster görev Rapor</option>
+<option>Yalnızca göster görev #4</option>
+</select>
+<form id="guide"><label for="text">Yazılı komut</label><div class="line">
+<input id="text" autocomplete="off" maxlength="300" aria-describedby="rowGuide" value="Yalnızca göster görev #1">
+<button id="read">Göster</button></div></form>
+<p id="rowGuide" role="status" aria-atomic="true"></p>
+<section><h2>Görevler</h2><div id="tasks"></div></section>
+<section><h2>Hatırlatıcılar</h2><div id="reminders"></div></section>
+<footer>Yapay kayıtlar · Profil değişimi benzetimi · Kayıt veya alarm oluşturulmaz.</footer>
+</main>
+<script src="show-only.js"></script>
+<script src="show-demo.js"></script>
+</body></html>

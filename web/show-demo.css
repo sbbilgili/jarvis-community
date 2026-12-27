@@ -1,0 +1,7 @@
+.actions{margin:18px 0;justify-content:space-between}
+#switch{flex:none;padding:8px 12px}
+.line{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 14px}
+.line input{min-width:0;flex:5 1 230px;padding:12px;background:#132234;color:white;border:1px solid #678296;border-radius:10px;font:inherit}
+.row{display:flex;align-items:center;gap:14px;border-radius:9px;padding:10px 14px;margin-top:4px;background:#0e1d2c}
+.row small{color:#a9c9d9;min-width:30px}
+section{margin:14px 0;padding:14px}

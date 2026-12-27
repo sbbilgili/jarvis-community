@@ -63,6 +63,11 @@
     const chat=globalThis.JarvisChat.create(language,live?respond:plan);
     let busy=false,disposed=false,generation=0;
     const panel=node('section','chat-panel');
+    // Stop and start share buttons. Holding Enter across a state or focus
+    // change must not authorize another capture, playback or submission.
+    panel.onkeydown=event=>{
+      if(event.key==='Enter'&&event.repeat&&event.target?.tagName==='BUTTON')event.preventDefault();
+    };
     const label=t('Sohbet','Chat');
     panel.setAttribute('aria-label',label);
     const heading=node('div','chat-head');

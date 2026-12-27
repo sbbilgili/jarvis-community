@@ -30,6 +30,10 @@
       start=ticket=null;
       if(pending)pending({status:'stale'});
     }
+    function setEnabled(value){
+      detector.setEnabled(value);
+      if(value!==true)cancel();
+    }
     function begin(){
       cancel();
       return detector.begin(language);
@@ -83,6 +87,6 @@
         },()=>finish({status:'error'}));
       });
     }
-    return Object.freeze({begin,preview,confirm,cancel});
+    return Object.freeze({begin,preview,confirm,cancel,setEnabled});
   };
 });

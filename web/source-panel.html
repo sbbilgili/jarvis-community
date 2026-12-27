@@ -1,0 +1,27 @@
+<!doctype html><html lang="tr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Jarvis · Kaynak kodda bul</title>
+<link rel="stylesheet" href="document.css">
+<link rel="stylesheet" href="pdf-panel.css">
+</head><body>
+<main>
+<header>JARVIS COMMUNITY <span>v0.57.0-rc.133</span></header>
+<h1>Kaynak kodda bul</h1>
+<p>Tek bir dosyadan satır alıntıla. Kod çalıştırılmaz, bağlantılar ve diğer dosyalar açılmaz.</p>
+<div class="limits">Python · JavaScript · TypeScript <span>64 KiB</span><span>5.000 satır</span></div>
+<label for="file">UTF-8 kaynak dosyası seç</label><input type="file" id="file" accept=".py,.js,.mjs,.cjs,.ts,.jsx,.tsx">
+<div class="actions"><button id="read" disabled>Seçileni oku</button><button id="clear">Temizle</button></div>
+<p id="state" role="status">Dosya seçilmedi.</p>
+<section id="panel" hidden aria-label="Belge sorgusu">
+<label for="question">Ad, satır numarası veya aralık</label>
+<p id="help">Örnekte alan_hesapla, 6 veya 3-6 yaz. Ad araması büyük ve küçük harfe duyarlıdır. Yorumlar da aranır.</p>
+<input type="text" id="question" maxlength="80" autocomplete="off" spellcheck="false" aria-describedby="help" placeholder="alan_hesapla">
+<button id="ask">Yanıtı bul</button>
+<div id="answer" role="status" aria-atomic="true"></div>
+</section>
+<footer>Yalnızca paylaşılabilir örnekler kullan. Hassas veri denetimi tüm sırları tanıyamaz. Sekme gizlenince dosya kapatılır.</footer>
+</main>
+<script src="document-reader.js"></script>
+<script src="source-reader.js"></script>
+<script src="source-panel.js"></script>
+</body></html>

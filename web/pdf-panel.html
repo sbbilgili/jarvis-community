@@ -1,0 +1,21 @@
+<!doctype html><html lang="tr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Jarvis · PDF’ye sor</title></head><body>
+<main>
+<header>JARVIS COMMUNITY <span>v0.57.0-rc.133</span></header>
+<h1>PDF’ye sor</h1>
+<p>Metin içeren bir PDF seç. Yalnızca izin verdiğin dosya bu cihazda okunur. Belgedeki bağlantılar açılmaz.</p>
+<div class="limits">PDF <span>5 MiB</span><span>40 sayfa</span><span>160.000 karakter</span></div>
+<label for="file">Dosya seç</label><input type="file" id="file" accept=".pdf,application/pdf">
+<div class="actions"><button id="read" disabled>Seçileni oku</button><button id="clear">Temizle</button></div>
+<p id="state" role="status">Dosya seçilmedi.</p>
+<section id="panel" hidden aria-label="Belge sorgusu">
+<label for="question">Hangi bilgiyi arıyorsun?</label>
+<p id="help">“Teslim tarihi: 12 Mayıs” biçimindeki satırlar için alan adını veya “Teslim tarihi nedir?” yaz.</p>
+<input type="text" id="question" maxlength="120" autocomplete="off" spellcheck="false" aria-describedby="help" placeholder="Teslim tarihi nedir?">
+<button id="ask">Yanıtı bul</button>
+<div id="answer" role="status" aria-atomic="true"></div>
+</section>
+<footer>Yalnızca metin katmanı incelenir. Düz metin sırası, sayfanın görsel düzeninden farklı olabilir. Alıntıyı asıl PDF ile karşılaştır. Sekmeyi gizlediğinde belge temizlenir.</footer>
+<details><summary>Yerel okuyucu ve lisanslar</summary><pre id="licenses"></pre></details>
+</main></body></html>

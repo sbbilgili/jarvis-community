@@ -1,0 +1,27 @@
+<!doctype html><html lang="tr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Jarvis • Klavye provası</title>
+<link rel="stylesheet" href="keyboard-demo.css">
+</head><body><main>
+<header>JARVIS COMMUNITY　 /　 E · 03 <small>rc.133</small></header>
+<h1>Güvenli metin girişi</h1>
+<p>Çevrimdışı prova · Yalnızca örnek veri kullan. Bu sayfa gerçek uygulamalara yazmaz.</p>
+<section>
+<div class="grid"><label>Klavye düzeni<select id="layout"><option value="tr-Q">Türkçe Q</option><option value="tr-F">Türkçe F</option><option value="en-US">İngilizce ABD</option></select></label>
+<label>Odaktaki yapay alan<select id="field"><option value="draft">A · Çok satırlı taslak</option><option value="other">B · Yanlış taslak</option><option value="message">Mesaj · Enter gönderir</option><option value="secret">Parola · Korumalı</option></select></label></div>
+<label>Deneme metni<textarea id="source" rows="2" maxlength="160" spellcheck="false" autocomplete="off" autocapitalize="off">Çığ, İğne ve ÖLÇÜ
+Fiyat: 50 ₺</textarea></label>
+<div class="row"><button id="turkish">Türkçe</button><button id="symbols">Semboller</button><button id="english">İngilizce</button><button id="enter">Enter dene</button></div>
+<p id="trace"></p>
+</section>
+<section><h2>İşlem önizlemesi</h2><pre id="plan">İzin bekleniyor.</pre>
+<div class="row"><button id="grant">Tek izin ver</button><button id="reject">Reddet</button><button id="approve">Onayla</button><button id="reset">Yeni prova</button></div>
+</section>
+<div id="bar"><output id="status" role="status"></output><button id="stop">Acil durdur · Esc</button></div>
+<div class="grid"><article><h2>A · Taslak</h2><pre id="A"></pre></article><article><h2>B · Diğer alan</h2><pre id="B"></pre></article></div>
+<p id="audit"></p>
+<p>İzin 30 saniyeliktir. Metin tamamlanmadan hedefe yazılmaz. Satır sonu metnin parçasıdır. Enter işlem onaylamaz veya ileti göndermez. En fazla 160 karakter ve 6 satır.</p>
+</main><script src="window-target.js"></script>
+<script src="keymap.js"></script>
+<script src="input-lab.js"></script>
+<script src="keyboard-demo.js"></script></body></html>

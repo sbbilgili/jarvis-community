@@ -201,7 +201,35 @@
     if(liveRange())document.getSelection().removeAllRanges();
     clearQuote();
   };
+  const question=el('question');
+  let sourceName='';
+  function forgetAnswer(){
+    el('evidence').hidden=true;
+    for(const id of ['answerStatus','fieldValue','citation'])el(id).textContent='';
+  }
+  function askField(){
+    forgetAnswer();
+    if(document.hidden||!find||!sourceName||el('searchBox').hidden)return;
+    const result=find.answer(question.value);
+    el('answerStatus').textContent={
+      ok:'Belgeden alıntı',missing:'Bu alan için dolu bir değer bulunamadı.',
+      conflict:'Değerler farklı. Tek bir yanıt verilemiyor.',
+      invalid:'Tek satırda bir alan adı yaz.',
+      unsafe:'Gizli yönlendirme karakterleri nedeniyle değer gösterilmiyor.',
+      long:'Değer 500 karakteri aşıyor. Kaynak satırı incele.'
+    }[result.status];
+    if(result.status==='ok')el('fieldValue').textContent=result.value;
+    if(result.lines)el('citation').textContent='Kaynak · '+sourceName+' · Satır '+result.lines.join(', ');
+    el('evidence').hidden=false;
+  }
+  question.oninput=forgetAnswer;
+  question.onkeydown=e=>{
+    if(e.key==='Escape'){question.value='';forgetAnswer()}
+    if(e.key==='Enter'&&!e.repeat&&!e.isComposing)askField();
+  };
+  el('askField').onclick=askField;
   function resetSearch(){
+    sourceName="";question.value="";forgetAnswer();
     resetDemo();
     clearQuote();el('quoteBox').hidden=true;
     source='';find=null;hits=[];index=0;
@@ -298,7 +326,8 @@
     el('read').disabled=false;
   };
   input.oncancel=()=>reset('Seçim iptal edildi.');
-  el('read').onclick=async()=>{
+  el('read').onclick=async event=>{
+    if(event?.isTrusted!==true)return;
     if(document.hidden||el('read').disabled)return;
     const file=selected,id=turn;
     if(!file||file!==current())return reset('Seçim değişti. Yeniden seç.');
@@ -314,6 +343,7 @@
     reset(messages[result.status]||'Dosya okunamadı. Yeniden seç.');
     if(result.status==='ok'){
       source=result.text;
+      sourceName=/[\u2028\u2029\u202a-\u202e\u2066-\u2069]/.test(file.name)?"Seçili TXT":file.name;
       find=JarvisTextSearch(source);
       el('searchBox').hidden=false;
       el('quoteBox').hidden=false;
