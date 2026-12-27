@@ -7,14 +7,36 @@
   const failures=new Set(['unsupported','not-allowed','service-not-allowed','no-speech','audio-capture',
     'network','language-not-supported','ambiguous','unknown','no-voice','playback','stopped']);
   const interruptions=new Set(['offline','permission-lost','hidden']);
+  const firstTypingReasons=new Set(['not-allowed','permission-lost','audio-capture','input-timeout','no-speech','mismatch','ambiguous']);
   const retryable=new Set(['no-speech','mismatch','ambiguous','input-timeout']);
   const unavailable=new Set(['permission-lost','not-allowed','service-not-allowed','audio-capture',
     'language-not-supported','offline','network']);
+  // Keep one clock across all handoffs. A wall-clock rollback within a phase
+  // cannot refund elapsed time. Readings before the phase began remain invalid.
+  function sessionClock(read=Date.now){
+    const steady=read===Date.now?globalThis.performance:undefined;
+    let floor,previous,current,tick;
+    return function sample(boundary=false){
+      const wall=read();
+      if(!Number.isFinite(wall)||wall<floor)return NaN;
+      const stamp=steady?.now?.();
+      if(previous===undefined)current=wall;
+      else{
+        const delta=Number.isFinite(tick)&&Number.isFinite(stamp)
+          ? stamp-tick : wall-previous;
+        current=Math.max(wall,current+Math.max(0,delta));
+      }
+      if(boundary)floor=wall;
+      previous=wall;
+      tick=stamp;
+      return current;
+    };
+  }
   // Only turn position and the original time window carry over. Never retain a
   // recognizer, transcript, readout choice or diagnostics setting in the offer.
   function offer(turn,begin,now,returning=false){
-    const issued=now();
-    // A turn-zero continuation is offered only after microphone denial.
+    const issued=now(true);
+    // A first-turn handoff is text-only for the rest of the practice.
     let used=false,keyboardOnly=turn===0;
     function remaining(){
       const time=now();
@@ -42,6 +64,7 @@
   }
   function open({listen,answer,speak,enabled,change,diagnostics=false,waitForChoice=false,now=Date.now,delay=setTimeout,cancel=clearTimeout},
                 from=0,original,issued,typing=false,keyboardOnly=false){
+    if(original===undefined)now=sessionClock(now);
     let retry=null,keyboard=null,returnTicket=null,phaseName,displayed=false;
     let started=false,closed=false,begin,deadline,pause,turn=from,current=null;
     // Timing is opt-in. Only internal phase names and relative times enter the report.
@@ -67,12 +90,12 @@
         const available=input&&retryable.has(reason);
         const lost=(input||phaseName==='pause')&&unavailable.has(reason);
         const index=phaseName==='pause'||kept?turn+1:turn;
-        const deniedAtStart=index===0&&input&&(reason==='not-allowed'||reason==='permission-lost');
-        if(deniedAtStart||(index>0&&index<3&&(available||lost||kept))){
+        const keyboardAtStart=index===0&&input&&firstTypingReasons.has(reason);
+        if(keyboardAtStart||(index>0&&index<3&&(available||lost||kept))){
           const choices=offer(index,begin,now);
           if(choices.keyboard.remaining()){
             keyboard=choices.keyboard;
-            if(available)retry=choices.voice;
+            if(available&&!keyboardAtStart)retry=choices.voice;
           }
         }
       }
@@ -227,7 +250,7 @@
     }
     function start(){
       if(started||closed)return;
-      started=true;begin=now();
+      started=true;begin=now(true);
       // A resumed first turn also has index zero. Preserve its original clock.
       if(original===undefined)original=issued=begin;
       const remaining=60000-(begin-original);

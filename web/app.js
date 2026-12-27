@@ -69,6 +69,8 @@ const words={
   downloadStarted:['İndirme başlatıldı. Dosyayı tarayıcının indirmeler bölümünde kontrol et.','Download requested. Check your browser downloads.'],
   downloadFailed:['Yedek hazırlanamadı. Tarayıcıyı ve kayıtları kontrol et.','Could not prepare a backup. Check your browser and storage.'],
   overdue:['Süresi geçmiş','Overdue'],alarmItem:['Hatırlatıcı','Reminder'],openItem:['Açık görev','Open task'],completeItem:['Tamamlandı','Completed task'],
+  micUncertain:['Mikrofonun durumu doğrulanamadı. Durdurma isteği başarısız oldu. Tarayıcının mikrofon göstergesini kontrol et. Yazıyla devam edebilirsin.',
+    'Microphone status could not be verified. The stop request failed. Check your browser’s microphone indicator. You can keep typing.'],
   ready:['Komut bekliyor','Ready'], listening:['Dinliyorum','Listening'], pending:['Onay bekliyor','Review change'],
   title:['Nasıl yardımcı olayım?','How can I help?'],
   intro:['Mikrofona dokun veya aşağıya bir komut yaz.','Tap the microphone or type a command below.'],
@@ -216,6 +218,7 @@ function drawProfile(){
 }
 function drawText(){
   document.documentElement.lang=lang;
+  renderMicWarning();
   document.querySelectorAll('[data-t]').forEach(el=>el.textContent=t(el.dataset.t));
   ['tr','en'].forEach(k=>$(k).setAttribute('aria-pressed',String(k===lang)));
   for(const [id,key] of Object.entries({help:'help',sound:'sound',microphone:'mic',close:'close',send:'send',addTask:'add',addReminder:'newReminder',text:'commandLabel'})) label($(id),t(key));
@@ -807,6 +810,13 @@ function ask(){
   chatWindow.input.focus();
 }
 const speech=globalThis.JarvisSpeech;
+function renderMicWarning(){
+  // This page-wide warning must survive task updates and language changes.
+  const note=$('panelMicWarning');
+  note.hidden=!speech.stopUncertain;
+  note.textContent=speech.stopUncertain?t('micUncertain'):'';
+}
+speech.onStopFailure(renderMicWarning);
 let check=null;
 function resetMic(){
   active=null;

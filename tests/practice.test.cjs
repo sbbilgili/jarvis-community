@@ -5,12 +5,13 @@ const {readFileSync}=require('node:fs');
 const {join}=require('node:path');
 const vm=require('node:vm');
 
-function page(language='en',engine=null,recognition=true){
+function page(language='en',engine=null,recognition=true,signalStart=true,dualClock=false){
   const elements={},timers=new Map(),inputs=[],requests=[];
-  let now=0;
+  let now=0,wallOffset=0;
   class Element{
     children=[];hidden=false;value='';textContent='';
     setAttribute(){}
+    remove(){this.removed=true}
     focus(){document.activeElement=this}
     contains(node){return node===this||this.children.includes(node)}
     append(...items){this.children.push(...items)}
@@ -28,10 +29,11 @@ function page(language='en',engine=null,recognition=true){
   const grant=Object.assign(new EventTarget(),{state:'granted'});
   const navigator={onLine:true,permissions:{query:()=>new Promise(resolve=>requests.push(()=>resolve(grant)))}};
   if(recognition)window.SpeechRecognition=class {
-    start(){inputs.push(this);this.onstart()}
+    start(){inputs.push(this);if(signalStart)this.onstart()}
     abort(){this.onend()}
   };
-  const ctx=vm.createContext({document,window,navigator,Date:{now:()=>now},
+  const ctx=vm.createContext({document,window,navigator,Date:{now:()=>now+wallOffset},
+    ...(dualClock?{performance:{now:()=>now}}:{}),
     setTimeout(fn,ms){timers.set(fn,now+ms);return fn},clearTimeout(fn){timers.delete(fn)}});
   if(engine){
     window.speechSynthesis=engine;
@@ -62,7 +64,25 @@ function page(language='en',engine=null,recognition=true){
     advance(2500);inputs.at(-1).onerror({error:'no-speech'});
     elements.typeInstead.click();a.equal(elements.writing.hidden,false);
   }
-  return {document,window,jump(ms){now+=ms},wake(type="focus"){window.dispatchEvent(new Event(type))},grant,e:elements,app,inputs,requests,network,advance,interrupted,timers,navigator};
+  function wireDemo(remount=false,realPanel=false){
+    // Exercise the demo's key and lifecycle handlers against the mounted practice.
+    const events=new EventTarget();
+    document.addEventListener=events.addEventListener.bind(events);
+    document.documentElement={};
+    if(remount)app.dispose();
+    else ctx.JarvisPractice={mount:()=>app};
+    const panel=ctx.JarvisChatPanel;
+    ctx.JarvisChatPanel={...panel,mount:(root,options)=>{
+      if(!realPanel)return {stopAudio(){},clear(){},dispose(){}};
+      const view=panel.mount(root,options);
+      elements.command=view.input;
+      return view;
+    }};
+    vm.runInContext(source('chat-demo.js'),ctx);
+    if(remount){elements[language].click();elements.guided.click()}
+    return ()=>events.dispatchEvent(Object.assign(new Event('keydown'),{key:'Escape'}));
+  }
+  return {document,window,wireDemo,shiftWall(ms){wallOffset+=ms},jump(ms){now+=ms},wake(type="focus"){window.dispatchEvent(new Event(type))},grant,e:elements,app,inputs,requests,network,advance,interrupted,timers,navigator};
 }
 
 test('A disconnect while checking permission invalidates a grant even after reconnection',async()=>{
@@ -591,9 +611,23 @@ for(const lang of ['tr','en']){
 }
 
 // Sleep advances wall time without running timers. The writer opens at 2500 ms.
-for(const lang of ['tr','en']){
+for(const lang of ['tr','en'])for(const rollback of [false,true]){
+  const label=lang+(rollback?' · permission rollback':'');
+  function writer(){
+    const p=page(lang,null,true,true,rollback);
+    p.interrupted();
+    return p;
+  }
+  function sleep(p,elapsed){
+    // No callback runs between the permission request and the response.
+    if(rollback){
+      p.jump(50000-2500);
+      p.shiftWall(-20000);
+      p.jump(elapsed-50000);
+    }else p.jump(elapsed-2500);
+  }
   function pending(){
-    const p=page(lang);p.interrupted();
+    const p=writer();
     const wait=p.e.resumeVoice.click();
     return {p,e:p.e,resolve:async()=>{p.requests[1]();await wait}};
   }
@@ -607,8 +641,8 @@ for(const lang of ['tr','en']){
   }
   for(const outcome of ['denied','error']){
     for(const elapsed of [59999,60000,60001]){
-      test(lang+' · '+outcome+' before focus at '+elapsed+' ms respects the writer deadline',async()=>{
-        const p=page(lang),{e}=p;p.interrupted();
+      test(label+' · '+outcome+' before focus at '+elapsed+' ms respects the writer deadline',async()=>{
+        const p=writer(),{e}=p;
         let deliver;
         p.navigator.permissions.query=()=>new Promise((resolve,reject)=>{
           deliver=()=>outcome==='error'?reject(Error('test only')):resolve({state:'denied'});
@@ -616,7 +650,7 @@ for(const lang of ['tr','en']){
         const waiting=e.resumeVoice.click(),late=[...p.timers.keys()];
         // A user editing the draft invalidates the pending permission check.
         if(elapsed===60001){e.typedWords.value='draft';e.typedWords.oninput()}
-        p.jump(elapsed-2500);deliver();await waiting;
+        sleep(p,elapsed);deliver();await waiting;
         if(elapsed<60000){
           a.ok(!e.writing.hidden&&e.practiceConsent.hidden&&!e.resumeVoice.disabled);
           a.match(e.writingHint.textContent,lang==='tr'?/İzin doğrulanamadı/:/Access could not be verified/);
@@ -628,8 +662,8 @@ for(const lang of ['tr','en']){
       });
     }
   }
-  test(lang+' · grant at 59999 ms requires one explicit turn-two approval and retains 1 ms',async()=>{
-    const {p,e,resolve}=pending();p.jump(59999-2500);await resolve();
+  test(label+' · grant at 59999 ms requires one explicit turn-two approval and retains 1 ms',async()=>{
+    const {p,e,resolve}=pending();sleep(p,59999);await resolve();
     a.equal(e.practiceConsent.hidden,false);a.equal(p.inputs.length,2);
     p.wake();const approve=e.startPractice.onclick;approve();approve();
     a.equal(p.inputs.length,3);
@@ -637,10 +671,37 @@ for(const lang of ['tr','en']){
     p.advance(1);closed(p,3);
   });
   for(const elapsed of [60000,60001]){
+    for(const first of ['click','pageshow','timer']){
+      test(label+' · late approval at '+elapsed+' ms, '+first+' first preserves the next writer',async()=>{
+        const {p,e,resolve}=pending();
+        sleep(p,59999);await resolve();
+        a.ok(!e.practiceConsent.hidden);a.equal(p.inputs.length,2);
+        e.practiceConsent.children=[e.startPractice,e.cancelPractice];
+        if(first==='click')e.startPractice.focus();
+        if(first==='pageshow')e.guided.focus();
+        const approve=e.startPractice.onclick,late=[...p.timers.keys()];
+        if(first==='timer')p.advance(elapsed-59999);
+        else p.jump(elapsed-59999);
+        if(first==='pageshow')p.wake('pageshow');
+        approve();approve();closed(p,2);
+        a.equal(p.document.activeElement,first==='pageshow'?e.guided:e.practiceStatus);
+        a.ok(e.retryBox.hidden);a.equal(e.startPractice.onclick,null);
+        a.match(e.practiceStatus.textContent,/60/);
+        // Deliver callbacks from the retired dialog while another draft is open.
+        p.interrupted();e.typedWords.value='draft';e.typedWords.oninput();
+        const status=e.practiceStatus.textContent,focus=p.document.activeElement;
+        approve();approve();for(const fn of late)fn();
+        p.wake();p.wake('pageshow');p.advance(57499);
+        a.equal(e.typedWords.value,'draft');a.equal(p.inputs.length,4);
+        a.equal(e.practiceStatus.textContent,status);a.equal(p.document.activeElement,focus);
+        a.equal(e.practiceLog.children.length,1);a.ok(!e.writing.hidden&&e.practiceConsent.hidden);
+        p.advance(1);closed(p,4);
+      });
+    }
     for(const first of ['grant','wake']){
-      test(lang+' · delayed permission at '+elapsed+' ms, '+first+' first',async()=>{
+      test(label+' · delayed permission at '+elapsed+' ms, '+first+' first',async()=>{
         const {p,resolve}=pending(),late=[...p.timers.keys()];
-        p.jump(elapsed-2500);
+        sleep(p,elapsed);
         if(first==='wake')p.wake('pageshow');
         await resolve();closed(p,2);
         p.wake();p.wake('pageshow');for(const fn of late)fn();
@@ -648,8 +709,8 @@ for(const lang of ['tr','en']){
       });
     }
   }
-  test(lang+' · permission from expired practice cannot change a new draft or deadline',async()=>{
-    const {p,e,resolve}=pending();p.jump(60000-2500);p.wake();closed(p,2);
+  test(label+' · permission from expired practice cannot change a new draft or deadline',async()=>{
+    const {p,e,resolve}=pending();sleep(p,60000);p.wake();closed(p,2);
     p.interrupted();e.typedWords.value='draft';e.typedWords.oninput();
     await resolve();p.wake('pageshow');p.advance(57499);
     a.equal(e.typedWords.value,'draft');a.equal(e.practiceLog.children.length,1);
@@ -846,35 +907,946 @@ for(const lang of ['tr','en']){
   const noDevice=p=>{
     a.equal(p.inputs.length,0);a.equal(p.requests.length,0);a.equal(p.timers.size,0);
   };
-  test(lang+' · simulated first denial waits for typing and finishes without any recognition API',()=>{
-    const p=page(lang,null,false),{e}=p;p.network(false);
-    e.practiceTiming.checked=true;e.simulateDenial.click();p.advance(1000);
-    a.match(e.practiceStatus.textContent,lang==='tr'?/Simülasyon/:/Simulation/);
-    a.match(e.timingText.value,/mode=simulation[\s\S]+result=not-allowed/);
+  for(const [button,code,message] of [
+    ['simulateDenial','not-allowed',lang==='tr'?/Simülasyon .*izin reddedildi/:/Simulation .*Permission denied/],
+    ['simulateAmbiguous','ambiguous',lang==='tr'?/Simülasyon .*iki ifade/:/Simulation .*Two phrases/],
+    ['simulateMismatch','mismatch',lang==='tr'?/Simülasyon .*ifade eşleşmedi/:/Simulation .*Phrase mismatch/],
+    ['simulateSilence','no-speech',lang==='tr'?/Simülasyon .*konuşma algılanmadı/:/Simulation .*No speech detected/],
+    ['simulateDevice','audio-capture',lang==='tr'?/Simülasyon .*mikrofona erişilemedi/:/Simulation .*microphone unavailable/]
+  ]){
+    test(lang+' · simulated '+code+' waits for typing and finishes without any recognition API',()=>{
+      const p=page(lang,null,false),{e}=p;p.network(false);
+      e.practiceTiming.checked=true;e[button].click();p.advance(1000);
+      a.match(e.practiceStatus.textContent,message);
+      a.match(e.timingText.value,new RegExp('mode=simulation[\\s\\S]+result='+code));
+      a.ok(!e.typeInstead.hidden&&e.retryTurn.hidden&&e.writing.hidden);
+      a.equal(p.document.activeElement,e.typeInstead);
+      p.advance(9000);a.equal(e.practiceLog.children.length,0);
+      e.typeInstead.click();a.equal(e.timingText.value,'');a.match(e.writingTime.textContent,/50 /);
+      for(const line of prompts){
+        a.ok(!e.writing.hidden&&e.resumeVoice.hidden);
+        e.typedWords.value=line;e.sendWords.click();
+      }
+      a.equal(e.practiceLog.children.length,3);noDevice(p);
+    });
+    test(lang+' · simulated '+code+' respects cancellation before and after the choice appears',()=>{
+      for(const ms of [999,1000]){
+        const p=page(lang),{e}=p;e[button].click();p.advance(ms);
+        e.stopPractice.click();p.advance(61000);e.typeInstead.click();
+        a.ok(e.retryBox.hidden&&e.writing.hidden&&!e.practiceActions.hidden);noDevice(p);
+      }
+    });
+    test(lang+' · simulated '+code+' expires at the original deadline before and after switching',()=>{
+      for(const typing of [true,false]){
+        const p=page(lang),{e}=p;e[button].click();p.advance(10000);
+        if(typing)e.typeInstead.click();
+        p.advance(49999);a.ok(typing?!e.writing.hidden:!e.retryBox.hidden);
+        p.advance(1);e.typeInstead.click();
+        a.ok(e.retryBox.hidden&&e.writing.hidden&&!e.practiceActions.hidden);noDevice(p);
+      }
+    });
+  }
+}
+
+for(const lang of ['tr','en']){
+  const failDevice=()=>{
+    const p=page(lang),{e}=p;
+    e.withMic.click();e.startPractice.click();p.advance(6000);
+    p.inputs[0].onerror({error:'audio-capture'});
+    a.match(e.practiceStatus.textContent,lang==='tr'?/Mikrofona erişilemedi/:/Cannot access the microphone/);
     a.ok(!e.typeInstead.hidden&&e.retryTurn.hidden&&e.writing.hidden);
     a.equal(p.document.activeElement,e.typeInstead);
-    p.advance(9000);a.equal(e.practiceLog.children.length,0);
-    e.typeInstead.click();a.match(e.writingTime.textContent,/50 /);
-    for(const line of prompts){
+    return p;
+  };
+  test(lang+' · unavailable input device keeps turn one keyboard-only after explicit choice',async()=>{
+    const p=failDevice(),{e}=p;
+    p.requests[0]();await new Promise(r=>setImmediate(r));p.inputs[0].onend();
+    p.advance(4000);e.typeInstead.click();a.match(e.writingTime.textContent,/50 /);
+    const lines=lang==='tr'?['Güneş enerjisi','Örnek ver','Özetle']:['Solar energy','Give an example','Summarize'];
+    for(const line of lines){
       a.ok(!e.writing.hidden&&e.resumeVoice.hidden);
       e.typedWords.value=line;e.sendWords.click();
     }
-    a.equal(e.practiceLog.children.length,3);noDevice(p);
+    a.equal(e.practiceLog.children.length,3);a.equal(p.inputs.length,1);
+    a.equal(p.requests.length,1);a.equal(p.timers.size,0);
   });
-  test(lang+' · simulated denial respects cancellation before and after the choice appears',()=>{
-    for(const ms of [999,1000]){
-      const p=page(lang),{e}=p;e.simulateDenial.click();p.advance(ms);
-      e.stopPractice.click();p.advance(61000);e.typeInstead.click();
-      a.ok(e.retryBox.hidden&&e.writing.hidden&&!e.practiceActions.hidden);noDevice(p);
+  test(lang+' · unavailable device offer respects cancellation and original deadline',()=>{
+    for(const elapsed of [0,59999,60000,60001]){
+      const p=failDevice(),{e}=p;
+      if(!elapsed)e.stopPractice.click();else p.jump(elapsed-6000);
+      e.typeInstead.click();
+      a.equal(!e.writing.hidden,elapsed===59999);
+      if(elapsed===59999)p.jump(1);
+      p.wake();e.typeInstead.click();
+      a.ok(e.retryBox.hidden&&e.writing.hidden&&!e.practiceActions.hidden);
+      a.equal(e.practiceLog.children.length,0);a.equal(p.inputs.length,1);
+      a.equal(p.requests.length,1);a.equal(p.timers.size,0);
     }
   });
-  test(lang+' · simulated denial expires at the original deadline before and after switching',()=>{
-    for(const typing of [true,false]){
-      const p=page(lang),{e}=p;e.simulateDenial.click();p.advance(10000);
-      if(typing)e.typeInstead.click();
-      p.advance(49999);a.ok(typing?!e.writing.hidden:!e.retryBox.hidden);
-      p.advance(1);e.typeInstead.click();
-      a.ok(e.retryBox.hidden&&e.writing.hidden&&!e.practiceActions.hidden);noDevice(p);
+}
+
+for(const lang of ['tr','en']){
+  test(lang+' · device rehearsal stays silent even with speech available and discards cancelled text',()=>{
+    const p=page(lang),{e}=p;
+    a.match(e.simulateDevice.textContent,lang==='tr'?/Mikrofon arızası/:/Mic failure/);
+    e.simulateDevice.click();p.advance(999);
+    a.ok(e.retryBox.hidden);p.advance(1);
+    e.typeInstead.click();e.typedWords.value='PRIVATE';
+    e.stopPractice.click();p.advance(61000);
+    a.equal(e.typedWords.value,'');a.equal(e.practiceLog.children.length,0);
+    a.ok(e.writing.hidden&&e.retryBox.hidden&&!e.practiceActions.hidden);
+    a.equal(p.inputs.length,0);a.equal(p.requests.length,0);a.equal(p.timers.size,0);
+  });
+}
+
+for(const lang of ['tr','en']){
+  for(const first of ['simulateDevice','simulateDenial']){
+    test(lang+' · cancelled '+first+' typing callback cannot accept a new first-turn offer',()=>{
+      const p=page(lang),{e}=p;
+      e[first].click();p.advance(1000);
+      const stale=e.typeInstead.onclick;
+      a.equal(typeof stale,'function');
+      e.stopPractice.click();p.advance(9000);
+      e[first==='simulateDevice'?'simulateDenial':'simulateDevice'].click();p.advance(1000);
+      const status=e.practiceStatus.textContent,time=e.retryTime.textContent;
+      stale();
+      a.ok(!e.retryBox.hidden&&e.writing.hidden);
+      a.equal(p.document.activeElement,e.typeInstead);
+      a.equal(e.practiceStatus.textContent,status);a.equal(e.retryTime.textContent,time);
+      a.equal(e.practiceLog.children.length,0);
+      p.advance(49000);stale(); // First session's original deadline.
+      a.ok(!e.retryBox.hidden&&e.writing.hidden);
+      e.typeInstead.click();a.match(e.writingTime.textContent,/10 /);
+      e.typedWords.value='draft';stale();a.equal(e.typedWords.value,'draft');
+      p.advance(9999);a.ok(!e.writing.hidden);
+      p.advance(1);stale();a.ok(e.writing.hidden&&e.retryBox.hidden);
+      a.equal(e.typedWords.value,'');a.equal(e.practiceLog.children.length,0);
+      a.equal(p.inputs.length,0);a.equal(p.requests.length,0);a.equal(p.timers.size,0);
+    });
+  }
+}
+
+for(const lang of ['tr','en']){
+  for(const previousDemo of [false,true])for(const simulated of [false,true]){
+    test(lang+' · '+(previousDemo?'simulation':'mic')+' stale retry cannot '+(simulated?'resume a new simulation':'open a new mic confirmation'),()=>{
+      const p=page(lang),{e}=p;
+      function interrupt(demo){
+        if(demo){e.simulateBreak.click();p.advance(9600)}
+        else{
+          e.withMic.click();e.startPractice.click();
+          const mic=p.inputs.at(-1);
+          mic.onresult({results:[[{transcript:lang==='tr'?'Güneş enerjisi':'Solar energy'}]]});mic.onend();
+          p.advance(2500);p.inputs.at(-1).onerror({error:'no-speech'});
+        }
+        a.ok(!e.retryBox.hidden&&!e.retryTurn.hidden);
+      }
+      interrupt(previousDemo);
+      const stale=e.retryTurn.onclick;
+      a.equal(typeof stale,'function');p.app.stop();
+      interrupt(simulated);
+      const time=e.retryTime.textContent,rows=[...e.practiceLog.children];
+      const inputs=p.inputs.length,queries=p.requests.length;
+      stale();
+      a.ok(e.practiceConsent.hidden&&!e.retryBox.hidden&&!e.retryTurn.hidden);
+      a.equal(p.document.activeElement,e.retryTurn);a.equal(e.retryTime.textContent,time);
+      a.deepEqual(e.practiceLog.children,rows);
+      a.equal(p.inputs.length,inputs);a.equal(p.requests.length,queries);
+      e.retryTurn.click();stale();
+      if(simulated){
+        p.advance(5000);a.equal(e.practiceLog.children.length,3);
+        a.equal(p.inputs.length,inputs);a.equal(p.requests.length,queries);
+      }else{
+        a.ok(!e.practiceConsent.hidden&&e.retryBox.hidden);
+        a.equal(p.inputs.length,inputs);a.equal(p.requests.length,queries);
+        p.advance(57499);a.ok(!e.practiceConsent.hidden);
+        e.startPractice.click();stale();a.equal(p.inputs.length,inputs+1);
+        p.advance(1);a.ok(e.practiceConsent.hidden&&e.retryBox.hidden);
+        a.deepEqual(e.practiceLog.children,rows);
+      }
+      a.equal(p.timers.size,0);
+    });
+  }
+}
+
+for(const lang of ['tr','en']){
+  test(lang+' · stale cancel cannot dismiss a later microphone prompt',()=>{
+    const p=page(lang),{e}=p;
+    e.withMic.click();const stale=e.cancelPractice.onclick;
+    e.cancelPractice.click();e.withMic.click();stale();
+    a.ok(!e.practiceConsent.hidden);a.equal(p.document.activeElement,e.cancelPractice);
+    e.cancelPractice.click();a.ok(e.practiceConsent.hidden&&!e.practiceActions.hidden);
+    a.equal(p.inputs.length+p.requests.length+p.timers.size,0);
+  });
+  test(lang+' · stale cancel after approval cannot stop active listening',()=>{
+    const p=page(lang),{e}=p;
+    e.withMic.click();const stale=e.cancelPractice.onclick;
+    e.startPractice.click();const mic=p.inputs[0];let aborts=0;
+    mic.abort=()=>{aborts++};stale();
+    a.equal(aborts,0);a.ok(!e.stopPractice.hidden);
+    e.stopPractice.click();a.equal(aborts,1);
+    a.equal(p.inputs.length,1);a.equal(p.requests.length,1);a.equal(p.timers.size,0);
+  });
+  test(lang+' · stale cancel preserves the next draft, history and deadline',()=>{
+    const p=page(lang),{e}=p;
+    e.withMic.click();const stale=e.cancelPractice.onclick;e.cancelPractice.click();
+    e.startTyping.click();
+    e.typedWords.value=lang==='tr'?'Güneş enerjisi':'Solar energy';e.sendWords.click();
+    a.equal(e.practiceLog.children.length,1);
+    const row=e.practiceLog.children[0];
+    p.advance(10000);e.typedWords.value='PRIVATE';e.typedWords.oninput();stale();
+    a.equal(e.typedWords.value,'PRIVATE');a.equal(p.document.activeElement,e.typedWords);
+    a.deepEqual(e.practiceLog.children,[row]);a.match(e.writingTime.textContent,/50 /);
+    p.advance(49999);stale();a.ok(!e.writing.hidden);
+    p.advance(1);a.ok(e.writing.hidden);a.equal(e.typedWords.value,'');
+    a.equal(p.inputs.length+p.requests.length+p.timers.size,0);
+  });
+}
+
+for(const lang of ['tr','en']){
+  for(const end of ['button','escape','deadline']){
+    test(lang+' · stale stop preserves the next draft until '+end,()=>{
+      const p=page(lang),{e}=p;
+      const escape=end==='escape'?p.wireDemo():null;
+      if(end==='button'){e.simulateDevice.click();p.advance(1000)}
+      else e.startTyping.click();
+      const stale=e.stopPractice.onclick;
+      a.equal(typeof stale,'function');e.stopPractice.click();
+      a.ok(e.stopPractice.hidden);p.advance(5000);
+      e.startTyping.click();e.typedWords.value=lang==='tr'?'Güneş enerjisi':'Solar energy';
+      e.sendWords.click();a.equal(e.practiceLog.children.length,1);
+      const row=e.practiceLog.children[0];
+      e.typedWords.value='PRIVATE';e.typedWords.oninput();
+      p.advance(10000);stale();
+      a.equal(e.typedWords.value,'PRIVATE');a.match(e.writingTime.textContent,/50 /);
+      a.equal(p.document.activeElement,e.typedWords);a.deepEqual(e.practiceLog.children,[row]);
+      p.advance(49999);stale();a.equal(e.typedWords.value,'PRIVATE');
+      if(end==='button')e.stopPractice.click();
+      else if(escape)escape();
+      else p.advance(1);
+      a.ok(e.writing.hidden&&e.stopPractice.hidden&&!e.practiceActions.hidden);
+      a.equal(e.typedWords.value,'');a.deepEqual(e.practiceLog.children,[row]);
+      a.equal(p.inputs.length+p.requests.length+p.timers.size,0);
+    });
+  }
+}
+
+for(const lang of ['tr','en']){
+  const first=lang==='tr'?'Güneş enerjisi':'Solar energy';
+  const transition=(p,type,persisted=true)=>
+    p.window.dispatchEvent(Object.assign(new Event(type),{persisted}));
+  function cleared(p,inputs,queries){
+    const {e}=p;
+    a.ok(e.practiceConsent.hidden&&e.writing.hidden&&e.stopPractice.hidden&&e.retryBox.hidden);
+    a.ok(!e.practiceActions.hidden&&e.practiceLog.hidden);
+    a.equal(e.typedWords.value,'');a.equal(e.timingText.value,'');
+    a.equal(e.practiceLog.children.length,0);a.equal(p.timers.size,0);
+    a.equal(p.inputs.length,inputs);a.equal(p.requests.length,queries);
+    for(const [target,event] of [[p.window,'online'],[p.window,'offline'],[p.grant,'change']])
+      a.equal(require('node:events').getEventListeners(target,event).length,0,event);
+  }
+  for(const persisted of [true,false]){
+    test(lang+' · pagehide clears written history and draft before pageshow, persisted='+persisted,()=>{
+      const p=page(lang),{e}=p;p.wireDemo();
+      e.practiceTiming.checked=true;e.startTyping.click();
+      e.typedWords.value=first;e.sendWords.click();a.equal(e.practiceLog.children.length,1);
+      e.typedWords.value='PRIVATE';e.typedWords.oninput();
+      const submit=e.sendWords.onclick,late=[...p.timers.keys()];
+      transition(p,'pagehide',persisted);cleared(p,0,0);
+      if(!persisted)return;
+      p.jump(70000);transition(p,'pageshow');p.wake();cleared(p,0,0);
+      e.startTyping.click();e.typedWords.value=first;
+      submit();for(const fn of late)fn();
+      a.equal(e.practiceLog.children.length,0);a.equal(e.typedWords.value,first);
+      a.match(e.writingTime.textContent,/60 /);e.sendWords.click();
+      a.equal(e.practiceLog.children.length,1);e.stopPractice.click();
+    });
+  }
+  test(lang+' · pagehide aborts listening once and pageshow ignores delayed results',async()=>{
+    const p=page(lang),{e}=p;p.wireDemo();
+    e.withMic.click();const approve=e.startPractice.onclick;approve();
+    const mic=p.inputs[0],result=mic.onresult,end=mic.onend;
+    let aborts=0;mic.abort=()=>{aborts++};
+    transition(p,'pagehide');a.equal(aborts,1);cleared(p,1,1);
+    transition(p,'pageshow');approve();p.requests[0]();await new Promise(r=>setImmediate(r));
+    result.call(mic,{results:[[{transcript:first}]]});end.call(mic);
+    p.advance(61000);cleared(p,1,1);a.equal(aborts,1);
+    e.withMic.click();a.equal(p.inputs.length,1);e.startPractice.click();
+    a.equal(p.inputs.length,2);e.stopPractice.click();
+  });
+  for(const before of [true,false]){
+    test(lang+' · pagehide retires a pending voice return, grant before pageshow='+before,async()=>{
+      const p=page(lang),{e}=p;p.wireDemo();p.interrupted();
+      const pending=e.resumeVoice.click();a.equal(p.requests.length,2);
+      transition(p,'pagehide');cleared(p,2,2);
+      const resolve=async()=>{p.requests[0]();p.requests[1]();await pending};
+      if(before)await resolve();
+      transition(p,'pageshow');cleared(p,2,2);
+      e.startTyping.click();e.typedWords.value='NEW';e.typedWords.oninput();
+      if(!before)await resolve();
+      p.grant.dispatchEvent(new Event('change'));p.wake();
+      a.ok(e.practiceConsent.hidden&&!e.writing.hidden);
+      a.equal(e.typedWords.value,'NEW');a.equal(p.inputs.length,2);
+      transition(p,'pagehide');cleared(p,2,2);
+    });
+  }
+}
+
+for(const from of ['tr','en']){
+  const to=from==='tr'?'en':'tr';
+  for(const outcome of ['granted','denied','error']){
+    for(const draft of [false,true]){
+      test(from+' → '+to+' · pending voice return '+outcome+' with draft='+draft,async()=>{
+        const p=page(from),{e}=p;
+        p.wireDemo(true);p.interrupted();
+        let deliver,queries=0;
+        p.navigator.permissions.query=()=>new Promise((resolve,reject)=>{
+          queries++;
+          deliver=()=>outcome==='error'?reject(Error('offline')):resolve(p.grant);
+        });
+        const pending=e.resumeVoice.click();
+        a.equal(typeof deliver,'function');a.ok(e.resumeVoice.disabled);
+        const late=[...p.timers.keys()];
+        e[to].click();a.equal(p.document.documentElement.lang,to);
+        a.ok(e.practice.hidden&&e.practiceConsent.hidden&&e.writing.hidden);
+        a.equal(e.practiceLog.children.length,0);a.equal(p.timers.size,0);
+        e.guided.click();e.startTyping.click();p.advance(10000);
+        const first=to==='tr'?'Güneş enerjisi':'Solar energy';
+        if(draft){
+          e.typedWords.value=first;e.sendWords.click();a.equal(e.practiceLog.children.length,1);
+          e.typedWords.value='PRIVATE';e.typedWords.oninput();
+        }
+        const rows=[...e.practiceLog.children],hint=e.writingHint.textContent;
+        p.grant.state=outcome;p.requests[0]();deliver();await pending;
+        for(const fn of late)fn();
+        p.grant.dispatchEvent(new Event('change'));p.wake('pageshow');
+        a.ok(!e.writing.hidden&&e.practiceConsent.hidden&&e.retryBox.hidden);
+        a.equal(p.document.activeElement,e.typedWords);a.equal(e.typedWords.value,draft?'PRIVATE':'');
+        a.equal(e.writingHint.textContent,hint);a.deepEqual(e.practiceLog.children,rows);
+        a.equal(e.writingTime.textContent,to==='tr'?'Kalan süre · 50 sn':'Time left · 50 s');
+        a.equal(require('node:events').getEventListeners(p.grant,'change').length,0);
+        p.advance(49999);a.ok(!e.writing.hidden);
+        p.advance(1);a.ok(e.writing.hidden);a.equal(e.typedWords.value,'');
+        a.equal(queries,1);
+        a.equal(p.inputs.length,2);a.equal(p.timers.size,0);
+      });
+    }
+  }
+}
+
+for(const from of ['tr','en']){
+  const to=from==='tr'?'en':'tr';
+  const prepare=()=>{
+    const p=page(from),{e}=p;p.wireDemo(true);
+    e.startTyping.click();e.typedWords.value=from==='tr'?'Güneş enerjisi':'Solar energy';
+    e.sendWords.click();a.equal(e.practiceLog.children.length,1);
+    e.typedWords.value='PRIVATE';e.typedWords.oninput();p.advance(6000);
+    return p;
+  };
+  test(from+' · draft language change cancellation keeps focus, history and original deadline',()=>{
+    const p=prepare(),{e}=p;
+    const row=e.practiceLog.children[0],messages=[];
+    p.window.confirm=message=>{messages.push(message);p.jump(4000);return false};
+    e[from].click();a.equal(messages.length,0);
+    e[to].focus();e[to].click();
+    a.equal(p.document.documentElement.lang,from);a.equal(messages.length,1);
+    a.match(messages[0],from==='tr'?/İngilizce/:/Turkish/);a.doesNotMatch(messages[0],/PRIVATE/);
+    a.equal(p.document.activeElement,e.typedWords);a.equal(e.typedWords.value,'PRIVATE');
+    a.deepEqual(e.practiceLog.children,[row]);a.match(e.writingTime.textContent,/50 /);
+    p.advance(49999);a.ok(!e.writing.hidden);p.advance(1);
+    a.ok(e.writing.hidden);a.equal(e.typedWords.value,'');
+    a.equal(p.timers.size+p.requests.length+p.inputs.length,0);
+  });
+  test(from+' · draft language change approval clears only after the decision',()=>{
+    const p=prepare(),{e}=p;let calls=0;
+    p.window.confirm=()=>{calls++;a.equal(e.typedWords.value,'PRIVATE');return true};
+    e[to].click();a.equal(calls,1);a.equal(p.document.documentElement.lang,to);
+    a.ok(e.practice.hidden&&e.writing.hidden);a.equal(e.typedWords.value,'');
+    a.equal(e.practiceLog.children.length,0);a.equal(p.timers.size,0);
+    e.guided.click();e.startTyping.click();e[from].click();
+    a.equal(calls,1);a.equal(p.document.documentElement.lang,from);
+    a.equal(p.timers.size+p.requests.length+p.inputs.length,0);
+  });
+  test(from+' · draft language change cannot pause expiry while confirmation is open',()=>{
+    const p=prepare(),{e}=p;
+    p.window.confirm=()=>{p.jump(54000);return false};
+    e[to].click();a.equal(p.document.documentElement.lang,from);
+    a.ok(e.writing.hidden&&!e.practiceActions.hidden);a.equal(e.typedWords.value,'');
+    a.equal(p.timers.size+p.requests.length+p.inputs.length,0);
+  });
+}
+
+for(const from of ['tr','en']){
+  const to=from==='tr'?'en':'tr';
+  test(from+' · draft language change without a dialog keeps the interrupted voice draft',async()=>{
+    const p=page(from),{e}=p;p.wireDemo(true);p.interrupted();
+    const pending=e.resumeVoice.click();
+    e.typedWords.value='PRIVATE';e.typedWords.oninput();
+    e[to].click();p.requests[0]();p.requests[1]();await pending;
+    a.equal(p.document.documentElement.lang,from);a.equal(e.typedWords.value,'PRIVATE');
+    a.ok(e.practiceConsent.hidden&&!e.writing.hidden);a.equal(e.practiceLog.children.length,1);
+    a.equal(p.inputs.length,2);a.equal(p.requests.length,2);
+    e.stopPractice.click();a.equal(p.timers.size,0);
+  });
+}
+
+for(const from of ['tr','en']){
+  const to=from==='tr'?'en':'tr';
+  function single(){
+    const p=page(from);p.wireDemo(true,true);p.e.single.click();
+    a.ok(!p.e.manual.hidden);return p;
+  }
+  test(from+' · single command guard preserves a draft and clears on approval',()=>{
+    const p=single(),{e}=p,field=e.command,messages=[];
+    field.value='PRIVATE';field.oninput();
+    p.window.confirm=text=>{messages.push(text);return messages.length===2};
+    e[from].click();a.equal(messages.length,0);
+    e[to].focus();e[to].click();
+    a.equal(messages.length,1);a.doesNotMatch(messages[0],/PRIVATE/);
+    a.match(messages[0],from==='tr'?/İngilizce/:/Turkish/);
+    a.equal(p.document.documentElement.lang,from);a.equal(p.document.activeElement,field);
+    a.equal(e.command,field);a.equal(field.value,'PRIVATE');
+    e[to].click();a.equal(messages.length,2);a.equal(p.document.documentElement.lang,to);
+    a.equal(field.value,'');a.equal(e.command.value,'');a.notEqual(e.command,field);
+    a.equal(p.inputs.length+p.requests.length+p.timers.size,0);
+  });
+  test(from+' · single command guard ignores placeholder but protects the same text when typed',()=>{
+    const p=single(),{e}=p;
+    a.ok(e.command.placeholder);a.equal(e.command.value,'');
+    p.window.confirm=()=>a.fail('empty field prompted');
+    e[to].click();a.equal(p.document.documentElement.lang,to);
+    e.command.value=e.command.placeholder;delete p.window.confirm;
+    e[from].click();a.equal(p.document.documentElement.lang,to);
+    a.equal(e.command.value,e.command.placeholder);
+  });
+  test(from+' · single command guard protects the hidden field without leaving practice',()=>{
+    const p=single(),{e}=p;
+    e.command.value='PRIVATE';e.guided.click();e.startTyping.click();
+    let calls=0;p.window.confirm=()=>{calls++;return false};
+    e[to].click();a.equal(calls,1);a.equal(e.command.value,'PRIVATE');
+    a.ok(!e.writing.hidden);a.equal(p.document.activeElement,e.typedWords);
+    e.typedWords.value='DRAFT';e.typedWords.oninput();
+    p.window.confirm=text=>{calls++;a.doesNotMatch(text,/PRIVATE|DRAFT/);return true};
+    e[to].click();a.equal(calls,2);a.equal(e.typedWords.value,'');a.equal(e.command.value,'');
+    a.equal(p.inputs.length+p.requests.length+p.timers.size,0);
+  });
+}
+
+for(const from of ['tr','en']){
+  test(from+' · single command guard retains the command when guided practice expires in the dialog',()=>{
+    const p=page(from),{e}=p;p.wireDemo(true,true);
+    e.single.click();e.command.value='COMMAND';e.guided.click();
+    e.startTyping.click();e.typedWords.value='TEMP';e.typedWords.oninput();
+    let prompts=0;
+    p.window.confirm=message=>{
+      prompts++;a.doesNotMatch(message,/COMMAND|TEMP/);
+      p.jump(60000);return false;
+    };
+    e[from==='tr'?'en':'tr'].click();
+    a.equal(prompts,1);a.equal(p.document.documentElement.lang,from);
+    a.ok(e.writing.hidden);a.equal(e.typedWords.value,'');
+    e.single.click();a.equal(e.command.value,'COMMAND');
+    a.equal(p.inputs.length+p.requests.length+p.timers.size,0);
+  });
+}
+
+for(const from of ['tr','en']){
+  const to=from==='tr'?'en':'tr';
+  for(const approve of [false,true]){
+    for(const mode of ['single','guided','pending','abort-error']){
+      test(from+' · language dialog retires speech '+mode+' approve='+approve,async()=>{
+        const p=page(from),{e}=p;p.wireDemo(true,true);
+        e.single.click();const field=e.command;field.value='PRIVATE';field.oninput();
+        function find(el,cls){
+          if(el.className===cls)return el;
+          for(const child of el.children||[]){
+            if(child.removed)continue;
+            const match=find(child,cls);if(match)return match;
+          }
+        }
+        if(mode==='single'||mode==='abort-error'){
+          find(e.manual,'chat-mic').click();find(e.manual,'chat-allow').click();
+        }else{
+          e.guided.click();e.withMic.click();e.startPractice.click();
+        }
+        a.equal(p.inputs.length,1);
+        const mic=p.inputs[0],result=mic.onresult,end=mic.onend;
+        const deliver=()=>result.call(mic,{results:[[{transcript:from==='tr'?'Güneş enerjisi':'Solar energy'}]]});
+        if(mode==='pending')deliver();
+        let aborts=0,atPrompt=-1,prompts=0;
+        mic.abort=()=>{
+          aborts++;
+          if(mode==='abort-error')throw Error('mock abort failure');
+          end.call(mic);
+        };
+        p.window.confirm=message=>{
+          prompts++;atPrompt=aborts;a.doesNotMatch(message,/PRIVATE/);
+          if(mode!=='pending')deliver();
+          end.call(mic);return approve;
+        };
+        e[to].click();a.equal(prompts,1);
+        if(approve)e.command.value='NEW';
+        deliver();end.call(mic);mic.onerror({error:'not-allowed'});
+        for(const resolve of p.requests)resolve();
+        await new Promise(r=>setImmediate(r));p.advance(61000);
+        a.equal(e.command.value,approve?'NEW':'PRIVATE');
+        a.equal(p.document.documentElement.lang,approve?to:from);
+        a.equal(e.practiceLog.children.length,0);a.equal(p.inputs.length,1);
+        a.equal(atPrompt,1);a.equal(aborts,1);a.equal(p.timers.size,0);
+        a.equal(require('node:events').getEventListeners(p.grant,'change').length,0);
+      });
+    }
+  }
+}
+
+for(const lang of ['tr','en']){
+  const warning=lang==='tr'?/Mikrofonun durumu doğrulanamadı/:/Microphone status could not be verified/;
+  const opposite=lang==='tr'?'en':'tr';
+  for(const trigger of ['stop','timeout','dialog','success']){
+    test(lang+' · microphone status warning on guided '+trigger,async()=>{
+      const p=page(lang),{e}=p;p.wireDemo(true,true);
+      if(trigger==='dialog')e.command.value='PRIVATE';
+      e.withMic.click();e.startPractice.click();
+      const mic=p.inputs[0];let aborts=0,dialog;
+      mic.abort=()=>{aborts++;if(trigger!=='success')throw Error('SECRET')};
+      if(trigger==='timeout')p.advance(18000);
+      else if(trigger==='dialog'){
+        p.window.confirm=message=>{dialog=message;return false};
+        e[opposite].click();a.match(dialog,warning);
+      }else e.stopPractice.click();
+      a.equal(aborts,1);
+      if(trigger==='success'){a.ok(e.captureWarning.hidden);return}
+      a.doesNotMatch(e.practiceStatus.textContent,/Mic off|Mikrofon kapalı/i);
+      a.ok(!e.captureWarning.hidden);a.match(e.captureWarning.textContent,warning);
+      a.doesNotMatch(e.captureWarning.textContent,/SECRET|PRIVATE/);
+      mic.onresult({results:[[{transcript:'LATE'}]]});mic.onend();p.requests[0]();
+      await new Promise(r=>setImmediate(r));p.advance(61000);
+      a.equal(e.practiceLog.children.length,0);a.equal(p.inputs.length,1);
+      a.equal(p.timers.size,0);a.equal(e.command.value,trigger==='dialog'?'PRIVATE':'');
+      e.startTyping.click();a.ok(!e.writing.hidden&&!e.captureWarning.hidden);
+      a.doesNotMatch(e.practiceStatus.textContent,/Mic off|Mikrofon kapalı/i);
+      e.stopPractice.click();
+    });
+  }
+  test(lang+' · microphone status warning survives single command language switch',()=>{
+    const p=page(lang),{e}=p;p.wireDemo(true,true);e.single.click();
+    const find=(node,cls)=>{
+      if(node.className===cls)return node;
+      for(const child of node.children||[]){
+        if(child.removed)continue;
+        const match=find(child,cls);if(match)return match;
+      }
+    };
+    e.command.value='PRIVATE';
+    find(e.manual,'chat-mic').click();find(e.manual,'chat-allow').click();
+    const mic=p.inputs[0];mic.abort=()=>{throw Error('SECRET')};
+    let dialog;p.window.confirm=text=>{dialog=text;return true};
+    e[opposite].click();a.match(dialog,warning);
+    a.equal(p.document.documentElement.lang,opposite);
+    a.ok(!e.captureWarning.hidden);
+    a.match(e.captureWarning.textContent,lang==='tr'?/Microphone status could not be verified/:/Mikrofonun durumu doğrulanamadı/);
+    a.doesNotMatch(e.captureWarning.textContent+dialog,/SECRET|PRIVATE/);
+    e.command.value='NEW';mic.onresult({results:[[{transcript:'LATE'}]]});mic.onend();
+    a.equal(e.command.value,'NEW');a.equal(p.inputs.length,1);a.equal(p.timers.size,0);
+    e.guided.click();a.doesNotMatch(e.practiceStatus.textContent,/Mic off|Mikrofon kapalı/i);
+  });
+}
+
+for(const lang of ['tr','en']){
+  test('Recognition deadline rejects pending speech on late disconnect '+lang,()=>{
+    const p=page(lang),{e}=p;
+    e.withMic.click();e.startPractice.click();
+    const mic=p.inputs[0];
+    p.jump(17999);
+    mic.onresult({results:[[{transcript:lang==='tr'?'Güneş enerjisi':'Solar energy'}]]});
+    p.jump(1);mic.onend();
+    a.equal(e.practiceLog.children.length,0);
+    a.equal(p.inputs.length,1);
+    a.match(e.practiceStatus.textContent,/18/);
+    a.equal(e.typeInstead.hidden,false);
+  });
+}
+
+for(const lang of ['tr','en']){
+  const lines=lang==='tr'?['Güneş enerjisi','Örnek ver','Özetle']:['Solar energy','Give an example','Summarize'];
+  function begin(signalStart=true){
+    const p=page(lang,null,true,signalStart),{e}=p;
+    e.withMic.click();e.startPractice.click();
+    return p;
+  }
+  for(const phase of ['opening','listening','closing']){
+    test('Turn one timeout '+lang+' '+phase+' keeps the draft and original budget',async()=>{
+      const p=begin(phase!=='opening'),{e}=p,mic=p.inputs[0];
+      if(phase==='closing')mic.onresult({results:[[{transcript:lines[0]}]]});
+      p.advance(17999);a.ok(e.retryBox.hidden);
+      p.advance(1);a.match(e.practiceStatus.textContent,/18/);
+      a.ok(!e.retryBox.hidden&&!e.typeInstead.hidden&&e.retryTurn.hidden&&e.writing.hidden);
+      a.equal(p.document.activeElement,e.typeInstead);
+      const accept=e.typeInstead.onclick;
+      p.advance(2000);e.typeInstead.click();
+      a.match(e.writingTime.textContent,/40 /);
+      e.typedWords.value='PRIVATE';accept();p.requests[0]();
+      await new Promise(r=>setImmediate(r));
+      mic.onresult({results:[[{transcript:lines[0]}]]});mic.onend();
+      a.equal(e.typedWords.value,'PRIVATE');a.equal(e.practiceLog.children.length,0);
+      for(const line of lines){
+        a.ok(!e.writing.hidden&&e.resumeVoice.hidden);
+        e.resumeVoice.click();e.typedWords.value=line;e.sendWords.click();
+      }
+      a.equal(e.practiceLog.children.length,3);
+      a.equal(p.inputs.length,1);a.equal(p.requests.length,1);a.equal(p.timers.size,0);
+    });
+  }
+  test('Turn one timeout '+lang+' expires on wake and cannot be reused after cancel',()=>{
+    for(const at of [0,59999,60000,60001]){
+      const p=begin(),{e}=p;p.advance(18000);
+      const accept=e.typeInstead.onclick;a.equal(typeof accept,'function');
+      if(at)p.jump(at-18000);else e.stopPractice.click();
+      accept();a.equal(!e.writing.hidden,at===59999);
+      if(at===59999)p.jump(1);
+      p.wake();accept();
+      a.ok(e.retryBox.hidden&&e.writing.hidden&&!e.practiceActions.hidden);
+      a.equal(p.timers.size,0);a.equal(p.inputs.length,1);
     }
   });
+  test('Turn one timeout '+lang+' offline example uses no devices',()=>{
+    const p=page(lang,null,false),{e}=p;
+    e.simulateTimeout.click();p.advance(17999);a.ok(e.retryBox.hidden);
+    p.advance(1);a.match(e.practiceStatus.textContent,/18/);
+    a.equal(p.document.activeElement,e.typeInstead);e.typeInstead.click();
+    a.match(e.writingTime.textContent,/42 /);
+    for(const line of lines){e.typedWords.value=line;e.sendWords.click()}
+    a.equal(e.practiceLog.children.length,3);
+    a.equal(p.requests.length+p.inputs.length+p.timers.size,0);
+  });
+}
+
+for(const lang of ['tr','en']){
+  const lines=lang==='tr'?['Güneş enerjisi','Örnek ver','Özetle']:['Solar energy','Give an example','Summarize'];
+  function silence(event){
+    const p=page(lang),{e}=p;
+    e.practiceTiming.checked=true;e.withMic.click();e.startPractice.click();p.advance(5000);
+    p.inputs[0][event]({error:'no-speech',message:'PRIVATE'});
+    return p;
+  }
+  for(const event of ['onerror','onnomatch','onend']){
+    test(lang+' first silence '+event+' waits for typing and ignores retired input',async()=>{
+      const p=silence(event),{e}=p;
+      a.ok(!e.typeInstead.hidden&&e.retryTurn.hidden&&e.writing.hidden);
+      a.equal(p.document.activeElement,e.typeInstead);
+      a.match(e.practiceStatus.textContent,lang==='tr'?/Yazıyla devam/:/Continue by typing/);
+      a.match(e.timingText.value,/result=no-speech/);
+      a.doesNotMatch(e.timingText.value,/PRIVATE/);
+      a.match(e.retryTime.textContent,/55 /);
+      const accept=e.typeInstead.onclick;
+      p.advance(3000);accept();a.match(e.writingTime.textContent,/52 /);
+      e.typedWords.value='DRAFT';accept();p.requests[0]();
+      await new Promise(r=>setImmediate(r));
+      const mic=p.inputs[0];
+      mic.onresult({results:[[{transcript:lines[0]}]]});mic.onend();
+      a.equal(e.typedWords.value,'DRAFT');a.equal(e.practiceLog.children.length,0);
+      for(const line of lines){
+        a.ok(e.resumeVoice.hidden&&!e.writing.hidden);
+        e.resumeVoice.click();e.typedWords.value=line;e.sendWords.click();
+      }
+      a.equal(e.practiceLog.children.length,3);a.equal(p.inputs.length,1);
+      a.equal(p.requests.length,1);a.equal(p.timers.size,0);
+    });
+  }
+  test(lang+' first silence cancels or expires at the original deadline',()=>{
+    for(const at of [0,59999,60000,60001]){
+      const p=silence('onerror'),{e}=p,accept=e.typeInstead.onclick;
+      a.equal(typeof accept,'function');
+      if(at)p.jump(at-5000);else e.stopPractice.click();
+      accept();a.equal(!e.writing.hidden,at===59999);
+      if(at===59999)p.jump(1);
+      p.wake();accept();
+      a.ok(e.retryBox.hidden&&e.writing.hidden&&!e.practiceActions.hidden);
+      a.equal(p.timers.size,0);a.equal(p.inputs.length,1);
+    }
+  });
+}
+
+for(const lang of ['tr','en'])for(const scenario of ['mismatch','ambiguous batch','ambiguous split']){
+  const reason=scenario.split(' ')[0];
+  const lines=lang==='tr'?['Güneş enerjisi','Örnek ver','Özetle']:['Solar energy','Give an example','Summarize'];
+  function wrong(){
+    const p=page(lang),{e}=p;
+    e.practiceTiming.checked=true;e.withMic.click();e.startPractice.click();p.advance(5000);
+    const mic=p.inputs[0];
+    const valid=[{transcript:lines[0]}],other=[{transcript:'PRIVATE VOICE'}];
+    if(scenario==='ambiguous batch')mic.onresult({results:[valid,other]});
+    else{
+      if(scenario==='ambiguous split'){
+        mic.onresult({results:[valid]});
+        a.equal(e.practiceLog.children.length,0);
+        a.ok(e.retryBox.hidden);
+      }
+      mic.onresult({results:[other]});
+    }
+    mic.onend();
+    a.equal(e.practiceLog.children.length,0);
+    return p;
+  }
+  test(lang+' first '+scenario+' awaits a valid written correction without replaying old speech',async()=>{
+    const p=wrong(),{e}=p;
+    a.ok(!e.typeInstead.hidden&&e.retryTurn.hidden&&e.writing.hidden);
+    a.equal(p.document.activeElement,e.typeInstead);
+    a.match(e.practiceStatus.textContent,lang==='tr'?/Yazıyla devam et/:/Continue by typing/);
+    a.ok(e.timingText.value.includes('result='+reason));
+    a.doesNotMatch(e.timingText.value+e.practiceStatus.textContent+e.retryInfo.textContent,/PRIVATE/);
+    a.match(e.retryTime.textContent,/55 /);
+    const accept=e.typeInstead.onclick;
+    p.advance(3000);accept();a.match(e.writingTime.textContent,/52 /);
+    a.equal(e.typedWords.value,'');a.ok(e.writingLabel.textContent.includes(lines[0]));
+    e.typedWords.value='PRIVATE DRAFT';e.sendWords.click();
+    a.match(e.writingHint.textContent,lang==='tr'?/İfade eşleşmedi/:/No match/);
+    accept();p.requests[0]();await new Promise(r=>setImmediate(r));
+    p.inputs[0].onresult({results:[[{transcript:lines[0]}]]});p.inputs[0].onend();
+    a.equal(e.typedWords.value,'PRIVATE DRAFT');a.equal(e.practiceLog.children.length,0);
+    for(const line of lines){
+      a.ok(e.resumeVoice.hidden&&!e.writing.hidden);
+      e.resumeVoice.click();e.typedWords.value=line;e.sendWords.click();
+    }
+    a.equal(e.practiceLog.children.length,3);a.equal(p.inputs.length,1);
+    a.equal(p.requests.length,1);a.equal(p.timers.size,0);
+  });
+  test(lang+' first '+scenario+' correction expires on wake and cannot survive cancellation',()=>{
+    for(const at of [0,59999,60000,60001]){
+      const p=wrong(),{e}=p,accept=e.typeInstead.onclick;
+      a.equal(typeof accept,'function');
+      if(at)p.jump(at-5000);else e.stopPractice.click();
+      accept();a.equal(!e.writing.hidden,at===59999);
+      if(at===59999)p.jump(1);
+      p.wake();accept();
+      a.ok(e.retryBox.hidden&&e.writing.hidden&&!e.practiceActions.hidden);
+      a.equal(e.practiceLog.children.length,0);a.equal(p.timers.size,0);a.equal(p.inputs.length,1);
+    }
+  });
+}
+
+const specialCases=['simulateDenial','simulateDevice','simulateTimeout','simulateSilence',
+  'simulateMismatch','simulateAmbiguous','simulateBreak','simulateLoss','simulateOffline','simulateOutput'];
+test('Special examples keep three main actions outside a closed native disclosure',()=>{
+  const html=readFileSync(join(__dirname,'../web/talk.html'),'utf8');
+  const group=html.match(/<details id="specialExamples">([\s\S]*?)<\/details>/);
+  a.ok(group);
+  const buttons=text=>Array.from(text.matchAll(/<button type="button" id="(\w+)"/g),m=>m[1]);
+  a.deepEqual(buttons(html.split('<div id="practiceActions">')[1].split(group[0])[0]),['startTyping','simulate','withMic']);
+  a.deepEqual(buttons(group[1]),specialCases);
+  a.match(group[1],/^\s*<summary id="specialSummary">/);
+});
+for(const lang of ['tr','en']){
+  test(lang+' Special examples reset on mode change and leave the main choices available',()=>{
+    const p=page(lang),{e}=p;
+    a.match(e.specialSummary.textContent,lang==='tr'?/Özel denemeler/:/Special scenarios/);
+    e.specialExamples.open=true;e.single.click();e.guided.click();
+    a.equal(e.specialExamples.open,false);a.equal(e.practiceActions.hidden,false);
+    a.equal(p.inputs.length+p.requests.length,0);
+  });
+  for(const id of specialCases)test(lang+' Special examples start and cancel '+id,()=>{
+    const p=page(lang),{e}=p;
+    e.specialExamples.open=true;e[id].focus();e[id].click();
+    a.equal(e.specialExamples.open,false);
+    a.equal(p.document.activeElement,e.stopPractice);
+    e.stopPractice.click();p.advance(61000);
+    a.equal(p.document.activeElement,e.specialSummary);
+    a.equal(e.practiceActions.hidden,false);a.equal(e.practiceLog.children.length,0);
+    a.equal(p.inputs.length+p.requests.length+p.timers.size,0);
+  });
+}
+
+for(const lang of ['tr','en']){
+  for(const phase of ['active','offer','writing','later','resumed','main','direct','elsewhere']){
+    test(lang+' Special cancel focus '+phase,()=>{
+      const p=page(lang),{e}=p,escape=p.wireDemo();
+      e.writing.children=[e.typedWords,e.sendWords];
+      const later=phase==='later'||phase==='resumed';
+      e.specialExamples.open=true;
+      e[later?'simulateBreak':'simulateMismatch'].click();
+      if(later){
+        p.advance(9600);a.ok(!e.retryTurn.hidden);
+        e.retryTurn.focus();
+        if(phase==='resumed')e.retryTurn.click();
+      }else if(phase==='offer'||phase==='writing'){
+        p.advance(1000);a.equal(p.document.activeElement,e.typeInstead);
+        if(phase==='writing'){e.typeInstead.click();a.equal(p.document.activeElement,e.typedWords)}
+      }
+      if(phase==='elsewhere')e.guided.focus();
+      escape();
+      if(phase==='main'||phase==='direct'){
+        e[phase==='main'?'simulate':'startTyping'].click();escape();
+      }
+      const target=({main:'simulate',direct:'startTyping',elsewhere:'guided'})[phase]||'specialSummary';
+      a.equal(p.document.activeElement,e[target]);
+      a.equal(e.specialExamples.open,false);a.ok(!e.practiceActions.hidden);
+      p.advance(61000);a.equal(p.document.activeElement,e[target]);
+      a.equal(p.inputs.length+p.requests.length+p.timers.size,0);
+    });
+  }
+}
+
+for(const lang of ['tr','en'])for(const id of ['simulateNoStart','simulateNoEnd']){
+  for(const phase of ['immediate','waiting','stop button','write button','typing','external']){
+    test('Readout cancel focus '+[lang,id,phase].join(' '),()=>{
+      const p=page(lang),{e}=p,escape=p.wireDemo();
+      e.writing.children=[e.typedWords,e.sendWords];
+      e.readoutExamples.open=true;e[id].focus();e[id].click();
+      a.equal(e.readoutExamples.open,false);
+      a.equal(p.document.activeElement,e.stopPractice);
+      if(phase!=='immediate'){
+        p.advance(1600);
+        a.equal(e.practiceLog.children.length,1);
+        a.equal(e.writeInstead.hidden,false);
+      }
+      if(phase==='typing'){
+        e.writeInstead.click();a.equal(p.document.activeElement,e.typedWords);
+        e.typedWords.value='PRIVATE';
+      }
+      if(phase==='write button')e.writeInstead.focus();
+      if(phase==='external')e.guided.focus();
+      if(phase==='stop button')e.stopPractice.click();else escape();
+      const target=phase==='external'?e.guided:e.readoutSummary;
+      a.equal(p.document.activeElement,target);
+      a.ok(!e.practiceActions.hidden&&e.stopPractice.hidden&&!e.readoutExamples.open);
+      a.equal(e.typedWords.value,'');
+      p.advance(61000);a.equal(p.document.activeElement,target);
+      a.equal(p.inputs.length+p.requests.length+p.timers.size,0);
+      e.simulate.click();escape();a.equal(p.document.activeElement,e.simulate);
+      e.specialExamples.open=true;e.simulateSilence.click();escape();
+      a.equal(p.document.activeElement,e.specialSummary);
+    });
+  }
+}
+
+for(const lang of ['tr','en'])for(const id of ['simulateNoStart','simulateNoEnd']){
+  for(const phase of ['waiting','write button','typing','external','wake']){
+    test('Readout expiry focus '+[lang,id,phase].join(' '),()=>{
+      const p=page(lang),{e}=p;
+      e.writing.children=[e.typedWords,e.sendWords];
+      e.practiceTiming.checked=true;e.readoutExamples.open=true;e[id].click();
+      p.advance(1600);
+      a.equal(e.practiceLog.children.length,1);
+      if(phase==='typing'){
+        e.writeInstead.click();e.typedWords.value='PRIVATE';
+      }
+      if(phase==='write button')e.writeInstead.focus();
+      if(phase==='external')e.guided.focus();
+      const before=p.document.activeElement;
+      p.advance(59999-1600);
+      a.equal(p.document.activeElement,before);a.equal(e.stopPractice.hidden,false);
+      if(phase==='wake'){p.jump(2);p.wake('pageshow')}else p.advance(1);
+      const target=phase==='external'?e.guided:e.readoutSummary;
+      a.equal(p.document.activeElement,target);
+      a.ok(e.stopPractice.hidden&&!e.practiceActions.hidden&&!e.readoutExamples.open);
+      a.match(e.practiceStatus.textContent,/60/);
+      a.match(e.timingText.value,/result=timeout/);
+      a.doesNotMatch(e.timingText.value,/PRIVATE/);
+      a.equal(e.typedWords.value,'');
+      p.wake();p.advance(61000);
+      a.equal(p.document.activeElement,target);
+      a.equal(p.inputs.length+p.requests.length+p.timers.size,0);
+      e.simulate.click();e.stopPractice.click();a.equal(p.document.activeElement,e.simulate);
+    });
+  }
+}
+
+for(const lang of ['tr','en']){
+  for(const id of specialCases){
+    test(lang+' Special expiry focus '+id,()=>{
+      const p=page(lang),{e}=p;
+      e.specialExamples.open=true;e[id].click();p.advance(59999);
+      a.ok(!e.retryBox.hidden&&!e.typeInstead.hidden);
+      const accept=e.typeInstead.onclick;
+      a.ok([e.retryTurn,e.typeInstead].includes(p.document.activeElement));
+      p.advance(1);
+      a.equal(p.document.activeElement,e.specialSummary);
+      a.ok(e.retryBox.hidden&&!e.specialExamples.open&&e.stopPractice.hidden);
+      a.match(e.practiceStatus.textContent,/60/);
+      accept();p.advance(61000);
+      a.ok(e.writing.hidden&&!e.practiceActions.hidden);
+      a.equal(p.inputs.length+p.requests.length+p.timers.size,0);
+      e.simulate.click();e.stopPractice.click();a.equal(p.document.activeElement,e.simulate);
+    });
+  }
+  for(const phase of ['writing','external','wake','late click','stop button','later typing']){
+    test(lang+' Special expiry focus '+phase,()=>{
+      const p=page(lang),{e}=p;
+      e.writing.children=[e.typedWords,e.sendWords];
+      const later=phase==='later typing';
+      e[later?'simulateBreak':'simulateMismatch'].click();p.advance(10000);
+      const accept=e.typeInstead.onclick;
+      if(later||phase==='writing'){accept();e.typedWords.value='PRIVATE'}
+      if(phase==='external')e.guided.focus();
+      if(phase==='stop button')e.stopPractice.focus();
+      const before=p.document.activeElement;
+      p.advance(49999);a.equal(p.document.activeElement,before);
+      if(phase==='wake'){p.jump(2);p.wake('pageshow')}
+      else if(phase==='late click'){p.jump(1);accept()}
+      else p.advance(1);
+      a.equal(p.document.activeElement,phase==='external'?e.guided:e.specialSummary);
+      a.ok(e.retryBox.hidden&&e.writing.hidden&&!e.practiceActions.hidden);
+      a.equal(e.typedWords.value,'');a.match(e.practiceStatus.textContent,/60/);
+      a.equal(p.inputs.length+p.requests.length+p.timers.size,0);
+    });
+  }
+}
+
+for(const lang of ['tr','en'])for(const stage of ['offer','click','writing']){
+  test(lang+' · Partial rollback during '+stage+' never adds typing time',()=>{
+    const p=page(lang),{e}=p;
+    e.simulateMismatch.click();p.advance(20000);
+    if(stage==="writing")e.typeInstead.click();
+    p.advance(30000);
+    const ten=stage==="writing"?e.writingTime.textContent:e.retryTime.textContent;
+    a.match(ten, /\b10\b/);
+    p.jump(-20000);
+    if(stage!=='click')p.wake();
+    if(stage==='offer')a.equal(e.retryTime.textContent,ten);
+    if(stage!=='writing')e.typeInstead.click();
+    a.equal(e.writingTime.textContent,ten);
+    p.jump(9999);p.wake('pageshow');a.equal(e.writing.hidden,false);
+    p.jump(1);p.wake();a.ok(e.writing.hidden&&e.retryBox.hidden);
+    a.equal(p.inputs.length,0);a.equal(p.timers.size,0);
+  });
+}
+
+for(const lang of ['tr','en'])for(const via of ['initial','retry','return']){
+  for(const action of ['cancel','escape','outside']){
+    test(lang+' · consent cancellation via '+via+' · '+action,async()=>{
+      const p=page(lang,null,true,true,true),{e}=p,escape=p.wireDemo();
+      e.practiceConsent.children=[e.startPractice,e.cancelPractice];
+      if(via==='initial')e.withMic.click();
+      else{
+        if(via==='return'){
+          p.interrupted();
+          const grant=e.resumeVoice.click();
+          p.jump(47500);p.shiftWall(-20000);p.jump(9999);
+          p.requests[1]();await grant;
+        }else{
+          e.withMic.click();e.startPractice.click();
+          p.inputs[0].onresult({results:[[{transcript:lang==='tr'?'Güneş enerjisi':'Solar energy'}]]});
+          p.inputs[0].onend();p.advance(2500);p.inputs[1].onerror({error:'no-speech'});
+          e.retryTurn.click();
+        }
+      }
+      a.ok(!e.practiceConsent.hidden);a.equal(p.document.activeElement,e.cancelPractice);
+      const cancel=e.cancelPractice.onclick,approve=e.startPractice.onclick;
+      const history=[...e.practiceLog.children],late=[...p.timers.keys()];
+      a.equal(history.length,via==='initial'?0:1);
+      if(action==='outside')e.guided.focus();
+      if(action==='escape'){e.startPractice.focus();escape()}else cancel();
+      a.equal(p.document.activeElement,action==='outside'?e.guided:e.practiceStatus);
+      a.ok(e.practiceConsent.hidden&&e.stopPractice.hidden&&e.retryBox.hidden);
+      a.equal(p.timers.size,0);
+      const message=e.practiceStatus.textContent;
+      cancel();approve();for(const fn of late)fn();
+      p.wake('pageshow');p.advance(61000);
+      a.equal(e.practiceStatus.textContent,message);
+      a.deepEqual(e.practiceLog.children,history);
+      a.equal(p.inputs.length,via==='initial'?0:2);
+      e.withMic.click();cancel();approve();
+      a.ok(!e.practiceConsent.hidden);a.equal(p.document.activeElement,e.cancelPractice);
+      e.cancelPractice.click();a.equal(p.timers.size,0);
+    });
+  }
 }

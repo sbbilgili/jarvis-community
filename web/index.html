@@ -61,9 +61,10 @@
 <main>
 <section class="console box">
   <div class="topline"><span class="status"><i></i><span id="mode"></span></span><button class="small" aria-haspopup="dialog" id="ask"><svg><use href="#i-star"/></svg><span data-t="ask"></span></button></div>
+  <p id="panelMicWarning" role="alert" aria-atomic="true" hidden></p>
   <div class="sphere">
     <canvas width="780" height="590" aria-hidden="true"></canvas>
-    <button id="microphone"><svg><use href="#i-mic"/></svg></button>
+    <button id="microphone" aria-describedby="panelMicWarning"><svg><use href="#i-mic"/></svg></button>
   </div>
   <div id="answer" role="status" aria-live="polite" aria-atomic="true"><h1 id="headline"></h1><p id="info"></p></div>
   <div id="draft" role="group" aria-labelledby="headline" hidden>
@@ -114,7 +115,7 @@
     <span data-t="backups"></span>
   </button>
   </div>
-  <span>BilgiliMedia <em>·</em> v0.57.0-rc.63</span></footer>
+  <span>BilgiliMedia <em>·</em> v0.57.0-rc.93</span></footer>
 </div>
 <dialog id="dialog" aria-labelledby="dlgTitle"><div class="sectionhead"><h2 id="dlgTitle"></h2><button class="icon" id="close"><svg><use href="#i-close"/></svg></button></div><div id="body"></div></dialog>
 <script src="commands.js"></script>

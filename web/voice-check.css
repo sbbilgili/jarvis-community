@@ -33,3 +33,4 @@
 #voicePage .check-notice{margin:10px 0 0;border:0;padding:0}
 #voicePage #changeHint{font-size:13px;margin:0 5px}
 @media(max-width:380px){#voicePage .brand span{display:none}}
+.check-mic-warning{color:#ffe2ac;background:#392910;border:1px solid #ac8140;border-radius:12px;padding:12px;line-height:1.5;overflow-wrap:anywhere}

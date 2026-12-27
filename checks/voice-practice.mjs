@@ -7,6 +7,7 @@ import {simulateConversation} from './talk.mjs';
 import {audit} from './keyboard.mjs';
 
 export async function checkVoicePractice(browser,folder){
+  await checkPermissionRollback(browser,folder);
   for(const [lang,width] of [['tr',360],['en',1280]]){
     const name='guided voice · '+lang+' · '+width+'px';
     const p=await browser.newPage({viewport:{width,height:840},reducedMotion:'reduce'});
@@ -26,7 +27,11 @@ export async function checkVoicePractice(browser,folder){
       await p.clock.install();
       await p.context().setOffline(true);
       await p.goto(pathToFileURL(join(folder,'talk.html')).href);
-      const click=id=>p.click('#'+id),count=()=>p.evaluate(()=>window.inputs.length);
+      const click=async id=>{
+        if(await p.locator('#specialExamples #'+id).count()&&await p.isHidden('#'+id))
+          await p.click('#specialSummary');
+        await p.click('#'+id);
+      },count=()=>p.evaluate(()=>window.inputs.length);
       const speak=text=>p.evaluate(value=>window.sayToChat(value),text);
       const stopped=async()=>{assert.ok(await p.isHidden('#stopPractice'));assert.ok(await p.isVisible('#simulate'))};
       const start=async()=>{await click('withMic');await click('startPractice')};
@@ -34,7 +39,18 @@ export async function checkVoicePractice(browser,folder){
       if(!tr)await click('en');
       assert.equal(await p.getAttribute('#single','aria-pressed'),'true');
       await p.fill('.chat-input','Draft');
-      await click('guided');await click('startTyping');
+      await click('guided');
+      assert.equal(await p.locator('#practiceActions>button:visible').count(),3);
+      assert.equal(await p.locator('#specialExamples button:visible').count(),0);
+      await p.focus('#specialSummary');await p.keyboard.press('Enter');
+      assert.equal(await p.locator('#specialExamples button:visible').count(),10);
+      assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+      await p.keyboard.press('Tab');
+      assert.equal(await p.evaluate(()=>document.activeElement.id),'simulateDenial');
+      await p.keyboard.press('Enter');await p.keyboard.press('Escape');await stopped();
+      assert.equal(await p.evaluate(()=>document.activeElement.id),'specialSummary');
+      assert.equal(await p.locator('#specialExamples').evaluate(el=>el.open),false);
+      await click('startTyping');
       for(const line of lines){
         assert.equal(await p.evaluate(()=>document.activeElement.id),'typedWords');
         assert.ok(await p.isHidden('#resumeVoice'));
@@ -51,29 +67,50 @@ export async function checkVoicePractice(browser,folder){
       await p.keyboard.press('Enter');await expectFocus('typedWords');
       await p.keyboard.press('Tab');await expectFocus('sendWords');
       await p.keyboard.press('Tab');await expectFocus('stopPractice');
+      await p.locator('#stopPractice').evaluate(el=>{window.oldStop=el.onclick.bind(el)});
       await p.keyboard.press('Enter');await stopped();await expectFocus('startTyping');
+      await p.keyboard.press('Enter');await expectFocus('typedWords');
+      await p.fill('#typedWords','Draft');
+      await p.evaluate(()=>{window.oldStop();delete window.oldStop});
+      await expectFocus('typedWords');assert.equal(await p.inputValue('#typedWords'),'Draft');
+      await p.keyboard.press('Escape');await stopped();await expectFocus('startTyping');
       await p.keyboard.press('Enter');await expectFocus('typedWords');
       await p.clock.fastForward(61000);await stopped();await expectFocus('startTyping');
       assert.equal(await p.evaluate(()=>window.queries||0),0);
       assert.equal(await p.evaluate(()=>window.outputs.length),0);assert.equal(await count(),0);
       console.log('PASS Chrome · '+name+' · keyboard restart focus');
-      const denyWithoutMic=async()=>{
-        await click('simulateDenial');await p.clock.runFor(1200);
+      for(const [button,message] of [
+        ['simulateDenial',tr?/Simülasyon .*izin reddedildi/:/Simulation .*Permission denied/],
+        ['simulateAmbiguous',tr?/Simülasyon .*iki ifade/:/Simulation .*Two phrases/],
+        ['simulateMismatch',tr?/Simülasyon .*ifade eşleşmedi/:/Simulation .*Phrase mismatch/],
+        ['simulateSilence',tr?/Simülasyon .*konuşma algılanmadı/:/Simulation .*No speech detected/],
+        ['simulateDevice',tr?/Simülasyon .*mikrofona erişilemedi/:/Simulation .*microphone unavailable/]
+      ]){
+        const failWithoutMic=async()=>{
+          await click(button);await p.clock.runFor(1200);
+          await expectFocus('typeInstead');
+          assert.ok(await p.isHidden('#retryTurn')&&await p.isHidden('#writing'));
+          assert.match(await p.textContent('#practiceStatus'),message);
+        };
+        await failWithoutMic();
+        await p.locator('#typeInstead').evaluate(el=>{window.oldTyping=el.onclick.bind(el)});
+        await p.keyboard.press('Escape');await stopped();
+        await failWithoutMic();
+        await p.evaluate(()=>{window.oldTyping();delete window.oldTyping});
         await expectFocus('typeInstead');
-        assert.ok(await p.isHidden('#retryTurn')&&await p.isHidden('#writing'));
-        assert.match(await p.textContent('#practiceStatus'),tr?/Simülasyon/:/Simulation/);
-      };
-      await denyWithoutMic();await p.keyboard.press('Escape');await stopped();
-      await denyWithoutMic();await p.clock.fastForward(60000);await stopped();
-      assert.ok(await p.isHidden('#retryBox'));
-      await denyWithoutMic();await p.keyboard.press('Enter');
-      for(const line of lines){
-        await expectFocus('typedWords');assert.ok(await p.isHidden('#resumeVoice'));
-        await p.fill('#typedWords',line);await p.keyboard.press('Enter');
+        assert.ok(await p.isVisible('#retryBox')&&await p.isHidden('#writing'));
+        assert.equal(await p.locator('#practiceLog strong').count(),0);
+        await p.clock.fastForward(60000);await stopped();await expectFocus('specialSummary');
+        assert.ok(await p.isHidden('#retryBox'));
+        await failWithoutMic();await p.keyboard.press('Enter');
+        for(const line of lines){
+          await expectFocus('typedWords');assert.ok(await p.isHidden('#resumeVoice'));
+          await p.fill('#typedWords',line);await p.keyboard.press('Enter');
+        }
+        await stopped();assert.equal(await p.locator('#practiceLog strong').count(),3);
+        assert.deepEqual(await p.evaluate(()=>[inputs.length,outputs.length,window.queries||0]),[0,0,0]);
+        console.log('PASS Chrome · '+name+' · ' + button + ' offline');
       }
-      await stopped();assert.equal(await p.locator('#practiceLog strong').count(),3);
-      assert.deepEqual(await p.evaluate(()=>[inputs.length,outputs.length,window.queries||0]),[0,0,0]);
-      console.log('PASS Chrome · '+name+' · simulated first denial offline');
       await click('simulate');
       await p.clock.runFor(12500);await stopped();
       assert.equal(await p.locator('#practiceLog strong').count(),3);
@@ -108,10 +145,24 @@ export async function checkVoicePractice(browser,folder){
         assert.equal(await count(),0);
       }
       await click('single');assert.equal(await p.inputValue('.chat-input'),'Draft');
+      let commandPrompt;
+      p.once('dialog',async dialog=>{commandPrompt=dialog.message();await dialog.dismiss()});
+      await click(tr?'en':'tr');
+      assert.match(commandPrompt,tr?/İngilizce/:/Turkish/);
+      assert.doesNotMatch(commandPrompt,/Draft/);
+      assert.equal(await p.inputValue('.chat-input'),'Draft');
+      assert.ok(await p.locator('.chat-input').evaluate(el=>el===document.activeElement));
+      await p.fill('.chat-input','');
       await click('guided');await click('withMic');
       assert.equal(await p.getAttribute(':focus','id'),'cancelPractice');
+      await p.locator('#cancelPractice').evaluate(el=>{window.oldCancel=el.onclick.bind(el)});
       await audit(p,name+' consent');await p.keyboard.press('Enter');await stopped();assert.equal(await count(),0);
-      await click('withMic');await p.check('#practiceRead');await click('startPractice');
+      await click('withMic');
+      await p.evaluate(()=>window.oldCancel());
+      await expectFocus('cancelPractice');assert.ok(await p.isVisible('#practiceConsent'));
+      await p.check('#practiceRead');await click('startPractice');
+      await p.evaluate(()=>{window.oldCancel();delete window.oldCancel});
+      assert.ok(await p.isVisible('#stopPractice'));
       for(const [i,line] of lines.entries()){
         assert.equal(await count(),i+1);
         await p.evaluate(text=>window.inputs.at(-1).onresult({results:[[{transcript:text}]]}),line);
@@ -129,14 +180,17 @@ export async function checkVoicePractice(browser,folder){
       await audit(p,name+' results');
       console.log('PASS Chrome · '+name+' · offline simulation, separate consent, 3 replies, local voice, draft, axe');
       await start();await p.keyboard.press('Escape');await speak(lines[0]);await stopped();
-      await start();await speak('Onaylıyorum');await stopped();assert.equal(await p.locator('#practiceLog strong').count(),0);
+      await start();await speak('Onaylıyorum');await expectFocus('typeInstead');
+      assert.equal(await p.locator('#practiceLog strong').count(),0);
+      await p.keyboard.press('Escape');await stopped();
       await start();await speak(lines[0]);
       await p.evaluate(()=>{permission.state='denied';permission.dispatchEvent(new Event('change'))});
       await p.clock.runFor(3000);await stopped();assert.equal(await count(),6);
       await p.evaluate(()=>{permission.state='granted';permission.dispatchEvent(new Event('change'))});
       await start();await p.evaluate(()=>window.dispatchEvent(new Event('offline')));await stopped();
       assert.ok(await p.evaluate(()=>window.inputs.at(-1).cancelled));
-      await start();await p.clock.runFor(18100);await stopped();
+      await start();await p.clock.runFor(18100);await expectFocus("typeInstead");
+      assert.ok(await p.isHidden("#retryTurn"));await p.keyboard.press("Escape");await stopped();
       await start();await click('stopPractice');await speak(lines[0]);await stopped();
       await start();await p.evaluate(()=>{
         Object.defineProperty(document,'hidden',{configurable:true,value:true});
@@ -272,7 +326,16 @@ export async function checkVoicePractice(browser,folder){
         await start();await speak(lines[0]);await p.clock.runFor(2500);await speak('PRIVATE MISMATCH');
         await stopped();assert.ok(await p.isVisible('#retryTurn'));
       };
-      await missSecond();await click('retryTurn');await click('cancelPractice');await expired();
+      await missSecond();
+      await p.locator('#retryTurn').evaluate(el=>{window.oldRetry=el.onclick.bind(el)});
+      await p.keyboard.press('Escape');await expired();
+      await missSecond();
+      const retryInputs=await count(),retryRows=await rows();
+      await p.evaluate(()=>{window.oldRetry();delete window.oldRetry});
+      await expectFocus('retryTurn');
+      assert.ok(await p.isHidden('#practiceConsent')&&await p.isVisible('#retryBox'));
+      assert.equal(await count(),retryInputs);assert.deepEqual(await rows(),retryRows);
+      await click('retryTurn');await click('cancelPractice');await expired();
       await missSecond();await click('retryTurn');await click('startPractice');
       await speak('PRIVATE AGAIN');await expired();assert.equal((await rows()).length,1);
       await missSecond();await click('retryTurn');await p.clock.runFor(58000);await expired();
@@ -280,7 +343,8 @@ export async function checkVoicePractice(browser,folder){
       await missSecond();await p.evaluate(()=>window.dispatchEvent(new Event('offline')));await expired();
       await missSecond();await click('retryTurn');
       await p.evaluate(()=>{permission.state='denied';permission.dispatchEvent(new Event('change'))});
-      await expired();assert.equal(await count(),17);
+      // Four earlier starts, seven two-turn attempts, one approved retry.
+      await expired();assert.equal(await count(),4+7*2+1);
       assert.equal(await p.evaluate(()=>localStorage.length+sessionStorage.length),0);
       assert.deepEqual(errors,[]);
       console.log('PASS Chrome · '+name+' · renewed consent, stale result, no chain, expiry, escape, offline, revocation');
@@ -473,10 +537,12 @@ export async function checkVoicePractice(browser,folder){
       };
       await waitExample('simulateNoStart');await click('stopPractice');await empty();
       await optIn();await waitExample('simulateNoStart');await p.keyboard.press('Escape');
+      await expectFocus('readoutSummary');
       const noStart=await waitingReport('unreported','stopped');
       assert.match(noStart,/mode=simulation.*readout=off/);
       const hint=await p.textContent('#timingHint');
       await optIn();await waitExample('simulateNoEnd');await p.clock.runFor(59000);
+      await expectFocus('readoutSummary');
       const noEnd=await waitingReport('reported','timeout');
       assert.match(noEnd,/mode=simulation.*readout=off/);
       assert.notEqual(await p.textContent('#timingHint'),hint);
@@ -811,23 +877,67 @@ export async function checkVoicePractice(browser,folder){
       assert.equal(await p.evaluate(()=>localStorage.length+sessionStorage.length),0);
       assert.deepEqual(errors,[]);
       console.log('PASS Chrome · '+name+' · expired denial and query failure before focus');
-      await p.reload();if(!tr)await click('en');
-      await click('guided');await start();await p.clock.runFor(6000);
-      await p.evaluate(()=>window.inputs[0].onerror({error:'not-allowed'}));
-      await expectFocus('typeInstead');
-      assert.ok(await p.isHidden('#writing')&&await p.isHidden('#withMic'));
-      await p.clock.runFor(4000);await p.keyboard.press('Enter');
-      assert.ok(parseInt((await p.textContent('#writingTime')).match(/\d+/)[0])<=50);
-      for(const line of lines){
-        assert.ok(await p.isHidden('#resumeVoice'));
-        await p.fill('#typedWords',line);await p.keyboard.press('Enter');
-      }
-      await stopped();await expectFocus('startTyping');
-      assert.equal(await p.locator('#practiceLog strong').count(),3);
-      assert.equal(await count(),1);assert.equal(await p.evaluate(()=>window.queries),1);
-      assert.equal(await p.evaluate(()=>window.outputs.length),0);
+      await loseSecond();await changePermission('granted');
+      await delayPermission();await click('resumeVoice');
+      assert.ok(await p.isDisabled('#resumeVoice'));
+      const beforeLanguageChange=await count();
+      await click(tr?'en':'tr');await click('guided');await click('startTyping');
+      await field.fill('NEW');
+      await p.evaluate(async()=>{window.resolvePracticeGrant();await Promise.resolve()});
+      await expectFocus('typedWords');
+      assert.equal(await field.inputValue(),'NEW');
+      assert.ok(await p.isHidden('#practiceConsent'));
+      assert.equal(await count(),beforeLanguageChange);
+      assert.equal(await p.locator('#practiceLog strong').count(),0);
       assert.deepEqual(errors,[]);
-      console.log('PASS Chrome · '+name+' · first denial keyboard handoff');
+      console.log('PASS Chrome · '+name+' · delayed grant after language switch');
+      // The earlier switch left us in the opposite language with a fresh draft.
+      for(const approve of [false,true]){
+        let prompt;
+        p.once('dialog',async dialog=>{
+          prompt=dialog.message();
+          if(approve)await dialog.accept();else await dialog.dismiss();
+        });
+        await click(lang);
+        assert.match(prompt,tr?/Turkish/:/İngilizce/);
+        assert.doesNotMatch(prompt,/NEW/);
+        if(!approve){
+          await expectFocus('typedWords');assert.equal(await field.inputValue(),'NEW');
+        }else{
+          assert.ok(await field.isHidden());assert.equal(await field.inputValue(),'');
+          assert.equal(await p.getAttribute('html','lang'),lang);
+        }
+        assert.equal(await count(),beforeLanguageChange);
+      }
+      for(const failure of ['not-allowed','audio-capture','timeout','no-speech','mismatch','ambiguous']){
+        await p.reload();if(!tr)await click('en');
+        await click('guided');await start();await p.clock.runFor(6000);
+        if(failure==='timeout')await p.clock.runFor(12000);
+        else if(failure==='ambiguous')await p.evaluate(phrase=>{
+          const mic=window.inputs[0];
+          mic.onresult({results:[[{transcript:phrase}],[{transcript:'PRIVATE'}]]});
+          mic.onend();
+        },lines[0]);
+        else if(failure==='mismatch')await p.evaluate(()=>{
+          const mic=window.inputs[0];
+          mic.onresult({results:[[{transcript:'PRIVATE'}]]});mic.onend();
+        });
+        else await p.evaluate(error=>window.inputs[0].onerror({error}),failure);
+        await expectFocus('typeInstead');
+        assert.ok(await p.isHidden('#writing')&&await p.isHidden('#withMic'));
+        await p.clock.runFor(4000);await p.keyboard.press('Enter');
+        assert.ok(parseInt((await p.textContent('#writingTime')).match(/\d+/)[0])<=(failure==='timeout'?38:50));
+        for(const line of lines){
+          assert.ok(await p.isHidden('#resumeVoice'));
+          await p.fill('#typedWords',line);await p.keyboard.press('Enter');
+        }
+        await stopped();await expectFocus('startTyping');
+        assert.equal(await p.locator('#practiceLog strong').count(),3);
+        assert.equal(await count(),1);assert.equal(await p.evaluate(()=>window.queries),1);
+        assert.equal(await p.evaluate(()=>window.outputs.length),0);
+        assert.deepEqual(errors,[]);
+        console.log('PASS Chrome · '+name+' · keyboard handoff · '+failure);
+      }
     }finally{await p.close()}
 
     const offline=await browser.newPage({viewport:{width,height:840},reducedMotion:'reduce'});
@@ -862,9 +972,125 @@ export async function checkVoicePractice(browser,folder){
       assert.equal(await offline.locator('#practiceLog strong').count(),3);
       assert.equal(await focused(),'startTyping');
       await offline.keyboard.press('Enter');assert.equal(await focused(),'typedWords');
+      // Synthetic lifecycle events exercise the demo wiring, not real cache eligibility.
+      await offline.fill('#typedWords',tr?'Güneş enerjisi':'Solar energy');
+      await offline.keyboard.press('Enter');
+      await offline.fill('#typedWords','PRIVATE');
+      assert.equal(await offline.locator('#practiceLog strong').count(),1);
+      await offline.evaluate(()=>{
+        for(const type of ['pagehide','pageshow'])
+          window.dispatchEvent(new PageTransitionEvent(type,{persisted:true}));
+      });
+      assert.equal(await offline.inputValue('#typedWords'),'');
+      assert.equal(await offline.locator('#practiceLog strong').count(),0);
+      assert.ok(await offline.isHidden('#writing')&&await offline.isHidden('#practiceConsent'));
+      await offline.click('#startTyping');assert.equal(await focused(),'typedWords');
+      assert.equal(await offline.inputValue('#typedWords'),'');
       assert.equal(await offline.evaluate(()=>window.queries),0);
       assert.deepEqual(errors,[]);
       console.log('PASS Chrome · '+name+' · no recognition keyboard path');
     }finally{await offline.close()}
+  }
+}
+
+// Deliver the pending grant before focus and before any overdue timer.
+export async function checkPermissionRollback(browser,folder){
+  const cases=[[59999,59999],[60000,null],[60001,null],[59999,60000],[59999,60001],[45000,null,'Enter'],[59999,null,'Escape']];
+  for(const [lang,width] of [['tr',360],['en',1280]])for(const [elapsed,approval,cancelKey] of cases){
+    const p=await browser.newPage({offline:true,viewport:{width,height:840}});
+    const errors=[];
+    p.on('pageerror',e=>errors.push(e.message));
+    p.on('request',r=>{if(!r.url().startsWith('file:'))errors.push('external request')});
+    try{
+      await p.addInitScript(simulateConversation);
+      await p.addInitScript(()=>{
+        const permission=Object.assign(new EventTarget(),{state:'granted'});
+        Object.defineProperty(navigator,'permissions',{value:{query:async()=>permission}});
+        window.holdGrant=()=>{
+          navigator.permissions.query=()=>new Promise(resolve=>{window.release=()=>resolve(permission)});
+        };
+      });
+      await p.clock.install({time:new Date('2026-01-01T00:00:00Z')});
+      await p.clock.pauseAt(new Date('2026-01-01T00:00:01Z'));
+      await p.goto(pathToFileURL(join(folder,'talk.html')).href);
+      await p.evaluate(tr=>{
+        if(!tr)document.getElementById('en').click();
+        document.getElementById('guided').click();
+        window.elapsed=0;
+        Date.now=()=>1000000+window.elapsed-(window.elapsed>=50000?20000:0);
+        Object.defineProperty(performance,'now',{value:()=>window.elapsed});
+        document.getElementById('withMic').click();
+        document.getElementById('startPractice').click();
+        window.sayToChat(tr?'Güneş enerjisi':'Solar energy');
+        window.elapsed=2500;
+      },lang==='tr');
+      await p.clock.runFor(2500);
+      await p.evaluate(()=>{
+        window.inputs.at(-1).onerror({error:'no-speech'});
+        document.getElementById('typeInstead').click();
+        window.holdGrant();
+        document.getElementById('resumeVoice').click();
+      });
+      const state=()=>p.evaluate(()=>[
+        window.inputs.length,!document.getElementById('practiceConsent').hidden,
+        document.querySelectorAll('#practiceLog strong').length,document.getElementById('typedWords').value
+      ]);
+      assert.deepEqual(await state(),[2,false,1,'']);
+      await p.evaluate(async ms=>{window.elapsed=ms;window.release();await Promise.resolve()},elapsed);
+      assert.deepEqual(await state(),[2,elapsed<60000,1,'']);
+      if(cancelKey){
+        assert.equal(await p.evaluate(()=>document.activeElement.id),'cancelPractice');
+        const reply=await p.textContent('#practiceLog');
+        await p.keyboard.press(cancelKey);
+        await p.keyboard.press('Enter');
+        assert.deepEqual(await state(),[2,false,1,'']);
+        assert.equal(await p.evaluate(()=>document.activeElement.id),'practiceStatus');
+        assert.ok(await p.isHidden('#stopPractice'));
+        await p.clock.fastForward(61000);
+        assert.equal(await p.textContent('#practiceLog'),reply);
+        assert.deepEqual(await state(),[2,false,1,'']);
+        await p.keyboard.press('Tab');
+        assert.equal(await p.evaluate(()=>document.activeElement.id),'waitForChoice');
+      }else if(approval!==null&&approval>=60000){
+        // Neither focus nor a scheduled timeout can expire the dialog first.
+        await p.evaluate(ms=>{
+          window.elapsed=ms;
+          const button=document.getElementById('startPractice');
+          window.oldApprove=button.onclick;
+          button.focus();
+        },approval);
+        await p.keyboard.press('Enter');
+        await p.keyboard.press('Enter');
+        assert.equal(await p.evaluate(()=>document.activeElement.id),'practiceStatus');
+        assert.ok(await p.isHidden('#stopPractice'));
+        assert.deepEqual(await state(),[2,false,1,'']);
+        assert.match(await p.textContent('#practiceStatus'),/60/);
+        await p.evaluate(()=>{
+          document.getElementById('startTyping').click();
+          const field=document.getElementById('typedWords');
+          field.value='new draft';field.dispatchEvent(new Event('input'));
+          window.oldApprove();window.oldApprove();
+          window.dispatchEvent(new Event('pageshow'));
+        });
+        await p.evaluate(()=>{window.elapsed+=59999});
+        await p.clock.fastForward(59999);
+        assert.deepEqual(await state(),[2,false,0,'new draft']);
+        await p.evaluate(()=>{window.elapsed++});
+        await p.clock.fastForward(1);
+        assert.deepEqual(await state(),[2,false,0,'']);
+      }else{
+        await p.evaluate(()=>window.dispatchEvent(new Event('focus')));
+        if(approval!==null){
+          await p.evaluate(()=>document.getElementById('startPractice').click());
+          assert.deepEqual(await state(),[3,false,1,'']);
+          await p.evaluate(()=>{window.elapsed++;window.dispatchEvent(new Event('pageshow'))});
+        }
+        await p.clock.fastForward(61000);
+        assert.deepEqual(await state(),[elapsed<60000?3:2,false,1,'']);
+      }
+      assert.ok(await p.isHidden('#stopPractice'));
+      assert.deepEqual(errors,[]);
+      console.log('PASS Chrome · permission rollback',lang,width,elapsed,'approval',cancelKey??approval);
+    }finally{await p.close()}
   }
 }

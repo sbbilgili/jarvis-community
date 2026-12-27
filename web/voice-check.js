@@ -1,7 +1,7 @@
 // Shared by the isolated page and panel. No task store, command dispatcher or telemetry.
 (() => {
   'use strict';
-  const version='0.57.0-rc.63';
+  const version='0.57.0-rc.93';
   const speech=globalThis.JarvisSpeech;
   const commands=globalThis.JarvisCommands;
   const match=globalThis.JarvisReply.matchId;
@@ -37,6 +37,11 @@
     privacy.id='voicePrivacy';
     const go=node('button','primary check-go');
     go.setAttribute('aria-describedby',privacy.id);
+    const warning=node('p','check-mic-warning');
+    warning.id='checkMicWarning';
+    warning.hidden=true;
+    warning.setAttribute('role','alert');
+    warning.setAttribute('aria-atomic','true');
     const restart=node('button','check-restart',t('Testi sıfırla','Reset test'));
     const report=node('details','check-report');
     const title=node('summary','',t('Sonuç raporunu incele','Review results'));
@@ -49,15 +54,22 @@
     const notice=node('p','check-notice');
     notice.setAttribute('role','status');
     report.append(title,node('p','',t(
-      'Her adımın deneme sayısı ve varsa son hata kodu aşağıda. Başarılı tekrar önceki kodu korur. Söylediklerin rapora girmez. İndirdiğin rapor otomatik olarak paylaşılmaz.',
-      'Each step shows attempts and its last error, even after a successful retry. Speech is excluded. Downloading does not send this report.')),
+      'Her adımın deneme sayısı ve varsa son hata kodu aşağıda. Bir hatanın ardından durdurma da başarısız olursa stop_error görünür. Başarılı tekrar önceki hata bilgilerini korur. Söylediklerin rapora girmez. İndirdiğin rapor otomatik olarak paylaşılmaz.',
+      'Each step shows attempts and its last error, even after a successful retry. A stop failure accompanying another error appears as stop_error. Speech is excluded. Downloading does not send this report.')),
       preview,download,notice);
     body.append(node('p','check-intro',t(
       'Her adımda düğmeye bas ve vurgulanan cümleyi söyle. Test görevlerini okumaz ve komut çalıştırmaz.',
       'Press once per step and say the highlighted phrase. This check never reads tasks or runs commands.')),
-      list,result,note,privacy,go,report,restart);
+      list,result,note,privacy,go,warning,report,restart);
 
     let index,stats,code,mic=null,disposed=false;
+    const unsubscribe=speech.onStopFailure(()=>{
+      warning.hidden=false;
+      warning.textContent=t(
+        'Mikrofonun durumu doğrulanamadı. Durdurma isteği başarısız oldu. Tarayıcının mikrofon göstergesini kontrol et.',
+        'Microphone status could not be verified. The stop request failed. Check your browser’s microphone indicator.');
+      go.setAttribute('aria-describedby',privacy.id+' '+warning.id);
+    });
     const complete=()=>index===steps.length;
     // Only fixed identifiers, known result codes and counters are rendered or exported.
     function summary() {
@@ -67,9 +79,10 @@
         'Passed = '+index+'/'+steps.length,
         'Status = '+(complete()?'complete':code||'ready'),
         ...steps.map(([id],i)=>{
-          const {attempts,error}=stats[i];
+          const {attempts,error,stopFailed}=stats[i];
           const state=i<index?'passed':attempts?'retry':'pending';
-          return (i+1)+' '+id+' | '+state+' | attempts='+attempts+' | last_error='+error;
+          return (i+1)+' '+id+' | '+state+' | attempts='+attempts+' | last_error='+error+
+            (stopFailed?' | stop_error=stop-unverified':'');
         })
       ].join('\n');
     }
@@ -80,7 +93,8 @@
         row.setAttribute('aria-current',i===index?'step':'false');
       });
       result.textContent=locale+' · '+index+'/'+steps.length+(code?' · '+code:'');
-      note.textContent=code?speech.explain(code,lang):
+      note.textContent=code==='stop-unverified'?t('Test aynı adımda kaldı.','The test stayed on this step.'):
+        code?speech.explain(code,lang):
         complete()?t('Üç komut da tanındı. Raporu aşağıda inceleyebilirsin.','All three commands matched. Review the results below.'):
         starting?t('Mikrofon açılıyor…','Starting microphone…'):
         mic?t('Şimdi konuşabilirsin.','Speak now.'):
@@ -100,23 +114,27 @@
     function reset(){
       if(disposed||mic)return;
       index=0;
-      stats=steps.map(()=>({attempts:0,error:'-'}));
+      stats=steps.map(()=>({attempts:0,error:'-',stopFailed:false}));
       code=speech.supported?'':'unsupported';
       render();
     }
     function finish(error) {
       if(!mic||disposed)return;
+      // Keep the stop outcome paired with this step's last error, never the page warning.
+      if(error){
+        stats[index].error=error;
+        stats[index].stopFailed=error!=='stop-unverified'&&mic.stopFailed;
+      }else index++;
       mic=null;
       code=error;
-      if(code)stats[index].error=code;
-      else index++;
       render();
       if(complete())title.focus();
     }
     function stop(){
       if(!mic)return;
-      mic.stop();
-      finish('stopped');
+      const session=mic;
+      session.stop();
+      finish(session.stopFailed?'stop-unverified':'stopped');
     }
     go.onclick=()=>{
       if(disposed||go.disabled||document.hidden)return;
@@ -152,6 +170,7 @@
     reset();
     return {go,stop,dispose(){
       disposed=true;
+      unsubscribe();
       mic?.stop();mic=null;
       stats=[];preview.value='';report.open=false;report.hidden=true;
     }};
