@@ -260,7 +260,13 @@
         t('Sohbet temizlendi.','Chat cleared.');
     };
     render();
-    return {input,clear,back:()=>{if(memoryView&&authorized()){leaveMemory();remember.focus()}},stopAudio:()=>audio?.stop(),dispose(){
+    return {input,clear,back:()=>{if(memoryView&&authorized()){leaveMemory();remember.focus()}},stopAudio:()=>audio?.stop(),
+      stopCapture(){
+        if(!audio?.capturing)return false;
+        audio.stop();
+        return true;
+      },
+      dispose(){
       disposed=true;
       clear();
       audio?.dispose();panel.remove();

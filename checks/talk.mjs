@@ -91,6 +91,32 @@ export async function checkTalk(browser,work){
       await page.evaluate(()=>window.sayToChat('Old language'));
       assert.equal(await input.inputValue(),'');assert.equal(await messages.count(),0);
       assert.ok(await page.evaluate(()=>window.inputs.at(-1).cancelled));
+      await input.fill('PRIVATE');
+      await click('mic');await click('allow');
+      const beforeDialog=await starts();
+      let warning;
+      page.once('dialog',async dialog=>{warning=dialog.message();await dialog.dismiss()});
+      await page.click(tr?'#tr':'#en');
+      assert.match(warning,tr?/Earlier speech results/:/Önceki ses sonucu/);
+      assert.doesNotMatch(warning,/PRIVATE/);
+      assert.ok(await page.evaluate(()=>window.inputs.at(-1).cancelled));
+      await page.evaluate(()=>window.sayToChat('Late result'));
+      assert.equal(await input.inputValue(),'PRIVATE');assert.equal(await starts(),beforeDialog);
+      const alert=page.locator('#captureWarning');
+      assert.ok(await alert.isHidden());
+      await click('mic');
+      const startsBeforeFailure=await starts();
+      await page.evaluate(()=>{window.inputs.at(-1).abort=()=>{throw Error('SECRET')}});
+      await page.keyboard.press('Escape');
+      assert.ok(await alert.isVisible());
+      assert.match(await alert.innerText(),tr?/Microphone status could not be verified/:/Mikrofonun durumu doğrulanamadı/);
+      assert.doesNotMatch(await alert.innerText(),/PRIVATE|SECRET/);
+      await page.evaluate(()=>window.sayToChat('Late after failed stop'));
+      assert.equal(await input.inputValue(),'PRIVATE');assert.equal(await starts(),startsBeforeFailure);
+      await page.click('#guided');assert.ok(await alert.isVisible());
+      assert.doesNotMatch(await page.innerText('#practiceStatus'),/Mic off|Mikrofon kapalı/i);
+      await audit(page,'capture warning '+lang);
+
       await page.reload();
       assert.equal(await starts(),0);assert.equal(await page.evaluate(()=>localStorage.length+sessionStorage.length),0);
       // Resolve the fake provider, then clear after the model but before the

@@ -1,3 +1,903 @@
+# Jarvis Community · v0.57.0-rc.93 · 27 Aralık 2026
+
+## rc.64–rc.93 · Sesli prova güncellemeleri
+
+[Değişiklik geçmişi](CHANGELOG.md) ve [deneme adımları](PILOT.md) bu aralıktaki sürümleri kapsar. Önceki adayların paket, dal ve test bilgileri ilgili test tarihine aittir. Yerel test kayıtları ve arşiv bağlantıları depoya dahil edilmedi.
+
+## Mikrofon onayından vazgeçildiğinde çift Enter
+
+Sürüm adayı. 1.579 otomatik test geçti. 0 hata, 0 atlama. Gerçek Chromium üzerinde sahte mikrofon ve sanal saatler kullanıldı. Fiziksel Windows ve mikrofon kabulü bekliyor.
+
+[GitHub main · rc.63](https://github.com/sbbilgili/jarvis-community/commit/1717063d3c56219f65d94281273f554b5c063e78) salt okunur doğrulandı. Özel taban rc.92 toplu teslim içindeki Windows ZIP. SHA-256 36a6f9d8a2495debd68bdb2f662b28fcfb224dc68713207ad5fba9e46b62b271. Tüm iç dosya özetleri eşleşti. Bu testler yerel ortamda çalıştırıldı. Sonuçlar GitHub Actions ve fiziksel Windows kabulünden bağımsızdır.
+
+## Kullanıcıya etkisi
+
+rc.92 süre dolduğunda odağı koruyordu. Kullanıcı önce Vazgeç'i seçtiğinde ise odak Mikrofonsuz dene düğmesine geçiyordu. Türkçe ve İngilizce çevrimdışı önizlemede 45.000 ms anında ikinci Enter yeni simülasyon başlattı. Geçmişteki yanıt sayısı birden sıfıra düştü. Sahte mikrofon başlangıcı sayısı ikide kaldı.
+
+web/practice.js içindeki stop işlevi açık onayın kullanıcı tarafından iptalini ayırt ediyor. Onay içindeki odak artık normal Tab sırasına eklenmeyen durum mesajına dönüyor. Vazgeç ve Esc aynı davranışı kullanıyor. Onay dışındaki odak korunuyor. Bu değişiklik cihazın işletim sistemi izinlerini değiştirmiyor.
+
+tests/practice.test.cjs ve checks/voice-practice.mjs genişletildi. package.json ve web dosyalarındaki sürüm güncellendi. README, PILOT, CHANGELOG, ROADMAP ve TEST-REPORT güncellendi.
+
+## Doğrulama
+
+- Düzeltme öncesinde 18 yeni testin 12'si başarısız oldu. Altı dış odak testi geçti. Chromium, ikinci Enter sonrası beklenen tek yanıt yerine sıfır yanıt gördü. Düzeltme sonrası 18/18 geçti. İlk onay, yeniden deneme ve yazıdan dönüşte iptal, Esc, dış odak, geç olaylar ve eski onayların geçersizliği sınandı.
+- Linux · Node.js 24.24.0 · node --test tests/practice.test.cjs ile 456/456, voice-session, chat ve chat-voice testlerinde 110/110, node --test ile 1579/1579 geçti. Alt kümeler toplama tekrar eklenmedi.
+- checkVoicePractice doğrudan çalıştırıldı. Chromium 143.0.7499.0, Playwright Core 1.62.1 ve axe-core 4.10.3 ile 94 PASS kaydı alındı. TR 360 px ve EN 1280 px için 45.000 ms anında Enter + Enter, 59.999 ms anında Esc + Enter sınandı. Dört yeni durumda ilk yanıt korundu, Tab sıradaki denetime geçti ve yeni mikrofon çağrısı olmadı. Sesli prova içindeki axe kontrolleri geçti. Uygulamanın tüm tarayıcı testleri ve ekran okuyucu kabulü yapılmadı.
+- node checks/build-pilot.mjs ile 27 HTML oluşturuldu. Ek çevrimdışı panelle 28 HTML betik özeti doğrulandı. SesliSohbet içindeki yedi betik kaynakla eşleşti. Çıkarılan betiklerle 456/456 prova testi geçti.
+
+| Kontrol | Test | Ortam | Beklenen | Gözlenen | Durum | Kanıt | Açık risk |
+|---|---|---|---|---|---|---|---|
+| J02 | Paket taraması | Linux | Özel dosya yok | Anahtar, kayıt ve ortam dosyası desenlerinde eşleşme yok | Geçti | Windows ZIP | Desen taraması sınırlı |
+| J10, J12 | checkPermissionRollback | Chromium | Kendiliğinden açılma yok | Onaysız 0 başlangıç | Geçti | Chromium-93.txt | Gerçek izin |
+| J13 | consent cancellation | Node | İptalde geçmiş korunur | Geçmişte tek yanıt | Geçti | Izin-93.txt | Fiziksel uyku |
+| J14 | İstek gözlemi | Çevrimdışı Chromium | Harici çağrı yok | 0 | Geçti | Chromium-93.txt | Gerçek sağlayıcı sınanmadı |
+
+Mevcut proje kodu ve test yardımcıları kullanıldı. MIT, veri biçimi ve mevcut depolama korundu. Gerçek ses, müşteri verisi, ücretli hizmet veya özel sistem kullanılmadı.
+
+## Kurulum ve geri dönüş
+
+Toplu arşivde SHA256.txt iç dosya özetlerini içerir. Windows ZIP dosyasını ayrı klasöre çıkar. Node.js 20+ ile BASLAT.cmd çalıştır. Geri dönüşte sunucuyu durdurup rc.92 klasöründen başlat. Veri taşıma gerekmiyor.
+
+## Arşiv · rc.92
+
+# Jarvis Community · v0.57.0-rc.92 · 27 Aralık 2026
+
+## Mikrofona dönüşte süresi geçmiş onay ve çift Enter
+
+Özel aday. 1.561 otomatik test geçti. 0 hata, 0 atlama. Gerçek Chromium üzerinde sahte mikrofon ve sanal saatler kullanıldı. Fiziksel Windows ve mikrofon kabulü bekliyor.
+
+[GitHub main · rc.63](https://github.com/sbbilgili/jarvis-community/commit/1717063d3c56219f65d94281273f554b5c063e78) salt okunur doğrulandı. Özel taban rc.91 toplu teslim içindeki Windows ZIP. SHA-256 c73b95a71bb285905712b776db1855ec90bcf420a95f865954e3411957980a36. Tüm iç dosya özetleri eşleşti. Dal ve işlem kapsamı belirtilmediğinden GitHub gönderimi, Actions ve yayın yapılmadı.
+
+## Kullanıcıya etkisi
+
+rc.91 üzerinde mevcut 24 izin kontrolü geçti. İzin yanıtı 59.999 ms anında geldiğinde onay açılıyordu. Süresi geçmiş düğmenin aynı işlevini iki kez çağırmak dinlemeyi başlatmadı. Ancak klavyede ikinci Enter başka bir düğmeye ulaştı. Türkçe ve İngilizcede 60.000 ve 60.001 ms anlarında odak Mikrofonsuz dene düğmesine geçti, yeni simülasyon ilk yanıtı temizledi. Mikrofon açılmadı.
+
+web/practice.js içinde süre dolduğunda onay alanındaki odak durum mesajına yönlendirildi. web/talk.html içinde tabindex=-1 ile mesaj normal Tab sırasını değiştirmeden odak alıyor. tests/practice.test.cjs ile checks/voice-practice.mjs güncellendi. Sürüm bilgileri package.json ile web dosyalarında, belgeler README, CHANGELOG, PILOT, ROADMAP ve TEST-REPORT içinde güncellendi.
+
+## Doğrulama
+
+- İlk 24 test yalnız eski tıklamayı ve taslağı denetlediği için geçti. Odak beklentisi eklenince düzeltme öncesinde 16 başarısız, 8 başarılı sonuç alındı. Sekiz dış odak örneği zaten doğru çalışıyordu. Chromium'da ikinci Enter sonrasında odak stopPractice oldu. Düzeltme sonrası 24/24 geçti. Tıklama, pageshow ve zamanlayıcının önce gelmesi ayrı sınandı. Yeni taslak son milisaniyeye kadar korundu ve kendi süresinde kapandı.
+- İki saatli senaryoda 50. saniyede sistem saati 20 saniye geri alındı. Chromium 143.0.7499.0 üzerinde TR 360 px ve EN 1280 px ile dört geç onay denemesinde iki kez Enter basıldı. Odak practiceStatus üzerinde kaldı. İlk yanıt korundu. İki eski sahte mikrofon başlangıcına yenisi eklenmedi. Süre dolmadan açık onayla devam etme kontrolü de geçti.
+- Linux ve Node.js 24.24.0 üzerinde node --test tests/practice.test.cjs ile 438/438, ilgili voice-session, chat ve chat-voice dosyalarında 110/110 ve node --test ile 1561/1561 geçti. Alt kümeler toplama tekrar eklenmedi.
+- checkVoicePractice doğrudan çalıştırıldı. Son koşuda 90 PASS kaydı alındı. Bunların dördü yeni geç onay kontrolleri. Playwright Core 1.62.1 ve axe-core 4.10.3 kullanıldı. Sesli prova içindeki axe kontrolleri geçti. Tüm uygulama tarayıcı paketi ve fiziksel ekran okuyucu kabulü yapılmadı.
+- node checks/build-pilot.mjs ile 27 HTML üretildi. Ek çevrimdışı panel örneği ile 28 HTML betik özeti doğrulandı. SesliSohbet içindeki yedi kaynak eşleşti. Çıkarılan kodla 438/438 prova testi geçti.
+
+| Kontrol | Test | Ortam | Beklenen | Gözlenen | Durum | Kanıt | Açık risk |
+|---|---|---|---|---|---|---|---|
+| J02 | Paket taraması | Linux | Özel dosya yok | Anahtar, kayıt ve ortam dosyası desenlerinde eşleşme yok | Geçti | Windows ZIP | Desen taraması sınırlı |
+| J10, J12 | checkPermissionRollback | Chromium | Kendiliğinden açılma yok | Onaysız 0 başlangıç | Geçti | Chromium-92.txt | Gerçek izin |
+| J13 | late approval | Node | Tek onay, tek yanıt | Geçmişte tek yanıt | Geçti | Izin-92.txt | Fiziksel uyku |
+| J14 | İstek gözlemi | Çevrimdışı Chromium | Harici çağrı yok | 0 | Geçti | Chromium-92.txt | Gerçek sağlayıcı sınanmadı |
+
+Mevcut proje kodu ve test yardımcıları kullanıldı. MIT, veri biçimi ve mevcut depolama korundu. Gerçek ses, müşteri verisi, ücretli hizmet veya özel sistem kullanılmadı.
+
+## Kurulum ve geri dönüş
+
+Toplu arşivde SHA256.txt iç dosya özetlerini içerir. Windows ZIP dosyasını ayrı klasöre çıkar. Node.js 20+ ile BASLAT.cmd çalıştır. Geri dönüşte sunucuyu durdurup rc.91 klasöründen başlat. Veri taşıma gerekmiyor.
+
+## Arşiv · rc.91
+
+# Jarvis Community · v0.57.0-rc.91 · 27 Aralık 2026
+
+## İkinci turda gecikmiş mikrofon izni
+
+Özel aday. 1.537 otomatik test geçti. 0 hata, 0 atlama. Gerçek Chromium üzerinde sahte mikrofon ve sanal saatler kullanıldı. Fiziksel Windows ve mikrofon kabulü bekliyor.
+
+[GitHub main · rc.63](https://github.com/sbbilgili/jarvis-community/commit/1717063d3c56219f65d94281273f554b5c063e78) salt okunur doğrulandı. Özel taban rc.90 toplu teslim içindeki Windows ZIP. SHA-256 d3306f2248884f9d60f29a24c208d70e37cf5d66c7c328b372ef9c4d1e1a7a57. Tüm iç dosya özetleri eşleşti. Dal ve işlem kapsamı belirtilmediğinden GitHub gönderimi, Actions ve yayın yapılmadı.
+
+## Kanıt ve kapsam
+
+rc.90 mevcut 24 tek saatli kontrolden geçti. Yeni 24 çift saatli kontrol aynı uygulama kodunda da geçti. 50. saniyede sistem saati 20 saniye geri alınırken geçen süre ilerledi. İzin yanıtı, ret, hata, önce odak dönüşü, gecikmiş zamanlayıcılar ve yeni taslak koruması sınandı. Ayrı bir deney kopyasında geçen süre saatini kaldırınca 20 kontrol başarısız oldu. Bu değişiklik teslim paketinde yok.
+
+web/practice.js izin yanıtından sonra oturum süresini denetliyor. web/voice-session.js ortak süreyi koruyor. Ürün davranışı değişmedi. tests/practice.test.cjs ve checks/voice-practice.mjs genişletildi. package.json ve web dosyalarında sürüm, README, CHANGELOG, PILOT, ROADMAP ve TEST-REPORT belgelerinde durum güncellendi.
+
+| İzin yanıtı | Onay | Yeni dinleme | Geçmiş |
+|---|---|---|---|
+| 59.999 ms | Görünür | Yalnız açık onayla bir kez | Tek yanıt |
+| 60.000 ve 60.001 ms | Görünmez | Yok | Tek yanıt |
+
+## Ortam ve yeniden test
+
+Linux, Node.js 24.24.0, Chromium 143.0.7499.0, Playwright Core 1.62.1 ve axe-core 4.10.3. Yerel test sürücüsü CI sürümünden farklı. Sistem Chromium başlatıcısının hedefi eksikti. Geçici test klasöründe Chromium ve axe-core kullanıldı. Uygulama paketine yeni bağımlılık eklenmedi.
+
+- node --test tests/practice.test.cjs ile 414/414, ilişkili voice-session, chat ve chat-voice testlerinde 110/110, node --test ile toplam 1537/1537 geçti. Alt kümeler toplama yeniden eklenmedi.
+- node checks/build-pilot.mjs ile 27 HTML üretildi. Önceki çevrimdışı panel örneğinin sürümü güncellendi. 28 HTML betik özeti ve SesliSohbet içindeki yedi kaynak karşılaştırıldı. Çıkarılan kodla 414/414 prova testi geçti.
+- checkVoicePractice doğrudan çalıştırıldı. İlk koşuda ilk tur zaman aşımında test hemen kapanma bekliyordu. Yazıya geçiş odağı ve Escape ile çıkış doğrulandı. İkinci koşuda eski toplam 17 yerine 19 sahte başlangıç gözlendi. Dört önceki başlangıç, yedi ikişer turlu deneme ve bir onaylı tekrar doğrulandı. Son koşuda 86 PASS kaydı alındı. Altı yeni sınır kontrolü bu sayıya dahil. Türkçe 360 px ve İngilizce 1280 px. Sesli prova içindeki axe kontrolleri çalıştı. Tüm uygulama tarayıcı paketi ve ekran okuyucu kabulü yapılmadı.
+
+| Kontrol | Test | Ortam | Beklenen | Gözlenen | Durum | Kanıt | Açık risk |
+|---|---|---|---|---|---|---|---|
+| J02 | Paket taraması | Linux | Özel dosya yok | Anahtar, kayıt ve ortam dosyası desenlerinde eşleşme yok | Geçti | Windows ZIP | Desen taraması sınırlı |
+| J10, J12 | checkPermissionRollback | Chromium | Kendiliğinden açılma yok | Onaysız 0 başlangıç | Geçti | Chromium-91.txt | Gerçek izin |
+| J13 | permission rollback | Node | Tek onay, tek yanıt | Geçmişte tek yanıt | Geçti | Izin-91.txt | Fiziksel uyku |
+| J14 | İstek gözlemi | Çevrimdışı Chromium | Harici çağrı yok | 0 | Geçti | Chromium-91.txt | Gerçek sağlayıcı sınanmadı |
+
+Mevcut proje kodu ve test yardımcıları kullanıldı. MIT, veri biçimi ve mevcut depolama korundu. Gerçek ses, müşteri verisi, ücretli hizmet veya özel sistem kullanılmadı.
+
+## Kurulum ve geri dönüş
+
+Toplu arşivde SHA256.txt iç dosya özetlerini içerir. Windows ZIP dosyasını ayrı klasöre çıkar. Node.js 20+ ile BASLAT.cmd çalıştır. Geri dönüşte sunucuyu durdurup rc.90 klasöründen başlat. Veri taşıma gerekmiyor.
+
+## Arşiv · rc.90
+
+# Jarvis Community · v0.57.0-rc.90 · 26 Aralık 2026
+
+## Jarvis Community · Sesli provadan yazıya geçiş
+
+ADAY · 1513/1513 otomatik test GEÇTİ. İki dilde Chromium kontrolü GEÇTİ. Gerçek Windows, fiziksel mikrofon, cihazın uykudan dönmesi ve tam erişilebilirlik kabulü BEKLEMEDE.
+
+[GitHub main · rc.63](https://github.com/sbbilgili/jarvis-community/commit/1717063d3c56219f65d94281273f554b5c063e78) salt okunur kontrol edildi. Hedef dal yetkisi belirsiz olduğundan gönderim, CI veya yayın yapılmadı. Önceki teslim · rc.89 Windows ZIP içeriği başlangıç kopyasıyla eşleşti. Taban SHA-256 051a7e2c397c50b9aeeab8fba6ef816da79849f83180b0354b9e6f375e2dcd6f.
+
+## Sorun ve çözüm
+
+rc.89 üzerinde Yanlış ifade örneğinde 50. saniyede sayfa saatini 20 saniye geri alınca kalan süre 10 saniyeden 30 saniyeye çıktı. Yazıya geçiş de bu fazla süreyi devraldı. Eski kontroller başlangıçtan önceki saatleri reddediyor ancak aşama içindeki kısmi geri almayı kapsamıyordu. Bölüm 33.2 izin dönüşü için tek saatli sınır kontrolleri zaten vardı.
+
+web/voice-session.js artık prova, geçiş teklifi, yazılı yanıt ve sese dönüş arasında aynı zaman hesabını kullanıyor. Tarayıcıda performance.now() geçen süreyi izliyor. Sistem saati öne giderse süre daha erken bitebilir. Aşama başlangıcından önceki geçersiz zamanlar reddediliyor. Tek saatli test ortamında yalnız pozitif ilerleme sayılıyor. Uyku ve duvar saati değişiminin aynı anda gerçekleştiği fiziksel cihaz senaryosu açık.
+
+tests/practice.test.cjs ve tests/voice-session.test.cjs genişletildi. checks/rollback.cjs eklendi. Sürüm bilgileri package.json, web arayüzleri ve ilgili betiklerde yenilendi. README, CHANGELOG, PILOT, ROADMAP ve TEST-REPORT güncellendi. Mevcut Jarvis kodu kullanıldı. Dış projeden kod veya yeni bağımlılık alınmadı. MIT lisansı ve veri biçimi korundu. Gerçek ses, ücretli hizmet, müşteri verisi ve dış sisteme aktarım yok.
+
+## Kanıt · Linux · Node.js 24.24.0 · Chromium 143.0.7499.0
+
+- PILOT.md içindeki hedefli komutla eski sürümde 10/10 başarısız, düzeltmeden sonra 10/10 başarılı. Teklif, tıklama, gecikmeli başlatma, yazı, sese dönüş ve son milisaniye kontrol edildi.
+- node --test tests/practice.test.cjs tests/voice-session.test.cjs ile 463/463 geçti. node --test ile 1513 geçti. Başarısız, iptal veya atlama yok. Alt kümeler ayrıca toplanmadı.
+- node checks/build-pilot.mjs ile 27 HTML ve ek çevrimdışı panel ile toplam 28 HTML hazırlandı. Betik özetleri ve SesliSohbet içindeki yedi betik kaynakla doğrulandı. Gömülü koddan 390/390 prova testi geçti. Ek panel TR ve EN geçti.
+- checks/rollback.cjs eski pakette kalan süre artışı nedeniyle durdu. Yeni pakette TR ve EN için 320, 360, 768 ve 1280 px genişliklerde sekiz kontrol geçti. Önce 10, geri alındığında 10, geçişte 10 ve beş saniye sonra 5 saniye görüldü. Ardından yazı kapandı.
+- 360 px Türkçe Chromium denemesinde yalnız sayfanın sistem saati 50,2 saniye civarında 20 saniye geri alındı. Zamanlayıcılar hızlandırılmadı. Toplam ölçüm 60,605 saniye sürdü. Buna tıklama ve otomasyon da dahil. Odak Özel denemeler başlığına döndü ve Enter listeyi açtı.
+- checks/chat.mjs içindeki checkVoicePractice çağrısı mevcut. axe-core eksikliği nedeniyle tam erişilebilirlik koşusu yapılmadı.
+
+| Kontrol | Belge veya test | Ortam | Beklenen | Gözlenen | Durum | Kanıt | Kalan risk |
+|---|---|---|---|---|---|---|---|
+| J02 | PILOT | Linux | Özel veri pakete girmez | Anahtar, kayıt ve ortam dosyası taramasında eşleşme yok | Geçti | Windows ZIP içeriği | Desen taraması sınırlı |
+| J10, J12, J14 | rollback.cjs | Chromium | Açık seçim olmadan mikrofon çağrılmaz | 0 çağrı | Geçti | Chromium-90.txt | Gerçek izin |
+| J13 | Partial rollback | Yapay saat ve Chromium | Süre uzamaz | Sayaç 10, 10, 10, 5 ve bitiş | Geçti | Chromium-90-Gercek-Sure.txt ve Chromium-90.txt | Cihaz uykusu |
+
+## Kurulum ve geri dönüş
+
+Tüm dosyalar arşivindeki SHA256.txt iç paketlerin özetlerini içerir. Windows ZIP dosyasını ayrı klasöre çıkar. Node.js 20+ ile BASLAT.cmd çalıştır. Geri dönüş için sunucuyu durdurup rc.89 klasöründen başlat. Veri taşıma gerekmiyor.
+
+## Arşiv · rc.89
+
+# Jarvis Community · v0.57.0-rc.89 · 26 Aralık 2026
+
+## Özel denemelerde süre sonunda klavye odağı
+
+ADAY · 1503/1503 otomatik test GEÇTİ. Hedefli Chromium kontrolü GEÇTİ. Windows, gerçek mikrofon, ekran okuyucu ve tam erişilebilirlik kabulü BEKLEMEDE.
+
+[GitHub main · rc.63](https://github.com/sbbilgili/jarvis-community/commit/1717063d3c56219f65d94281273f554b5c063e78) salt okunur kontrol edildi. Hedef dal yetkisi belirsiz olduğundan gönderim, CI veya yayın yapılmadı. Önceki teslim · rc.88 Windows ZIP içeriği başlangıç kopyasıyla eşleşti. Taban SHA-256 56d5379ba124ba644754f19062f092853c12b4218d25748b01670ecde8b402f5.
+
+rc.88 üzerinde Yanlış ifade ve Zaman aşımı örneklerinde süre dolunca odak Mikrofonsuz dene düğmesine gitti. Enter yeni prova başlattı. web/practice.js artık bekleyen teklif kapatılırken ve yazıya geçildikten sonra süre dolarken Özel denemeler başlığını seçiyor. Kullanıcının bölüm dışına taşıdığı odak korunuyor.
+
+## Tarayıcı kanıtı
+
+- Chromium 143.0.7499.0, Linux, çevrimdışı SesliSohbet HTML. Önceki hata 360 px, TR ve EN, yapay saatle 61 saniyede tekrarlandı.
+- checks/special-examples.cjs ile 320, 360, 768 ve 1280 px genişliklerde TR ve EN sınandı. Sekiz birleşim GEÇTİ. Üç özel örnekte teklif zaman aşımı, yazıya geçiş, bölüm odağı ve Enter davranışı denetlendi. Ana prova ve ses gecikmesi örnekleri de sınandı.
+- 360 px Türkçe Yanlış ifade denemesinde hızlandırma olmadan 60 saniye uyarısı görüldü. Tıklama ve tarayıcı otomasyonu dahil 60,296 saniye ölçüldü. Odak specialSummary oldu. Enter yalnızca listeyi açtı.
+- checks/voice-practice.mjs içindeki odak kontrolü güncellendi. Sözdizimi kontrol edildi. axe-core eksik olduğundan tam tarayıcı paketi çalıştırılmadı.
+
+## Otomatik kanıt · Linux · Node.js 24.24.0
+
+- Yeni 32 kontrolden 30'u düzeltme öncesinde başarısız oldu. İki dış odak kontrolü geçti. Düzeltme sonrası 32/32 GEÇTİ. On özel örnek, gecikmiş dönüş, yazılı yanıt ve 59.999, 60.000, 60.001 ms sınırları kapsandı.
+- node --test ile 1503 GEÇTİ. Hata, iptal veya atlama yok. Alt kümeler toplama dahil.
+- node checks/build-pilot.mjs ile 27 HTML üretildi. Ek AnaPanel-Deneme ile 28 HTML betik özeti doğrulandı. SesliSohbet içindeki yedi betik kaynakla eşleşti. Çıkarılan betiklerle yapay DOM üzerinde 384/384 prova testi GEÇTİ. Ek panel örneği iki dilde çalıştı.
+
+J02, J10, J12 ve J13 için paket, açık seçim, mikrofon ve yanlışlıkla yeniden başlatma kontrolleri incelendi. MIT korundu. Yeni bağımlılık, kalıcı kayıt, ücret, ses aktarımı veya gerçek mikrofon kullanımı yok.
+
+## Kurulum ve geri dönüş
+
+Tüm dosyalar arşivindeki SHA256.txt iç paketlerin özetlerini içerir. Windows ZIP dosyasını ayrı klasöre çıkar. Node.js 20+ ile BASLAT.cmd çalıştır. Geri dönüş için sunucuyu durdurup rc.88 klasöründen başlat. Veri taşıma gerekmiyor.
+
+## Arşiv · rc.88
+
+# Jarvis Community · v0.57.0-rc.88 · 26 Aralık 2026
+
+## Ses gecikmesi denemesinde süre sonunda klavye odağı
+
+ADAY · 1471/1471 otomatik test GEÇTİ. Hedefli Chromium kontrolü GEÇTİ. Windows, gerçek mikrofon, ekran okuyucu ve tam erişilebilirlik kabulü BEKLEMEDE.
+
+[sbbilgili/jarvis-community · main · rc.63](https://github.com/sbbilgili/jarvis-community/commit/1717063d3c56219f65d94281273f554b5c063e78) değişmedi. Taban Jarvis-Community-v0.57.0-rc.87-Windows.zip ile çalışma kopyası eşleşti. SHA-256 eee0e8727c8f65cc4eab43c5d472c4b0d91ef37d40f8b600f80487735753cbba. Dal yetkisi belirsiz olduğundan GitHub salt okunur incelendi. Gönderim, CI ve yayın yapılmadı.
+
+rc.87 sürümünde bir ses gecikmesi denemesinin süresi dolduğunda odak ana prova düğmesine dönüyordu. Enter yeni prova başlatıyordu. web/practice.js mevcut readoutExample bilgisiyle süresi dolan denemenin başlığını seçiyor. Zaman aşımında ve iptalde odak kapalı bölüm başlığına döner. Ana prova, doğrudan yazma ve bölüm dışındaki odak korunur. Başarılı tamamlama ve süre sınırları değişmedi.
+
+## Tarayıcı kanıtı
+
+- Chromium 143.0.7499.0, Linux, çevrimdışı SesliSohbet HTML, 360 px. Türkçe ve İngilizce iki ses gecikmesi örneğinde saati 61 saniye ileri alıp Enter tuşuna basmak rc.87 üzerinde liste kapalı ve yeni prova aktif sonucunu verdi. rc.88 üzerinde liste açık ve yeni prova pasif kaldı.
+- 360 px Türkçe Bitiş bildirimi yok örneği ayrıca hızlandırma olmadan sınandı. Başlatma tıklamasından önce başlayan ve durdurma düğmesinin gizlendiği gözlemde biten toplam ölçüm 60,799 saniye sürdü. 60 saniye uyarısı göründü. Odak readoutSummary oldu ve Enter yalnız listeyi açtı. Bu süre tarayıcı otomasyonunu da içerir.
+- checks/special-examples.cjs ile 320, 360, 768 ve 1280 px genişliklerde TR ve EN sınandı. Sekiz birleşim GEÇTİ. Her birinde iki ses gecikmesi ve on özel deneme için başlatma, Esc, başlığa dönüş ve Enter ile listeyi yeniden açma doğrulandı. İki ses gecikmesi örneğinde ayrıca hızlandırılmış saatle otomatik bitiş ve Enter kontrol edildi. Her iki gecikme örneği ve yanlış ifade sonrası yazı alanından iptal, ana prova, doğrudan yazma, Tab, Boşluk, mod değişimi ve taşma da sınandı. Yapay tanıyıcı başlatılmadı. Dört görüntü ve Chromium-88.txt tam yedektedir.
+- node --check checks/voice-practice.mjs GEÇTİ. browser.mjs → chat.mjs → checkVoicePractice zincirindeki odak kontrolü güncellendi. axe-core eksikliğinden tam erişilebilirlik koşusu UYGULANAMADI.
+
+## Otomatik kanıt · Linux · Node.js 24.24.0
+
+- PILOT.md hedefli komutu önce rc.87 üzerinde 4 GEÇTİ, 16 BAŞARISIZ. Odak deneme dışındayken dört kontrol zaten geçiyordu. Düzeltme sonrası 20/20 GEÇTİ. Bekleme, yazıya geçiş düğmesi, yazı alanı, dış odak ve pageshow ile gecikmiş dönüş sınandı. Yapay saatte 59.999 ms içinde odak korundu. 60.000 ms sınırı ve 60.001 ms dönüşü doğrulandı.
+- node --test ile 1471 GEÇTİ. Hata, iptal veya atlama yok. Alt kümeler toplama dahil.
+- node checks/build-pilot.mjs ile 27 HTML üretildi. Ek AnaPanel-Deneme ile 28 HTML betik özeti doğrulandı. SesliSohbet içindeki yedi betik kaynakla eşleşti. Çıkarılan betiklerle yapay DOM üzerinde 352/352 prova testi GEÇTİ. Ek panel örneği iki dilde çalıştı.
+
+J02, J10, J12 ve J13 için paket, açık seçim, mikrofon ve yanlışlıkla yeniden başlatma kontrolleri incelendi. MIT korundu. Yeni bağımlılık, kalıcı kayıt, ücret, ses aktarımı veya gerçek mikrofon kullanımı yok.
+
+## Kurulum ve geri dönüş
+
+Tüm dosyalar arşivindeki SHA256.txt iç paketlerin özetlerini içerir. Windows ZIP dosyasını ayrı klasöre çıkar. Node.js 20+ ile BASLAT.cmd çalıştır. Geri dönüş için sunucuyu durdurup rc.87 klasöründen başlat. Veri taşıma gerekmiyor.
+
+## Arşiv · rc.87
+
+# Jarvis Community · v0.57.0-rc.87 · 26 Aralık 2026
+
+## Ses gecikmesi denemesi iptalinde klavye odağı
+
+ADAY · 1451/1451 otomatik test GEÇTİ. Hedefli Chromium kontrolü GEÇTİ. Windows, gerçek mikrofon, ekran okuyucu ve tam erişilebilirlik kabulü BEKLEMEDE.
+
+[sbbilgili/jarvis-community · main · rc.63](https://github.com/sbbilgili/jarvis-community/commit/1717063d3c56219f65d94281273f554b5c063e78) değişmedi. Taban Jarvis-Community-v0.57.0-rc.86-Windows.zip ile çalışma kopyası eşleşti. SHA-256 2499c2ac850da14f51ae6a75671e2dc6a07dc66868cccefab92ae0a2457789ae. Dal yetkisi belirsiz olduğundan GitHub salt okunur incelendi. Gönderim, CI ve yayın yapılmadı.
+
+rc.86 sürümünde bir ses gecikmesi denemesinden Esc ile çıkıldığında odak ana prova düğmesine dönüyordu. Enter yeni prova başlatıyordu. web/practice.js mevcut readoutExample bilgisiyle iptal edilen denemenin başlığını seçiyor. İptalde odak kapalı bölüm başlığına döner. Ana prova, doğrudan yazma ve bölüm dışındaki odak korunur. Başarılı tamamlama ve süre sınırları değişmedi.
+
+## Tarayıcı kanıtı
+
+- Chromium 143.0.7499.0, Linux, çevrimdışı SesliSohbet HTML, 360 px. Türkçe ve İngilizce iki ses gecikmesi örneğinde Esc ve Enter sırası rc.86 üzerinde liste kapalı ve yeni prova aktif sonucunu verdi. rc.87 üzerinde liste açık ve yeni prova pasif kaldı.
+- checks/special-examples.cjs ile 320, 360, 768 ve 1280 px genişliklerde TR ve EN sınandı. Sekiz birleşim GEÇTİ. Her birinde iki ses gecikmesi ve on özel deneme için başlatma, Esc, başlığa dönüş ve Enter ile listeyi yeniden açma doğrulandı. Her iki gecikme örneği ve yanlış ifade sonrası yazı alanından iptal, ana prova, doğrudan yazma, Tab, Boşluk, mod değişimi ve taşma da sınandı. Yapay tanıyıcı başlatılmadı. Dört görüntü ve Chromium-87.txt tam yedektedir.
+- node --check checks/voice-practice.mjs GEÇTİ. browser.mjs → chat.mjs → checkVoicePractice zincirindeki odak kontrolü güncellendi. axe-core eksikliğinden tam erişilebilirlik koşusu UYGULANAMADI.
+
+## Otomatik kanıt · Linux · Node.js 24.24.0
+
+- PILOT.md hedefli komutu önce rc.86 üzerinde 4 GEÇTİ, 20 BAŞARISIZ. Odak deneme dışındayken dört kontrol zaten geçiyordu. Düzeltme sonrası 24/24 GEÇTİ. Hemen iptal, beklerken Esc, Durdur düğmesi, yazıya geçiş düğmesi, yazı alanı ve dış odak sınandı.
+- node --test ile 1451 GEÇTİ. Hata, iptal veya atlama yok. Alt kümeler toplama dahil.
+- node checks/build-pilot.mjs ile 27 HTML üretildi. Ek AnaPanel-Deneme ile 28 HTML betik özeti doğrulandı. SesliSohbet içindeki yedi betik kaynakla eşleşti. Çıkarılan betiklerle yapay DOM üzerinde 332/332 prova testi GEÇTİ. Ek panel örneği iki dilde çalıştı.
+
+J02, J10, J12 ve J13 için paket, açık seçim, mikrofon ve yanlışlıkla yeniden başlatma kontrolleri incelendi. MIT korundu. Yeni bağımlılık, kalıcı kayıt, ücret, ses aktarımı veya gerçek mikrofon kullanımı yok.
+
+## Kurulum ve geri dönüş
+
+Tüm dosyalar arşivindeki SHA256.txt iç paketlerin özetlerini içerir. Windows ZIP dosyasını ayrı klasöre çıkar. Node.js 20+ ile BASLAT.cmd çalıştır. Geri dönüş için sunucuyu durdurup rc.86 klasöründen başlat. Veri taşıma gerekmiyor.
+
+## Arşiv · rc.86
+
+# Jarvis Community · v0.57.0-rc.86 · 26 Aralık 2026
+
+## Özel deneme iptalinde klavye odağı
+
+ADAY · 1427/1427 otomatik test GEÇTİ. Hedefli Chromium kontrolü GEÇTİ. Windows, gerçek mikrofon, ekran okuyucu ve tam erişilebilirlik kabulü BEKLEMEDE.
+
+[sbbilgili/jarvis-community · main · rc.63](https://github.com/sbbilgili/jarvis-community/commit/1717063d3c56219f65d94281273f554b5c063e78) değişmedi. Taban Jarvis-Community-v0.57.0-rc.85-Windows.zip ile çalışma kopyası eşleşti. SHA-256 0cdd27853f8b54ca5ac74de38d07fedace5f4d44493bc2d1c43501995c04e3ff. Dal yetkisi belirsiz olduğundan GitHub salt okunur incelendi. Gönderim, CI ve yayın yapılmadı.
+
+rc.85 sürümünde bir özel denemeden Esc ile çıkıldığında odak ana prova düğmesine dönüyordu. Enter yeni prova başlatıyordu. web/practice.js artık denemenin hangi bölümden başladığını oturum ve devam seçeneği boyunca saklıyor. İptalde odak kapalı bölüm başlığına döner. Ana prova, doğrudan yazma ve bölüm dışındaki odak korunur. Başarılı tamamlama ve süre sınırları değişmedi.
+
+## Tarayıcı kanıtı
+
+- Chromium 143.0.7499.0, Linux, çevrimdışı SesliSohbet HTML, 360 px. Türkçe ve İngilizce zaman aşımı örneğinde Esc ve Enter sırası rc.85 üzerinde liste kapalı ve yeni prova aktif sonucunu verdi. rc.86 üzerinde liste açık ve yeni prova pasif kaldı.
+- checks/special-examples.cjs ile 320, 360, 768 ve 1280 px genişliklerde TR ve EN sınandı. Sekiz birleşim GEÇTİ. Her birinde on deneme için başlatma, Esc, başlığa dönüş ve Enter ile listeyi yeniden açma doğrulandı. Yanlış ifade sonrası yazı alanından iptal, ana prova, doğrudan yazma, Tab, Boşluk, mod değişimi ve taşma da sınandı. Yapay tanıyıcı başlatılmadı. Dört görüntü ve Chromium-86.txt tam yedektedir.
+- node --check checks/voice-practice.mjs GEÇTİ. browser.mjs → chat.mjs → checkVoicePractice zincirindeki odak kontrolü güncellendi. axe-core eksikliğinden tam erişilebilirlik koşusu UYGULANAMADI.
+
+## Otomatik kanıt · Linux · Node.js 24.24.0
+
+- PILOT.md hedefli komutu önce rc.85 üzerinde 6 GEÇTİ, 30 BAŞARISIZ. 20 mevcut iptal beklentisi yeni hedefe uyarlandı ve 16 kontrol eklendi. Düzeltme sonrası 36/36 GEÇTİ. Etkin prova, yazılı teklif, yazı alanı, ileri tur teklifi, devam eden tur ve diğer başlatma yolları sınandı.
+- node --test ile 1427 GEÇTİ. Hata, iptal veya atlama yok. Alt kümeler toplama dahil.
+- node checks/build-pilot.mjs ile 27 HTML üretildi. Ek AnaPanel-Deneme ile 28 HTML betik özeti doğrulandı. SesliSohbet içindeki yedi betik kaynakla eşleşti. Çıkarılan betiklerle yapay DOM üzerinde 308/308 prova testi GEÇTİ. Ek panel örneği iki dilde çalıştı.
+
+J02, J10, J12 ve J13 için paket, açık seçim, mikrofon ve yanlışlıkla yeniden başlatma kontrolleri incelendi. MIT korundu. Yeni bağımlılık, kalıcı kayıt, ücret, ses aktarımı veya gerçek mikrofon kullanımı yok.
+
+## Kurulum ve geri dönüş
+
+Tüm dosyalar arşivindeki SHA256.txt iç paketlerin özetlerini içerir. Windows ZIP dosyasını ayrı klasöre çıkar. Node.js 20+ ile BASLAT.cmd çalıştır. Geri dönüş için sunucuyu durdurup rc.85 klasöründen başlat. Veri taşıma gerekmiyor.
+
+## Arşiv · rc.85
+
+# Jarvis Community · v0.57.0-rc.85 · 26 Aralık 2026
+
+## Prova ekranı
+
+ADAY · 1411/1411 otomatik test GEÇTİ. Hedefli Chromium kontrolü GEÇTİ. Windows, gerçek ses, ekran okuyucu ve tam erişilebilirlik kabulü BEKLEMEDE.
+
+[sbbilgili/jarvis-community · main · rc.63](https://github.com/sbbilgili/jarvis-community/commit/1717063d3c56219f65d94281273f554b5c063e78) değişmedi. Taban Jarvis-Community-v0.57.0-rc.84-Windows.zip ile çalışma kopyası eşleşti. SHA-256 9cc768f149bc24ca9fb70946ab5f1c4a657bb0829c692adb0602137c4f11bc05. Hedef dal yetkisi belirsiz olduğundan GitHub salt okunur incelendi. Gönderim, CI ve yayın yapılmadı.
+
+rc.84 aynı düzeyde 13 düğme gösteriyordu. web/talk.html içinde Yazıyla başla, Mikrofonsuz dene ve Mikrofonla dene yerlerinde kaldı. On senaryo yerel details ve summary öğeleriyle gruplandı. web/practice.js bölümün başlatma, izin ekranı ve mod değişiminde kapanmasını sağlıyor. web/chat.css dar alanda tek, yeterli genişlikte iki sütun kullanıyor. Ses gecikmeleri ayrı tutuldu.
+
+## Tarayıcı ölçümü
+
+Linux Chromium 143.0.7499.0, çevrimdışı HTML, yapay ses tanıyıcı, 850 px yükseklik. Aşağıdaki değerler kapalı başlangıç durumundaki practiceActions yüksekliğidir. Birimler CSS pikselidir.
+
+| Genişlik | TR rc.84 | TR rc.85 | EN rc.84 | EN rc.85 |
+|---|---:|---:|---:|---:|
+| 320 | 885 | 259 | 864 | 259 |
+| 360 | 857 | 259 | 850 | 259 |
+| 768 | 690 | 221 | 704 | 221 |
+| 1280 | 563 | 169 | 563 | 169 |
+
+- PILOT.md içindeki checks/special-examples.cjs ile 8 dil ve ekran birleşiminde üç ana seçenek, on özel düğme, taşma, Enter, Boşluk, Tab, Esc, başlatma, iptal, yazılı geçiş ve mod değişimi sınandı. Tarayıcıda ses tanıyıcı hiç başlatılmadı. Tüm dosyalar arşivinde dört ekran görüntüsü ve tarayıcı sonuçları bulunur.
+- node --check checks/voice-practice.mjs GEÇTİ. browser.mjs → chat.mjs → checkVoicePractice zinciri yeni bölümü açacak şekilde güncellendi. axe-core eksik olduğundan bu tam koşu UYGULANAMADI. Bağımsız Chromium testi tam erişilebilirlik taraması sayılmaz.
+
+## Otomatik kontroller · Linux · Node.js 24.24.0
+
+- tests/practice.test.cjs hedefli komutu rc.84 üzerinde 23 BAŞARISIZ. Açılır bölüm ve kapanış davranışı yoktu. Düzeltme sonrası 23/23 GEÇTİ.
+- node --test ile 1411 GEÇTİ. Hata, iptal ve atlama yok. Alt kümeler genel toplama dahil.
+- node checks/build-pilot.mjs ile 27 HTML üretildi. Ek AnaPanel-Deneme ile 28 HTML betik özeti doğrulandı. SesliSohbet içindeki yedi betik kaynakla eşleşti. Çıkarılan kodla yapay DOM üzerinde 292/292 prova testi GEÇTİ. Ek panel örneği iki dilde sınandı.
+
+J02, J10, J12 ve J13 için paket, açık seçim, mikrofon ve iptal kontrolleri incelendi. MIT korundu. Yeni uygulama bağımlılığı, ücret, ses aktarımı veya gerçek mikrofon kullanımı yok. Gerçek mikrofon düğmesi izin isteyebilir.
+
+## Kurulum ve geri dönüş
+
+Tüm dosyalar arşivindeki SHA256.txt iç paketlerin özetlerini içerir. Windows ZIP dosyasını ayrı klasöre çıkar. Node.js 20+ ile BASLAT.cmd çalıştır. Geri dönüş için sunucuyu durdurup rc.84 klasöründen başlat. Veri taşıma gerekmiyor.
+
+## Arşiv · rc.84
+
+# Jarvis Community · v0.57.0-rc.84 · 26 Aralık 2026
+
+## Belirsiz ilk yanıtı yazıyla düzeltme
+
+ADAY · 1388/1388 otomatik test GEÇTİ. Gerçek Windows, uyku dönüşü, ekran okuyucu, tarayıcı ve mikrofon BEKLEMEDE.
+
+[sbbilgili/jarvis-community · main · rc.63](https://github.com/sbbilgili/jarvis-community/commit/1717063d3c56219f65d94281273f554b5c063e78) değişmedi. Önceki özel teslim Jarvis-Community-v0.57.0-rc.83-Windows.zip ile çalışma kopyası eşleşti. SHA-256 8ec1ff72863bcc0b1d650ea5931b5c1d906add491c9195aed1a9091503180491. Hedef dal yetkisi belirsiz olduğundan GitHub salt okunur incelendi. Gönderim, CI ve yayın yapılmadı.
+
+rc.83 ilk turda ambiguous sonucu aldığında yazmayı öneriyor ancak seçeneği sunmuyordu. Belirsiz yanıt kabul edilmeden aynı adımda düzeltme yapılabilmesi için web/voice-session.js artık tek kullanımlık yazılı geçiş sunuyor. web/practice.js açık seçimi bekliyor ve web/talk.html mikrofonsuz örneği içeriyor. Yazılı devamda yeni sesli tur başlatılmıyor. Sonraki turların mevcut tekrar kuralları değişmedi.
+
+## Kanıt · Linux · Node.js 24.24.0
+
+- PILOT.md hedefli komutu önce rc.83 üzerinde 15 BAŞARISIZ. Yazılı geçiş, ilk tur devam hakkı ve mikrofonsuz örnek yoktu. Düzeltme sonrası 15/15 GEÇTİ.
+- tests/voice-session.test.cjs ile tek kullanım, 55 saniyelik kalan süre ve sesli dönüşün kapalı olması doğrulandı. tests/practice.test.cjs ile iki dilde aynı olayda ve art arda iki ayrı nihai sonuç sınandı. İlk parça doğru olsa bile tur ilerlemedi. Özel metin rapora girmedi ve düzeltme alanı boş açıldı. Yanlış yazı da kabul edilmedi. Beş saniye dinleme ve üç saniye seçim sonrası 52 saniye kaldı. Eski izin, ses ve yinelenen seçim olayları metni değiştirmedi. Üç yazılı adım tamamlandı.
+- Yapay saatte 59.999 ms içinde seçim kabul edildi. 60.000 ve 60.001 ms reddedildi. İptalden sonra eski seçim geçersiz kaldı. Tarayıcı senaryosuna çift sonuç ve yazılı devam eklendi. Bir saniyelik mikrofonsuz örnekte izin sorgusu veya cihaz açılışı olmadı.
+- node --test ile 1388 GEÇTİ. Hata, iptal ve atlama yok. Alt kümeler toplam içindedir.
+- node checks/build-pilot.mjs ile 27 HTML üretildi. Ek AnaPanel-Deneme ile 28 HTML betik özeti doğrulandı. SesliSohbet içindeki yedi betik kaynakla eşleşti. Çıkarılan betiklerle yapay DOM ve saat üzerinde 269/269 prova testi GEÇTİ. Ek panel örneği iki dilde sınandı.
+- node --check checks/voice-practice.mjs GEÇTİ. browser.mjs → chat.mjs → checkVoicePractice çağrısı ve yeni senaryolar kaynakta mevcut. axe-core ve Chromium çalıştırılabilir dosyası eksik olduğundan gerçek tarayıcı koşusu UYGULANAMADI.
+
+J02, J10, J12 ve J13 kapsamında paket, kullanıcı seçimi, mikrofon ve yinelenen olaylar incelendi. MIT korundu. Yeni bağımlılık, dış kod, ücret, ses aktarımı veya cihaz işlemi yok. SesliSohbet içindeki gerçek mikrofon seçeneği ayrıca izin isteyebilir.
+
+## Kurulum ve geri dönüş
+
+Tüm dosyalar arşivindeki SHA256.txt iç paketlerin özetlerini içerir. Windows ZIP dosyasını ayrı klasöre çıkar. Node.js 20+ ile BASLAT.cmd çalıştır. Geri dönüş için sunucuyu durdurup rc.83 klasöründen başlat. Veri taşıma gerekmiyor.
+
+## Arşiv · rc.83
+
+# Jarvis Community · v0.57.0-rc.83 · 26 Aralık 2026
+
+## İlk turu yazıyla düzeltme
+
+ADAY · 1373/1373 otomatik test GEÇTİ. Gerçek Windows, uyku dönüşü, ekran okuyucu, tarayıcı ve mikrofon BEKLEMEDE.
+
+[sbbilgili/jarvis-community · main · rc.63](https://github.com/sbbilgili/jarvis-community/commit/1717063d3c56219f65d94281273f554b5c063e78) değişmedi. Önceki özel teslim Jarvis-Community-v0.57.0-rc.82-Windows.zip ile çalışma kopyası eşleşti. SHA-256 b537013ba1ab0372d1db8b862bafb95ea623faf14428e7c6078bc7e594563c6e. Hedef dal yetkisi belirsiz olduğundan GitHub salt okunur incelendi. Gönderim, CI ve yayın yapılmadı.
+
+rc.82 ilk turda mismatch sonucu aldığında provayı bitiriyordu. Yanlış yanıt kabul edilmeden aynı adımda düzeltme yapılabilmesi için web/voice-session.js artık tek kullanımlık yazılı geçiş sunuyor. web/practice.js açık seçimi bekliyor ve web/talk.html mikrofonsuz örneği içeriyor. Yazılı devamda yeni sesli tur başlatılmıyor. Sonraki turların mevcut tekrar kuralları değişmedi.
+
+## Kanıt · Linux · Node.js 24.24.0
+
+- PILOT.md hedefli komutu önce rc.82 üzerinde 11 BAŞARISIZ. Yazılı geçiş, ilk tur devam hakkı ve mikrofonsuz örnek yoktu. Düzeltme sonrası 11/11 GEÇTİ.
+- tests/voice-session.test.cjs ile tek kullanım, 55 saniyelik kalan süre ve sesli dönüşün kapalı olması doğrulandı. tests/practice.test.cjs ile iki dilde yanlış sesli yanıt ve ardından hatalı yazı sınandı. İkisi de ilerleme sağlamadı. Hatalı sesli ifade raporda ve düzeltme alanında görünmedi. Beş saniye dinleme ve üç saniye seçim sonrası 52 saniye kaldı. Eski izin, ses ve yinelenen seçim olayları metni değiştirmedi. Üç yazılı adım tamamlandı.
+- Yapay saatte 59.999 ms içinde seçim kabul edildi. 60.000 ve 60.001 ms reddedildi. İptalden sonra eski seçim geçersiz kaldı. Tarayıcı senaryosunda eski durma beklentisi, yazılı seçeneğe odaklanma ve Esc ile iptal olarak güncellendi. Bir saniyelik mikrofonsuz örnekte izin sorgusu veya cihaz açılışı olmadı.
+- node --test ile 1373 GEÇTİ. Hata, iptal ve atlama yok. Alt kümeler toplam içindedir.
+- node checks/build-pilot.mjs ile 27 HTML üretildi. Ek AnaPanel-Deneme ile 28 HTML betik özeti doğrulandı. SesliSohbet içindeki yedi betik kaynakla eşleşti. Çıkarılan betiklerle yapay DOM ve saat üzerinde 255/255 prova testi GEÇTİ. Ek panel örneği iki dilde sınandı.
+- node --check checks/voice-practice.mjs GEÇTİ. browser.mjs → chat.mjs → checkVoicePractice çağrısı ve yeni senaryolar kaynakta mevcut. axe-core ve Chromium çalıştırılabilir dosyası eksik olduğundan gerçek tarayıcı koşusu UYGULANAMADI.
+
+J02, J10, J12 ve J13 kapsamında paket, kullanıcı seçimi, mikrofon ve yinelenen olaylar incelendi. MIT korundu. Yeni bağımlılık, dış kod, ücret, ses aktarımı veya cihaz işlemi yok. SesliSohbet içindeki gerçek mikrofon seçeneği ayrıca izin isteyebilir.
+
+## Kurulum ve geri dönüş
+
+Tüm dosyalar arşivindeki SHA256.txt iç paketlerin özetlerini içerir. Windows ZIP dosyasını ayrı klasöre çıkar. Node.js 20+ ile BASLAT.cmd çalıştır. Geri dönüş için sunucuyu durdurup rc.82 klasöründen başlat. Veri taşıma gerekmiyor.
+
+## Arşiv · rc.82
+
+# Jarvis Community · v0.57.0-rc.82 · 26 Aralık 2026
+
+## Konuşma algılanmadığında yazıyla devam
+
+ADAY · 1362/1362 otomatik test GEÇTİ. Gerçek Windows, uyku dönüşü, ekran okuyucu, tarayıcı ve mikrofon BEKLEMEDE.
+
+[sbbilgili/jarvis-community · main · rc.63](https://github.com/sbbilgili/jarvis-community/commit/1717063d3c56219f65d94281273f554b5c063e78) değişmedi. Önceki özel teslim Jarvis-Community-v0.57.0-rc.81-Windows.zip ile çalışma kopyası eşleşti. SHA-256 042c1c32aa6f23c9a1c013e7b43d7fd953d2767881589d08d9e45a9592ece6f4. Hedef dal yetkisi belirsiz olduğundan GitHub salt okunur incelendi. Gönderim, CI ve yayın yapılmadı.
+
+rc.81 ilk turda no-speech sonucu aldığında dinleme bitmesine rağmen kullanıcıya tekrar konuşmasını söylüyordu. web/voice-session.js artık tek kullanımlık yazılı geçiş sunuyor. web/practice.js açık seçimi bekliyor ve web/talk.html mikrofonsuz örneği içeriyor. Yazılı devamda yeni sesli tur başlatılmıyor. Sonraki turların mevcut tekrar kuralları değişmedi.
+
+## Kanıt · Linux · Node.js 24.24.0
+
+- PILOT.md hedefli komutu önce rc.81 üzerinde 15 BAŞARISIZ. Yazılı geçiş, ilk tur devam hakkı ve mikrofonsuz örnek yoktu. Düzeltme sonrası 15/15 GEÇTİ.
+- tests/voice-session.test.cjs ile tek kullanım, 55 saniyelik kalan süre ve sesli dönüşün kapalı olması doğrulandı. tests/practice.test.cjs ile iki dilde no-speech, eşleşme bulunamaması ve sonuçsuz kapanış sınandı. Beş saniye dinleme ve üç saniye seçim sonrası 52 saniye kaldı. Eski izin, ses ve yinelenen seçim olayları metni değiştirmedi. Üç yazılı adım tamamlandı.
+- Yapay saatte 59.999 ms içinde seçim kabul edildi. 60.000 ve 60.001 ms reddedildi. İptalden sonra eski seçim geçersiz kaldı. Bir saniyelik mikrofonsuz örnekte izin sorgusu veya cihaz açılışı olmadı.
+- node --test ile 1362 GEÇTİ. Hata, iptal ve atlama yok. Alt kümeler toplam içindedir.
+- node checks/build-pilot.mjs ile 27 HTML üretildi. Ek AnaPanel-Deneme ile 28 HTML betik özeti doğrulandı. SesliSohbet içindeki yedi betik kaynakla eşleşti. Çıkarılan betiklerle yapay DOM ve saat üzerinde 245/245 prova testi GEÇTİ. Ek panel örneği iki dilde sınandı.
+- node --check checks/voice-practice.mjs GEÇTİ. browser.mjs → chat.mjs → checkVoicePractice çağrısı ve yeni senaryolar kaynakta mevcut. axe-core ve Chromium çalıştırılabilir dosyası eksik olduğundan gerçek tarayıcı koşusu UYGULANAMADI.
+
+J02, J10, J12 ve J13 kapsamında paket, kullanıcı seçimi, mikrofon ve yinelenen olaylar incelendi. MIT korundu. Yeni bağımlılık, dış kod, ücret, ses aktarımı veya cihaz işlemi yok. SesliSohbet içindeki gerçek mikrofon seçeneği ayrıca izin isteyebilir.
+
+## Kurulum ve geri dönüş
+
+Tüm dosyalar arşivindeki SHA256.txt iç paketlerin özetlerini içerir. Windows ZIP dosyasını ayrı klasöre çıkar. Node.js 20+ ile BASLAT.cmd çalıştır. Geri dönüş için sunucuyu durdurup rc.81 klasöründen başlat. Veri taşıma gerekmiyor.
+
+## Arşiv · rc.81
+
+# Jarvis Community · v0.57.0-rc.81 · 26 Aralık 2026
+
+## İlk sesli turda zaman aşımından sonra yazıyla devam
+
+ADAY · 1347/1347 otomatik test GEÇTİ. Gerçek Windows, uyku dönüşü, ekran okuyucu, tarayıcı ve mikrofon BEKLEMEDE.
+
+[sbbilgili/jarvis-community · main · rc.63](https://github.com/sbbilgili/jarvis-community/commit/1717063d3c56219f65d94281273f554b5c063e78) değişmedi. Çalışma kopyası önceki özel Jarvis-Community-v0.57.0-rc.80-Windows.zip içeriğiyle eşleşti. SHA-256 0c124da810718c2c16fd3aac9f5833cd51b1ea349649ac428e65b1ac05f34834. Hedef dal yetkisi belirsiz olduğundan GitHub salt okunur incelendi. Gönderim, CI ve yayın yapılmadı.
+
+rc.80 ilk tur zaman aşımında yazılı devam sunmuyordu. web/voice-session.js mevcut tek kullanımlık yazılı geçişi input-timeout için de sunuyor. İlk turda yeni bir sesli deneme hakkı üretmiyor. web/practice.js ve web/talk.html içinde mikrofonsuz örnek var. Otomatik metin girişi veya yeni izin isteği yok. İkinci ve üçüncü turun mevcut seçenekleri korundu.
+
+## Kanıt · Linux · Node.js 24.24.0
+
+- PILOT.md hedefli komutu önce rc.80 üzerinde 13 BAŞARISIZ. Önceki iki geç kapanış testi yeni davranışı bekleyecek şekilde güncellendi, eski süre ve kayıt kontrolleri korundu. 11 yeni test eklendi. Sonuç 13/13 GEÇTİ.
+- tests/voice-session.test.cjs ile tek kullanım, ikinci kez seçim, sesli dönüşün kapalı olması ve ilk süre doğrulandı. 18 saniye sonra 42 saniye, iki saniye seçim beklenirse 40 saniye kaldı.
+- tests/practice.test.cjs ile TR ve EN için açılış, dinleme, kapanış, geç izin ve ses olayı, metin koruması, üç yazılı yanıt, iptal ve gecikmiş uyanma sınandı. 59.999 ms içinde seçim kabul edildi. 60.000 ve 60.001 ms reddedildi. Mikrofonsuz örnekte sıfır izin sorgusu ve sıfır tanıyıcı açılışı görüldü.
+- node --test ile 1347 GEÇTİ. Hata, atlama veya iptal yok. Alt kümeler toplama dahildir.
+- node checks/build-pilot.mjs ile 27 HTML üretildi. Ek AnaPanel-Deneme ile 28 HTML betik özeti doğrulandı. SesliSohbet içindeki yedi betik kaynakla eşleşti. Çıkarılan betiklerle yapay DOM ve saat üzerinde 231/231 prova testi GEÇTİ. Ek ana panel örneği iki dilde sınandı.
+- node --check checks/voice-practice.mjs GEÇTİ. browser.mjs → chat.mjs → checkVoicePractice çağrısı ve yeni zaman aşımı kontrolü kaynakta mevcut. axe-core ve Chromium çalıştırılabilir dosyası eksik olduğundan gerçek tarayıcı koşusu UYGULANAMADI.
+
+J02, J10, J12 ve J13 kapsamında paket, açık seçim, mikrofon ve tekrarlı olaylar incelendi. MIT korundu. Yeni bağımlılık, harici kod, ücret, ses aktarımı veya cihaz işlemi yok. SesliSohbet içindeki mikrofonsuz örnek ayrı çalışır. Gerçek mikrofon seçeneği izin isteyebilir.
+
+## Kurulum ve geri dönüş
+
+Tüm dosyalar arşivindeki SHA256.txt iç paketlerin özetlerini içerir. Windows ZIP dosyasını ayrı klasöre çıkar. Node.js 20+ ile BASLAT.cmd çalıştır. Geri dönüş için sunucuyu durdurup rc.80 klasöründen başlat. Veri taşıma gerekmiyor.
+
+## Arşiv · rc.80
+
+# Jarvis Community · v0.57.0-rc.80 · 26 Aralık 2026
+
+## Geciken zamanlayıcı ve ses tanıma sınırı
+
+ADAY · 1336/1336 otomatik test GEÇTİ. Gerçek Windows, uyku dönüşü, tarayıcı ve mikrofon kabulü BEKLEMEDE.
+
+[sbbilgili/jarvis-community · main · rc.63](https://github.com/sbbilgili/jarvis-community/commit/1717063d3c56219f65d94281273f554b5c063e78) değişmedi. Önceki özel teslim Jarvis-Community-v0.57.0-rc.79-Windows.zip ile çalışma kopyası eşleşti. SHA-256 663d0d77e610f6df7f7276a6c02ae3d096ec368eaae4091b51db1b45cc7622b1. Hedef dal yetkisi belirsiz olduğundan GitHub salt okunur incelendi. CI, gönderim ve yayın yapılmadı.
+
+rc.79 geciken zamanlayıcıdan önce gelen eski ses sonucunu kabul ediyordu. web/speech.js artık her oturumun başlangıcını kaydeder. Sistem saati veya varsa monoton saat 18 saniyeyi görürse olay işlenmeden timeout üretilir. Sistem saatinin ileri alınması erken zaman aşımına yol açabilir. Geri alınması monoton saati durdurmaz. Ortak kod mikrofon testi, görev paneli, sohbet ve kılavuzlu provada kullanılır. web/practice.js kapanışın zamanında bildirilmediğini iki dilde açıklar. Genel prova süresi değişmedi.
+
+## Kanıt · Linux · Node.js 24.24.0
+
+- PILOT.md hedefli komutu, tests/ui.test.cjs ve tests/practice.test.cjs. rc.79 üzerinde 2 GEÇTİ, 18 BAŞARISIZ. 17.999 ms kabul edildi. 18.000 ve 18.001 ms sonuçları da adımı yanlış ilerletti. Süresi dolan kapanış konuşma kaydı oluşturdu.
+- İlk düzeltmede 18/20 hedefli, 1334/1336 genel test geçti. İki yeni test ilk tur zaman aşımında yazıyla devamı yanlış varsaydı. web/voice-session.js ilk turda yalnız belirli erişim sorunlarında bu seçeneği sunuyor. Kabul kontrolü düzeltildi. Boş konuşma kaydı, tek mikrofon oturumu, 18 saniye uyarısı ve mevcut seçenek davranışı doğrulandı.
+- Son hedefli koşu 20/20 GEÇTİ. TR ve EN için 17.999 ms kabul edildi, 18.000 ve 18.001 ms timeout ve 0/3 verdi. Tek saatin ilerlemesi, gecikmiş başlangıç, hata, eşleşmeme, bitiş, tekrar, durdurma hatası ve önceki zamanlayıcı sınandı. Bekleyen yanıt geç kapanışta başlamadı.
+- node --test ile 1336 GEÇTİ. Hata, iptal ve atlama yok. Alt kümeler toplamın içinde.
+- node checks/build-pilot.mjs ile 27 HTML üretildi. AnaPanel-Deneme dahil 28 HTML betik özeti, SesTesti için beş kaynak eşleşmesi kontrol edildi. Demo yapay tanıyıcı ve saat kullanır. Yapay DOM üzerinde TR ve EN için 0/3, rapor indirme içeriği, tekrar ve 3/3 sınandı. Diğer ses önizlemeleri izin isteyebilir.
+- node --check checks/browser.mjs GEÇTİ. Gecikmiş ses sonucu senaryosu eklendi. axe-core ve Chromium çalıştırılabilir dosyası eksik. Gerçek tarayıcı koşusu UYGULANAMADI. browser.mjs → chat.mjs → checkVoicePractice kaynakta mevcut.
+
+J02, J10, J12 ve J13 kapsamında paket, açık kullanıcı işlemi, süre ve geç olaylar incelendi. MIT korundu. Yeni bağımlılık, dış kod, ücret, gerçek ses aktarımı veya cihaz işlemi yok.
+
+## Kurulum ve geri dönüş
+
+Tüm dosyalar arşivindeki SHA256.txt iç paketlerin özetlerini içerir. Windows ZIP dosyasını ayrı klasöre çıkar. Node.js 20+ ile BASLAT.cmd çalıştır. Geri dönmek için yerel sunucuyu durdur ve rc.79 klasöründen başlat. Veri taşıma gerekmiyor.
+
+## Arşiv · rc.79
+
+# Jarvis Community · v0.57.0-rc.79 · 26 Aralık 2026
+
+## Mikrofon raporu · ağ hatası ve durdurma
+
+ADAY · 1316/1316 otomatik test GEÇTİ. Windows, gerçek mikrofon, tarayıcı ve ekran okuyucu kabulü BEKLEMEDE.
+
+[sbbilgili/jarvis-community · main · rc.63](https://github.com/sbbilgili/jarvis-community/commit/1717063d3c56219f65d94281273f554b5c063e78) değişmedi. Taban Jarvis-Community-v0.57.0-rc.78-Windows.zip ile açılan çalışma kopyası eşleşti. SHA-256 a3f077348c68be505ff930c27132ff68323d948d7270aeaddd2021f6cbc7980e. Hedef dal yetkisi belirsiz olduğu için GitHub salt okunur incelendi. CI, gönderim ve yayın yapılmadı.
+
+rc.78 yalnızca zaman aşımında ikinci kodu koruyordu. web/voice-check.js artık aynı denemede birincil hatayı izleyen durdurma hatasını kodun türünden bağımsız saklar. Manuel durdurmada aynı kod iki kere yazılmaz. Tanınmayan sağlayıcı kodu unknown kalır. Başarılı tekrar son hatayı korur. Yeni hata eski çifti değiştirir. Genel uyarı ile her adımın raporu bağımsızdır.
+
+`1 time | retry | attempts=1 | last_error=network | stop_error=stop-unverified`
+
+`1 time | retry | attempts=2 | last_error=network`
+
+## Doğrulama · Linux · Node.js 24.24.0
+
+- tests/ui.test.cjs içinde PILOT.md komutuyla ilk çalışmada 16 GEÇTİ ve 5 BAŞARISIZ. TR ve EN için birleşik hata ile başarılı tekrar sonrasında ikinci kod eksikti. Tanınmayan hata için de aynı eksik görüldü. Özel mesaj sızıntısı gözlenmedi. Düzeltme sonrası 21/21 GEÇTİ.
+- Normal hata, birleşik hata, tekrar, sonraki adım, değiştirme, sıfırlama ve elle durdurma sınandı. Sahte konuşma, hata ayrıntısı ve önizlemeye elle yazılan metin indirme içeriğine girmedi. Önizleme ve Blob metni eşleşti.
+- node --test ile 1316 GEÇTİ. Hata, iptal ve atlama yok. 11 yeni kontrol ve hedefli testler toplama dahil.
+- node checks/build-pilot.mjs ile 27 HTML üretildi. Ek AnaPanel-Deneme ile 28 HTML betik özeti ve SesTesti içindeki beş kaynak eşleşmesi kontrol edildi. AnaPanel-Deneme gömülü kodu yapay DOM ve zamanlayıcılarla iki dilde sınandı. Her iki indirme metni doğrulandı. Diğer ses sayfaları gerçek izin isteyebilir.
+- node --check checks/browser.mjs GEÇTİ. Gerçek indirme senaryosu eklendi. axe-core ve Chromium çalıştırılabilir dosyası eksik olduğundan tarayıcı koşusu UYGULANAMADI. browser.mjs → chat.mjs → checkVoicePractice kaynakta mevcut.
+
+J02, J10, J12 ve J13 kapsamında dışa aktarılan alanlar, indirme, ses ve tekrarlı denemeler incelendi. MIT korundu. Yeni bağımlılık, harici kod, ücret, ses aktarımı veya cihaz erişimi yok.
+
+## Kurulum ve geri dönüş
+
+Tüm dosyalar paketinde SHA256.txt iç paketleri doğrular. Windows ZIP dosyasını ayrı klasöre çıkar. Node.js 20+ ile BASLAT.cmd çalıştır. Geri dönüş için yerel sunucuyu durdurup rc.78 klasöründen başlat. Veri taşıma gerekmiyor.
+
+## Arşiv · rc.78
+
+# Jarvis Community · v0.57.0-rc.78 · 26 Aralık 2026
+
+## Mikrofon testi raporunda iki hata
+
+1305/1305 otomatik test geçti. Gerçek tarayıcı, Windows ve mikrofon kabulü beklemede.
+
+[sbbilgili/jarvis-community · main · rc.63](https://github.com/sbbilgili/jarvis-community/commit/1717063d3c56219f65d94281273f554b5c063e78) değişmedi. Önceki özel teslim Jarvis-Community-v0.57.0-rc.77-Windows.zip ile çalışma kopyası eşleşti. SHA-256 929cc6efd7ecd15125d1d69ab8feabb587ab4e80f2e21704943509cd50118733. Hedef dal yetkisi net olmadığı için GitHub salt okunur kullanıldı. CI veya yayın yapılmadı.
+
+rc.77 zaman aşımı ile durdurma hatası birlikte oluştuğunda yalnız timeout yazıyordu. web/voice-check.js artık sayfadaki genel uyarıdan bağımsız olarak o denemenin durdurma sonucunu kullanır. Aynı adımın kaydı hem önizleme hem TXT için ortaktır.
+
+`1 time | retry | attempts=1 | last_error=timeout | stop_error=stop-unverified`
+
+Başarılı tekrar son hatayı korur. Yeni bir normal zaman aşımı eski durdurma hatasını devralmaz. Sıfırlama raporu temizler. Ekrandaki mikrofon uyarısı bağımsız olarak sürer. Bu kayıt cihazın fiziksel durumunu kanıtlamaz.
+
+## Kanıt · Linux · Node.js 24.24.0
+
+- tests/ui.test.cjs için PILOT.md içindeki seçili testler rc.77 üzerinde 6 geçti, 4 başarısız oldu. İki dilde birleşik hata ve başarılı tekrar sonrası ek kod eksikti. rc.78 üzerinde 10/10 geçti.
+- Normal zaman aşımı, iki hata, başarılı tekrar ve sonraki adım, yeni hatayla değişim ve sıfırlama sınandı. Geç konuşma sonucu ve değiştirilmiş önizleme metni indirme içeriğine girmedi. Denetim yapay DOM ile indirme için oluşturulan Blob metnini karşılaştırdı.
+- node --test ile 1305 geçti, atlama, iptal veya hata yok. Hedefli testler toplama dahil.
+- node checks/build-pilot.mjs ile 27 HTML üretildi. Ek AnaPanel-Deneme dahil 28 HTML betik özeti ve SesTesti içindeki beş kaynak eşleşmesi kontrol edildi. AnaPanel-Deneme gömülü betikleri yapay zamanlayıcıyla iki dilde sınandı. Önizleme ve indirilen metin eşleşti. Diğer ses sayfaları gerçek mikrofon izni isteyebilir.
+- node --check checks/browser.mjs geçti. Gerçek indirme senaryosu eklendi. axe-core çözümlenemedi ve /usr/bin/chromium başlatıcısının hedefi yok. Tarayıcı testi ve ekran okuyucu kabulü beklemede. browser.mjs → chat.mjs → checkVoicePractice zinciri kaynakta mevcut.
+
+J02, J10, J12 ve J13 kapsamında dışa aktarılan alanlar, açık indirme eylemi, ses oturumu ve geç sonuçlar incelendi. MIT korundu. Dış kaynak kodu, yeni bağımlılık, ücret, gerçek mikrofon ve ses aktarımı yok.
+
+## Kurulum ve geri dönüş
+
+Tüm dosyalar paketindeki SHA256.txt iç paketlerin özetlerini içerir. Windows ZIP dosyasını ayrı klasöre çıkar. Node.js 20+ ile BASLAT.cmd çalıştır. Geri dönüş için sunucuyu kapatıp rc.77 klasöründen başlat. Veri taşıma gerekmiyor.
+
+## Arşiv · rc.77
+
+# Jarvis Community · v0.57.0-rc.77 · 26 Aralık 2026
+
+## Mikrofon testinde durdurma hatası
+
+1295/1295 otomatik test geçti. Gerçek tarayıcı, ekran okuyucu ve Windows kabulü beklemede.
+
+[sbbilgili/jarvis-community · main · rc.63](https://github.com/sbbilgili/jarvis-community/commit/1717063d3c56219f65d94281273f554b5c063e78) ile karşılaştırılan özel rc.76 temel alındı. Önceki paket Jarvis-Community-v0.57.0-rc.76-Windows.zip, SHA-256 561df43962f0905a5a292f186449b57c2859b4cea3dcd5bcccd6d3ed55fc4cdc. Kaynak ile açılan paket eşleşti. GitHub yazma, CI ve yayın yapılmadı.
+
+rc.76 durdurma hatasında bile testte stopped gösteriyordu. Panel uyarısı pencere arkasındaydı. web/speech.js artık oturuma ait hata bilgisini döndürüyor. web/voice-check.js ve web/voice-check.css ile paneldeki ve bağımsız testteki uyarı düğmenin erişilebilir açıklamasına eklendi. Başarısız manuel durdurma stop-unverified olarak raporlanır. Sayfa uyarısı kalsa bile sonraki normal durdurma stopped kalır. Uyarı fiziksel mikrofon durumunu belirlemez.
+
+## Kanıt · Linux ve Node.js 24.24.0
+
+- PILOT.md içindeki hedefli komutla rc.76 üzerinde sekiz kontrol başarısız oldu. Manuel durdurmada yanlış kod, diğerlerinde eksik uyarı öğesi saptandı. Düzeltme sonrası 8/8 geçti. tests/ui.test.cjs yapay DOM ve ses tanıyıcı kullanır.
+- İki dilde normal durdurma, hata, zaman aşımı ve pencereyi kapatma sınandı. Geç sonuç adımı ilerletmedi. Açık pencerede odak düğmede kaldı. Kapatınca panel uyarısı sürdü. Tekrar açılınca dil güncellendi. İndirilen rapora özel hata metni veya konuşma girmedi.
+- node --test ile 1295 geçti, hata, atlama ve iptal yok. Hedefli testler toplama dahil.
+- node checks/build-pilot.mjs ile 27 HTML üretildi. Ek AnaPanel-Deneme kopyası yapay tanıyıcı ve geçici bellek kullanır. 28 HTML için gömülü betik özetleri, SesTesti için beş kaynak eşleşmesi kontrol edildi. Deneme HTML betikleri TR ve EN için yapay DOM üzerinde çalıştırıldı. 0/3 ve iki uyarı doğrulandı. Diğer ses önizlemeleri gerçek izin isteyebilir.
+- node --check checks/browser.mjs geçti. Pencere odağı, uyarı ve dar ekran senaryosu eklendi. browser.mjs → chat.mjs → checkVoicePractice çağrısı kaynakta mevcut. node checks/browser.mjs axe-core eksikliğiyle çalışmadan durdu. Görsel ve fiziksel kabul beklemede.
+
+J02, J10, J12 ve J13 için paket kapsamı, kullanıcı eylemi, mikrofon ve geç sonuçlar incelendi. MIT korundu. Yeni bağımlılık, harici kod, ücret, ses aktarımı, cihaz işlemi ve kalıcı hata kaydı yok.
+
+## Kullanım ve geri dönüş
+
+Tüm dosyalar paketinde SHA256.txt bulunur. Windows ZIP dosyasını ayrı klasöre çıkar. Node.js 20+ ile BASLAT.cmd çalıştır. Geri dönüşte yerel sunucuyu durdur ve rc.76 klasöründen başlat. Veri taşıma yok.
+
+## Arşiv · rc.76
+
+# Jarvis Community · v0.57.0-rc.76 · 26 Aralık 2026
+
+## Ana görev panelinde durdurma hatası
+
+[GitHub main · rc.63](https://github.com/sbbilgili/jarvis-community/commit/1717063d3c56219f65d94281273f554b5c063e78) ile karşılaştırılan yerel rc.75 temel alındı. Önceki Windows ZIP SHA-256 değeri 4782664f0779619aa2fb83e0e5eaa3634947b418d2a533850e30c1f782321c2d. GitHub yazma, CI veya yayın yapılmadı.
+
+rc.75 ana panelde geç konuşma sonuçlarını reddediyordu. Ancak durdurma hatası ana panelde görünmüyordu. web/app.js mevcut JarvisSpeech.onStopFailure bildirimini dinliyor. web/index.html ve web/app.css içinde mikrofonla ilişkilendirilmiş ayrı bir uyarı var. Görev onayı, yazı alanı ve dil değişimi uyarıyı silmiyor. Hata ayrıntısı, komut veya ses kaydı uyarıya eklenmiyor. Tarayıcının mikrofon göstergesi ayrıca kontrol edilmeli. Sayfa yenilendiğinde uyarı sıfırlanır. Bu fiziksel kapanış kanıtı değildir.
+
+### Doğrulama
+
+Linux · Node.js 24.24.0. Alt kümeler genel toplama dahildir.
+
+- node --test tests/ui.test.cjs başlangıç 233/233 GEÇTİ. Ana panel uyarı alanı olmadığından 10 yeni kontrol rc.75 üzerinde BAŞARISIZ. İki kontrol, normal durdurmada uyarı alanının gizli kalmasını bekliyor. Değişiklik sonrası [hedefli komut](PILOT.md) 10/10 GEÇTİ.
+- İki dilde manuel durdurma, Esc, yazmaya başlama, zaman aşımı ve normal durdurma sınandı. Geç komut görev önizlemesi açmadı. Geç onay mevcut taslağı kaydetmedi. Açık yazılı onayla bir görev oluşturuldu. İkinci dinleme başlamadı. Hata sonrası uyarı görev kaydında kaldı ve dil değişiminde çevrildi.
+- node --test 1287/1287 GEÇTİ. Hata, iptal ve atlama yok.
+- node checks/build-pilot.mjs ile 27 HTML üretildi. Teslim için ayrıca uygulama kodundan AnaPanel-Deneme HTML dosyası hazırlandı. 28 dosyadaki betik özetleri denetlendi. Ek denemenin gömülü betikleri yapay DOM ve geçici bellekle TR ve EN üzerinde sınandı. Hata, geç komut, boş görev listesi ve onaylı yazılı görev doğrulandı. Deneme kopyası gerçek ses tanımayı kullanmaz.
+- checks/browser.mjs içinde ana panelin durdurma hatası ve dar ekran kontrolü eklendi. Sözdizimi geçti. node checks/browser.mjs axe-core eksikliğinde durdu. Chrome, görsel düzen ve ekran okuyucu kabulü BEKLEMEDE.
+
+J02, J10, J12 ve J13 kapsamında izin, süre, taslak ve kayıt kontrol edildi. MIT lisansı korundu. Yeni bağımlılık, dış kod, kalıcı hata kaydı, ücretli hizmet, gerçek mikrofon erişimi veya veri aktarımı yok.
+
+### Kurulum ve geri dönüş
+
+Özel önizleme için AnaPanel-Deneme HTML dosyasını aç. Tam sürüm için Windows ZIP içeriğini ayrı klasöre çıkarıp Node.js 20+ ile BASLAT.cmd çalıştır. Geri dönüş için sunucuyu kapatıp rc.75 klasörünü aç. Veri taşıma gerekmiyor.
+
+## Arşiv · rc.75
+
+# Jarvis Community · v0.57.0-rc.75 · 26 Aralık 2026
+
+## Sesli Sohbet’te durdurma hatası
+
+[GitHub main · rc.63](https://github.com/sbbilgili/jarvis-community/commit/1717063d3c56219f65d94281273f554b5c063e78) ve yerel rc.74 karşılaştırıldı. Taban rc.74 Windows ZIP SHA-256 a898309791a83ab429196eb35ef1c65da0f7c140f65d13f70dc6d101b271b2f6. GitHub yazma, CI veya yayın yapılmadı.
+
+rc.74 yapay durdurma hatasında “Prova durdu. Mikrofon kapalı.” mesajını verdi. web/speech.js artık abort çağrısı istisna ürettiğinde yalnızca sayfa ömrü boyunca bir hata işareti tutuyor. web/practice.js bu işareti izliyor ve dil değişince uyarıyı yeni dilde gösteriyor. web/talk.html ve web/chat.css ortak bir uyarı alanı sağlıyor. web/chat-voice.js ile prova metinlerinde doğrulanmamış kapanış ifadeleri kaldırıldı. Durdurma hatası tanıma sonucunu geçerli hale getirmiyor.
+
+Uyarı yalnız Sesli Sohbet ekranında gösterilir. Durum fiziksel mikrofon ölçümü değildir. Hata vermeden yanıtsız kalan bir durdurma çağrısı bu kontrolün kapsamında değildir. Sayfa yenilenirse uyarı sıfırlanır. Taslak, konuşma veya hata metni uyarıya taşınmaz.
+
+### Doğrulama
+
+Linux · Node.js 24.24.0. Alt kümeler genel toplama dahil.
+
+- node --test tests/practice.test.cjs başlangıç 209/209 GEÇTİ. tests/practice.test.cjs içine eklenen [10 kontrol](PILOT.md) önceki sürümde BAŞARISIZ. Bunların ikisi normal durdurmada yeni uyarı alanının gizli kalmasını denetliyor. Değişiklikten sonra 10/10 GEÇTİ.
+- TR ve EN için manuel durdurma, 18 saniyelik zaman aşımı, dil onayından vazgeçme, onayla dil değiştirme ve başarılı durdurma sınandı. Yapay sonuçlar taslağı değiştirmedi. Ek dinleme başlamadı. Yazıya geçilebildi. Uyarı mod ve dil değişiminde korundu.
+- node --test tests/practice.test.cjs tests/voice-session.test.cjs tests/chat*.test.cjs 321/321 GEÇTİ.
+- node --test 1277/1277 GEÇTİ. Hata, iptal ve atlama yok.
+- node checks/build-pilot.mjs 27 HTML üretti. Betik özetleri doğrulandı. SesliSohbet içindeki yedi betik kaynakla eşleşti. Çıkarılan kodla Node üzerinde 219/219 prova testi GEÇTİ.
+- checks/browser.mjs → checks/chat.mjs → checks/talk.mjs içinde durdurma hatası, geç sonuç ve erişilebilirlik denemesi eklendi. Sözdizimi geçti. node checks/browser.mjs axe-core eksikliğinde durdu. Gerçek tarayıcı ve ekran okuyucu BEKLEMEDE.
+
+J02, J10, J12 ve J13 kapsamında izin, zaman aşımı, dil ve taslak kontrol edildi. MIT lisansı korundu. Yeni bağımlılık, dış kod, kalıcı kayıt, ücretli hizmet, fiziksel mikrofon erişimi veya veri aktarımı yok.
+
+### Kurulum ve geri dönüş
+
+SesliSohbet HTML dosyasını aç veya Windows ZIP içeriğini ayrı klasöre çıkarıp Node.js 20+ ile BASLAT.cmd çalıştır. Geri dönüş için sunucuyu kapatıp rc.74 klasörünü aç. Veri taşıma gerekmiyor.
+
+## Arşiv · rc.74
+
+# Jarvis Community · v0.57.0-rc.74 · 26 Aralık 2026
+
+## Dil değişimi onayı sırasında geciken ses
+
+[GitHub main · rc.63](https://github.com/sbbilgili/jarvis-community/commit/1717063d3c56219f65d94281273f554b5c063e78) ile karşılaştırılan yerel rc.73 temel alındı. Windows ZIP SHA-256 cb37740237799d79ce26d125349a1f47063933dd052ff6e18c98f80fa67c907e. GitHub yazma, CI ve yayın yapılmadı.
+
+rc.73 üzerinde onay sırasında yapay sonuç teslim edildiğinde vazgeçilen geçişte eski ses taslağa eklenebildi. web/chat-panel.js etkin ses girişini sonlandırma işlemini sağlar. web/practice.js tek komutta ve sesli provanın açılış, dinleme ve sonuç bekleme aşamalarında dil onayından önce tanıma oturumunu kapatır. Eski sonuçlar reddedilir. Geçişten vazgeçmek sesli provayı yeniden başlatmaz. Tek komut taslağı korunur. Geçiş onaylanırsa önceki metin temizlenir.
+
+### Doğrulama
+
+Linux · Node.js 24.24.0. Alt kümeler toplamın içinde.
+
+- node --test tests/practice.test.cjs başlangıç 193/193 GEÇTİ. tests/practice.test.cjs için ilk 12 senaryo rc.73 üzerinde BAŞARISIZ, değişiklik sonrası 12/12 GEÇTİ. Dört durdurma hatası denemesi eklendi. [Hedefli 16 test](PILOT.md) rc.73 üzerinde 0/16, rc.74 üzerinde 16/16 GEÇTİ. Eski sürümdeki başarısızlıklar onay öncesi durdurma ölçütünü de kapsar.
+- TR ve EN için onay ve vazgeçme, tek komut, sesli prova, bekleyen sonuç ve durdurma istisnası yapay DOM ve mikrofonla sınandı. Pencereden önce tek durdurma isteği, yeni dilde yazının korunması, sıfır ek dinleme, zamanlayıcı ve izin dinleyicisi temizliği doğrulandı. Durdurma isteği hata verse de eski metin işlenmedi. Bu kanıt fiziksel mikrofonun kapandığını göstermez.
+- node --test tests/practice.test.cjs tests/voice-session.test.cjs tests/chat*.test.cjs 311/311 GEÇTİ.
+- node --test 1267/1267 GEÇTİ. Hata, iptal ve atlama yok.
+- node checks/build-pilot.mjs 27 HTML üretti. Betik özetleri doğrulandı. SesliSohbet içindeki yedi betik kaynakla eşleşti. Çıkarılan kodla Node üzerinde 209/209 prova testi GEÇTİ.
+- checks/browser.mjs → checks/chat.mjs → checks/talk.mjs için onay sırasında ses sonucu senaryosu eklendi. Sözdizimi geçti. node checks/browser.mjs axe-core eksikliğinde durdu. Gerçek tarayıcı ve erişilebilirlik BEKLEMEDE.
+
+J02, J10, J12 ve J13 kapsamında seçim, ses girişi ve taslak kontrol edildi. MIT lisansı korundu. Yeni bağımlılık, harici kod, kalıcı kayıt, ücretli hizmet, gerçek mikrofon erişimi veya veri aktarımı yok.
+
+### Kurulum ve geri dönüş
+
+SesliSohbet HTML dosyasını aç veya Windows ZIP içeriğini ayrı klasöre çıkarıp Node.js 20+ ile BASLAT.cmd çalıştır. Geri dönüş için sunucuyu kapatıp rc.73 klasörünü aç. Veri taşıma gerekmiyor.
+
+## Arşiv · rc.73
+
+# Jarvis Community · v0.57.0-rc.73 · 26 Aralık 2026
+
+## Tek komut taslağını dil değişiminde koruma
+
+[GitHub main · rc.63](https://github.com/sbbilgili/jarvis-community/commit/1717063d3c56219f65d94281273f554b5c063e78) ile karşılaştırılan yerel rc.72 temel alındı. Taban Windows ZIP SHA-256 d0fad34235b3129f4ba5b00c42b813e9eeeb27fedd9236d32a556d58055d835c. GitHub yazma, CI veya yayın yapılmadı.
+
+rc.72 yalnız prova alanına bakıyordu. Tek komut alanında gönderilmemiş yazı varken dil değişimi bu yazıyı uyarısız temizleyebiliyordu. web/practice.js şimdi iki alanı tek kararda kontrol ediyor. Vazgeçildiğinde görünür yazı alanına odak dönüyor. Prova süresi dolsa bile Tek komut taslağı korunuyor. Onay verilirse önceki metin temizleniyor. Onay işlevi yoksa dolu alanla dil değiştirilmiyor. Uyarı taslak içeriğini göstermiyor.
+
+### Doğrulama
+
+Linux · Node.js 24.24.0. Alt kümeler toplamın içinde.
+
+- rc.72 üzerinde node --test tests/practice.test.cjs başlangıç 185/185 GEÇTİ. tests/practice.test.cjs içine gerçek sohbet paneli ve prova denetleyicisiyle çalışan yapay DOM senaryoları eklendi. [Hedefli sekiz test](PILOT.md) rc.72 üzerinde 2 geçti ve 6 başarısız oldu. rc.73 üzerinde 8/8 GEÇTİ.
+- Her iki dil yönünde vazgeçme, onay, aynı dil, yer tutucu, yer tutucuyla aynı yazı, görünmeyen Tek komut alanı ve iki taslak sınandı. Onay sırasında 60 saniye dolduğunda yalnızca süresi biten prova yazısı temizlendi. Bu denemeler mikrofon açmadı ve izin sorgulamadı.
+- node --test tests/practice.test.cjs tests/voice-session.test.cjs tests/chat*.test.cjs 295/295 GEÇTİ.
+- node --test 1251/1251 GEÇTİ. Hata, iptal ve atlama yok.
+- node checks/build-pilot.mjs 27 HTML üretti. Betik özetleri doğrulandı. SesliSohbet içindeki yedi betik kaynakla eşleşti. Çıkarılan kodla Node üzerinde 193/193 prova testi GEÇTİ.
+- checks/browser.mjs → checks/chat.mjs → checks/voice-practice.mjs senaryosuna Tek komut iptali ve odak kontrolü eklendi. Sözdizimi geçti. node checks/browser.mjs axe-core eksikliğinde durdu. Gerçek tarayıcı onayı ve erişilebilirlik BEKLEMEDE.
+
+J02, J10, J12 ve J13 kapsamında seçim, süre ve taslak kontrol edildi. MIT lisansı korundu. Yeni bağımlılık, harici kod, kalıcı kayıt, ücretli hizmet, gerçek mikrofon erişimi veya veri aktarımı yok.
+
+### Kurulum ve geri dönüş
+
+SesliSohbet HTML dosyasını aç veya Windows ZIP içeriğini yeni klasöre çıkarıp Node.js 20+ ile BASLAT.cmd çalıştır. Geri dönüş için sunucuyu kapatıp rc.72 klasörünü aç. Veri taşıma gerekmiyor.
+
+## Arşiv · rc.72
+
+# Jarvis Community · v0.57.0-rc.72 · 26 Aralık 2026
+
+## Üç turlu provada dil değişimi
+
+[GitHub main · rc.63](https://github.com/sbbilgili/jarvis-community/commit/1717063d3c56219f65d94281273f554b5c063e78) ve yerel rc.71 karşılaştırıldı. Taban rc.71 Windows ZIP SHA-256 değeri a4eb19b5542c48f8a54ec46aca92cd4375c33aa424a1f61284589ecd6a998a8f. GitHub yazma, CI ve yayın yapılmadı.
+
+rc.71 altbilgideki silme uyarısına rağmen dil düğmesine basıldığında provayı hemen kapatıyordu. web/chat-demo.js artık kapatmadan önce web/practice.js üzerinden dolu yazı alanını kontrol ediyor. Tarayıcının kendi onay penceresi kullanıldı. Metin içeriği uyarıya alınmıyor. Aynı dili seçmek ve boş alanla geçmek onay gerektirmiyor.
+
+Vazgeçildiğinde ilk süre yeniden denetleniyor. Süre kaldıysa taslak, önceki yanıt ve odak korunuyor. Pencere açıkken süre dolmuşsa prova kapanıyor. Onay işlevi yoksa dil değiştirilmiyor. Onaylanan geçiş önceki provayı temizliyor. Kapsam üç turlu prova ile sınırlı.
+
+### Test kanıtı
+
+Linux · Node.js 24.24.0. Alt kümeler genel toplama dahil.
+
+- Başlangıç node --test tests/practice.test.cjs 177/177 GEÇTİ. tests/practice.test.cjs içinde TR ve EN için ilk altı yeni test rc.71 üzerinde BAŞARISIZ. Düzeltme sonrası 6/6 GEÇTİ. İzin yanıtı beklerken onay işlevinin bulunmadığı iki test eklendi. [Hedefli sekiz test](PILOT.md) rc.71 üzerinde 0/8, rc.72 üzerinde 8/8 GEÇTİ.
+- Yapay saat ve onay yanıtıyla 6. saniyeden itibaren 4 saniye bekleme sonunda 50 saniye kaldı. 59.999 ms anında alan açıktı. 60.000 ms anında temizlendi. İzin yanıtı yeni dinleme başlatmadı.
+- node --test tests/practice.test.cjs tests/voice-session.test.cjs tests/chat*.test.cjs 287/287 GEÇTİ.
+- node --test 1243/1243 GEÇTİ. Hata, iptal ve atlama yok.
+- node checks/build-pilot.mjs ile üretilen 27 HTML içindeki betik özetleri doğrulandı. SesliSohbet içindeki yedi betik kaynakla eşleşti. Çıkarılan kodla 185/185 prova testi Node üzerinde GEÇTİ.
+- checks/browser.mjs → checks/chat.mjs → checks/voice-practice.mjs için onaylama ve vazgeçme senaryosu eklendi. Sözdizimi geçti. node checks/browser.mjs axe-core eksikliğinde durdu. Gerçek tarayıcı penceresi ve erişilebilirlik BEKLEMEDE.
+
+J02, J10, J12 ve J13 kapsamında izin, süre ve taslak kontrol edildi. Yeni kalıcı kayıt, bağımlılık, dış kod, ücretli hizmet, gerçek mikrofon erişimi veya veri aktarımı yok. MIT lisansı korundu.
+
+### Kurulum ve geri dönüş
+
+SesliSohbet HTML dosyasını aç veya Windows ZIP içeriğini ayrı klasöre çıkarıp Node.js 20+ ile BASLAT.cmd çalıştır. Geri dönüş için sunucuyu kapatıp rc.71 klasörünü aç. Veri taşıma gerekmiyor.
+
+## Arşiv · rc.71
+
+# Jarvis Community · v0.57.0-rc.71 · 26 Aralık 2026
+
+## Dil değişiminden sonra gelen mikrofon izni
+
+[GitHub main · rc.63](https://github.com/sbbilgili/jarvis-community/commit/1717063d3c56219f65d94281273f554b5c063e78) ile karşılaştırılan yerel rc.70 taban alındı. Önceki Windows ZIP SHA-256 değeri 63ffba2c72a1e9669be38fa67631a510a20a2c06c8340eb8572da2738a597cf7. GitHub yazma, CI ve yayın yapılmadı.
+
+rc.70 dil değişiminde önceki provayı kapatıyor. Eski iznin asenkron yanıtı, kullanıcı yeni dilde yazmaya başladığında etkin oturum kontrolünü geçemiyor. Yeni testler ilk çalıştırmada geçti. web klasöründe sürüm bilgisi dışında değişiklik olmadığı dosya karşılaştırmasıyla doğrulandı.
+
+### Doğrulama
+
+Linux · Node.js 24.24.0. Alt kümeler genel toplama dahil.
+
+- rc.70 node --test tests/practice.test.cjs başlangıç 165/165 GEÇTİ. [Yeni hedefli senaryolar](PILOT.md) aynı ürün koduyla 12/12 GEÇTİ.
+- tests/practice.test.cjs uygulamanın dil düğmelerini ve prova yönetimini yapay DOM, saat, mikrofon ve izin sorgusuyla çalıştırdı. Manuel sohbet paneli taklit edildi. İki dil yönü, üç sonuç ve iki yazı durumu sınandı. Önceki oturumda ikinci turdan mikrofona dönüş izni beklerken dil değiştirildi.
+- Eski prova temizlendi. Yeni dildeki boş alan veya ilk yanıttan sonra yazılan yeni taslak korundu. Geciken olumlu yanıt, ret ve sorgu hatası odağı, ipucunu veya yanıtları değiştirmedi. Yeni onay açılmadı ve ek dinleme başlamadı. 10. saniyede 50 saniye kaldı. 59.999 ms anında yazı alanı açıktı. 60.000 ms anında taslak temizlendi. Eski izin dinleyicisi ve zamanlayıcı kalmadı.
+- node --test tests/practice.test.cjs tests/voice-session.test.cjs tests/chat*.test.cjs 279/279 GEÇTİ.
+- node --test 1235/1235 GEÇTİ. Hata, iptal ve atlama yok.
+- node checks/build-pilot.mjs ile üretilen 27 HTML dosyasındaki betik özetleri doğrulandı. SesliSohbet içindeki yedi betik kaynakla eşleşti. Çıkarılan kodla 177/177 prova testi Node üzerinde GEÇTİ.
+- checks/browser.mjs → checks/chat.mjs → checks/voice-practice.mjs için gecikmiş izin senaryosu eklendi. Sözdizimi geçti. node checks/browser.mjs axe-core eksikliğinde durdu. Gerçek tarayıcı ve erişilebilirlik BEKLEMEDE.
+
+J02, J10, J12 ve J13 kapsamında izin, süre ve taslak koruması kontrol edildi. MIT lisansı korundu. Yeni bağımlılık, dış kod, ücretli hizmet, gerçek mikrofon erişimi veya veri aktarımı yok.
+
+### Kurulum ve geri dönüş
+
+SesliSohbet HTML dosyasını aç veya Windows ZIP içeriğini ayrı klasöre çıkarıp Node.js 20+ ile BASLAT.cmd çalıştır. Geri dönüş için sunucuyu kapatıp rc.70 klasörünü aç. Veri taşıma gerekmiyor.
+
+## Arşiv · rc.70
+
+# Jarvis Community · v0.57.0-rc.70 · 26 Aralık 2026
+
+## Sayfadan ayrılıp geri dönme
+
+[GitHub main · rc.63](https://github.com/sbbilgili/jarvis-community/commit/1717063d3c56219f65d94281273f554b5c063e78) ile karşılaştırılan yerel rc.69 taban alındı. Önceki Windows ZIP SHA-256 değeri 19fdf649691277e333004571d4865f6ec3d747f847120aea047ee490e9ff723b. GitHub yazma, CI ve yayın yapılmadı.
+
+Mevcut chat-demo.js sayfadan ayrılırken provayı temizliyor. practice.js geri dönüldüğünde yalnızca geçerli oturumu denetliyor. Yeni testler ilk koşuda geçti. web klasöründe yalnızca sürüm bilgisinin değiştiği dosya karşılaştırmasıyla doğrulandı.
+
+### Test kanıtı
+
+Linux · Node.js 24.24.0. Alt kümeler genel toplama dahil.
+
+- rc.69 üzerinde node --test tests/practice.test.cjs 155/155 GEÇTİ. [Hedefli pagehide komutu](PILOT.md) aynı uygulama kodunda 10/10 GEÇTİ. Ürün hatası gözlenmedi.
+- tests/practice.test.cjs uygulamanın gerçek prova işleyicisini ve chat-demo.js olaylarını yapay DOM, saat, mikrofon ve izin sağlayıcısıyla çalıştırıyor. Manuel sohbet paneli testte taklit edildi. Her dilde beş senaryo sınandı.
+- Sayfa saklanırken ve kapatılırken ilk yanıt, taslak ve süre raporu temizlendi. Geri dönüşte eski gönderme işlemi ve zamanlayıcılar yeni yazıyı etkilemedi. Yeni prova açık seçimle 60 saniyeden başladı.
+- Dinleme bir kez durduruldu. Geciken tanıma sonucu, bitiş ve izin olayları otomatik dinleme başlatmadı. Yeni mikrofon onayıyla dinleme yeniden başlayabildi. Geri dönüşten önce veya sonra gelen izin yanıtları yeni taslağı değiştirmedi. Kapanışta izlenen izin ve ağ dinleyicileri ile zamanlayıcılar kaldırıldı.
+- node --test tests/practice.test.cjs tests/voice-session.test.cjs tests/chat*.test.cjs 267/267 GEÇTİ.
+- node --test 1223/1223 GEÇTİ. Hata, iptal ve atlama yok.
+- node checks/build-pilot.mjs ile üretilen 27 HTML dosyasındaki betik özetleri doğrulandı. SesliSohbet içindeki yedi betik kaynakla eşleşti. Çıkarılan kodla 165/165 prova testi Node üzerinde GEÇTİ.
+- checks/browser.mjs → checks/chat.mjs → checks/voice-practice.mjs için yapay sayfa olayları eklendi. Sözdizimi geçti. node checks/browser.mjs axe-core eksikliğinde durdu. Chromium çalıştırılabilir dosyası da eksik. Gerçek tarayıcı geçmişi, geri ve ileri önbelleği ve erişilebilirlik BEKLEMEDE.
+
+J02, J10, J12 ve J13 kapsamında izin, süre ve veri temizliği kontrol edildi. MIT korundu. Yeni bağımlılık, dış kod, ücretli hizmet, gerçek mikrofon veya veri aktarımı yok.
+
+### Kurulum ve geri dönüş
+
+SesliSohbet HTML dosyasını aç veya Windows ZIP içeriğini ayrı klasöre çıkarıp Node.js 20+ ile BASLAT.cmd çalıştır. Geri dönüş için sunucuyu kapatıp rc.69 klasörünü aç. Veri taşıma gerekmiyor.
+
+## Arşiv · rc.69
+
+# Jarvis Community · v0.57.0-rc.69 · 26 Aralık 2026
+
+## Önceki provanın Durdur işlemi ve yeni taslak
+
+[GitHub main · rc.63](https://github.com/sbbilgili/jarvis-community/commit/1717063d3c56219f65d94281273f554b5c063e78) ve yerel rc.68 karşılaştırıldı. Taban rc.68 Windows ZIP SHA-256 değeri 073f209c4309d9b109c0a1b55857238609a7123970593d7fbd4d3801cb9b7d1b. Aday yerel. GitHub yazma, CI ve yayın yapılmadı.
+
+rc.68 üzerinde biten provanın Durdur işlevi saklandı ve sonraki provanın ikinci ifadesi yazılırken çağrıldı. İşlev etkin oturumu durdurup taslağı sildi. Bu sıra yapay olaylarla üretildi.
+
+web/practice.js düğmeyi geçerli oturuma veya ekrandaki seçime bağlıyor. Düğme gizlenince işlev kaldırılıyor. Eski işlev çağrıldığında bağlantısı ve ait olduğu oturum doğrulanıyor. Esc ve sayfa kapanışı için ortak durdurma yolu korundu. tests/practice.test.cjs ve checks/voice-practice.mjs genişletildi.
+
+### Doğrulama
+
+Linux · Node.js 24.24.0. Alt kümeler genel toplama tekrar eklenmedi.
+
+- node --test tests/practice.test.cjs başlangıç 149/149 GEÇTİ. TR ve EN için altı yeni test rc.68 üzerinde BAŞARISIZ. Düzeltme sonrası 6/6 GEÇTİ. [Deneme ve komut](PILOT.md).
+- İlk yanıt, odak ve yazılı taslak korundu. 10. saniyede 50 saniye kaldı. 59.999 ms anında eski işlem taslağı silemedi. Güncel Durdur, Esc ve 60.000 ms süre sonu ayrı denemelerde taslağı temizledi. İzin sorgusu, dinleme ve kalan zamanlayıcı sayısı sıfır. Esc için chat-demo.js tuş işleyicisi yapay DOM üzerinde çalıştırıldı.
+- node --test tests/practice.test.cjs tests/voice-session.test.cjs tests/chat*.test.cjs 257/257 GEÇTİ.
+- node --test 1213/1213 GEÇTİ. Hata, iptal ve atlama yok.
+- node checks/build-pilot.mjs ile üretilen 27 HTML dosyasındaki betik özetleri doğrulandı. SesliSohbet içindeki yedi betik kaynakla eşleşti. Çıkarılan kodla 155/155 prova testi Node üzerinde GEÇTİ.
+- checks/browser.mjs → checks/chat.mjs → checks/voice-practice.mjs çağrı zinciri mevcut. Güncel tarayıcı senaryosu sözdizimi kontrolünden geçti. node checks/browser.mjs axe-core eksikliğinde durdu. Gerçek tarayıcı ve erişilebilirlik BEKLEMEDE.
+
+J02, J10, J12 ve J13 kapsamında süre, seçim ve taslak koruması kontrol edildi. MIT lisansı korundu. Yeni bağımlılık, dış kod, ücretli hizmet, gerçek ses erişimi veya veri aktarımı yok.
+
+### Kurulum ve geri dönüş
+
+SesliSohbet HTML dosyasını doğrudan aç veya Windows ZIP içeriğini yeni klasöre çıkarıp Node.js 20+ ile BASLAT.cmd çalıştır. Geri dönüş için yerel sunucuyu kapat ve önceki rc.68 klasörünü aç. Veri taşıma gerekmiyor.
+
+## Arşiv · rc.68
+
+# Jarvis Community · v0.57.0-rc.68 · 26 Aralık 2026
+
+## Gecikmiş iptal ve taslağın korunması
+
+[GitHub main · rc.63](https://github.com/sbbilgili/jarvis-community/commit/1717063d3c56219f65d94281273f554b5c063e78) ile karşılaştırılan yerel rc.67 taban alındı. Önceki Windows ZIP SHA-256 değeri 3e51e5e15ab17fa9b9650f444e3108a51833d5c42baa091082a688f4f236c993. GitHub yazma, CI veya yayın yapılmadı.
+
+rc.67 üzerinde kapatılan onayın Vazgeç işlevi saklanıp daha sonra çağrıldı. Yeni onay kapandı, ayrı bir denemede etkin dinleme durdu ve yazılı provada gönderilmemiş taslak silindi. Senaryolar yapay saat ve aygıtla üretildi.
+
+web/practice.js onay ve iptal işlevlerini ekran kapanınca kaldırıyor. Vazgeç yalnızca kendi ekranı açıkken, bağlı olduğu seçim ve işlev hâlâ geçerliyken çalışıyor. tests/practice.test.cjs ve checks/voice-practice.mjs genişletildi.
+
+### Test kanıtı
+
+Linux · Node.js 24.24.0. Alt kümeler genel toplama dahil.
+
+- node --test tests/practice.test.cjs başlangıç 143/143 GEÇTİ. TR ve EN için altı yeni senaryo rc.67 üzerinde BAŞARISIZ. Düzeltmeden sonra 6/6 GEÇTİ. [Tekrar çalıştırma](PILOT.md).
+- Yeni onay ve odak korundu. Geçerli Vazgeç izin sorgusu veya dinleme başlatmadan kapattı. Başlatma sonrasında gecikmiş iptal dinlemeyi kesmedi. Güncel Durdur bir kez durdurdu. Yazılı provada ilk yanıt, odak ve taslak korundu. 10. saniyede 50 saniye kaldı. 59.999 ms anında yazı alanı açıktı, 60.000 ms anında taslak temizlendi. Bekleyen zamanlayıcı kalmadı.
+- node --test tests/practice.test.cjs tests/voice-session.test.cjs tests/chat*.test.cjs 251/251 GEÇTİ.
+- node --test 1207/1207 GEÇTİ. Hata, iptal ve atlama yok.
+- node checks/build-pilot.mjs ile üretilen 27 HTML içindeki betik özetleri doğrulandı. SesliSohbet dosyasındaki yedi betik kaynakla eşleşti. Çıkarılan kodla 149/149 prova testi Node üzerinde GEÇTİ.
+- checks/browser.mjs → checks/chat.mjs → checks/voice-practice.mjs yolu mevcut. Güncel senaryonun sözdizimi geçti. node checks/browser.mjs axe-core eksikliğinde durdu. Tarayıcı ve erişilebilirlik BEKLEMEDE.
+
+J02, J10, J12 ve J13 kapsamında izin, süre ve taslak denetlendi. MIT lisansı korundu. Yeni bağımlılık, dış kod, ücretli API, gerçek mikrofon erişimi veya veri aktarımı yok.
+
+### Kurulum ve geri dönüş
+
+SesliSohbet HTML dosyasını aç veya Windows ZIP içeriğini yeni klasöre çıkarıp Node.js 20+ ile BASLAT.cmd çalıştır. Geri dönüş için yerel sunucuyu kapat ve önceki rc.67 klasörünü aç. Veri taşıma gerekmiyor.
+
+## Arşiv · rc.67
+
+# Jarvis Community · v0.57.0-rc.67 · 26 Aralık 2026
+
+## Geciken yeniden deneme işlemi
+
+[GitHub main · rc.63](https://github.com/sbbilgili/jarvis-community/commit/1717063d3c56219f65d94281273f554b5c063e78) ve yerel rc.66 karşılaştırıldı. Taban rc.66 Windows ZIP SHA-256 ba96701c94c25e7413b25fd6d7a9aa4ca68c880e89687b9222534566f764025e. Yerel aday. GitHub yazma, CI veya yayın yapılmadı.
+
+rc.66 üzerinde önceki düğmenin işlevi saklandı ve provayı kapatıp yeni seçim açtıktan sonra çağrıldı. Eski işlem mikrofon onay ekranını açtı veya yeni simülasyonu sürdürdü. Onaysız dinleme gözlenmedi. Bu sonuç yapay saat ve aygıtla üretilmiş bir olay sırasına ait.
+
+web/practice.js içinde yeniden deneme işlevi artık sunulduğu seçime bağlı. Seçim kapandığında işlev kaldırılıyor. Geçerli seçimde mikrofon için ayrıca onay gerekiyor. tests/practice.test.cjs ve checks/voice-practice.mjs güncellendi.
+
+### Doğrulama
+
+Linux · Node.js 24.24.0. Alt kümeler genel toplama tekrar eklenmedi.
+
+- rc.66 başlangıç node --test tests/practice.test.cjs 135/135 GEÇTİ. Yeni sekiz senaryo rc.66 üzerinde BAŞARISIZ. Düzeltmeden sonra sekizi de GEÇTİ. [Hedefli komut ve elle deneme](PILOT.md).
+- TR ve EN için mikrofon ve simülasyonun dört sıralaması denendi. Önceki düğme çağrısı onay, odak, kalan süre veya yanıtları değiştirmedi. Ek izin sorgusu ve dinleme olmadı. Güncel seçimle simülasyon üç yanıtla tamamlandı. Mikrofon akışında son milisaniyede açık onay bir dinleme başlattı ve ilk süre sınırında oturum bitti. Bekleyen zamanlayıcı kalmadı.
+- node --test tests/practice.test.cjs tests/voice-session.test.cjs tests/chat*.test.cjs 245/245 GEÇTİ.
+- node --test 1201/1201 GEÇTİ. Hata, iptal ve atlama yok.
+- node checks/build-pilot.mjs ile üretilen 27 HTML içindeki betik özetleri doğrulandı. SesliSohbet içindeki yedi betik kaynakla eşleşti. Çıkarılan kodla 143/143 prova testi Node ortamında GEÇTİ.
+- checks/browser.mjs → checks/chat.mjs → checks/voice-practice.mjs çalıştırma zinciri mevcut. Senaryo sözdizimi doğrulandı. node checks/browser.mjs axe-core eksikliğinde durdu. Gerçek tarayıcı ve erişilebilirlik BEKLEMEDE.
+
+J02, J10, J12 ve J13 kapsamında açık seçim, süre ve geçmiş kontrol edildi. Yeni bağımlılık, dış kod, ücretli hizmet, gerçek mikrofon kullanımı veya veri aktarımı yok. MIT lisansı korundu.
+
+### Kurulum ve geri dönüş
+
+SesliSohbet dosyasını doğrudan aç veya Windows ZIP içeriğini ayrı klasöre çıkarıp Node.js 20+ ile BASLAT.cmd çalıştır. Geri dönmek için sunucuyu kapatıp rc.66 klasörünü aç. Veri taşıma gerekmiyor.
+
+## Arşiv · rc.66
+
+# Jarvis Community · v0.57.0-rc.66 · 26 Aralık 2026
+
+## İptal edilen provadan kalan yazıyla devam işlemi
+
+[main · rc.63](https://github.com/sbbilgili/jarvis-community/commit/1717063d3c56219f65d94281273f554b5c063e78) ile karşılaştırılan yerel rc.65 üzerine kuruldu. Önceki Windows ZIP SHA-256 değeri ee8ba2b8449ba085c6cd5439804fb0bbed2e6004f0c8eb568170a7894bb271f1. Yerel aday. GitHub yazma, CI ve yayın yapılmadı.
+
+rc.65 tek bir düğme işlevinde en son açılan seçimi kullanıyordu. Test eski işlevi saklayıp iptalden sonra yeni seçim ekrandayken çağırdı. Yeni prova kendiliğinden yazıya geçti. Bu, otomatik olarak üretilen bir olay sırasıdır. Fiziksel tarayıcıda gözlendiği iddia edilmiyor.
+
+web/practice.js artık yazıya geçiş işlemini gösterilen seçime bağlıyor. Seçim kapanınca işlev kaldırılıyor. Eski çağrı, etkin seçimle ve düğmenin geçerli işleviyle eşleşmedikçe reddediliyor. Süre hesabı ve mikrofon izin akışı değişmedi.
+
+### Doğrulama
+
+Linux · Node.js 24.24.0. Alt kümeler toplama tekrar eklenmedi.
+
+- node --test tests/practice.test.cjs başlangıç 131/131 GEÇTİ. Dört yeni test rc.65 üzerinde BAŞARISIZ. Düzeltmeden sonra 4/4 GEÇTİ.
+- TR ve EN için aygıt arızası ve izin reddi iki sırada da sınandı. Yeni prova 10 saniye sonra başladı. Eski son tarihte hâlâ seçim bekledi. Açık seçimden sonra kendi 10 saniyesi kaldı. Gecikmiş işlem odağı, geçmişi ve taslağı değiştirmedi. Yeni süre dolunca taslak temizlendi. İzin sorgusu, dinleme, ek kayıt ve kalan zamanlayıcı sayısı sıfır.
+- node --test tests/practice.test.cjs tests/voice-session.test.cjs tests/chat*.test.cjs 237/237 GEÇTİ.
+- node --test 1193/1193 GEÇTİ. İptal ve atlama yok.
+- node checks/build-pilot.mjs ile 27 HTML üretildi. Betik özetleri doğrulandı. SesliSohbet içindeki yedi betik kaynakla eşleşti. Çıkarılan kodla 135/135 prova testi Node üzerinde GEÇTİ.
+- checks/browser.mjs → checks/chat.mjs → checks/voice-practice.mjs yolu kontrol edildi. Tarayıcı senaryosunun sözdizimi geçti. node checks/browser.mjs axe-core eksikliği nedeniyle çalışmadı. Gerçek tarayıcı ve erişilebilirlik BEKLEMEDE.
+
+J02, J10, J12 ve J13 kapsamında açık seçim, oturum süresi ve saklama denetlendi. MIT lisansı korundu. Yeni bağımlılık, dış kod, ücretli API, gerçek ses veya kalıcı veri eklenmedi.
+
+### Kurulum ve geri dönüş
+
+[Deneme adımları](PILOT.md). SesliSohbet HTML dosyasını doğrudan aç veya Windows ZIP içeriğini yeni klasöre çıkarıp Node.js 20+ ile BASLAT.cmd çalıştır. Geri dönüş için sunucuyu kapat ve rc.65 klasörünü aç. Veri taşıma gerekmiyor.
+
+## Arşiv · rc.65
+
+# Jarvis Community · v0.57.0-rc.65 · 26 Aralık 2026
+
+## Mikrofon arızasını çevrimdışı deneme
+
+[GitHub main · rc.63](https://github.com/sbbilgili/jarvis-community/commit/1717063d3c56219f65d94281273f554b5c063e78) ile karşılaştırılan yerel rc.64 üzerine kuruldu. Önceki Windows ZIP SHA-256 değeri 4a335cea5cc96af37d7f0ea7da924543868031040ef01fa69f4f8e0b6b522371. Bu aday yereldir. GitHub yazma, CI ve yayın yapılmadı.
+
+rc.64 aygıt hatasında yazıya geçiş sağlıyordu. Yeni düğme web/talk.html ve web/chat.css içinde yer alıyor. web/practice.js bir saniye sonunda yapay audio-capture hatasını mevcut akışa veriyor. İzin reddi örneğinin not-allowed sonucu ayrı tutuldu. Gerçek aygıtın çalışıp çalışmadığı bu örnekle belirlenemez.
+
+### Deney sonuçları
+
+Linux ve Node.js 24.24.0. Alt kümeler genel toplama tekrar eklenmedi.
+
+- node --test tests/practice.test.cjs başlangıçta 123/123 GEÇTİ. Yeni altı TR/EN denemesi rc.64 üzerinde düğme eksik olduğu için BAŞARISIZ.
+- Değişiklik sonrası prova ve oturum testleri 194/194 GEÇTİ. Konuşma desteği açıkken taslağın iptalini sınayan iki kontrol daha eklendi. node --test tests/practice.test.cjs tests/voice-session.test.cjs tests/chat*.test.cjs 233/233 GEÇTİ.
+- node --test 1189/1189 GEÇTİ. Hata, atlama veya iptal yok.
+- Yapay saatle 999 ve 1000 ms iptalleri, yazıya geçmeden önce açık seçim, 10. saniyede 50 saniye kalması, üç yazılı yanıt, 59.999 ve 60.000 ms sınırları doğrulandı. Dinleme, izin sorgusu ve sonda bekleyen zamanlayıcı sayısı sıfır. İptal edilen yazı temizlendi.
+- node checks/build-pilot.mjs ile üretilen 27 HTML içindeki betik özetleri kontrol edildi. SesliSohbet paketinin yedi betiği kaynakla eşleşti. Paket içinden çıkarılan kodla Node ortamında 131/131 prova testi GEÇTİ.
+- checks/browser.mjs → checks/chat.mjs → checks/voice-practice.mjs çağrı zinciri mevcut. İki simülasyon için tarayıcı senaryosu güncellendi ve sözdizimi kontrol edildi. node checks/browser.mjs axe-core eksikliği nedeniyle başlatılamadı. Yerel Chromium çalıştırılabilir dosyası da eksik. Gerçek tarayıcı ve erişilebilirlik BEKLEMEDE.
+
+J02, J10, J12 ve J13 kapsamında izin, süre ve veri sınırları kontrol edildi. Ürün bağımlılıkları, MIT lisansı ve kayıt biçimi değişmedi. Yeni harici servis, ücretli API veya gerçek mikrofon kullanımı yok.
+
+### Kullanım ve geri dönüş
+
+[Deneme adımları](PILOT.md). Bağımsız SesliSohbet HTML dosyasını aç veya Windows ZIP içeriğini yeni klasöre çıkarıp Node.js 20+ ile BASLAT.cmd çalıştır. Önceki sürüme dönmek için sunucuyu kapatıp sakladığın rc.64 klasörünü aç. Veri dönüşümü gerekmiyor.
+
+## Arşiv · rc.64
+
+# Jarvis Community · v0.57.0-rc.64 · 26 Aralık 2026
+
+## İlk turda mikrofon aygıtı hatası
+
+[main · rc.63](https://github.com/sbbilgili/jarvis-community/commit/1717063d3c56219f65d94281273f554b5c063e78) temel alındı. rc.62 Windows ZIP SHA-256 değeri 2d8d8d175d72a1501c76de756438c38b73fe601410e9f5729936b35f2117cca6. Ayrı kopyaya rc.63 değişiklikleri uygulandı. package.json, ROADMAP, CHANGELOG, TEST-REPORT, web/voice-session.js, web/practice.js, iki ilgili test ve checks/voice-practice.mjs GitHub dosya kimlikleriyle eşleşti.
+
+web/voice-session.js ilk tur audio-capture hatasında tek kullanımlık yazılı devam sunuyor. Mevcut aygıt açıklaması korunuyor. Ağ ve servis reddi kapsam dışı. tests/voice-session.test.cjs içindeki eski engelleme beklentisi bu olay için değişti. tests/practice.test.cjs ve tarayıcı senaryosu genişletildi. İkinci tur izin sınırı zaten kapsanıyordu.
+
+Linux · Node.js 24.24.0
+
+- rc.63 üzerinde node --test tests/practice.test.cjs 119/119. Dört yeni senaryo eski kodda BAŞARISIZ. Yazıya geçiş sunulmadı.
+- Düzeltmeden sonra node --test tests/practice.test.cjs tests/voice-session.test.cjs 187/187. Tek kullanımlık seçim testi eklenince 188/188 GEÇTİ.
+- node --test son koşu 1181/1181 GEÇTİ. Hata, iptal ve atlama yok. Alt kümeler bu sayıya dahil.
+- TR ve EN yapay saat ve aygıtla doğrulandı. İlk 10 saniye sonunda kalan süre 50 saniye. 59.999 ms geçerli, 60.000 ve 60.001 ms geçersiz. İptalde kayıt yok. Başarıda üç yanıt, bir ilk dinleme ve bir ilk izin sorgusu var. Tekrar açılış ve kalan zamanlayıcı yok.
+- node checks/build-pilot.mjs ile 27 HTML üretildi. node --check checks/voice-practice.mjs GEÇTİ. checks/chat.mjs içinden checkVoicePractice çağrısı mevcut. Tarayıcı koşusu axe-core yüklenemediği için başlatılamadı. Chromium çalıştırılabilir dosyası da eksik. Chrome ve erişilebilirlik BEKLEMEDE.
+- J02, J10, J12, J13 kapsamında onay, zaman sınırı ve saklama davranışı korundu. Yeni veri kaydı, harici kod, ücretli çağrı veya bağımlılık yok. MIT değişmedi. Yerel aday, CI doğrulanmadı.
+
+## Kurulum ve geri dönüş
+
+Windows ZIP dosyasını yeni bir klasöre çıkar. Node.js 20 veya üstü ile BASLAT.cmd çalıştır. Kurulumsuz örnek için SesliSohbet HTML dosyasını aç. Geri dönmek için yerel sunucuyu kapat ve önceki klasörü aç. Veri taşıma gerekmiyor. [Deneme](PILOT.md)
+
+## Arşiv · rc.63
+
 # Jarvis Community · v0.57.0-rc.63 · 26 Aralık 2026
 
 ## İlk turda mikrofonsuz izin reddi simülasyonu
@@ -1553,6 +2453,160 @@ Taban 53a13b1, aday rc.61. İlk turda mikrofon izni reddedildiğinde yazıyla de
 
 Taban 9d0ba69, aday rc.62. İlk turdaki izin reddini gerçek mikrofon açmadan deneyebilmek için ayrı bir çevrimdışı örnek ekle. TR ve EN için seçim, üç yazılı yanıt, iptal ve süre sonunu sıfır izin sorgusu ve sıfır dinlemeyle doğrula.
 
-## Sonraki tur
+## Arşiv · rc.63 devir kaydı
 
 Taban 0d4958d, aday rc.63. İlk turda mikrofon aygıtına erişilemediğinde (audio-capture) yazıyla devam seçeneği sun. Bu hatayı izin reddinden ayır. Türkçe ve İngilizce olarak ilk süre sınırını, açık seçimi ve ek dinleme olmamasını doğrula.
+
+## Arşiv · rc.64 devir kaydı
+
+Taban 1717063d3c56219f65d94281273f554b5c063e78, yerel aday rc.64. İlk tur aygıt hatası sonrası klavye geçişi 1181 testlik pakette geçti. Gerçek Windows W01–W08, mikrofon, uyku dönüşü, iki sekme ve tarayıcı kabulü açık. W03 yalnız eski sürümde kısmen geçti. Sıradaki iş ilk tur aygıt hatasının çevrimdışı simülasyonu. TR ve EN için sıfır izin sorgusu ve sıfır dinleme ile aygıt açıklamasını, üç yazılı yanıtı, iptali ve süre sonunu doğrula.
+
+## Arşiv · rc.65 devir kaydı
+
+Taban yerel rc.64, uzak 1717063d3c56219f65d94281273f554b5c063e78. Yerel rc.65 içinde aygıt arızası simülasyonu ve yazıyla devam 1189 testlik koşuda geçti. Windows W01–W08, gerçek mikrofon, uyku dönüşü, iki sekme ve tarayıcı kabulü açık. W03 yalnız eski sürümde kısmen geçti. Sonraki tek iş iptal edilen ilk turdan geciken yazıya geçişin yeni provayı etkileyip etkilemediğini doğrulamak. TR ve EN için yeni seçim, süre ve geçmiş korunmalı.
+
+## Arşiv · rc.66 devir kaydı
+
+Taban yerel rc.65, uzak 1717063d3c56219f65d94281273f554b5c063e78. Yerel rc.66 eski yazıya geçiş işlemini reddediyor. 1193 test geçti. Windows W01–W08, gerçek mikrofon, uyku dönüşü, iki sekme ve tarayıcı açık. W03 yalnız eski sürümde kısmen geçti. Sıradaki tek kontrol eski “Yeniden dene” işleminin yeni onay ekranını açıp açmadığı. TR ve EN için yeni seçim, süre ve geçmiş korunmalı. Yeni dinleme başlamamalı.
+
+## Arşiv · rc.67 devir kaydı
+
+Taban rc.66, uzak 1717063d3c56219f65d94281273f554b5c063e78. Yerel rc.67 eski yeniden deneme işlemini reddediyor. 1201 test geçti. Windows W01–W08, gerçek mikrofon, uyku dönüşü, iki sekme ve tarayıcı açık. W03 sadece eski sürümde kısmen geçti. Sıradaki kontrol, eski bir Vazgeç işleminin yeni onayı veya başka provayı kapatıp kapatmadığı. TR ve EN için süre, taslak ve geçmiş korunmalı. Güncel Vazgeç çalışmalı.
+
+## Arşiv · rc.68 devir kaydı
+
+Taban rc.67, uzak 1717063d3c56219f65d94281273f554b5c063e78. Yerel rc.68 eski Vazgeç işlemini reddediyor. 1207 test geçti. Gerçek Windows W01–W08, mikrofon, uyku dönüşü, iki sekme ve tarayıcı açık. W03 yalnız eski sürümde kısmen geçti. Sonraki kontrol, eski Durdur işleminin sonraki yazılı provaya etkisi. TR ve EN için taslak ve süre korunmalı. Güncel Durdur, Esc ve süre sonu çalışmalı.
+
+## Arşiv · rc.69 devir kaydı
+
+Taban rc.68, uzak 1717063d3c56219f65d94281273f554b5c063e78. Yerel rc.69 eski Durdur işlemini reddediyor. 1213 test geçti. Gerçek Windows W01–W08, mikrofon, uyku dönüşü, iki sekme ve tarayıcı açık. W03 yalnız eski sürümde kısmen geçti. Sonraki tek kontrol sayfadan ayrılıp geri gelme. TR ve EN için pagehide ve pageshow sonrasında eski metin görünmemeli, dinleme yeniden başlamamalı ve açık seçimle yeni prova başlatılabilmeli.
+
+## Arşiv · rc.70 devir kaydı
+
+Taban rc.69, uzak 1717063d3c56219f65d94281273f554b5c063e78. Yerel rc.70 sayfa olaylarına on test ekledi. 1223 test geçti. Windows W01–W08, gerçek mikrofon, uyku dönüşü, iki sekme ve tarayıcı geçmişi açık. W03 yalnız eski sürümde kısmen geçti. Sıradaki tek iş, dil değişirken geciken mikrofona dönüş iznini sınamak. İki yönde de yeni taslak ve süre korunmalı. Eski yanıt onay ekranı açmamalı veya dinleme başlatmamalı.
+
+## Arşiv · rc.71 devir kaydı
+
+Taban rc.70, uzak 1717063d3c56219f65d94281273f554b5c063e78. Yerel rc.71 dil geçişine 12 test ekledi. 1235 test geçti. Windows W01–W08, mikrofon, uyku dönüşü, iki sekme ve tarayıcı açık. W03 yalnız eski sürümde kısmen geçti. Sıradaki tek iş yanlışlıkla dil değiştirirken gönderilmemiş metni korumak. Vazgeçildiğinde taslak ve süre korunmalı. Onaylanan dil değişiminde önceki metin temizlenmeli. Dinleme otomatik başlamamalı.
+
+## Arşiv · rc.72 devir kaydı
+
+Taban rc.71, uzak 1717063d3c56219f65d94281273f554b5c063e78. Yerel rc.72 üç turlu provada dil geçişi öncesi taslağı koruyor. 1243 test geçti. Windows W01–W08, mikrofon, uyku dönüşü, iki sekme ve tarayıcı açık. W03 yalnız eski sürümde kısmen geçti. Sıradaki tek iş Tek komut alanındaki gönderilmemiş metni dil değişiminde sınamak. Vazgeçildiğinde yazı korunmalı, onaylı geçişte temizlenmeli ve boş alan uyarı oluşturmamalı.
+
+## Arşiv · rc.73 devir kaydı
+
+Taban rc.72, uzak 1717063d3c56219f65d94281273f554b5c063e78. Yerel rc.73 Tek komut taslağını dil değişiminde koruyor. 1251 test geçti. Windows W01–W08, mikrofon, uyku dönüşü, iki sekme ve gerçek tarayıcı açık. W03 yalnız eski sürümde kısmen geçti. Sıradaki tek kontrol, dil değiştirme onayı sırasında geciken tanıma sonucu. Vazgeçilirse taslak korunmalı. Onaylanırsa eski sonuç yeni dilde görünmemeli. Dinleme yeniden başlamamalı.
+
+## Arşiv · rc.74 devir kaydı
+
+Taban rc.73, uzak 1717063d3c56219f65d94281273f554b5c063e78. Yerel rc.74 dil değişimi onayı öncesi ses sonuçlarını geçersiz kılıyor. 1267 test geçti. Windows W01–W08, mikrofon, uyku dönüşü, iki sekme ve tarayıcı açık. W03 yalnız eski sürümde kısmen geçti. Sıradaki tek iş, ses tanımayı durdurma isteği hata verirse mikrofon durumunun doğrulanamadığını iki dilde bildirmek. Eski sonuç reddedilmeli, dinleme otomatik başlamamalı.
+
+## Arşiv · rc.75 devir kaydı
+
+Taban rc.74, uzak 1717063d3c56219f65d94281273f554b5c063e78. Yerel rc.75 Sesli Sohbet’te durdurma hatasını bildiriyor. 1277 test geçti. Windows W01–W08, mikrofon, uyku dönüşü, iki sekme ve tarayıcı açık. W03 yalnız eski sürümde kısmen geçti. Sıradaki tek kontrol ana görev panelindeki sesli komutun durdurma hatası. İki dilde belirsizlik gösterilmeli, eski sonuç görev veya onay oluşturmamalı ve yazılı görev çalışmalı.
+
+## Arşiv · rc.76 devir kaydı
+
+Taban rc.75, uzak 1717063d3c56219f65d94281273f554b5c063e78. Yerel rc.76 ana panelde durdurma hatasını bildiriyor. 1287 test geçti. Windows W01–W08, mikrofon, uyku dönüşü, iki sekme ve tarayıcı açık. W03 yalnız eski sürümde kısmen geçti. Sıradaki tek iş mikrofon test penceresi açıkken uyarının erişilebilirliğini doğrulamak. TR ve EN için uyarı görünmeli, odak korunmalı ve geç sonuç test adımını ilerletmemeli.
+
+## Arşiv · rc.77 devir kaydı
+
+Taban rc.76, uzak 1717063d3c56219f65d94281273f554b5c063e78. Yerel rc.77 mikrofon testinde uyarıyı gösteriyor. 1295 test geçti. Windows W01–W08, mikrofon, uyku dönüşü, iki sekme ve tarayıcı beklemede. W03 yalnız eski sürümde kısmen geçti.
+
+Zaman aşımıyla birlikte durdurma da başarısız olursa indirilen raporda yalnız timeout görünüyor. Her iki durumu konuşma veya cihaz ayrıntısı kaydetmeden ayırt et. Normal zaman aşımı raporu değişmemeli. TR ve EN için önizleme ve indirilen metin eşleşmeli.
+
+## Arşiv · rc.78 devir kaydı
+
+Taban rc.77, uzak 1717063d3c56219f65d94281273f554b5c063e78. Yerel rc.78 zaman aşımı ve durdurma hatasını birlikte gösteriyor. 1305 test geçti. Windows W01–W08, mikrofon, uyku dönüşü, iki sekme ve tarayıcı beklemede. W03 yalnız eski sürümde kısmen geçti.
+
+Ağ hatası sırasında durdurma isteği de başarısız olduğunda rapor yalnız network gösteriyor. Yapay tanıyıcıyla gözlendi. Aynı denemedeki ek durdurma hatasını TR ve EN önizleme ile TXT içinde göster. Olağan ağ hatasında ek alan bulunmamalı. Sağlayıcının özel mesajı rapora girmemeli.
+
+## Arşiv · rc.79 devir kaydı
+
+Taban rc.78, uzak 1717063d3c56219f65d94281273f554b5c063e78. Yerel rc.79 ağ hatasıyla durdurma hatasını birlikte gösteriyor. 1316 test geçti. Windows W01–W08, mikrofon, uyku dönüşü, iki sekme ve tarayıcı beklemede. W03 yalnız eski sürümde kısmen geçti. Aşağıdaki keşif deneyi otomatik toplama dahil değildir.
+
+Mikrofon testinde 18 saniyelik zamanlayıcı gecikirse süresi geçmiş doğru yanıt adımı ilerletiyor. Yapay saat 18001 ms iken sonuç olayı zamanlayıcıdan önce iletildiğinde TR ve EN için 1/3 gözlendi. Sıradaki iş bu süre sınırını sonuç alınırken de uygulamak. 17999 ms kabul edilmeli, 18000 ve 18001 ms için timeout ve 0/3 kalmalı. Gecikmiş zamanlayıcı ikinci hata üretmemeli.
+
+## Arşiv · rc.80 devir kaydı
+
+Taban rc.79, uzak 1717063d3c56219f65d94281273f554b5c063e78. Yerel rc.80 gecikmiş sonuçları reddediyor. 1336 test geçti. Windows W01–W08, mikrofon, uyku dönüşü, iki sekme ve tarayıcı beklemede. W03 yalnız eski sürümde kısmen geçti.
+
+Kılavuzlu konuşmanın ilk turunda tanıma 18 saniyede tamamlanmazsa yazıyla devam seçeneği sunulmuyor. İzin reddindeki mevcut tek kullanımlık yazılı devamı bu durum için değerlendir. İlk 60 saniye korunmalı, mikrofon kendiliğinden açılmamalı ve eski yanıt yazılan metni değiştirmemeli. TR ve EN için doğrula.
+
+## Arşiv · rc.81 devir kaydı
+
+Taban rc.80, uzak 1717063d3c56219f65d94281273f554b5c063e78. Yerel rc.81 ilk tur zaman aşımında yazılı devam sunuyor. 1347 test geçti. Windows W01–W08, mikrofon, uyku dönüşü, iki sekme ve tarayıcı beklemede. W03 yalnız eski sürümde kısmen geçti. Aşağıdaki keşif deneyi toplama dahil değildir.
+
+İlk turda beşinci saniyede no-speech dönünce TR ve EN için yazıyla devam seçeneği görünmüyor. Dinleme sona erdiği halde mesaj yeniden konuşmayı öneriyor. İlk turda konuşma algılanmadığında açık seçimle yazıya geçişi değerlendir. 60 saniye ve tek kullanım korunsun. Mikrofon kendiliğinden açılmasın.
+
+## Arşiv · rc.82 devir kaydı
+
+Taban rc.81, uzak 1717063d3c56219f65d94281273f554b5c063e78. Yerel rc.82 ilk tur sessizliğinde yazılı devam sunuyor. 1362 test geçti. Windows W01–W08, mikrofon, uyku dönüşü, iki sekme ve tarayıcı beklemede. W03 yalnız eski sürümde kısmen geçti. Aşağıdaki keşif deneyi toplama dahil değildir.
+
+İlk turda tanınan ifade beklenen örnekle uyuşmayınca (mismatch) prova duruyor. Beşinci saniyede yapay bir farklı ifade ile TR ve EN üzerinde doğrulandı. Yanlış ifadeyi kabul etmeden ilk adımı yazıyla düzeltme seçeneğini değerlendir. Tek kullanım, ilk 60 saniye ve yeniden mikrofon açmama kuralı korunsun.
+
+## Arşiv · rc.83 devir kaydı
+
+Taban rc.82, uzak 1717063d3c56219f65d94281273f554b5c063e78. Yerel rc.83 ilk ifade uyuşmadığında yazılı devam sunuyor. 1373 test geçti. Windows W01–W08, mikrofon, uyku dönüşü, iki sekme ve tarayıcı beklemede. W03 yalnız eski sürümde kısmen geçti. Aşağıdaki keşif deneyi toplama dahil değildir.
+
+İlk turda iki ayrı nihai konuşma parçası geldiğinde TR ve EN için ambiguous bildirimi yazmayı önerdi ancak yazılı geçiş görünmedi. Bu durum yapay tanıyıcıyla doğrulandı. Sonraki iş belirsiz girdiyi kabul etmeden ilk adımı yazıyla düzeltme seçeneği sunmak. İlk 60 saniye, tek kullanım ve yeniden mikrofon açmama kuralı korunsun.
+
+## Arşiv · rc.84 devir kaydı
+
+Taban rc.83, uzak 1717063d3c56219f65d94281273f554b5c063e78. Yerel rc.84 ilk turda iki sonuç geldiğinde yazılı devam sunuyor. 1388 test geçti. Windows W01–W08, mikrofon, uyku dönüşü, iki sekme ve tarayıcı beklemede. W03 yalnız eski sürümde kısmen geçti. Sonraki öneri arayüz kaynak kodunun incelemesine dayanıyor.
+
+web/talk.html içinde üç ana başlatma düğmesiyle birlikte on farklı kesinti denemesi doğrudan listeleniyor. Sonraki iş üç ana başlatma seçeneğini kolay bulunur tutup özel denemeleri açılır bir bölümde toplamak. TR ve EN için klavye odağı, görünürlük, başlatma ve iptal akışlarını koru. Dar ekranda kontrol et.
+
+## Arşiv · rc.85 devir kaydı
+
+Taban rc.84, uzak 1717063d3c56219f65d94281273f554b5c063e78. Yerel rc.85 on özel denemeyi açılır bölümde topladı. 1411 test geçti. Hedefli Chromium koşusu geçti. Windows W01–W08, mikrofon, uyku dönüşü, iki sekme ve tam erişilebilirlik kontrolü beklemede. W03 yalnız eski sürümde kısmen geçti.
+
+Özel denemeyi Esc ile iptal edince odak ana Mikrofonsuz dene düğmesine dönüyor. Enter başka bir provayı başlatabiliyor. Özel denemeden iptalde odağın Özel denemeler başlığına dönmesini değerlendir. Ana provada mevcut odağı koru. TR ve EN için klavye ile doğrula.
+
+## Arşiv · rc.86 devir kaydı
+
+Taban rc.85, uzak 1717063d3c56219f65d94281273f554b5c063e78. Yerel rc.86 özel denemelerde iptal odağını düzeltti. 1427 test geçti. Hedefli Chromium koşusu geçti. Windows W01–W08, mikrofon, uyku dönüşü, iki sekme ve tam erişilebilirlik kontrolü beklemede. W03 yalnız eski sürümde kısmen geçti.
+
+Ayrı Ses gecikmeleri bölümünde Başlangıç bildirimi yok denemesi iptal edilince odak Mikrofonsuz dene düğmesine dönüyor. Esc ardından Enter yeni prova başlattı. Chromium 143 üzerinde 360 px TR ve EN için gözlendi. İki ses gecikmesi denemesinde odağı kendi bölüm başlığına döndür. Ana prova ve Özel denemeler davranışlarını koru.
+
+## Arşiv · rc.87 devir kaydı
+
+Taban rc.86, uzak 1717063d3c56219f65d94281273f554b5c063e78. Yerel rc.87 ses gecikmesi denemelerinde iptal odağını düzeltti. 1451 test geçti. Hedefli Chromium koşusu geçti. Windows W01–W08, mikrofon, uyku dönüşü, iki sekme ve tam erişilebilirlik kontrolü beklemede. W03 yalnız eski sürümde kısmen geçti.
+
+Ses gecikmesi örneği 60 saniye sonunda kendiliğinden bittiğinde odak ana Mikrofonsuz dene düğmesine dönüyor. Enter yeni prova başlattı. Chromium 143, 360 px, TR ve EN, iki örnek ve 61 saniye ileri alınan yapay saatle doğrulandı. Otomatik bitişte odağı aynı bölümün başlığına döndürmeyi değerlendir. Bölüm dışında olan odağı ve ana prova davranışını koru.
+
+## Arşiv · rc.88 devir kaydı
+
+Taban rc.87, uzak 1717063d3c56219f65d94281273f554b5c063e78. Yerel rc.88 ses gecikmesi denemelerinde zaman aşımı odağını düzeltti. 1471 test geçti. Hedefli Chromium koşusu geçti. Windows W01–W08, mikrofon, uyku dönüşü, iki sekme ve tam erişilebilirlik kontrolü beklemede. W03 yalnız eski sürümde kısmen geçti.
+
+Özel denemelerde yazıya geçiş teklifi kendiliğinden sona erince odak ana Mikrofonsuz dene düğmesine dönüyor. Chromium 143, 360 px, TR ve EN üzerinde Zaman aşımı ve Yanlış ifade örneklerinde yapay saatle 61 saniyeye geçildi. Enter yeni prova başlattı. Teklif süresi dolduğunda odağı Özel denemeler başlığına döndürmeyi değerlendir. Dış odağı ve ana provayı koru.
+
+## Arşiv · rc.89 devir kaydı
+
+Taban rc.88, uzak 1717063d3c56219f65d94281273f554b5c063e78. Yerel rc.89 özel denemelerde zaman aşımı odağını düzeltti. 1503 test geçti. Hedefli Chromium koşusu geçti. Windows W01–W08, mikrofon, uyku dönüşü, iki sekme ve tam erişilebilirlik kontrolü beklemede. W03 yalnız eski sürümde kısmen geçti.
+
+Sistem saati geri alındığında yazıya geçişte kalan sürenin artmasını önle. TR ve EN yapay saat deneyinde Yanlış ifade örneği başlatıldı. 50. saniyede saat 20 saniye geri alınarak focus olayı gönderildi. Kalan süre 10 saniyeden 30 saniyeye çıktı ve yazı alanına 30 saniye aktarıldı. Teklif ve yazıya geçiş boyunca kalan süre artmamalı. 60 saniye sınırını koru ve mikrofonu kendiliğinden açma.
+
+## Arşiv · rc.90 devir kaydı
+
+Taban rc.89, uzak 1717063d3c56219f65d94281273f554b5c063e78. Yerel rc.90 saat geri alındığında süre artışını düzeltti. 1513 test geçti. Hedefli Chromium koşusu geçti. Windows W01–W08, mikrofon, uyku dönüşü, iki sekme ve tam erişilebilirlik kontrolü beklemede. W03 yalnız eski sürümde kısmen geçti.
+
+İkinci turda yazıdan sese dönüş izni beklerken sistem saati geri alınırsa ilk 60 saniye sınırını doğrula. Mevcut izin testleri tek saat kullanıyor. İki bağımsız yapay saatle 59.999, 60.000 ve 60.001 ms anlarında izin yanıtını odaktan önce döndür. Sınırda ve sonrasında yeni onay, dinleme veya taslak aktarımı olmamalı. Sınır öncesi yalnız açık onayla devam edilebilmeli.
+
+## Arşiv · rc.91 devir kaydı
+
+Taban rc.90, uzak 1717063d3c56219f65d94281273f554b5c063e78. Yerel rc.91 gecikmiş izin yanıtını çift saatle doğruladı. 1537 test geçti. W01–W08, gerçek mikrofon, cihaz uykusu, iki sekme ve tam erişilebilirlik kabulü bekliyor. W03 eski sürümde kısmen geçti.
+
+İzin yanıtı 59.999 ms anında gelince onay ekranı açılıyor. Kullanıcı düğmeye tam 60.000 ms veya 60.001 ms anında, gecikmiş zamanlayıcıdan önce basarsa ikinci tur başlamamalı. Saat geri alınmışken bu gecikmiş tıklamayı iki dilde doğrula. Eski onaya iki kez basmak yeni oturumun taslağını veya süresini değiştirmemeli.
+
+## Arşiv · rc.92 devir kaydı
+
+Taban rc.91, uzak 1717063d3c56219f65d94281273f554b5c063e78. Yerel rc.92 geç onayda ikinci Enter ile yeniden başlatmayı düzeltti. 1561 test geçti. W01–W08, gerçek mikrofon, cihaz uykusu, iki sekme ve tam erişilebilirlik kabulü bekliyor. W03 eski sürümde kısmen geçti.
+
+Süre dolmadan kullanıcının kendi seçimiyle iptal ettiği mikrofona dönüş onayını incele. Chromium’da TR ve EN, 45.000 ms anında İptal üzerinde Enter odağı simulate düğmesine taşıdı. İkinci Enter mikrofonsuz prova başlattı ve geçmişteki tek yanıt kayboldu. İptal sonrası tekrarlanan Enter yeni prova başlatmamalı, ilk yanıt korunmalı ve mikrofona yeni erişim olmamalı.
+
+## Sonraki tur
+
+Taban rc.92, uzak 1717063d3c56219f65d94281273f554b5c063e78. Yerel rc.93 iptal sonrası çift Enter sorununu düzeltti. 1579 test geçti. W01–W08, gerçek mikrofon, cihaz uykusu, iki sekme ve tam erişilebilirlik kabulü bekliyor. W03 eski sürümde kısmen geçti.
+
+Etkin sesli provada ikinci tur dinlenirken Durdur üzerinde art arda iki Enter tuşunu incele. Chromium 143, TR 360 px ve EN 1280 px deneyinde ilk Enter odağı Mikrofonsuz dene düğmesine döndürdü. İkinci Enter yeni simülasyon başlatıp ilk yanıtı sildi. Durdurma sonrasında ikinci Enter yeni prova başlatmamalı, geçmiş korunmalı ve yeni mikrofon çağrısı olmamalı. Özel denemelerde mevcut bölüm odağını koru.

@@ -1,7 +1,25 @@
 /* One press, one session. No task access, transcript history or automatic retries. */
 (() => {
   'use strict';
+  const recognitionLimitMs = 18000;
   const Recognizer = window.SpeechRecognition || window.webkitSpeechRecognition;
+  // A retired recognizer's late events cannot establish device state.
+  // Keep only the failure flag for this page, never the exception or transcript.
+  let stopUncertain=false;
+  const listeners=new Set();
+  function onStopFailure(listener){
+    if(stopUncertain)listener();
+    else listeners.add(listener);
+    return ()=>listeners.delete(listener);
+  }
+  function reportStopFailure(){
+    if(stopUncertain)return;
+    stopUncertain=true;
+    for(const listener of listeners){
+      try{listener()}catch{/* A detached view must not interrupt session cleanup. */}
+    }
+    listeners.clear();
+  }
   const errors = {
     'unsupported': ['Bu tarayıcıda ses tanıma yok. Yazılı komutları kullanabilirsin.', 'Speech recognition is unavailable in this browser. You can still type.'],
     'not-allowed': ['Mikrofon izni verilmedi. Tarayıcının site izinlerini ve cihazın mikrofon ayarlarını kontrol et.', 'Microphone permission was denied. Check site permissions and your device settings.'],
@@ -22,14 +40,14 @@
 
   // Mark a session finished before calling abort(), which can trigger further events.
   function session(lang, onStart, onResult, onFailure, {waitForEnd=false,onPending}={}) {
-    let mic, timer, pending, finished = false;
+    let mic, timer, pending, finished = false, stopFailed = false;
     function finish(abort) {
       if (finished) return false;
       finished = true;
       clearTimeout(timer);
       if (abort) pending = undefined;
       if (abort && mic) {
-        try { mic.abort(); } catch { /* The browser may already have closed the input. */ }
+        try { mic.abort(); } catch { stopFailed = true; reportStopFailure(); }
       }
       return true;
     }
@@ -46,9 +64,21 @@
         mic.continuous = false;
         // Engines can still return a single candidate or lack this setting.
         try { mic.maxAlternatives = 3; } catch { /* Keep the engine default. */ }
-        mic.onstart = () => { if (!finished && !pending) onStart(); };
+        // Sleep may pause the monotonic clock. Wall-clock rollback must not extend a turn.
+        const wallStart = Date.now();
+        const steadyStart = globalThis.performance?.now?.();
+        function withinDeadline() {
+          if (finished) return false;
+          if (Date.now() - wallStart >= recognitionLimitMs ||
+              (steadyStart !== undefined && globalThis.performance.now() - steadyStart >= recognitionLimitMs)) {
+            fail('timeout');
+            return false;
+          }
+          return true;
+        }
+        mic.onstart = () => { if (withinDeadline() && !pending) onStart(); };
         mic.onresult = event => {
-          if (finished) return;
+          if (!withinDeadline()) return;
           const results = Array.from(event?.results || []);
           const index = event?.resultIndex ?? 0;
           const result = results[index];
@@ -66,21 +96,22 @@
             onPending?.();
           } else if (finish(false)) onResult(texts);
         };
-        mic.onerror = event => fail(event?.error);
-        mic.onnomatch = () => fail('no-speech');
+        mic.onerror = event => { if (withinDeadline()) fail(event?.error); };
+        mic.onnomatch = () => { if (withinDeadline()) fail('no-speech'); };
         mic.onend = () => {
+          if (!withinDeadline()) return;
           if (!pending) return fail('no-speech');
           const texts = pending;
           pending = undefined;
           if (finish(false)) onResult(texts);
         };
-        timer = setTimeout(() => fail('timeout'), 18000);
+        timer = setTimeout(() => fail('timeout'), recognitionLimitMs);
         mic.start();
       } catch (err) {
         fail(err?.name === 'NotAllowedError' ? 'not-allowed' : 'unknown');
       }
     }
-    return {start, stop: () => finish(true)};
+    return {start, stop: () => finish(true), get stopFailed(){return stopFailed}};
   }
-  globalThis.JarvisSpeech = Object.freeze({session, explain, supported: !!Recognizer});
+  globalThis.JarvisSpeech = Object.freeze({session, explain, onStopFailure, get stopUncertain(){return stopUncertain}, supported: !!Recognizer});
 })();

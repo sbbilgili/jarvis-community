@@ -1,5 +1,255 @@
 # Jarvis Community · Deneme ve geri bildirim / Practice and feedback
 
+## v0.57.0-rc.93 · Vazgeç ve tekrar Enter
+
+Proje kökünde `node --test --test-name-pattern="consent cancellation" tests/practice.test.cjs` çalıştır. Türkçe ve İngilizcede toplam 18 kontrol geçmeli. Gerçek mikrofon ve sistem saati değişikliği gerekmez.
+
+Sahte mikrofonla ilk yanıtı tamamla. İkinci turda yazıya geç, sonra mikrofona dönmeyi seç. 45.000 ms anında Vazgeç odaktayken Enter'a iki kez bas. 59.999 ms anında Esc ve ardından Enter ile tekrarla. Onay kapanmalı, iptal mesajı odak almalı, ilk yanıt korunmalı. Yeni dinleme ve prova başlamamalı. Tab tuşu sıradaki denetime geçmeli. Daha önce başka alana taşınan odak orada kalmalı.
+
+Tarayıcı yolu checks/browser.mjs → checkChat → checkVoicePractice → checkPermissionRollback. Yalnız ilgili kontrol için Playwright Chromium örneğini ve SesliSohbet önizlemesinin talk.html adıyla bulunduğu geçici klasörü checkPermissionRollback(browser,folder) işlevine ver. Test bağımlılıkları GitHub iş akışında tanımlıdır.
+
+## v0.57.0-rc.92 · Süre dolduğunda çift Enter
+
+Proje kökünde `node --test --test-name-pattern="late approval" tests/practice.test.cjs` çalıştır. İki dilde 24 kontrol geçmeli. Sistem saatini değiştirmeden simülasyon kullan.
+
+İkinci turda yazıdan sese dönüş iznini 59.999 ms anında ver. Onay düğmesi odaktayken 60.000 veya 60.001 ms anında, zamanlayıcıdan önce iki kez Enter'a bas. Süre mesajı odakta ve ilk yanıt geçmişte kalmalı. Dinleme ve yeni prova başlamamalı. Kullanıcı odak değiştirdiyse yeni konumu korunmalı. Eski onay ve zamanlayıcılar yeni taslağı değiştirmemeli.
+
+Tarayıcı testinde checks/browser.mjs → checkChat → checkVoicePractice → checkPermissionRollback yolu kullanılır. Yalnız bu kontrol için Playwright Chromium örneğini ve üretilen SesliSohbet dosyasının talk.html adıyla bulunduğu geçici klasörü checkPermissionRollback(browser,folder) işlevine ver. Test bağımlılıkları GitHub iş akışında tanımlıdır.
+
+## v0.57.0-rc.91 · Gecikmiş izin yanıtı
+
+Proje kökünde `node --test --test-name-pattern="permission rollback" tests/practice.test.cjs` komutunu çalıştır. Türkçe ve İngilizce toplam 24 kontrol geçmeli. Cihaz saatini değiştirme. Gerçek mikrofon gerekmiyor.
+
+Tarayıcı testinde checks/browser.mjs → checkChat → checkVoicePractice → checkPermissionRollback yolu kullanılır. Yalnız bu kontrol için Playwright Chromium örneğini ve üretilen SesliSohbet dosyasının talk.html adıyla bulunduğu geçici klasörü checkPermissionRollback(browser,folder) işlevine ver. Test bağımlılıkları GitHub iş akışında tanımlıdır.
+
+İlk yanıtı tamamla. İkinci turda ses kesilince yazıya geç ve mikrofona dönmeyi seç. İzin yanıtını beklet. 50. saniyede sistem saatini 20 saniye geri alan örnekte odak dönmeden izin yanıtını çöz. 59.999 ms anında yeni onay görünmeli. Açık onayla ikinci tur bir kez başlamalı. 60.000 ve 60.001 ms anlarında yeni onay veya dinleme olmamalı. Geçmişte yalnız ilk yanıt kalmalı.
+
+## v0.57.0-rc.90 · Yazıya geçiş süresi
+
+Sistem saatini değiştirmeden izole test sayfasında doğrula. Yanlış ifade örneğinde 50 saniye sonra kalan 10 saniye, sayfa saati 20 saniye geri alındığında ve yazıya geçildiğinde artmamalı. Başlangıçtan 60 saniye sonra yazı kapanmalı. Mikrofon çağrısı olmamalı.
+
+`node --test --test-name-pattern="Partial rollback" tests/practice.test.cjs tests/voice-session.test.cjs`
+
+Yerel tarayıcı kontrolü için playwright-core ve Chromium bulunan ortamda CHROMIUM_PATH değerini çalıştırılabilir dosyaya ayarla. Proje kökünden `node checks/rollback.cjs "<SesliSohbet HTML dosyasının yolu>"` çalıştır. İsteğe bağlı --screenshots ile 360 ve 1280 px görüntüleri yazılır. Bu kontrol gerçek mikrofonu kullanmaz.
+
+## v0.57.0-rc.89 · Süre sonunda Enter
+
+SesliSohbet HTML dosyasında 3 turlu prova → Özel denemeler → 1. tur · Yanlış ifade yolunu izle. Yazıyla devam et göründüğünde süre dolana kadar bekle. Enter listeyi açmalı ve yeni prova başlamamalı. Aynı adımları bu kez yazıya geçerek tekrarla.
+
+`node --test --test-name-pattern="Special expiry focus" tests/practice.test.cjs`
+
+Yerel tarayıcı kontrolü için playwright-core ve Chromium bulunan ortamda CHROMIUM_PATH değerini çalıştırılabilir dosyaya ayarla. Proje kökünden `node checks/special-examples.cjs "<SesliSohbet HTML dosyasının yolu>"` çalıştır. İsteğe bağlı --screenshots ile 360 ve 1280 px görüntüleri yazılır. Bu kontrol gerçek mikrofonu kullanmaz.
+
+## v0.57.0-rc.88 · Süre sonunda Enter
+
+SesliSohbet HTML dosyasında 3 turlu prova → Ses gecikmeleri → Başlangıç bildirimi yok yolunu izle. 60 saniyelik sürenin dolmasını bekle ve Enter tuşuna bas. Liste açılmalı, yeni prova başlamamalı. Bitiş bildirimi yok denemesinde de tekrarla. Yazıya geçtikten sonra da süre dolunca aynı bölüm başlığına dönülmeli.
+
+`node --test --test-name-pattern="Readout expiry focus" tests/practice.test.cjs`
+
+Yerel tarayıcı kontrolü için playwright-core ve Chromium bulunan ortamda CHROMIUM_PATH değerini çalıştırılabilir dosyaya ayarla. Proje kökünden `node checks/special-examples.cjs "<SesliSohbet HTML dosyasının yolu>"` çalıştır. İsteğe bağlı --screenshots ile 360 ve 1280 px görüntüleri yazılır. Bu kontrol gerçek mikrofonu kullanmaz.
+
+## v0.57.0-rc.87 · Esc ve Enter
+
+SesliSohbet HTML dosyasında 3 turlu prova → Ses gecikmeleri → Başlangıç bildirimi yok yolunu izle. Esc, ardından Enter tuşuna bas. Liste açılmalı, yeni prova başlamamalı. Bitiş bildirimi yok denemesinde de tekrarla. Yazıya geçtikten sonra Esc aynı bölüm başlığına dönmeli.
+
+`node --test --test-name-pattern="Readout cancel focus" tests/practice.test.cjs`
+
+Yerel tarayıcı kontrolü için playwright-core ve Chromium bulunan ortamda CHROMIUM_PATH değerini çalıştırılabilir dosyaya ayarla. Proje kökünden `node checks/special-examples.cjs "<SesliSohbet HTML dosyasının yolu>"` çalıştır. İsteğe bağlı --screenshots ile 360 ve 1280 px görüntüleri yazılır. Bu kontrol gerçek mikrofonu kullanmaz.
+
+## v0.57.0-rc.86 · Esc ve Enter
+
+SesliSohbet HTML dosyasında 3 turlu prova → Özel denemeler → 1. tur · Zaman aşımı yolunu izle. Esc, ardından Enter tuşuna bas. Liste açılmalı, yeni prova başlamamalı. Yanlış ifade denemesinde yazıya geçtikten sonra da Esc ile aynı başlığa dönülmeli.
+
+`node --test --test-name-pattern="Special cancel focus|Special examples start" tests/practice.test.cjs`
+
+Yerel tarayıcı kontrolü için playwright-core ve Chromium bulunan ortamda CHROMIUM_PATH değerini çalıştırılabilir dosyaya ayarla. Proje kökünden `node checks/special-examples.cjs "<SesliSohbet HTML dosyasının yolu>"` çalıştır. İsteğe bağlı --screenshots ile 360 ve 1280 px görüntüleri yazılır. Bu kontrol gerçek mikrofonu kullanmaz.
+
+## v0.57.0-rc.85 · Prova ekranı
+
+SesliSohbet HTML dosyasında 3 turlu prova → Özel denemeler · 10 seç. Enter veya Boşluk bölümü açar ve kapatır. Tab ile denemeye geç, Enter ile başlat ve Esc ile iptal et. Menü kapanır. Ana prova için Mikrofonsuz dene düğmesi odaklanır.
+
+`node --test --test-name-pattern="Special examples" tests/practice.test.cjs`
+
+Yerel tarayıcı kontrolü için playwright-core ve Chromium bulunan ortamda CHROMIUM_PATH değerini çalıştırılabilir dosyaya ayarla. Proje kökünden `node checks/special-examples.cjs "<SesliSohbet HTML dosyasının yolu>"` çalıştır. İsteğe bağlı --screenshots ile 360 ve 1280 px görüntüleri yazılır. Bu kontrol gerçek mikrofonu kullanmaz.
+
+## v0.57.0-rc.84 · İlk turda iki ifade
+
+`node --test --test-name-pattern="first ambiguous|simulated ambiguous" tests/practice.test.cjs tests/voice-session.test.cjs`
+
+SesliSohbet HTML dosyasında 3 turlu prova → 1. turda iki ifadeyi dene · Mikrofonsuz seç. Bir saniye sonra Yazıyla devam et düğmesine bas. İlk 60 saniye içinde “Güneş enerjisi”, “Örnek ver” ve “Özetle” ifadelerini sırayla gönder. Yeni mikrofon onayı açılmamalı. EN için 3-turn practice → Simulate two phrases on turn 1 → Continue by typing sırasını izle. İfadeler “Solar energy”, “Give an example” ve “Summarize”.
+
+## v0.57.0-rc.83 · İlk turda yanlış ifade
+
+`node --test --test-name-pattern="first mismatch|simulated mismatch" tests/practice.test.cjs tests/voice-session.test.cjs`
+
+SesliSohbet HTML dosyasında 3 turlu prova → 1. turda yanlış ifadeyi dene · Mikrofonsuz seç. Bir saniye sonra Yazıyla devam et düğmesine bas. İlk 60 saniye içinde “Güneş enerjisi”, “Örnek ver” ve “Özetle” ifadelerini sırayla gönder. Yeni mikrofon onayı açılmamalı. EN için 3-turn practice → Simulate a wrong phrase on turn 1 → Continue by typing sırasını izle. İfadeler “Solar energy”, “Give an example” ve “Summarize”.
+
+## v0.57.0-rc.82 · İlk turda sessizlik
+
+`node --test --test-name-pattern="first silence|simulated no-speech" tests/practice.test.cjs tests/voice-session.test.cjs`
+
+SesliSohbet HTML dosyasında 3 turlu prova → 1. turda sessizliği dene · Mikrofonsuz seç. Bir saniye sonra Yazıyla devam et düğmesine bas. İlk 60 saniye içinde “Güneş enerjisi”, “Örnek ver” ve “Özetle” ifadelerini sırayla gönder. Yeni mikrofon onayı açılmamalı. EN için 3-turn practice → Simulate silence on turn 1 → Continue by typing sırasını izle. İfadeler “Solar energy”, “Give an example” ve “Summarize”.
+
+## v0.57.0-rc.81 · İlk turda zaman aşımı
+
+`node --test --test-name-pattern="Turn one timeout|Recognition deadline rejects" tests/practice.test.cjs tests/voice-session.test.cjs`
+
+SesliSohbet HTML dosyasında 3 turlu prova → 1. turda zaman aşımını dene · 18 sn · Mikrofonsuz seç. 18 saniye sonra Yazıyla devam et düğmesine bas. İlk 60 saniye içinde sırayla “Güneş enerjisi”, “Örnek ver” ve “Özetle” yazıp gönder. Tekrar mikrofon onayı açılmamalı. EN için 3-turn practice → Simulate a turn 1 timeout → Continue by typing sırasını izle. İfadeler “Solar energy”, “Give an example” ve “Summarize”.
+
+## v0.57.0-rc.80 · Zamanlayıcı gecikmesi
+
+`node --test --test-name-pattern="Recognition deadline" tests/practice.test.cjs tests/ui.test.cjs`
+
+AnaPanel-Deneme HTML dosyasını aç. Mikrofon testi → Mikrofonu başlat ile 18.000 ms sınırında 0/3 ve timeout beklenir. Tekrar dene ile 17.999 ms’de 1/3 beklenir. Süre yapaydır. Mikrofon veya gerçek bir bekleme gerekmez. EN için sayfayı yenileyip dili seç.
+
+## v0.57.0-rc.79 · Ağ hatası
+
+`node --test --test-name-pattern="Network report|Timeout report" tests/ui.test.cjs`
+
+AnaPanel-Deneme dosyasında Mikrofon testi’ni aç ve Mikrofonu başlat’a bas. İlk raporda network ile stop-unverified birlikte görünmeli. Tekrar dene’ye basınca yalnız network kalmalı. İki denemede de raporu indir ve önizleme ile karşılaştır. Panel uyarısı sürer. EN için sayfayı yenile ve İngilizceyi seç. Bu deneme ses ve ağ kullanmaz.
+
+## v0.57.0-rc.78 · Zaman aşımı ve durdurma
+
+`node --test --test-name-pattern="Timeout report" tests/ui.test.cjs`
+
+AnaPanel-Deneme HTML dosyasında Mikrofon testi’ni aç, mikrofonu başlat ve durdurmadan 18 saniye bekle. Yapay tanıyıcı gerçek mikrofon kullanmaz. Sonuç raporunda 0/3 ile birlikte last_error=timeout ve stop_error=stop-unverified beklenir. Raporu indir ve metni önizlemeyle karşılaştır. EN için sayfayı yenileyip İngilizceyi seç. Gerçek ses testini bu denemeden ayrı tut.
+
+## v0.57.0-rc.77 · Açık test penceresi
+
+`node --test --test-name-pattern="Check dialog stop" tests/ui.test.cjs`
+
+Çevrimdışı AnaPanel-Deneme dosyasında Mikrofon testi’ni aç. Başlat ve durdur düğmelerini klavyeyle çalıştır. Aynı düğmede odak, 0/3, stop-unverified ve açık pencerede uyarı beklenir. Kapatınca panel uyarısını kontrol et. Yenile ve EN ile tekrarla. Deneme yapay hata üretir. Gerçek tarayıcıda odak halkası, dar ekran ve ekran okuyucu duyurusu ayrıca kontrol edilmeli.
+
+## v0.57.0-rc.76 · Ana görev paneli
+
+Teslimdeki AnaPanel-Deneme.html dosyasını aç. Mikrofon simgesine basıp Denemeyi başlat seç. Aynı simgeye tekrar bas. Simüle edilen durdurma hatası uyarı göstermeli. Geç gelen örnek komut görev veya onay oluşturmamalı. “Görev ekle Deneme” yazıp gönder. Önizlemeyi kontrol ettikten sonra Onayla seç. Dil değiştirince uyarı yeni dilde kalmalı. Sayfayı yenileyince geçici kayıtlar silinir.
+
+Bu özel örnek ana panelin tek dosyalık deneme kopyasıdır. Yerel kayıtlar geçicidir. Yardım, sesli yanıt, sohbet ve ek araçlar gizlenmiştir. Ses tanıma taklit edilir. Asıl Windows paketinde gerçek tarayıcı entegrasyonu korunur.
+
+`node --test --test-name-pattern="panel microphone stop status" tests/ui.test.cjs`
+
+Open the supplied AnaPanel-Deneme HTML file, click the microphone, start the demo and click the microphone again. Expect a warning and no new task. Type “Add task Test”, inspect the proposed change and confirm it. Reload to discard demo data.
+
+## v0.57.0-rc.75 · Mikrofon durumunun doğrulanamaması
+
+Gerçek mikrofon kullanmadan denemek için Node.js 20+ ile proje klasöründe çalıştır.
+
+`node --test --test-name-pattern="microphone status warning" tests/practice.test.cjs`
+
+SesliSohbet dosyasında durdurma isteği hata verirse “Mikrofonun durumu doğrulanamadı” mesajı görünür. Dil veya mod değiştirmek uyarıyı kaldırmaz. Eski tanıma sonuçları taslağa eklenmez. Yazıyla devam edebilirsin. Tarayıcının mikrofon göstergesini kontrol et. Uyarının sayfa yenilenince silinmesi mikrofonun kapandığını kanıtlamaz. Gerçek aygıtta hata üretmen gerekmiyor.
+
+The tests simulate a failed stop request. Check for “Microphone status could not be verified” in English. Changing language or mode keeps the warning. Reloading resets the page but does not verify device state.
+
+## v0.57.0-rc.74 · Dil değişiminde gecikmiş ses sonucu
+
+Mikrofon gerektirmeyen otomatik deneme için proje klasöründe Node.js 20+ ile çalıştır.
+
+`node --test --test-name-pattern="language dialog retires speech" tests/practice.test.cjs`
+
+İsteğe bağlı tarayıcı denemesinde Jarvis-Community-v0.57.0-rc.74-SesliSohbet.html dosyasını aç. Ses tanıma destekleniyorsa ve mikrofon kullanmak istiyorsan Tek komut alanına “Deneme” yaz. Tarayıcı sesi harici hizmete iletebilir. Özel bilgi söyleme.
+
+1. Konuş düğmesiyle dinlemeyi başlat. Sonuç gelmeden EN düğmesine bas. Uyarıda önceki ses sonucunun kullanılmayacağı belirtilmeli.
+2. Dil değişiminden vazgeç. “Deneme” korunmalı. Yeni bir seçim olmadan dinleme tekrar başlamamalı. Tarayıcının mikrofon göstergesini ayrıca kontrol et.
+3. Tekrar dene ve bu kez dil değişimini onayla. Önceki yazı ve geç ses sonucu İngilizce alanda görünmemeli. TR yönünde de dene.
+
+With a draft present, switch languages while dictating. Dismiss to keep the draft or accept to clear it. Check the browser microphone indicator separately. The automated test simulates late results and abort failures.
+
+## v0.57.0-rc.73 · Gönderilmemiş komutla dil değiştirme
+
+1. Jarvis-Community-v0.57.0-rc.73-SesliSohbet.html dosyasını aç. Tek komut alanına bir ifade yaz. Göndermeden EN seç ve onaydan vazgeç. Yazı ve odak aynı alanda kalmalı.
+2. Üç turlu provaya geçip yazıyla başla. Bir ifade yaz ve EN seç. İki taslak için tek uyarı görünmeli. Vazgeçip Tek komut ekranına dönünce ilk yazını görmelisin. Provanın 60 saniyesi onay sırasında işlemeye devam eder.
+3. EN seçip onayla. Yeni dilde alan boş olmalı. Yalnızca örnek yer tutucu görünürken TR seçince onay istenmemeli. Mikrofon gerekmez.
+
+Type an unsent single-turn command and switch languages. Dismiss to keep the draft, or confirm to discard it. Repeat while guided practice is visible. An empty field with a placeholder should not trigger the prompt.
+
+`node --test --test-name-pattern="single command guard" tests/practice.test.cjs`
+
+## v0.57.0-rc.72 · Taslakla dil değiştirme
+
+1. Jarvis-Community-v0.57.0-rc.72-SesliSohbet.html dosyasını aç. “3 turlu prova” ve “Yazıyla başla” seç. Güneş enerjisi yazıp gönder. Örnek ver yaz ve göndermeden EN düğmesine bas.
+2. Onaydan vazgeç. İlk yanıt, yazdığın ifade ve Türkçe arayüz korunmalı. Yazı alanına geri dönmelisin. Sayaç yeniden başlamamalı.
+3. Süre dolmadan tekrar EN seçip geçişi onayla. Önceki prova temizlenmeli. Mikrofon açılmamalı. Boş alanla dil değiştirmek için onay gerekmez.
+4. Ters yönü denemek için “3-turn practice” ve “Start typing” seç. Solar energy gönder, Give an example yaz, TR seç. Süre dolarsa taslak temizlenir. Gerçek mikrofon gerekmez.
+
+In 3-turn practice, submit Solar energy and type Give an example. Press TR. Cancel to keep typing within the original minute. Approve to discard the practice and switch to Turkish.
+
+`node --test --test-name-pattern="draft language change" tests/practice.test.cjs`
+
+## v0.57.0-rc.71 · Dil değiştikten sonra gelen izin yanıtı
+
+Node.js 20+ ile proje klasöründe aşağıdaki komutu çalıştır. Mikrofon gerekmez.
+
+`node --test --test-name-pattern="pending voice return .*with draft=" tests/practice.test.cjs`
+
+İsteğe bağlı elle deneme için Jarvis-Community-v0.57.0-rc.71-SesliSohbet.html dosyasını aç. Türkçe provadan İngilizceye geç. “3-turn practice” ve “Start typing” seç. Solar energy yazıp gönder. İkinci ifadeyi taslak olarak bırak. İlk yanıt ve yeni taslak süre dolana kadar korunmalı. İngilizceden Türkçeye geçip “3 turlu prova” ve “Yazıyla başla” ile Güneş enerjisi ifadesini dene. Dil değişimi eski provayı temizler. Bu elle kontrol yalnızca normal dil geçişini gösterir. Gecikmiş izin yanıtını yukarıdaki test üretir.
+
+Switch languages, start a fresh typing practice and submit the first prompt. Check that the new draft remains editable. The automated test supplies delayed grants, denials and query failures.
+
+## v0.57.0-rc.70 · Sayfadan ayrılma ve geri dönme
+
+1. Jarvis-Community-v0.57.0-rc.70-SesliSohbet.html dosyasında “3 turlu prova” ve “Yazıyla başla” seçeneklerini kullan. Güneş enerjisi yazıp gönder. İkinci ifadeyi taslak olarak bırak.
+2. Aynı sekmede başka bir yerel sayfaya geçip tarayıcının Geri düğmesini kullan. Önceki taslak ve prova yanıtları görünmemeli. Mikrofon kendiliğinden açılmamalı.
+3. Gerekirse tekrar “3 turlu prova” seç. “Yazıyla başla” ile boş alanda yeni bir prova başlat. Sayfa baştan yüklendiyse sonucu önbellekten dönüş olarak kaydetme.
+
+Otomatik deneme için Node.js 20+ ile proje klasöründe aşağıdaki komutu çalıştır.
+
+`node --test --test-name-pattern=pagehide tests/practice.test.cjs`
+
+Submit Solar energy and leave the second prompt as a draft. Navigate away in the same tab and go back. Expect no previous practice text or automatic listening. Start a fresh practice explicitly. Record a reload separately from a back/forward cache restore.
+
+## v0.57.0-rc.69 · Yazılı provayı durdurma
+
+Jarvis-Community-v0.57.0-rc.69-SesliSohbet.html dosyasını aç. “3 turlu prova” içinde “Yazıyla başla” seç. Durdur’a bas ve yeniden yazıyla başla. Güneş enerjisi yazıp gönder. İkinci ifadeyi taslak olarak bırak. Esc tuşuna bastığında prova kapanmalı ve taslak temizlenmeli. Tekrar başlatıp bu kez Durdur düğmesini dene. Son denemede ilk 60 saniyenin dolmasını bekle.
+
+Önceki düğme işleminin gecikmesini ayrıca Node.js 20+ ile sınayabilirsin.
+
+`node --test --test-name-pattern="stale stop preserves" tests/practice.test.cjs`
+
+Start typing, stop, then start again. Submit Solar energy and draft the next reply. Test Escape, the current Stop button and expiry separately. Each should close the editor and clear its draft.
+
+## v0.57.0-rc.68 · Mikrofon onayını iptal etme
+
+Jarvis-Community-v0.57.0-rc.68-SesliSohbet.html dosyasını aç. “3 turlu prova” bölümünde tarayıcı destekliyorsa “Mikrofonla dene” seç. Başlatmadan “Vazgeç” düğmesine bas. Tekrar açıp vazgeç. “Yazıyla başla” ile Güneş enerjisi ifadesini gönder. İkinci ifade için bir taslak yaz. Süre dolana veya sen durdurana kadar taslağın kalmalı.
+
+Bu elle deneme normal geçişi gösterir. Kapatılmış ekranın işlemini geciktiren senaryo Node.js 20+ ile çalışır.
+
+`node --test --test-name-pattern="stale cancel" tests/practice.test.cjs`
+
+Open and cancel two microphone prompts without starting recognition. Start typing, submit Solar energy and draft the second prompt. The draft should survive until you stop or the original minute expires.
+
+## v0.57.0-rc.67 · İki ayrı yeniden deneme
+
+Jarvis-Community-v0.57.0-rc.67-SesliSohbet.html dosyasını aç. “3 turlu prova” içinde üçüncü tur kesintisi örneğini seç. İki yanıt görünürken ve sürdürme seçeneği açıkken Esc ile çık. Örneği tekrar başlat. Üçüncü yanıt sen sürdürmeyi seçene kadar beklemeli. Bu elle deneme normal akışı gösterir. Eski düğme işlemini geciktirmek için Node.js 20+ ile proje dizininde şu komutu çalıştır.
+
+`node --test --test-name-pattern="stale retry cannot" tests/practice.test.cjs`
+
+Run the turn-three interruption twice. Cancel the first offer with Escape. The next simulation should wait for your choice before displaying the third reply.
+
+## v0.57.0-rc.66 · Art arda iki prova
+
+1. Jarvis-Community-v0.57.0-rc.66-SesliSohbet.html dosyasında “3 turlu prova” seç. Mikrofon arızası örneğini başlat. Yazıyla devam seçeneği görünürken Durdur’a bas.
+2. İzin reddi örneğini başlat. Yazı alanı kendi kendine açılmamalı. Yazıyla devam etmeyi seçince yeni provanın kalan süresini görmelisin.
+3. Sırayı tersine çevirip tekrarla. İki örnek de mikrofonsuz çalışır. Bu elle kontrol normal geçişi gösterir. Eski işlemin gecikmesini ayrıca otomatik test üretir.
+
+Cancel the device failure example when the typing choice appears. Start the denial example. It should wait for a fresh choice and keep its own deadline. Repeat in reverse order.
+
+## v0.57.0-rc.65 · İlk turda mikrofon arızası simülasyonu
+
+1. Jarvis-Community-v0.57.0-rc.65-SesliSohbet.html dosyasını çevrimdışı aç. “3 turlu prova” içinde “1. turda mikrofon arızasını dene · Mikrofonsuz” seç.
+2. Bir saniye sonra simülasyon açıklaması ve “Yazıyla devam et” görünür. İzin penceresi açılmamalı. Bu örnek gerçek aygıtın durumunu ölçmez.
+3. Yazıya geç. Güneş enerjisi, Örnek ver ve Özetle ifadelerini sırayla gir. Her birinin ardından Enter tuşuna bas. Üç yanıt beklenir. İlk 60 saniye yazıya geçerken yenilenmez.
+4. Tekrar başlatıp Durdur ile çık. Son denemede 60 saniye bekle. İki durumda da eski seçim kapanmalı.
+
+In 3-turn practice choose “Simulate mic failure on turn 1 · No mic”. Choose Continue by typing and submit Solar energy, Give an example, then Summarize. Expect three replies without mic access. Repeat with Stop, then let the minute expire.
+
+## v0.57.0-rc.64 · Giriş aygıtına erişilemiyor
+
+Otomatik deneme için proje klasöründe Node.js 20+ ile `node --test tests/practice.test.cjs tests/voice-session.test.cjs` çalıştır. Gerçek mikrofon gerekmez.
+
+İsteğe bağlı Windows kontrolünde rc.64 SesliSohbet dosyasını aç. Üç turlu provada ilk mikrofon denemesi aygıt hatası verirse “Mikrofona erişilemedi” mesajını kontrol et. İzin reddi veya ağ hatası bu kontrolü karşılamaz. “Yazıyla devam et” seçilene kadar yazma alanı kapalı kalmalı. Güneş enerjisi, Örnek ver ve Özetle ifadelerini sırayla gönder. Üç yanıt gelmeli ve ikinci izin isteği çıkmamalı. Aygıt hatası oluşmazsa bu kontrol beklemede kalır.
+
+For an actual first-turn input device error, expect “Cannot access the microphone”. Choose typing, enter Solar energy, Give an example and Summarize. Expect three replies within the original minute and no further mic prompt.
+
 ## v0.57.0-rc.63 · Mikrofonsuz izin reddi simülasyonu
 
 1. Jarvis-Community-v0.57.0-rc.63-SesliSohbet.html dosyasını çevrimdışı aç. “3 turlu prova” → “1. turda izin reddini dene · Mikrofonsuz” seç. Bir saniye sonra simülasyon açıklaması görünür. Tarayıcı izin penceresi açılmamalı.

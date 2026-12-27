@@ -113,6 +113,25 @@ async function exercisePanel(manifest) {
     localStorage.getItem(key)===saved,'typing-wins');
   tap('#send');
   assert(el('#draft').hidden && localStorage.getItem(key)===saved,'text-cancel');
+  assert(el('#panelMicWarning').hidden,'no-false-stop-warning');
+  tap('#microphone');
+  const beforeFailedStop=window.sessions.length;
+  window.sessions.at(-1).abort=()=>{throw Error('PRIVATE DEVICE')};
+  tap('#microphone');spoken('Delete task one');
+  assert(!el('#panelMicWarning').hidden && el('#panelMicWarning').textContent.includes('could not be verified'),'failed-stop-warning');
+  assert(!el('#panelMicWarning').textContent.includes('PRIVATE') && el('#draft').hidden &&
+    localStorage.getItem(key)===saved && window.sessions.length===beforeFailedStop,'failed-stop-late-result');
+  assert(document.documentElement.scrollWidth<=innerWidth+1,'failed-stop-width');
+  tap('#voiceCheck');
+  assert(document.activeElement===el('.check-go'),'check-focus');
+  assert(!el('dialog #checkMicWarning').hidden,'check-warning-reopen');
+  tap('.check-go');
+  window.sessions.at(-1).abort=()=>{throw Error('PRIVATE')};
+  tap('.check-go');say('What time is it?');
+  assert(document.activeElement===el('.check-go') && el('.check-result').textContent.includes('0/3 · stop-unverified'),'check-stop');
+  assert(el('dialog').scrollWidth<=el('dialog').clientWidth+1,'check-warning-width');
+  tap('#close');
+  assert(!el('#panelMicWarning').hidden,'check-warning-after-close');
   tap('#backups');
   assert(el('.backup-panel') && el('dialog').open, 'backup-dialog');
   assert(el('dialog').scrollWidth <= el('dialog').clientWidth + 1, 'backup-width');
@@ -411,6 +430,55 @@ async function checkVoice(browser,target,width,lang){
     await check(tr?'en-US · 0/3':'tr-TR · 0/3');
     assert.equal(await page.inputValue('.check-preview'),'');
     assert.ok(await page.isHidden('.check-report'));
+    // Move only this page's wall clock while the real deadline timer is still queued.
+    await go();
+    await page.evaluate(text=>{
+      const now=Date.now;
+      try{
+        Date.now=()=>now()+18001;
+        window.sessions.at(-1).onresult({results:[[{transcript:text}]]});
+      }finally{Date.now=now}
+    },tr?'What time is it?':'Saat kaç?');
+    await check('0/3 · timeout');
+    await page.click('.check-restart');
+    // Capture just the recognition deadline in this disposable browser page.
+    await page.evaluate(()=>{
+      const original=window.setTimeout;
+      window.setTimeout=function(fn,ms,...args){
+        if(ms!==18000)return original.call(window,fn,ms,...args);
+        window.setTimeout=original;
+        window.expireRecognition=fn;
+        return 0;
+      };
+    });
+    await go();
+    await page.evaluate(()=>{
+      window.sessions.at(-1).abort=()=>{throw Error('PRIVATE')};
+      window.expireRecognition();
+    });
+    await check('0/3 · timeout');
+    await page.click('.check-report summary');
+    const combined=await page.inputValue('.check-preview');
+    assert.ok(combined.includes('last_error=timeout | stop_error=stop-unverified'));
+    assert.doesNotMatch(combined,/PRIVATE/);
+    const [report]=await Promise.all([page.waitForEvent('download'),page.click('.check-download')]);
+    assert.equal(await readFile(await report.path(),'utf8'),combined);
+    for(const failed of [true,false]){
+      await go();
+      await page.evaluate(failed=>{
+        const mic=window.sessions.at(-1);
+        if(failed)mic.abort=()=>{throw Error('PRIVATE DEVICE')};
+        mic.onerror({error:'network',message:'PRIVATE NETWORK'});
+      },failed);
+      await say('PRIVATE RESULT');
+      await check('0/3 · network');
+      await page.click('.check-report summary');
+      const network=await page.inputValue('.check-preview');
+      assert.ok(network.includes('last_error=network'+(failed?' | stop_error=stop-unverified':'')+'\n'));
+      assert.doesNotMatch(network,/PRIVATE|timeout/);
+      const [txt]=await Promise.all([page.waitForEvent('download'),page.click('.check-download')]);
+      assert.equal(await readFile(await txt.path(),'utf8'),network);
+    }
     assert.equal(await page.evaluate(()=>JSON.stringify(localStorage)),original);
     assert.deepEqual(errors,[]);
     console.log('PASS Chrome · voice · '+lang+' · '+width+'px · retries · private text excluded · TXT download · language reset');

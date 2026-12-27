@@ -405,9 +405,9 @@ test('Permission loss between turns advances from the finished reply without rep
   const next=x.session.keyboard().create(x.options);next.start();a.ok(next.submit(1,'ok'));
   next.stop();a.equal(x.timers.size,0);
 });
-test('A stop, first-turn device failure, hidden page, readout error or expired practice cannot start typing',()=>{
+test('A stop, first-turn network or service failure, hidden page, readout error or expired practice cannot start typing',()=>{
   for(const code of ['stop','unknown','playback'])a.equal(interrupted(1,code).session.keyboard(),null);
-  for(const code of ['audio-capture','network','service-not-allowed'])a.equal(interrupted(0,code).session.keyboard(),null);
+  for(const code of ['network','service-not-allowed'])a.equal(interrupted(0,code).session.keyboard(),null);
   for(const reason of ['hidden','stopped','timeout']){
     const x=rig();x.session.start();x.inputs[0].heard('ok');x.outputs[0].done();x.advance(600);
     if(reason==='timeout')x.advance(59400);else x.session.stop(reason);
@@ -796,3 +796,76 @@ test('First-turn denial offers a single keyboard continuation with the original 
   x.advance(50000,false);a.equal(next.submit(1,'ok'),false);
   a.equal(x.last(),'timeout');a.equal(x.inputs.length,1);a.equal(x.outputs.length+x.timers.size,0);
 });
+
+test('First device failure preserves the diagnosis and grants exactly one keyboard handoff',()=>{
+  const x=interrupted(0,'audio-capture'),ticket=x.session.keyboard();
+  a.equal(x.session.report().reason,'audio-capture');
+  a.equal(x.session.retry(),null);a.equal(ticket.turn,0);
+  const next=ticket.create(x.options);
+  a.equal(ticket.create(x.options),null);
+  next.start();a.ok(next.submit(0,'ok'));a.equal(next.requestVoice(1),null);
+  next.stop();a.equal(x.inputs.length,1);a.equal(x.timers.size,0);
+});
+
+test('Turn one timeout offers typing exactly once with no new deadline or voice',()=>{
+  const x=rig({diagnostics:true});
+  x.session.start();x.advance(18000);x.inputs[0].fail('timeout');
+  a.equal(x.session.report().reason,'input-timeout');
+  a.equal(x.session.retry(),null);
+  const ticket=x.session.keyboard();
+  a.equal(ticket?.remaining(),42000);
+  x.advance(2000);
+  const next=ticket.create(x.options);
+  a.equal(ticket.create(x.options),null);
+  next.start();a.equal(next.remainingMs(),40000);
+  a.equal(next.requestVoice(0),null);
+  a.ok(next.submit(0,'ok'));a.equal(next.requestVoice(1),null);
+  x.advance(40000,false);a.equal(next.submit(1,'ok'),false);
+  a.equal(x.last(),'timeout');a.equal(x.inputs.length,1);a.equal(x.outputs.length,0);
+});
+
+test('first silence grants a single keyboard ticket and no voice ticket',()=>{
+  const x=rig({diagnostics:true});x.session.start();x.advance(5000);x.inputs[0].fail('no-speech');
+  const ticket=x.session.keyboard();
+  a.equal(ticket?.remaining(),55000);a.equal(x.session.retry(),null);
+  const next=ticket.create(x.options);a.equal(ticket.create(x.options),null);
+  next.start();a.equal(next.requestVoice(0),null);
+  x.advance(55000,false);a.equal(next.submit(0,'ok'),false);
+  a.equal(x.last(),'timeout');a.equal(x.inputs.length,1);a.equal(x.outputs.length,0);
+});
+
+for(const failure of ['mismatch','ambiguous'])test('first '+failure+' allows one keyboard correction with the original deadline',()=>{
+  const x=rig({diagnostics:true});x.session.start();x.advance(5000);
+  if(failure==='mismatch')x.inputs[0].heard('PRIVATE');
+  else {x.inputs[0].pending();x.inputs[0].fail('ambiguous')}
+  a.equal(x.session.report().reason,failure);
+  const ticket=x.session.keyboard();
+  a.equal(ticket?.remaining(),55000);a.equal(x.session.retry(),null);
+  a.equal(x.session.report().completed,0);
+  const next=ticket.create(x.options);a.equal(ticket.create(x.options),null);
+  next.start();a.equal(next.requestVoice(0),null);
+  a.equal(next.submit(0,'wrong'),false);
+  x.advance(54999,false);a.ok(next.submit(0,'ok'));
+  x.advance(1,false);a.equal(next.submit(1,'ok'),false);
+  a.equal(x.last(),'timeout');a.equal(x.inputs.length,1);a.equal(x.outputs.length,0);
+});
+
+for(const stage of ['offer','created','typing','return']){
+  test('Partial rollback preserves the shared deadline at '+stage,()=>{
+    const x=interrupted(2),ticket=x.session.keyboard();
+    x.advance(20000,false);a.equal(ticket.remaining(),38800);
+    if(stage==='offer')x.advance(-5000,false);
+    const edit=ticket.create(x.options);
+    if(stage==='created')x.advance(-5000,false);
+    edit.start();
+    x.advance(10000,false);a.equal(edit.remainingMs(),28800);
+    if(stage==='typing')x.advance(-5000,false);
+    const back=edit.requestVoice(2);
+    x.advance(10000,false);a.equal(back.remaining(),18800);
+    if(stage==='return')x.advance(-5000,false);
+    const text=back.onlyTyping();a.equal(text.remaining(),18800);
+    x.advance(18799,false);a.equal(text.remaining(),1);
+    x.advance(1,false);a.equal(text.remaining(),0);
+    a.equal(text.create(x.options),null);a.equal(x.inputs.length,3);
+  });
+}

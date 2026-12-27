@@ -2945,3 +2945,192 @@ for(const scenario of ['expand','narrow','round-trip','silent','retry','approved
     }
   });
 }
+
+for(const lang of ['tr','en']){
+  const tr=lang==='tr',task=tr?'Görev ekle Deneme':'Add task Deneme';
+  const confirm=tr?'Onayla':'Confirm';
+  const warning=tr?/Mikrofonun durumu doğrulanamadı/:/Microphone status could not be verified/;
+  for(const action of ['stop','escape','input','timeout','success']){
+    test(lang+' · panel microphone stop status '+action,()=>{
+      const ui=screen(new Map(),true),e=ui.el;
+      if(!tr)ui.click('en');
+      const pending=action==='escape'||action==='timeout';
+      if(pending)ui.type(task);
+      ui.click('microphone');e.body.children.at(-1).children.at(-1).onclick();
+      const mic=ui.mics[0];let attempts=0;
+      mic.abort=()=>{
+        attempts++;
+        if(action!=='success')throw Error('PRIVATE DEVICE');
+      };
+      if(action==='input'){e.text.value=task;e.text.oninput()}
+      else if(action==='escape')ui.events.keydown({key:'Escape'});
+      else if(action==='timeout')ui.timers.at(-1)();
+      else ui.click('microphone');
+      a.equal(attempts,1);
+      hear(mic,pending?confirm:task);mic.onend();mic.onerror({error:'network'});
+      a.equal(ui.mics.length,1);a.equal(ui.state(),null);
+      a.equal(e.draft.hidden,!pending);
+      if(action==='input')a.equal(e.text.value,task);
+      if(action==='success'){a.ok(e.panelMicWarning.hidden);return}
+      a.ok(!e.panelMicWarning.hidden);a.match(e.panelMicWarning.textContent,warning);
+      a.doesNotMatch(e.panelMicWarning.textContent,/PRIVATE|Deneme|Mic off|Mikrofon kapalı/i);
+      if(!pending)ui.type(task);
+      a.equal(e.draft.hidden,false);a.equal(ui.state(),null);
+      ui.type(confirm);a.equal(ui.state().tasks.length,1);
+      a.equal(ui.state().tasks[0].title,'Deneme');
+      a.match(e.panelMicWarning.textContent,warning);
+      ui.click(tr?'en':'tr');
+      a.match(e.panelMicWarning.textContent,tr?/Microphone status could not be verified/:/Mikrofonun durumu doğrulanamadı/);
+      a.equal(ui.mics.length,1);
+    });
+  }
+}
+
+for(const lang of ['tr','en'])for(const mode of ['manual','timeout','normal','close']){
+  test('Check dialog stop '+lang+' '+mode,async()=>{
+    const ui=screen(new Map(),true);
+    if(lang==='en')ui.click('en');
+    ui.document.createElement=()=>{
+      const node=new Element();
+      node.onfocus=()=>{ui.document.activeElement=node};
+      return node;
+    };
+    const warning=()=>ui.el.body.children.find(n=>n.id==='checkMicWarning');
+    const c=diagnostic(ui);
+    a.equal(ui.document.activeElement,c.go);
+    const phrase=lang==='tr'?'Görevlerimi göster':'List my tasks';
+    c.go.onclick();hear(ui.mics[0],lang==='tr'?'Saat kaç?':'What time is it?');
+    c.go.onclick();
+    const mic=ui.mics[1];
+    if(mode!=='normal')mic.abort=()=>{throw Error('PRIVATE')};
+    if(mode==='timeout')ui.timers.at(-1)();
+    else if(mode==='close')ui.click('close');
+    else c.go.onclick();
+    hear(mic,phrase);mic.onend();
+    a.equal(ui.mics.length,2);
+    a.equal(ui.state(),null);
+    if(mode!=='close'){
+      const code=mode==='normal'?'stopped':mode==='timeout'?'timeout':'stop-unverified';
+      a.ok(c.result.textContent.endsWith('1/3 · '+code),c.result.textContent);
+      a.equal(ui.document.activeElement,c.go);
+      a.equal(ui.el.dialog.open,true);
+      a.equal(warning().hidden,mode==='normal');
+      if(mode==='normal')return;
+      a.equal(warning().role,'alert');
+      a.match(warning().textContent,lang==='tr'?/doğrulanamadı/:/not be verified/);
+      a.equal(c.go['aria-describedby'],'voicePrivacy checkMicWarning');
+      c.download.onclick();
+      const out=await ui.downloads[0].text();
+      a.ok(out.includes('last_error='+code));
+      a.ok(!out.includes(phrase)&&!out.includes('PRIVATE'));
+      c.go.onclick();c.go.onclick();
+      a.match(c.result.textContent,/1\/3 · stopped$/);
+      c.restart.onclick();a.equal(warning().hidden,false);
+      ui.click('close');
+    }
+    a.equal(ui.el.panelMicWarning.hidden,false);
+    ui.click(lang==='tr'?'en':'tr');
+    const fresh=openCheck(ui);
+    a.match(warning().textContent,lang==='tr'?/not be verified/:/doğrulanamadı/);
+    a.equal(ui.document.activeElement,fresh.go);
+    a.match(fresh.result.textContent,/0\/3$/);
+  });
+}
+
+for(const lang of ['tr','en']){
+  for(const cause of ['timeout','network'])for(const scenario of ['normal','combined','retry','replace','reset']){
+    test((cause==='timeout'?'Timeout':'Network')+' report '+lang+' '+scenario,async()=>{
+      const ui=screen(new Map(),true);
+      if(lang==='en')ui.click('en');
+      const c=diagnostic(ui);
+      function failSession(mic){
+        if(cause==='timeout')ui.timers.at(-1)();
+        else mic.onerror({error:'network',message:'PRIVATE NETWORK'});
+      }
+      function failFirstStep(failed){
+        c.go.onclick();
+        const mic=ui.mics.at(-1);
+        if(failed)mic.abort=()=>{throw Error('PRIVATE DEVICE')};
+        failSession(mic);
+        hear(mic,'PRIVATE RESULT');mic.onend();
+        a.ok(c.result.textContent.endsWith('0/3 · '+cause));
+      }
+      failFirstStep(scenario!=='normal');
+      if(scenario==='retry'){
+        c.go.onclick();hear(ui.mics.at(-1),lang==='tr'?'Saat kaç?':'What time is it?');
+        c.go.onclick();failSession(ui.mics.at(-1));
+      }
+      if(scenario==='replace')failFirstStep(false);
+      if(scenario==='reset'){c.restart.onclick();failFirstStep(false)}
+      const expected=['Jarvis Community '+require('../package.json').version+' | recognition',
+        'Language = '+(lang==='tr'?'tr-TR':'en-US'),
+        'Passed = '+(scenario==='retry'?1:0)+'/3','Status = '+cause,
+        '1 time | '+(scenario==='retry'?'passed':'retry')+' | attempts='+
+          (['replace','retry'].includes(scenario)?2:1)+' | last_error='+cause+
+          (['combined','retry'].includes(scenario)?' | stop_error=stop-unverified':''),
+        scenario==='retry'?'2 list | retry | attempts=1 | last_error='+cause:'2 list | pending | attempts=0 | last_error=-',
+        '3 count | pending | attempts=0 | last_error=-'].join('\n');
+      const preview=c.preview.value;
+      c.preview.value='PRIVATE EDIT';c.download.onclick();
+      const file=await ui.downloads[0].text();
+      a.equal(file,preview);
+      a.equal(file,expected);
+      a.equal(ui.state(),null);
+    });
+  }
+}
+
+test('Network report cannot expose an unknown provider code or duplicate manual stop errors',async()=>{
+  const ui=screen(new Map(),true),c=diagnostic(ui);
+  c.go.onclick();
+  ui.mics[0].abort=()=>{throw Error('PRIVATE')};
+  ui.mics[0].onerror({error:'PRIVATE PROVIDER',message:'PRIVATE'});
+  c.download.onclick();
+  const out=await ui.downloads[0].text();
+  a.equal(out,c.preview.value);
+  a.doesNotMatch(out,/PRIVATE/);
+  a.match(out,/last_error=unknown \| stop_error=stop-unverified/);
+  c.go.onclick();
+  ui.mics[1].abort=()=>{throw Error('PRIVATE')};
+  c.go.onclick();
+  a.match(c.preview.value,/last_error=stop-unverified\n/);
+  a.doesNotMatch(c.preview.value,/stop_error=/);
+});
+
+for(const lang of ['tr','en']){
+  for(const [ms,event,clock] of [
+    [17999,'result','both'],[18000,'result','both'],[18001,'result','both'],
+    [18001,'result','wall'],[18000,'result','steady'],[18000,'start','both'],
+    [18000,'end','both'],[18000,'error','both'],[18000,'nomatch','both']
+  ]){
+    test('Recognition deadline '+[lang,ms,event,clock].join(' '),()=>{
+      let elapsed=0,aborts=0;
+      class Clock extends Date {static now(){return 1700000000000+(clock==='steady'?0:elapsed)}}
+      const ui=screen(new Map(),true,new Map(),null,Clock,null,null,null,
+        {performance:{now:()=>4000+(clock==='wall'?0:elapsed)}});
+      if(lang==='en')ui.click('en');
+      const c=diagnostic(ui),phrase=lang==='tr'?'Saat kaç?':'What time is it?';
+      c.go.onclick();
+      const mic=ui.mics[0],timer=ui.timers.at(-1);
+      mic.abort=()=>{aborts++;mic.onend();if(ms===18001)throw Error('PRIVATE')};
+      elapsed=ms;
+      if(event==='result')hear(mic,phrase);
+      else mic['on'+event]({error:'network'});
+      const late=ms>=18000;
+      a.ok(c.result.textContent.endsWith(late?'0/3 · timeout':'1/3'),c.result.textContent);
+      const before=c.preview.value;
+      a.equal(before.includes('stop_error=stop-unverified'),ms===18001);
+      a.doesNotMatch(before,/PRIVATE/);
+      elapsed+=100;
+      timer();mic.onend();hear(mic,phrase);
+      a.equal(c.preview.value,before);
+      a.equal(aborts,late?1:0);
+      if(late){
+        c.go.onclick();timer();hear(mic,phrase);
+        elapsed+=17999;hear(ui.mics[1],phrase);
+        a.ok(c.result.textContent.endsWith('1/3'));
+        a.match(c.preview.value,/attempts=2 \| last_error=timeout/);
+      }
+    });
+  }
+}

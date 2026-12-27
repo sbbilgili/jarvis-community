@@ -122,8 +122,8 @@
     const fallback=t('Ses tanıma kullanılamıyor. Yazabilirsin.','Dictation unavailable. You can type.');
     const noVoice=t('Bu dilde yerel ses bulunamadı. Yanıtı ekranda okuyabilirsin.',
                     'No local voice for this language. You can read the reply on screen.');
-    const stopWarning=t('Okuma durdurulamadı. Mikrofon kapalı. Yazmaya devam edebilirsin.',
-      'Could not stop readout. Mic off. You can keep typing.');
+    const stopWarning=t('Okuma durdurulamadı. Yazmaya devam edebilirsin.',
+      'Could not stop readout. You can keep typing.');
     function update(){
       mic.disabled=disposed||waiting||!speech.supported;
       mic.textContent=active?t('Dinlemeyi durdur','Stop listening'):
@@ -224,8 +224,8 @@
     retry.onclick=()=>{
       if(locked()||!pendingStop||retry.hidden)return;
       if(retryStop()){
-        status.textContent=t('Durdurma isteği iletildi. Mikrofon kapalı.',
-          'Stop requested. Mic off.');
+        status.textContent=t('Durdurma isteği iletildi.',
+          'Stop requested.');
         input.focus();
       }
       update();

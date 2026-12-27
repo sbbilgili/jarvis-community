@@ -6,6 +6,7 @@
   let view,practice;
   function show(language){
     if(view&&language===document.documentElement.lang)return;
+    if(practice&&!practice.allowLanguageChange())return;
     practice?.dispose();view?.dispose();
     document.documentElement.lang=language;
     for(const id of ['tr','en'])get(id).setAttribute('aria-pressed',String(language===id));
