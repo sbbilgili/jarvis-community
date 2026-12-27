@@ -1,5 +1,125 @@
 # Jarvis Community · Yol haritası / Roadmap
 
+## 27 Aralık 2026 · 0.57.0-rc.93
+
+Etkin sesli provada ikinci tur dinlenirken Durdur üzerinde art arda iki Enter tuşunu incele. Chromium 143, TR 360 px ve EN 1280 px deneyinde ilk Enter odağı Mikrofonsuz dene düğmesine döndürdü. İkinci Enter yeni simülasyon başlatıp ilk yanıtı sildi. Durdurma sonrasında ikinci Enter yeni prova başlatmamalı, geçmiş korunmalı ve yeni mikrofon çağrısı olmamalı. Özel denemelerde mevcut bölüm odağını koru.
+
+## 27 Aralık 2026 · 0.57.0-rc.92
+
+Süre dolmadan kullanıcının kendi seçimiyle iptal ettiği mikrofona dönüş onayını incele. Chromium’da TR ve EN, 45.000 ms anında İptal üzerinde Enter odağı simulate düğmesine taşıdı. İkinci Enter mikrofonsuz prova başlattı ve geçmişteki tek yanıt kayboldu. İptal sonrası tekrarlanan Enter yeni prova başlatmamalı, ilk yanıt korunmalı ve mikrofona yeni erişim olmamalı.
+
+## 27 Aralık 2026 · 0.57.0-rc.91
+
+İzin yanıtı 59.999 ms anında gelince onay ekranı açılıyor. Kullanıcı düğmeye tam 60.000 ms veya 60.001 ms anında, gecikmiş zamanlayıcıdan önce basarsa ikinci tur başlamamalı. Saat geri alınmışken bu gecikmiş tıklamayı iki dilde doğrula. Eski onaya iki kez basmak yeni oturumun taslağını veya süresini değiştirmemeli.
+
+## 26 Aralık 2026 · 0.57.0-rc.90
+
+İkinci turda yazıdan sese dönüş izni beklerken sistem saati geri alınırsa ilk 60 saniye sınırını doğrula. Mevcut izin testleri tek saat kullanıyor. İki bağımsız yapay saatle 59.999, 60.000 ve 60.001 ms anlarında izin yanıtını odaktan önce döndür. Sınırda ve sonrasında yeni onay, dinleme veya taslak aktarımı olmamalı. Sınır öncesi yalnız açık onayla devam edilebilmeli.
+
+## 26 Aralık 2026 · 0.57.0-rc.89
+
+Sistem saati geri alındığında yazıya geçişte kalan sürenin artmasını önle. TR ve EN yapay saat deneyinde Yanlış ifade örneği başlatıldı. 50. saniyede saat 20 saniye geri alınarak focus olayı gönderildi. Kalan süre 10 saniyeden 30 saniyeye çıktı ve yazı alanına 30 saniye aktarıldı. Teklif ve yazıya geçiş boyunca kalan süre artmamalı. 60 saniye sınırını koru ve mikrofonu kendiliğinden açma.
+
+## 26 Aralık 2026 · 0.57.0-rc.88
+
+Özel denemelerde yazıya geçiş teklifi kendiliğinden sona erince odak ana Mikrofonsuz dene düğmesine dönüyor. Chromium 143, 360 px, TR ve EN üzerinde Zaman aşımı ve Yanlış ifade örneklerinde yapay saatle 61 saniyeye geçildi. Enter yeni prova başlattı. Teklif süresi dolduğunda odağı Özel denemeler başlığına döndürmeyi değerlendir. Dış odağı ve ana provayı koru.
+
+## 26 Aralık 2026 · 0.57.0-rc.87
+
+Ses gecikmesi örneği 60 saniye sonunda kendiliğinden bittiğinde odak ana Mikrofonsuz dene düğmesine dönüyor. Enter yeni prova başlattı. Chromium 143, 360 px, TR ve EN, iki örnek ve 61 saniye ileri alınan yapay saatle doğrulandı. Otomatik bitişte odağı aynı bölümün başlığına döndürmeyi değerlendir. Bölüm dışında olan odağı ve ana prova davranışını koru.
+
+## 26 Aralık 2026 · 0.57.0-rc.86
+
+Ayrı Ses gecikmeleri bölümünde Başlangıç bildirimi yok denemesi iptal edilince odak Mikrofonsuz dene düğmesine dönüyor. Esc ardından Enter yeni prova başlattı. Chromium 143 üzerinde 360 px TR ve EN için gözlendi. İki ses gecikmesi denemesinde odağı kendi bölüm başlığına döndür. Ana prova ve Özel denemeler davranışlarını koru.
+
+## 26 Aralık 2026 · 0.57.0-rc.85
+
+Özel denemeyi Esc ile iptal edince odak ana Mikrofonsuz dene düğmesine dönüyor. Enter başka bir provayı başlatabiliyor. Özel denemeden iptalde odağın Özel denemeler başlığına dönmesini değerlendir. Ana provada mevcut odağı koru. TR ve EN için klavye ile doğrula.
+
+## 26 Aralık 2026 · 0.57.0-rc.84
+
+web/talk.html içinde üç ana başlatma düğmesiyle birlikte on farklı kesinti denemesi doğrudan listeleniyor. Sonraki iş üç ana başlatma seçeneğini kolay bulunur tutup özel denemeleri açılır bir bölümde toplamak. TR ve EN için klavye odağı, görünürlük, başlatma ve iptal akışlarını koru. Dar ekranda kontrol et.
+
+## 26 Aralık 2026 · 0.57.0-rc.83
+
+İlk turda iki ayrı nihai konuşma parçası geldiğinde TR ve EN için ambiguous bildirimi yazmayı önerdi ancak yazılı geçiş görünmedi. Bu durum yapay tanıyıcıyla doğrulandı. Sonraki iş belirsiz girdiyi kabul etmeden ilk adımı yazıyla düzeltme seçeneği sunmak. İlk 60 saniye, tek kullanım ve yeniden mikrofon açmama kuralı korunsun.
+
+## 26 Aralık 2026 · 0.57.0-rc.82
+
+İlk turda tanınan ifade beklenen örnekle uyuşmayınca (mismatch) prova duruyor. Beşinci saniyede yapay bir farklı ifade ile TR ve EN üzerinde doğrulandı. Yanlış ifadeyi kabul etmeden ilk adımı yazıyla düzeltme seçeneğini değerlendir. Tek kullanım, ilk 60 saniye ve yeniden mikrofon açmama kuralı korunsun.
+
+## 26 Aralık 2026 · 0.57.0-rc.81
+
+İlk turda beşinci saniyede no-speech dönünce TR ve EN için yazıyla devam seçeneği görünmüyor. Dinleme sona erdiği halde mesaj yeniden konuşmayı öneriyor. İlk turda konuşma algılanmadığında açık seçimle yazıya geçişi değerlendir. 60 saniye ve tek kullanım korunsun. Mikrofon kendiliğinden açılmasın.
+
+## 26 Aralık 2026 · 0.57.0-rc.80
+
+Kılavuzlu konuşmanın ilk turunda tanıma 18 saniyede tamamlanmazsa yazıyla devam seçeneği sunulmuyor. İzin reddindeki mevcut tek kullanımlık yazılı devamı bu durum için değerlendir. İlk 60 saniye korunmalı, mikrofon kendiliğinden açılmamalı ve eski yanıt yazılan metni değiştirmemeli. TR ve EN için doğrula.
+
+## 26 Aralık 2026 · 0.57.0-rc.79
+
+Mikrofon testinde 18 saniyelik zamanlayıcı gecikirse süresi geçmiş doğru yanıt adımı ilerletiyor. Yapay saat 18001 ms iken sonuç olayı zamanlayıcıdan önce iletildiğinde TR ve EN için 1/3 gözlendi. Sıradaki iş bu süre sınırını sonuç alınırken de uygulamak. 17999 ms kabul edilmeli, 18000 ve 18001 ms için timeout ve 0/3 kalmalı. Gecikmiş zamanlayıcı ikinci hata üretmemeli.
+
+## 26 Aralık 2026 · 0.57.0-rc.78
+
+Ağ hatası sırasında durdurma isteği de başarısız olduğunda rapor yalnız network gösteriyor. Yapay tanıyıcıyla gözlendi. Aynı denemedeki ek durdurma hatasını TR ve EN önizleme ile TXT içinde göster. Olağan ağ hatasında ek alan bulunmamalı. Sağlayıcının özel mesajı rapora girmemeli.
+
+## 26 Aralık 2026 · 0.57.0-rc.77
+
+Zaman aşımıyla birlikte durdurma da başarısız olursa indirilen raporda yalnız timeout görünüyor. Her iki durumu konuşma veya cihaz ayrıntısı kaydetmeden ayırt et. Normal zaman aşımı raporu değişmemeli. TR ve EN için önizleme ve indirilen metin eşleşmeli.
+
+## 26 Aralık 2026 · 0.57.0-rc.76
+
+Ana görev paneli ses tanımayı durdurma hatasını bildiriyor. Sıradaki kontrol, mikrofon test penceresi açıkken aynı uyarının kullanıcı tarafından algılanabilmesi. TR ve EN için açık iletişim kutusundaki uyarıyı, klavye odağını ve pencere kapandıktan sonra paneldeki uyarıyı doğrula. Gecikmiş sonuç test adımını ilerletmemeli.
+
+## 26 Aralık 2026 · 0.57.0-rc.75
+
+Sesli Sohbet’te durdurma hatası uyarısı eklendi. Sıradaki tek kontrol, ana görev panelinde sesli komutu durdurma isteği hata verirse kullanıcıya hangi durumun gösterildiği. TR ve EN için geç sonuç görev veya onay oluşturmamalı. Mikrofon kapandı iddiası olmadan belirsizlik görünür olmalı ve yazılı görevler çalışmalı.
+
+## 26 Aralık 2026 · 0.57.0-rc.74
+
+Dil değişiminde gecikmiş ses sonuçları reddediliyor. Sonraki tek iş, tarayıcının ses tanımayı durdurma isteği hata verdiğinde kullanıcıya belirsiz mikrofon durumunu doğru göstermek. Durdurma doğrulanmadan kapandı mesajı verme. TR ve EN için eski sonuçların reddini ve otomatik yeniden başlatma olmamasını koru.
+
+## 26 Aralık 2026 · 0.57.0-rc.73
+
+Tek komut taslağı dil değişiminde korunuyor. Sıradaki tek kontrol, komut taslağı varken etkin ses tanımanın dil değiştirme onayıyla etkileşimi. TR ve EN için gecikmiş ses sonucu vazgeçilen geçişte taslağı değiştirmemeli ve onaylanan geçişte yeni dile taşınmamalı. Otomatik yeniden dinleme başlamamalı.
+
+## 26 Aralık 2026 · 0.57.0-rc.72
+
+Üç turlu provanın yazı alanı dil değişiminde korunuyor. Sıradaki tek iş, Tek komut ekranındaki gönderilmemiş metin için aynı riski sınamak. Her iki dil yönünde vazgeçildiğinde metin korunmalı, onaylı geçişte temizlenmeli. Örnek yer tutucu ve boş alan uyarı oluşturmamalı.
+
+## 26 Aralık 2026 · 0.57.0-rc.71
+
+Yeni dilde açılan prova eski izin yanıtından etkilenmedi. Sıradaki tek iş, yazılmış ancak gönderilmemiş bir ifade varken yanlışlıkla dil değiştirme riskini azaltmak. Mevcut silme uyarısını ve görünürlüğünü kontrol et. TR ve EN için kullanıcı geçişten vazgeçtiğinde taslağı ve ilk süreyi koru. Onaylı geçişte önceki metni temizle. Yeni dinleme başlatma.
+
+## 26 Aralık 2026 · 0.57.0-rc.70
+
+Sayfadan ayrılma ve geri gelme olayları otomatik olarak sınandı. Gerçek tarayıcı geçmişinden dönüş açık. Sıradaki tek kontrol, mikrofona dönüş izni beklenirken arayüz dili değişirse eski izin yanıtının yeni provaya etkisi. TR → EN ve EN → TR yönlerinde yeni taslak ve süre korunmalı. Eski yanıt mikrofon onayını açmamalı veya dinleme başlatmamalı.
+
+## 26 Aralık 2026 · 0.57.0-rc.69
+
+Eski Durdur işlemi yeni taslağı etkilemiyor. Sıradaki kontrol, tarayıcıda geri dönüş sırasında pagehide ve pageshow olaylarından sonra eski provanın yeniden etkinleşmemesi. TR ve EN için sayfadan ayrılınca kapanan prova geri dönüşte dinlemeye başlamamalı, eski metin görünmemeli ve yeni prova açık seçimle başlayabilmeli.
+
+## 26 Aralık 2026 · 0.57.0-rc.68
+
+Mikrofon onayındaki “Vazgeç” işlemi kendi ekranıyla sınırlandı. Sıradaki kontrol, önceki provadan geciken “Durdur” işleminin sonraki provada yazılı taslağı silebilmesi. TR ve EN için eski işlem yeni provayı etkilememeli. Etkin Durdur, Esc ve süre sonu çalışmalı.
+
+## 26 Aralık 2026 · 0.57.0-rc.67
+
+Yeniden deneme işlemi gösterildiği seçimle sınırlandı. Sıradaki iş, eski bir “Vazgeç” işleminin yeni mikrofon onayını veya devam eden başka bir provayı kapatıp kapatmadığını sınamak. TR ve EN için yeni süre, taslak ve geçmiş korunmalı. Geçerli Vazgeç işlemi çalışmayı sürdürmeli.
+
+## 26 Aralık 2026 · 0.57.0-rc.66
+
+Eski yazıya geçiş işlemi artık yeni provayı kabul edemez. Sıradaki tek kontrol, iptal edilen bir turdaki “Yeniden dene” işleminin sonraki provada onay ekranını açıp açmadığıdır. TR ve EN için geçerli seçim, kalan süre ve geçmiş korunmalı. Eski işlem yeni dinleme başlatmamalı.
+
+## 26 Aralık 2026 · 0.57.0-rc.65
+
+İlk tur aygıt arızası çevrimdışı denenebilir. Sıradaki iş, iptal edilmiş bir ilk turdan geciken yazıya geçiş işleminin sonraki provayı etkileyip etkilemediğini sınamak. TR ve EN için yeni oturum açık seçim beklemeli, kendi süresini korumalı ve fazladan kayıt oluşturmamalı.
+
+## 26 Aralık 2026 · 0.57.0-rc.64
+
+İlk tur aygıt hatasında yazıyla devam otomatik testlerden geçti. Sıradaki iş, aynı hatayı gerçek aygıt gerektirmeden prova edilebilir hale getirmek. TR ve EN akışlarında doğru aygıt açıklamasını, üç yazılı yanıtı, iptal ve süre sonunu sıfır izin sorgusu ve sıfır dinleme ile doğrula.
+
 ## 26 Aralık 2026 · 0.57.0-rc.63
 
 İlk izin reddi çevrimdışı denenebilir. İlk turda mikrofon aygıtına erişilemediğinde (audio-capture) yazıyla devam seçeneği sun. Bu hatayı izin reddinden ayır. Türkçe ve İngilizce olarak ilk süre sınırını, açık seçimi ve ek dinleme olmamasını doğrula.

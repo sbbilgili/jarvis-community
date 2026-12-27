@@ -1,5 +1,138 @@
 # Sürüm notları / Changelog
 
+## 0.57.0-rc.93 · 27 Aralık 2026
+
+Üç turlu provada mikrofon onayından vazgeçildikten sonra ikinci Enter ile yeni prova başlatılması önlendi. İlk onay, tekrar deneme ve yazıdan sese dönüş ortak iptal davranışını kullanıyor. 18 Node ve dört Chromium senaryosu eklendi.
+
+## 0.57.0-rc.92 · 27 Aralık 2026
+
+Mikrofona dönüş onayının süresi dolunca ikinci Enter'ın mikrofonsuz prova başlatıp önceki yanıtı silmesi düzeltildi. Durum mesajı normal sekme sırasını değiştirmeden odak alabiliyor. 24 Node ve dört Chromium senaryosu eklendi.
+
+## 0.57.0-rc.91 · 27 Aralık 2026
+
+Gecikmiş mikrofon izni için bağımsız sistem ve geçen süre saatleriyle 24 Node testi ve altı Chromium senaryosu eklendi. İlk tur zaman aşımı ve yeniden deneme sayısı için eski tarayıcı beklentileri güncellendi. Çalışan uygulamada yalnız sürüm bilgisi değişti.
+
+## 0.57.0-rc.90 · 26 Aralık 2026
+
+Sesli provada sayaç artık teklif, yazılı yanıt ve sese dönüş arasında ortak. Saat geri alındığında kalan süre artmıyor. On otomatik test ve çevrimdışı Chromium kontrolü eklendi.
+
+## 0.57.0-rc.89 · 26 Aralık 2026
+
+Özel denemelerde yazıya geçiş teklifi veya yazılı yanıt süresi sona erdiğinde Enter ile yanlışlıkla yeniden prova başlatma düzeltildi. İki dilde 32 test eklendi.
+
+## 0.57.0-rc.88 · 26 Aralık 2026
+
+İki ses gecikmesi denemesinde süre dolduğunda klavye odağı kendi bölüm başlığına döner. Yazıya geçiş ve gecikmiş sayfa dönüşü dahil 20 kontrol eklendi.
+
+## 0.57.0-rc.87 · 26 Aralık 2026
+
+İki ses gecikmesi denemesi iptal edildiğinde klavye odağı kendi bölüm başlığına döner. Yazıya geçiş sonrası iptal dahil 24 kontrol eklendi.
+
+## 0.57.0-rc.86 · 26 Aralık 2026
+
+Özel denemede iptal, klavye odağını bölüm başlığına döndürür. Yazıya geçildiğinde veya sonraki tur yeniden denendiğinde de başlangıç bölümü korunur. On özel denemenin iki dildeki iptal beklentileri güncellendi ve 16 kontrol eklendi.
+
+## 0.57.0-rc.85 · 26 Aralık 2026
+
+Üç ana seçenek görünür kaldı. On özel senaryo kapalı açılan yerel details öğesinde toplandı. Etiketler kısaltıldı. Türkçe ve İngilizce için 23 otomatik kontrol ve bağımsız Chromium testi eklendi.
+
+## 0.57.0-rc.84 · 26 Aralık 2026
+
+İlk turda birden çok nihai sonuç geldiğinde yazıyla devam seçeneği sunulur. Oturumun asıl bitiş zamanı korunur. Türkçe ve İngilizce mikrofonsuz örnek ve 15 yeni otomatik test eklendi.
+
+## 0.57.0-rc.83 · 26 Aralık 2026
+
+İlk yanıt örnekle eşleşmediğinde yazıyla devam seçeneği sunulur. Oturumun asıl bitiş zamanı korunur. Türkçe ve İngilizce mikrofonsuz örnek ve 11 yeni otomatik test eklendi.
+
+## 0.57.0-rc.82 · 26 Aralık 2026
+
+İlk turda konuşma algılanmadığında yazıyla devam seçeneği sunulur. Oturumun asıl bitiş zamanı korunur. Türkçe ve İngilizce mikrofonsuz örnek ve 15 yeni otomatik test eklendi.
+
+## 0.57.0-rc.81 · 26 Aralık 2026
+
+İlk tanıma zaman aşımında tek kullanımlık yazılı devam eklendi. 60 saniyelik bitiş zamanı sabit. Mikrofonsuz prova ve 11 yeni otomatik test eklendi. Önceki iki geç kapanış testi yeni seçeneği de doğruluyor.
+
+## 0.57.0-rc.80 · 26 Aralık 2026
+
+Ses tanıma olayları işlenmeden önce oturum süresi kontrol edilir. Geç gelen kapanış bekleyen yanıtı başlatmaz. Türkçe ve İngilizce için 20 test eklendi.
+
+## 0.57.0-rc.79 · 26 Aralık 2026
+
+Durdurma hatası artık ağ hatası dahil diğer hata kodlarıyla aynı satırda raporlanır. Manuel durdurma hatası yinelenmez. 11 otomatik test eklendi.
+
+## 0.57.0-rc.78 · 26 Aralık 2026
+
+Zaman aşımına eşlik eden durdurma hatası önizleme ve TXT dosyasına eklendi. Başarılı tekrar aynı adımın son hata çiftini korur. Yeni hata önceki çifti değiştirir. Normal zaman aşımının alanları değişmedi.
+
+## 0.57.0-rc.77 · 26 Aralık 2026
+
+Mikrofon testi artık başarısız durdurmayı stop-unverified olarak bildirir. TR ve EN uyarısı test ekranında görünür. Manuel durdurma, kapanış, zaman aşımı ve normal durdurma için sekiz test eklendi.
+
+## 0.57.0-rc.76 · 26 Aralık 2026 · Ön sürüm
+
+- Ana panelde ses tanımayı durdurma hatası ayrı bir uyarı alanında gösterilir. Yazılı görevler ve onay ekranı kullanılabilir.
+- Preserve a bilingual microphone warning across task updates and language switches without replacing the pending review.
+
+## 0.57.0-rc.75 · 26 Aralık 2026 · Ön sürüm
+
+- Sesli Sohbet artık durdurma isteği hata verdiğinde mikrofon durumunun doğrulanamadığını bildiriyor. Uyarı Tek komut ve üç turlu provada, dil değişse bile görünür kalıyor.
+- Report recognition abort exceptions in voice chat without claiming the microphone is off. Ignore retired recognition results.
+
+## 0.57.0-rc.74 · 26 Aralık 2026 · Ön sürüm
+
+- Dil onayından önce etkin ses girişi için durdurma istenir. Geç gelen tanıma sonuçları taslağa eklenmez.
+- Retire pending speech before the language prompt. Do not automatically resume recognition after dismissal.
+
+## 0.57.0-rc.73 · 26 Aralık 2026 · Ön sürüm
+
+- Tek komut taslağı, üç turlu prova açıkken de dil değişimi öncesinde kontrol edilir. İki taslak için tek onay yeterlidir.
+- Check both voice chat drafts before a language switch. Keep focus on the visible editor after cancellation.
+
+## 0.57.0-rc.72 · 26 Aralık 2026 · Ön sürüm
+
+- Üç turlu provada gönderilmemiş metin varken dil değişimi için onay eklendi. Vazgeçildiğinde ilk süre geçerliyse metin alanına dönülür.
+- Confirm language changes before discarding unsent practice text. Recheck the original deadline after dismissal.
+
+## 0.57.0-rc.71 · 26 Aralık 2026 · Test sürümü
+
+- Her iki dil yönünde gecikmiş izin, ret ve sorgu hatası boş alan ve yeni taslakla sınandı. Prova davranışı değişmedi.
+- Added twelve regression cases for a pending microphone return across Turkish and English language switches.
+
+## 0.57.0-rc.70 · 26 Aralık 2026 · Test sürümü
+
+- TR ve EN için sayfadan ayrılma, geri gelme ve gecikmiş izin yanıtlarına on test eklendi. Uygulama davranışı değişmedi.
+- Added ten lifecycle regression tests, including delayed recognition and permission responses. No runtime behavior change.
+
+## 0.57.0-rc.69 · 26 Aralık 2026 · Ön sürüm
+
+- Durdur düğmesi yalnızca ait olduğu prova veya seçimde geçerli. Önceki provadan kalan işlem yeni yazılı taslağı silemez.
+- Scope Stop to the displayed run or offer. Retired callbacks cannot interrupt a later writing session.
+
+## 0.57.0-rc.68 · 26 Aralık 2026 · Ön sürüm
+
+- “Vazgeç” yalnızca açık olduğu onay ekranını kapatır. Gecikmiş iptal, yeni oturumun taslağını ve dinlemesini etkilemez.
+- Retire both consent callbacks when the prompt closes. Ignore a delayed cancellation after approval or replacement.
+
+## 0.57.0-rc.67 · 26 Aralık 2026 · Ön sürüm
+
+- Yeniden deneme düğmesi yalnızca gösterildiği seçimde geçerli. Eski işlem yeni mikrofon onayını açamaz ve başka simülasyonu sürdüremez.
+- Retry callbacks expire with their own offer. A current microphone retry still requires confirmation.
+
+## 0.57.0-rc.66 · 26 Aralık 2026 · Ön sürüm
+
+- İptal edilen provanın yazıya geçiş işlemi sonraki provanın seçimini kullanamaz.
+- Bind the typing action to the displayed offer and remove it when that offer closes.
+
+## 0.57.0-rc.65 · 26 Aralık 2026 · Ön sürüm
+
+- İlk turda mikrofon arızası artık izin reddinden ayrı ve çevrimdışı denenebilir. Yazıyla devam ve durdurma mevcut süreyi korur.
+- Rehearse first-turn device failure offline without permission queries or audio capture.
+
+## 0.57.0-rc.64 · 26 Aralık 2026 · Ön sürüm
+
+- İlk turda aygıt hatası alınırsa kullanıcı bir kez yazıya geçebilir. İzin reddi ve aygıt hatası ayrı açıklanır.
+- First-turn audio-capture errors now allow a single text-only continuation within the original deadline.
+
 ## 0.57.0-rc.63 · 26 Aralık 2026 · Ön sürüm
 
 - İlk turdaki izin reddi çevrimdışı denenebilir. Simülasyon olduğu açıkça gösterilir. Gerçek izin sorgusu ve mikrofon açılışı yapılmaz.

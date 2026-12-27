@@ -1,5 +1,185 @@
 # Jarvis Community
 
+## v0.57.0-rc.93 · Mikrofon onayından vazgeçme / Cancelling consent
+
+Mikrofon onayında Vazgeç veya Esc ile çıkarsan odak iptal mesajına döner. Bir kez daha Enter'a basınca yeni prova başlamaz. Tab ile sonraki seçeneğe geçebilirsin.
+
+Cancel or press Escape in the microphone confirmation dialog. Focus moves to the cancellation message. Pressing Enter again keeps earlier replies visible. Use Tab to move on.
+
+## v0.57.0-rc.92 · Geç onay / Expired consent
+
+Mikrofona dönüş onayının süresi dolduğunda odak, onay alanından süre mesajına geçer. Enter'a tekrar basmak yeni bir prova başlatmaz. Tab ile sonraki seçeneğe ilerleyebilirsin.
+
+When a microphone confirmation expires, focus moves from the dialog to the timeout message. A second Enter keeps your previous reply visible. Press Tab to move on.
+
+## v0.57.0-rc.91 · Mikrofon izni / Microphone permission
+
+İkinci turda yazıdan sese dönerken tarayıcının izin yanıtı tek başına dinlemeyi başlatmaz. Sistem saati geri alınsa bile ilk 60 saniye dolduğunda yeni onay sunulmaz. Bu sürümde bu davranış iki bağımsız saatle sınandı.
+
+A delayed permission response cannot start listening on its own. Tests move the wall clock back while elapsed time advances through the original 60-second limit.
+
+## v0.57.0-rc.90 · Kalan süre / Time left
+
+Üç turlu provada saat geri alındığında yazıya geçmek ek süre vermez. Saat mevcut aşamanın başlangıcından önceye alınırsa eski koruma gereği işlem sona erebilir.
+
+Turning the clock back during a three-turn exercise cannot add typing time. A clock reading before the start of the current phase can still invalidate the exercise.
+
+## v0.57.0-rc.89 · Özel denemeler / Special examples
+
+Özel denemede yazıya geçişi beklerken veya yazarken süre dolarsa odak Özel denemeler başlığına döner. Enter listeyi açar. Başka bir alana geçmişsen odak orada kalır.
+
+If time runs out while you are considering the typing option or typing a reply, press Enter to reopen the special examples. Focus stays put if you moved outside the exercise.
+
+## v0.57.0-rc.88 · Süre sonunda odak / Focus on timeout
+
+Ses gecikmesi örneğinde 60 saniye dolunca odak Ses gecikmeleri başlığına döner. Enter bölümü yeniden açar. Ana prova ve doğrudan yazılı prova kendi düğmelerine döner.
+
+When either readout delay example times out, focus returns to Readout delays. Press Enter to reopen the list. The main simulation and direct typing retain their own return buttons.
+
+## v0.57.0-rc.87 · İptal sonrası odak / Focus after cancellation
+
+İki ses gecikmesi örneğini iptal edince odak Ses gecikmeleri başlığına döner. Enter bölümü yeniden açar. Ana prova ve doğrudan yazılı prova kendi düğmelerine döner.
+
+When you cancel either readout delay example, focus returns to Readout delays. Press Enter to reopen the list. The main simulation and direct typing retain their own return buttons.
+
+## v0.57.0-rc.86 · İptal sonrası odak / Focus after cancellation
+
+Özel denemeyi iptal edince odak Özel denemeler başlığına döner. Enter bölümü yeniden açar. Ana prova ve doğrudan yazılı prova kendi düğmelerine döner.
+
+When you cancel a special scenario, focus returns to Special scenarios. Press Enter to reopen the list. The main simulation and direct typing retain their own return buttons.
+
+## v0.57.0-rc.85 · Özel denemeler / Special scenarios
+
+3 turlu prova ekranında üç başlatma seçeneği görünür. On mikrofonsuz senaryo için Özel denemeler bölümünü aç. Ses gecikmeleri ayrı bölümde kalır.
+
+In 3-turn practice, choose a main action or open Special scenarios for ten microphone-free examples. Readout delays remain separate.
+
+## v0.57.0-rc.84 · Belirsiz yanıtı yazıyla düzeltme / Correct ambiguous speech
+
+İlk turda birden çok ifade algılanırsa hiçbir ifade kabul edilmez. Aynı turda Yazıyla devam et seçeneğini kullanabilirsin. Karar süresi ilk 60 saniyeye dahildir. Yazılı devam seçildiğinde mikrofon tekrar açılmaz.
+
+If multiple phrases arrive on turn one, neither is accepted. To correct the response, select Continue by typing. The original 60 seconds include the time spent choosing. The remaining turns stay text-only.
+
+## v0.57.0-rc.83 · İlk ifadeyi yazıyla düzeltme / Correct the first phrase
+
+İlk ifade örnekle eşleşmezse Yazıyla devam et seçeneğini kullanabilirsin. Karar süresi ilk 60 saniyeye dahildir. Yazılı devam seçildiğinde mikrofon tekrar açılmaz.
+
+If the first phrase does not match, select Continue by typing. The original 60 seconds include the time spent choosing. The remaining turns stay text-only.
+
+## v0.57.0-rc.82 · Sessizlikten sonra yazıya geçiş / Type after silence
+
+İlk turda konuşma algılanmazsa Yazıyla devam et seçeneğini kullanabilirsin. Karar süresi ilk 60 saniyeye dahildir. Yazılı devam seçildiğinde mikrofon tekrar açılmaz.
+
+If no speech is detected on turn one, select Continue by typing. The original 60 seconds include the time spent choosing. The remaining turns stay text-only.
+
+## v0.57.0-rc.81 · İlk turda yazıya geçiş / Type after a timeout
+
+İlk turda ses tanıma 18 saniyede tamamlanmazsa Yazıyla devam et seçeneği açılır. Karar süresi de ilk 60 saniyeye dahildir. Yazı seçildiğinde kalan turlarda mikrofon açılmaz.
+
+If recognition times out on turn one, select Continue by typing. The original 60 seconds include the time spent choosing. The remaining turns stay text-only.
+
+## v0.57.0-rc.80 · Ses tanıma süresi / Recognition deadline
+
+Her dinleme için 18 saniye ayrılır. Zamanlayıcı gecikse de bu sınırda veya sonrasında gelen yanıt kabul edilmez. Kılavuzlu konuşmada tarayıcı bağlantının kapandığını da süre içinde bildirmelidir.
+
+Each recognition attempt has 18 seconds. Events arriving at or beyond the limit time out even when the timer is delayed. Guided practice also requires the end event before that deadline.
+
+## v0.57.0-rc.79 · Mikrofon testi / Microphone test
+
+Ağ hatasının ardından durdurma isteği de başarısız olursa raporda last_error=network ve stop_error=stop-unverified birlikte görünür. Tarayıcının mikrofon göstergesini kontrol et.
+
+If a network error is followed by a failed stop request, the report shows both codes for that attempt. Check your browser’s microphone indicator.
+
+## v0.57.0-rc.78 · Mikrofon raporu / Microphone report
+
+Zaman aşımında durdurma isteği de hata verirse test raporunun aynı satırında last_error=timeout ve stop_error=stop-unverified görünür. Tarayıcının mikrofon göstergesini kontrol et.
+
+If stopping recognition fails during a timeout, the report shows both codes on the affected step. Check your browser’s microphone indicator.
+
+## v0.57.0-rc.77 · Mikrofon testi / Microphone test
+
+Durdurma isteği hata verirse açık test penceresinde uyarı görünür. Tarayıcının mikrofon göstergesini kontrol et. Testi sıfırlamak uyarıyı silmez. Sayfayı yenilemek donanımın kapandığını kanıtlamaz.
+
+If stopping recognition fails, check the browser microphone indicator. The warning stays in the test dialog and on the panel after closing. Resetting the test does not clear it.
+
+## v0.57.0-rc.76 · Ana panelde mikrofon uyarısı / Main panel warning
+
+Tarayıcı ses tanımayı durdururken hata verirse ana görev paneli mikrofon durumunun doğrulanamadığını bildirir. Yazılı görevleri kullanabilirsin. [Deneme adımları](PILOT.md).
+
+If stopping recognition throws an error, the panel warns that microphone status could not be verified. You can still review and confirm written tasks.
+
+## v0.57.0-rc.75 · Mikrofon durumu / Microphone status
+
+Sesli Sohbet’te tarayıcı durdurma isteğine hata verirse Tek komut ve üç turlu prova ortak bir uyarı gösterir. Tarayıcının mikrofon göstergesini kontrol et. Uyarı, dil ve mod değişiminde korunur. [Deneme](PILOT.md).
+
+If stopping recognition throws an error, check your browser’s microphone indicator. The warning stays visible across voice chat modes and language switches. You can keep typing.
+
+## v0.57.0-rc.74 · Dil değişiminde ses girişi / Dictation and language changes
+
+Taslak varken dil değiştirme onayı açılmadan önce uygulama ses tanımayı durdurmayı ister ve eski sonuçları reddeder. Vazgeçersen taslağın kalır. Dinlemek için tekrar açıkça seçim yapman gerekir. [Deneme](PILOT.md).
+
+Before asking to discard a draft, Jarvis requests cancellation of active recognition and ignores late results. Dismissing the prompt does not restart listening.
+
+## v0.57.0-rc.73 · Tek komut taslağı / Single-turn draft
+
+Sesli sohbet ekranında Tek komut alanına yazdığın metin, üç turlu provaya geçtiğinde de dil değişimi öncesinde korunur. İki alanda da yazı varsa tek onay istenir. [Deneme](PILOT.md).
+
+A single confirmation covers unsent text in either voice chat mode. Cancelling keeps the single-turn draft, including while guided practice is visible.
+
+## v0.57.0-rc.72 · Gönderilmemiş prova yazısı / Unsent practice text
+
+[Üç turlu provada](PILOT.md) yazı alanı doluyken dili değiştirirsen tarayıcı onay ister. Vazgeçersen süre kaldığı sürece yazmaya devam edebilirsin. İlk 60 saniye işlemeye devam eder.
+
+Switching languages with unsent practice text now asks for confirmation. Cancelling preserves the draft until the original minute expires.
+
+## v0.57.0-rc.71 · Dil değişimi ve izin yanıtı / Language switch
+
+Dil değiştikten sonra eski mikrofon izni yanıtının yeni provayı etkilemediğini sınayan 12 otomatik kontrol eklendi. [Deneme adımları](PILOT.md). Dil değiştirmek önceki provayı temizler.
+
+Twelve regression tests cover late permission responses after switching languages. The previous practice is cleared on a language switch.
+
+## v0.57.0-rc.70 · Sayfaya dönüş / Returning to practice
+
+Sayfadan ayrılıp geri dönme akışına on otomatik test eklendi. [Deneme adımları](PILOT.md). Prova davranışı rc.69 ile aynı.
+
+Ten regression tests cover leaving and returning to practice. They simulate lifecycle events. Actual browser history navigation still needs verification.
+
+## v0.57.0-rc.69 · Prova durdurma / Stopping practice
+
+Eski bir provanın gecikmiş “Durdur” işlemi yeni provadaki yazıyı silemez. Etkin Durdur düğmesi ve Esc kullanılabilir. [Deneme](PILOT.md).
+
+A delayed Stop callback from an earlier practice cannot erase the next draft. Use the current Stop button or Escape to end the exercise.
+
+## v0.57.0-rc.68 · Mikrofon onayından vazgeçme / Cancelling consent
+
+Kapatılmış onay ekranından kalan “Vazgeç” işlemi yeni provayı durduramaz veya taslağını silemez. [Deneme adımları](PILOT.md).
+
+A delayed Cancel action from a closed microphone prompt cannot interrupt a later practice or erase its draft.
+
+## v0.57.0-rc.67 · Yeniden deneme / Retry
+
+[Provada](PILOT.md) iptal edilen bir turun eski yeniden deneme işlemi yeni onay ekranını açamaz veya yeni simülasyonu sürdüremez.
+
+A delayed retry from a cancelled turn cannot open the next confirmation or resume another simulation.
+
+## v0.57.0-rc.66 · Yeni provada seçim / Fresh choice for each practice
+
+İptal edilen provanın gecikmiş “Yazıyla devam et” işlemi yeni provada yazmayı başlatamaz. [Deneme adımları](PILOT.md).
+
+A delayed typing callback from a cancelled practice cannot accept the next practice’s offer. Choose typing again to continue.
+
+## v0.57.0-rc.65 · Mikrofonsuz arıza provası / Offline device failure
+
+[3 turlu provada](PILOT.md) “1. turda mikrofon arızasını dene · Mikrofonsuz” seç. Bir saniye sonra yazıya geçebilir veya durabilirsin. Gerçek aygıt ve izinler değişmez.
+
+In 3-turn practice choose “Simulate mic failure on turn 1 · No mic”. After one second, choose typing or stop. No device or permission query is needed.
+
+## v0.57.0-rc.64 · Mikrofon aygıtı kullanılamadığında / Unavailable microphone
+
+İlk turda mikrofon aygıtına erişilemezse [yazıyla devam edebilir veya durabilirsin](PILOT.md). Yazıya geçince kalan turlarda mikrofon açılmaz. İlk 60 saniyelik süre geçerlidir.
+
+If the microphone is unavailable on turn one, choose typing or stop. The original minute still applies. The rest of the exercise stays text-only.
+
 ## v0.57.0-rc.63 · Mikrofonsuz izin reddi örneği / Offline denial rehearsal
 
 [Üç turlu provada](PILOT.md) “1. turda izin reddini dene · Mikrofonsuz” seç. Bir saniye sonra “Yazıyla devam et” veya “Durdur” seçebilirsin. Tarayıcı izinleri değişmez.

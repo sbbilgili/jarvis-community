@@ -1,5 +1,13 @@
 # Mikrofon testi / Microphone test
 
+## rc.75 · Sesli Sohbet
+
+Durdurma isteği hata verirse tarayıcı göstergesini kontrol et. Otomatik deneme [PILOT.md](PILOT.md) içinde. Uyarı cihazın açık veya kapalı olduğunu kesinleştirmez. Eski ses sonuçları işlenmez.
+
+## rc.65 · Aygıt arızası örneği
+
+[Prova adımları](PILOT.md) çevrimdışı çalışır. Süre raporunda mode=simulation ve result=audio-capture görülür. İzin reddi örneğinde result=not-allowed kalır. Yazıya geçince önceki rapor temizlenir.
+
 ## rc.63 · Simülasyon
 
 [Deneme adımları](PILOT.md) gerçek izin gerektirmez. Teknik rapor açılırsa ret örneğini mode=simulation ve result=not-allowed değerleriyle tanıyabilirsin. Yazıya geçince önceki rapor temizlenir.
