@@ -1,0 +1,16 @@
+*{box-sizing:border-box}body{margin:0;background:#08151e;color:#edf6fa;font:16px/1.45 system-ui}main{width:min(940px,94%);margin:30px auto}header,.actions{display:flex;align-items:center;justify-content:space-between;gap:9px;flex-wrap:wrap}main>header{letter-spacing:.1em;font-size:14px;border-bottom:1px solid #324954;padding-bottom:14px}h1{font-size:clamp(28px,5vw,44px);letter-spacing:-.04em;margin:20px 0 0}p,footer,label{color:#b4ccdb}p{margin:6px 0 17px}span,small{color:#86ebd1;font-size:14px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}section{background:#132936;border:1px solid #304856;padding:20px;border-radius:22px}.screen{margin:15px auto;background:#06121b;display:grid;place-content:center;gap:6px;text-align:center;border:4px solid #47636e;border-radius:14px;min-height:120px;padding:12px;font-size:20px;overflow-wrap:anywhere}#pocket .screen{border-radius:30px;max-width:240px}.summary:empty,.code:empty{display:none}.code{letter-spacing:.1em}.actions>*{flex:1 1 auto}button,input,select{font:inherit;background:#091c27;color:inherit;border:1px solid #517182;padding:10px;border-radius:10px;min-height:44px}select,input,.begin,.pair{width:100%}button{cursor:pointer}button:enabled:hover{border-color:#8bf4d5}button:disabled,select:disabled{opacity:.48;cursor:default}#show,.begin,.pair{background:#84efd0;color:#07261f;font-weight:650}.panel,.actions,footer,.panel .grid,.pair{margin-top:14px}select{display:block;margin-top:6px}#note,footer{font-size:14px;margin:15px 0}footer{text-align:center}@media(max-width:690px){.grid{grid-template-columns:1fr;gap:12px}section{padding:14px}main{margin:14px auto}.screen{min-height:85px}.actions{gap:6px}button{padding:9px}}
+
+#desktop,#mobile{width:100%}.panel small{display:block;margin:6px 0 14px}
+#race{background:#84efd0;color:#07261f;font-weight:650}#result{color:#86ebd1;margin-bottom:0}
+
+#mobilePanel{margin-bottom:16px}#mobileShow:enabled{color:#09231e;background:#84efd0}
+
+#cards section{min-width:0}
+#cards input{max-width:100%}
+@media(min-width:1000px){
+  main{width:min(1240px,96%)}
+  #cards{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+  #cards section{padding:12px}
+}
+
+@media(min-width:691px){#cards.split{grid-template-columns:repeat(2,minmax(0,1fr))}}

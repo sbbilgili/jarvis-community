@@ -1,0 +1,59 @@
+<!doctype html><html lang="tr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jarvis · İki istemci</title>
+<link rel="stylesheet" href="sensors.css">
+<link rel="stylesheet" href="shared-hub.css">
+</head><body><main>
+<header>JARVIS &nbsp; / &nbsp; SMART HUB <small>G · 34 &nbsp; rc.200</small></header>
+<h1>Kesintiden sonra izinler</h1>
+<p>İki istemciyle cihaz değişimini, sürüm uyumsuzluğunu ve bağlantı kaybını aynı oturumda dene. Gerçek cihaz erişimi kapalı.</p>
+<details class="trial"><summary>Uçtan uca prova adımları</summary>
+<ol>
+<li>Masaüstünde Ev seç. Mobilde bildirimi teslim et. İki tarafta A, T1 ve P1 için okuma izni ver. K1 kamera olayına izin ver ve tek kareyi ayrıca onayla.</li>
+<li>P1'i aynı adlı cihazla değiştir. A için Uyumsuz seç. P1 ve A kapanmalı. T1 izni korunmalı.</li>
+<li>Mobil bağlantıyı kes. Merkezi yeniden başlat. Masaüstünde Ev seç ve mobili yeniden bağla. Bildirimi teslim et.</li>
+<li>İki tarafta izin sayısı sıfır olmalı. A için Güncel seç. P1'in yeni yapay seri numarasını doğrula. Bu adımlar okuma başlatmamalı.</li>
+<li>P1'e yalnız masaüstünde izin ver. Mobil kapalı kalmalı. Komut sayısı hep sıfır olmalı.</li>
+</ol></details>
+<section class="inventory">
+<div class="bar"><h2>Cihazlar ve izinler</h2><small id="deviceCount"></small></div>
+<p>Bu prova yalnızca yapay cihaz bilgilerini değiştirir. Uyumsuz ve bilinmeyen sürümlerde erişim kapalıdır.</p>
+<div id="devices"></div>
+</section>
+<div class="bar network"><strong id="status" role="status"></strong><button id="link"></button></div>
+<section class="trial">
+<div class="bar"><h2>Yanıt provası</h2><strong id="clock"></strong></div>
+<p>Kısa gecikmeyi başlatıp 3 saniye dolmadan yanıtı teslim et. Kalıcı kayıp için yanıtları durdur. Eski yanıtlar süreyi uzatmaz.</p>
+<div class="bar"><button id="delay">Kısa gecikme başlat</button><button id="answer" disabled>Yanıtı teslim et</button>
+<button id="silent">Yanıtları durdur</button><button id="late" disabled>Eski yanıtı dene</button></div>
+<p id="result" role="status"></p>
+</section>
+<div class="grid"><section id="desktop" aria-label="Masaüstü"></section><section id="mobile" aria-label="Mobil"></section></div>
+<template id="client">
+<div class="bar"><h2></h2><strong class="profile"></strong></div>
+<div class="bar"><button class="home">Ev</button><button class="work">İş</button><button class="refresh">Yenile</button></div>
+<div class="notice" hidden><p role="status">Bildirim bekliyor. Etkilenen veriler gizlendi.</p><button class="deliver">Bildirimi teslim et</button></div>
+<div class="camera">
+<div class="bar"><strong class="source">Yapay kamera</strong><small class="indicator" role="status">Kare kapalı</small></div>
+<div class="motion">
+<div class="bar"><strong>Hareket olayı</strong><small role="status" class="motionStatus">İzin yok</small></div>
+<button class="motionAllow" disabled>Görüntüsüz olaylara izin ver</button>
+<button class="motionCancel" hidden>Olay iznini iptal et</button>
+<div class="bar motionTrial" hidden><button class="motionNew">Yeni olay</button><button class="motionOld">Eski olay</button><button class="motionRepeat">Tekrarla</button></div>
+<small class="motionFeedback" role="status"></small>
+</div>
+<canvas hidden width="480" height="240" role="img" aria-label="Yapay oda çizimi"></canvas>
+<div class="bar"><button class="request" disabled>Tek kare iste</button><button class="approve" hidden>Bir kareye izin ver</button><button class="erase" hidden>İptal et ve sil</button></div>
+</div>
+<p class="grants" hidden></p><div class="rows"></div>
+</template>
+<div class="bar"><button id="restart">Merkezi yeniden başlat</button><span id="count">Komut · 0</span></div>
+<p>Bağlantı kesilince mobil izinler silinir. Yeniden bağlanınca güncel profili doğrula ve yeni okuma izni ver. Ölçümler 5 saniye sonra gizlenir.</p>
+<footer>Yapay veri · Salt okunur · Otomatik işlem ve gerçek erişim kapalı</footer>
+</main>
+<script src="bulb-lab.js"></script>
+<script src="scene-hub.js"></script>
+<script src="sensor-hub.js"></script>
+<script src="hub-monitor.js"></script>
+<script src="hub-clients.js"></script>
+<script src="shared-hub.js"></script></body></html>

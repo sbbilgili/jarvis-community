@@ -1,5 +1,273 @@
 # Sürüm notları / Changelog
 
+## v0.57.0-rc.200
+
+Keep only undelivered synthetic profile and link notices in the simulated transport during offline restart. Retire pre-restart notices at the hub. Verify one display per explicit consent across four screens and two profiles.
+
+## v0.57.0-rc.199
+
+Bind selection to the current endpoint. Reject retired mobile connections before clearing a fresh grant. Keep offline desktop targets local. Deliver stale notices in reverse order on simulated reconnect and check all four devices across both profiles.
+
+## v0.57.0-rc.198
+
+Start in Personal. Separate the four screens into two fixed pairs. Reset unfinished pairing challenges, task grants, queued approvals and recovery handles on profile changes. Preserve the optional shared rehearsal.
+
+## v0.57.0-rc.197
+
+Add Field to the shared display panel. Cover all twelve directed target changes before and after consent, stale deliveries, interruptions and center restarts. Keep three-device regression coverage.
+
+## v0.57.0-rc.196
+
+Support offline Field edits and same-label replacement with a fresh ID. Invalidate stale fixture actions and check consent after reconnection. Run browser cases in separate Chromium instances.
+
+## v0.57.0-rc.195
+
+Add an isolated Field preview and two synthetic field team profiles. Reuse the single-use display lifecycle. Exercise interruption, cross-device rejection and expiry. Monitor geolocation calls in the browser checks.
+
+## v0.57.0-rc.194
+
+Reject delayed selections from retired mobile sessions before clearing current consent. Check all three paired screens after lost acknowledgements, including stale handoffs during a new recovery.
+
+## v0.57.0-rc.193
+
+Add Watch to the shared display panel. Route pairing, task consent, interruption and expiry to the selected instance. Test delayed approvals and all six directed target changes.
+
+## v0.57.0-rc.192
+
+Add a Watch preview using the Pocket display lifecycle with separate pairing codes and instance-local grants. Check interruptions during consent and display, including attempts to reuse Pocket permissions.
+
+## v0.57.0-rc.191
+
+Retire clients on shutdown and skip unchanged screen writes. Check one continuous Desk and Pocket lifecycle in both directions, including stale approvals after pairing again.
+
+## v0.57.0-rc.190
+
+Validate simulated link and profile notifications against their originating session. Reject late and duplicate events without resetting current approvals, handoffs or timers. Add 68 tests.
+
+## v0.57.0-rc.189
+
+Separate mobile connectivity from device pairing. Reject old client handles, offline selections and handoff attempts after reconnect. Add 42 tests.
+
+## v0.57.0-rc.188
+
+Isolate Desk and Pocket tasks by active profile. Retire client handles and pending codes on profile changes. Add 34 tests and browser coverage for both directions.
+
+## v0.57.0-rc.187
+
+Retire both simulated client sessions on centre restart. Clear displays, handoff and pairing state. Verify no replay in 68 new tests and on the first browser frame.
+
+## v0.57.0-rc.186
+
+Simulate a dropped acknowledgement after one display. Bind handoff to the opposite client, discard the previous selection and reject replays. Add 68 tests.
+
+## v0.57.0-rc.185
+
+Scope desktop and mobile approvals to one selection. Consume before display and reject stale or duplicate deliveries. Add an in-memory display count and 66 tests.
+
+## v0.57.0-rc.184
+
+Connect simulated Desk and Pocket to one personal profile. Require target-specific approval. Add 51 tests and a standalone two-screen rehearsal.
+
+## v0.57.0-rc.183
+
+Clear Pocket selections, grants and summaries on lock and sleep. Bind wake to one sleep cycle and require a fresh unlock gesture. Verify the first browser frame after wake.
+
+## v0.57.0-rc.182
+
+Add an offline Pocket simulator, a single-use summary permission, revocation and profile isolation. Include a standalone preview and tests.
+
+## v0.57.0-rc.181
+
+Add a two-session shutdown control and 32 continuous Desk lifecycle tests. Verify the complete recovery path in a browser at two widths.
+
+## v0.57.0-rc.180
+
+Limit each Desk verification round to 15 seconds. Retire both sessions on timeout and ignore late replies during recovery. Add 28 tests and a single-reply delay control.
+
+## v0.57.0-rc.179
+
+Bind Desk replies to a single verification round. Ignore superseded and duplicate replies. Exercise all 24 delivery orders, including incorrect current and prior results.
+
+## v0.57.0-rc.178
+
+Reject mismatched Desk results and retire both sessions without replay. Add a reply selector, a change counter and 32 recovery tests.
+
+## v0.57.0-rc.177
+
+Discard transient centre authorization on restart. Check the same device operation using two fresh pairing keys. Reject prior readback requests, grants and duplicate commits.
+
+## v0.57.0-rc.176
+
+Separate the reassignment commit from its acknowledgement. Keep both displays locked until fresh pairing and explicit readback of the same operation. Reject stale requests and duplicate commits.
+
+## v0.57.0-rc.175
+
+Preview both synthetic Desk assignments and apply them in one step. Retire display grants before preview. Reject stale approvals and require fresh pairing after commit.
+
+## v0.57.0-rc.174
+
+Scope task lists and display permissions to the active simulated profile. Invalidate outstanding codes, gestures, approvals and wake cycles across profile switches. Retain the shared rehearsal as a separate option.
+
+## v0.57.0-rc.173
+
+Run two isolated Desk simulations together. Keep one selected screen, require per-device consent, and clear expired or revoked views without failover.
+
+## v0.57.0-rc.172
+
+Isolate same-name Desk targets by serial. Retire pending approvals, sessions, readings, gestures and wake cycles on every switch. Keep per-device idle preferences in memory.
+
+## v0.57.0-rc.171
+
+Bind simulated wake to the owner and sleep cycle. Clear the summary on sleep and keep the display locked on resume. Check the first animation frame and DOM mutations.
+
+## v0.57.0-rc.170
+
+Add an opt-in Desk inactivity lock. Expire pending and visible task grants, reject stale gestures and keep task deadlines independent.
+
+## v0.57.0-rc.169
+
+Clear Desk selections, permissions and readings on privacy lock. Block task display until the paired owner unlocks, selects and approves again.
+
+## v0.57.0-rc.168
+
+Replace a synthetic task while disconnected. Ignore obsolete selections without clearing a newer view. Require fresh pairing, selection and consent.
+
+## v0.57.0-rc.167
+
+Invalidate Desk selections on synthetic edits and deletions. Reject stale events even when the same task is selected again.
+
+## v0.57.0-rc.166
+
+Add a single-use Desk task display bound to the current owner and selection. Clear the selection and display on cancellation, expiry, link loss and session changes. Cover stale tickets and retained views.
+
+## v0.57.0-rc.165
+
+Separate the Desk ownership decision from response delivery. Block reads until explicit revalidation. Test cancellation, replay, recovery expiry and stale responses after a new owner pairs.
+
+## v0.57.0-rc.164
+
+Bind pairing requests, delayed approvals, cancellation and read access to separate simulated desktop and mobile clients. Invalidate competing approvals on commit. Exercise both delivery orders and offline restart.
+
+## v0.57.0-rc.163
+
+Add a standalone Jarvis Desk simulator with explicit pairing, strict capability and version checks, short-lived display data, and offline restart. Add deterministic tests and browser checks for denied interfaces.
+
+## v0.57.0-rc.162
+
+Recreate camera and motion interfaces when invalidating a client. Reject callbacks held across session boundaries. Exercise device replacement, incompatible firmware, link loss and restart in a single fixture with fresh consent checks.
+
+## v0.57.0-rc.161
+
+Separate synthetic serials from slot labels. Retire both clients’ handles, readings, frame requests and motion tickets on replacement. Require a serial match and fresh consent, retaining existing compatibility restrictions.
+
+## v0.57.0-rc.160
+
+Add a profile-scoped synthetic inventory and enforce firmware capabilities for lamp, sensor, plug, camera frame and motion access. Drop stale targets and grants on version changes.
+
+## v0.57.0-rc.159
+
+Separate camera motion from single-frame consent. Reject stale, duplicate, out-of-order and cross-client events. Clear event access on profile changes, restart and mobile link loss.
+
+## v0.57.0-rc.158
+
+Add a one-use synthetic camera request per client and profile. Clear the canvas on cancellation, expiry, profile switch and loss of visibility. Test pixel clearing and stale approvals.
+
+## v0.57.0-rc.157
+
+Replace the invalidated pending mobile reply after a device revocation without moving the deadline. Show per-client read permission counts. Cover mixed device grants, profile changes and timeout in the shared hub.
+
+## v0.57.0-rc.156
+
+Show the mobile reply deadline. Preserve existing grants on a timely single-use reply. Reject superseded, foreign and repeated responses without extending the deadline.
+
+## v0.57.0-rc.155
+
+Add a synthetic mobile contact timeout, isolate the last permitted mobile readings during silence, and reject delayed liveness replies and profile notices across sessions.
+
+## v0.57.0-rc.154
+
+Simulate independent mobile link loss. Clear mobile device handles and grants, preserve authorized desktop reads and reject pre-disconnect notices. Require fresh confirmation and consent on reconnect.
+
+## v0.57.0-rc.153
+
+Add two read-only views with independent consent, shared revocation, delayed notices and profile isolation. Reject obsolete or replayed notices and stale reader handles.
+
+## v0.57.0-rc.152
+
+Isolate the simulated Home and Work inventories. Reject delayed, replayed and expired readings. Clear the profile on hub restart or page hide. Keep the dashboard read-only.
+
+## v0.57.0-rc.151
+
+Add a seven-device read-only dashboard with independent read consent, explicit refresh, expiring values and immediate removal on revocation. Keep simulated link changes separate from the panel API.
+
+## v0.57.0-rc.150
+
+Add independent session energy limits and one dismissible panel warning per plug. Ignore equality, invalid samples and gaps. Clear warning state on revocation, simulated reset, disconnection or restart.
+
+## v0.57.0-rc.149
+
+Show per-plug measured time, skipped intervals and energy for active grants. Baseline each session on its first accepted sample, drop contributions on revocation and exclude gaps across disconnection or meter reset.
+
+## v0.57.0-rc.148
+
+Add a dual-plug simulator with one clock, independent read permissions and separate energy baselines. Reject cross-device packets, copied handles and old sessions. Require a new grant after reconnect or simulated reset.
+
+## v0.57.0-rc.147
+
+Add a simulated read-only P1 energy meter to the sensor hub. Reject expired, duplicate, malformed and inconsistent pairs. Invalidate queued readings on revocation and bundle the offline plug demo.
+
+## v0.57.0-rc.146
+
+Simulate a restart after a late receipt is consumed but before its reply reaches either mobile. Preserve the uncertain outcome, invalidate both proofs and retain manual lamp settings without replay.
+
+## v0.57.0-rc.145
+
+Simulate two mobile clients racing to read one delayed receipt. Bind identity proofs to clients and consume both before reading. Test both orders, cancellation, replay and manual overrides.
+
+## v0.57.0-rc.144
+
+Preserve the expected operation after uncertain readback. Simulate late arrivals, reject mismatches and duplicates, and require new identity and consent for a single read. Never replay the disconnected desktop command.
+
+## v0.57.0-rc.143
+
+Bind simulated receipts to the device, revision and operation time. Close ambiguous reads without replay. Add selectable faults and manual override tests.
+
+## v0.57.0-rc.142
+
+Simulate a lost desktop reply after lamp actuation. Retire the old session, require fresh mobile verification and one-use read consent, and distinguish the original effect from a manual override.
+
+## v0.57.0-rc.141
+
+Serialize competing desktop and mobile pairing requests in the synthetic hub. Block stale grants, copied sessions and repeated approvals. Keep manual brightness through hub restarts.
+
+## v0.57.0-rc.140
+
+Restart the synthetic pairing session without restoring challenges, grants, buffered packets or approvals. Preserve lamp state and show the retired receiver alongside its replacement.
+
+## v0.57.0-rc.139
+
+Invalidate synthetic room bindings on moves and replacements. Reject retired callbacks and buffered readings. Require fresh label verification and one-use approval.
+
+## v0.57.0-rc.138
+
+Bind synthetic motion and lux readings to fixed room IDs and one lamp each. Reject ambiguous labels, stale callbacks and mismatched targets. Preserve local overrides on room switches.
+
+## v0.57.0-rc.137
+
+Require independent motion and light grants. Expire previews with the older observation and prevent threshold oscillation from rearming a suggestion.
+
+## v0.57.0-rc.136
+
+Add a five-second single-use brightness suggestion for synthetic M1 motion. Preserve manual overrides and reject stale confirmations.
+
+## v0.57.0-rc.135
+
+Drop both read grants on link loss. Reject queued sensor packets and acquisition clock skew after reconnect. Add replay controls to the offline preview.
+
+## v0.57.0-rc.134
+
+Add isolated synthetic temperature and motion streams, bounded freshness, sequence checks, revocation and an offline Smart Hub preview.
+
 ## v0.57.0-rc.133
 
 Restart the in-memory scene controller without restoring prior approvals. Reconcile synthetic device receipts, preserve manual control and preview only remaining actions.

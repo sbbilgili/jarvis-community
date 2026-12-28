@@ -1,0 +1,6 @@
+#decision{border-left:4px solid #76ecd2;background:linear-gradient(120deg,#153348,#132639)}
+#decision output{color:#ffdb91}
+#message{min-height:1.5em}
+#yes:enabled,#motion:enabled{background:#76ecd2;color:#082731}
+button:disabled{opacity:.55;cursor:default}
+#count{color:#bfeadf}

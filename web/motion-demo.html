@@ -1,0 +1,32 @@
+<!doctype html><html lang="tr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jarvis · Karanlıkta aydınlatma</title>
+<link rel="stylesheet" href="sensors.css">
+<link rel="stylesheet" href="motion-demo.css">
+</head><body><main>
+<header>JARVIS &nbsp; / &nbsp; SMART HUB <small>G · 10 &nbsp; rc.200</small></header>
+<h1>Karanlıkta aydınlatma</h1>
+<p>Yapay sensör ve ampuller · Gerçek erişim kapalı</p>
+<section><h2 id="lightStatus">L1 · Ortam ışığı</h2>
+<p>Önce ışık izni verip bir değer seç. Karanlık sınırı bu provada 30 lx.</p>
+<div class="bar"><button id="lightGrant">Işık izni ver</button><button id="dark">15 lx</button>
+<button id="edge">30 lx</button><button id="above">31 lx</button><button id="day">120 lx</button>
+<button id="luxDup">Işığı tekrarla</button><button id="luxOld">Eski ışık</button></div></section>
+<section><h2 id="status">M1 · Okuma kapalı</h2>
+<p>Hareket izni verip hareket oluştur. İki ölçümden biri 5 saniyeyi doldurunca öneri kapanır.</p>
+<div class="bar"><button id="grant">Okumaya izin ver</button><button id="motion">Hareket var</button><button id="clear">Hareket bitti</button></div></section>
+<section id="decision"><h2>Giriş katı · Çalışma odası · A</h2>
+<output id="level"></output>
+<p id="message" role="status"></p>
+<div class="bar"><button id="yes" disabled>Bir kez onayla</button><button id="no" disabled>Vazgeç</button></div></section>
+<section><h2>Kesinti provası</h2><p>Tekrar veya süre aşımından sonra önce hareketi bitir. Elle ayarlanan parlaklık yeni provaya kadar korunur.</p>
+<div class="bar"><button id="dup">Ölçümü tekrarla</button><button id="old">Eski ölçüm</button>
+<button id="expire">5 sn ilerlet</button><button id="link">Bağlantıyı kes</button>
+<button id="manual">Elle %35 yap</button></div></section>
+<footer><strong id="count"></strong><button id="reset">Yeni prova</button></footer>
+</main>
+<script src="bulb-lab.js"></script>
+<script src="scene-hub.js"></script>
+<script src="sensor-hub.js"></script>
+<script src="motion-light.js"></script>
+<script src="motion-demo.js"></script></body></html>

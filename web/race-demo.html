@@ -1,0 +1,34 @@
+<!doctype html><html lang="tr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jarvis · Ortak ampul</title>
+<link rel="stylesheet" href="sensors.css">
+<link rel="stylesheet" href="race-demo.css">
+</head><body><main>
+<header>JARVIS &nbsp; / &nbsp; SMART HUB <small>G · 13 &nbsp; rc.200</small></header>
+<h1>İki istemci, tek ampul</h1>
+<p>Yapay masaüstü ve mobil · Gerçek erişim kapalı</p>
+<section class="lamp"><div><h2>SIM-1 · Giriş katı</h2><p id="owner"></p></div>
+<output id="level"></output><strong id="count"></strong></section>
+<h2>1 · Eşleştirme sırasını seç</h2>
+<p>İki istek birlikte bekler. Düğme, hangi istemcinin onayının önce ulaşacağını belirler. Eşleştirme ampulü değiştirmez.</p>
+<div class="grid">
+<section><h2>Masaüstü</h2><p id="deskStatus"></p><button id="desktop">Masaüstü önce</button></section>
+<section><h2>Mobil</h2><p id="phoneStatus"></p><button id="mobile">Mobil önce</button></section>
+</div>
+<section><h2 id="decision">2 · Aydınlatma önerisi</h2>
+<p id="message" role="status"></p>
+<div class="bar"><button id="motion">Hareket izni ver</button><button id="light">Işık izni ver</button>
+<button id="sense">15 lx ve hareket üret</button></div>
+<div class="bar"><button id="yes">Bir kez onayla</button><button id="cancel">Vazgeç</button><button id="release">Eşleştirmeyi kaldır</button></div>
+</section>
+<details open><summary>Kesinti ve tekrar denemeleri</summary>
+<div class="bar"><button id="late">Kaybeden isteği dene</button><button id="repeat">Eski onayı dene</button>
+<button id="manual">Elle %35 yap</button><button id="restart">Merkezi yeniden başlat</button></div></details>
+<footer><span id="boot"></span><button id="reset">Yeni prova</button></footer>
+</main>
+<script src="bulb-lab.js"></script>
+<script src="scene-hub.js"></script>
+<script src="sensor-hub.js"></script>
+<script src="motion-light.js"></script>
+<script src="pair-race.js"></script>
+<script src="race-demo.js"></script></body></html>

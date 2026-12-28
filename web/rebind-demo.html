@@ -1,0 +1,42 @@
+<!doctype html><html lang="tr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jarvis · Cihaz eşleştirme</title>
+<link rel="stylesheet" href="sensors.css">
+<link rel="stylesheet" href="rebind-demo.css">
+</head><body><main>
+<header>JARVIS &nbsp; / &nbsp; SMART HUB <small>G · 13 &nbsp; rc.200</small></header>
+<h1>Masa lambası</h1>
+<p>Yapay cihaz provası · Gerçek erişim kapalı</p>
+<section class="lamp">
+<div><h2 id="room"></h2><p id="serial"></p></div><output id="level"></output>
+<div class="bar"><button id="move">Diğer kata taşı</button><button id="replace">Aynı adlı yeni ampul</button></div>
+</section>
+<section><h2 id="boot">Merkez oturumu</h2>
+<p>Aynı adlı yeni ampulü ekle. Etiketi incelerken merkezi yeniden başlat. Önceki cihaz listede kalır, komut alamaz.</p>
+<div id="inventory"></div>
+<div class="bar"><button id="restart">Merkezi yeniden başlat</button><button id="partial">Yarım eşleştirmeyi dene</button></div></section>
+<div class="grid">
+<section><h2>1 · Kimliği doğrula</h2>
+<p id="identity"></p>
+<button id="inspect">Etiketi incele</button>
+<div id="check" hidden><p id="label"></p>
+<label for="code">Etiketteki cihaz kimliğini yaz</label>
+<input id="code" maxlength="20" autocomplete="off" spellcheck="false" placeholder="SIM-…">
+<button id="verify">Bu katla eşleştir</button></div></section>
+<section><h2>2 · Sensörleri oku</h2>
+<p id="sensors"></p>
+<div class="bar"><button id="motion">Hareket izni ver</button><button id="light">Işık izni ver</button>
+<button id="measure">15 lx ve hareket üret</button></div></section>
+</div>
+<section><h2 id="proposal">3 · Bekleyen öneri yok</h2>
+<p id="message" role="status"></p>
+<div class="bar"><button id="approve" disabled>Bir kez onayla</button><button id="cancel">Vazgeç</button></div></section>
+<details open><summary>Kesinti ve tekrar denemeleri</summary>
+<div class="bar"><button id="old">Eski onayı dene</button><button id="buffer">Eski ölçümü dene</button><button id="manual">Elle %35 yap</button><button id="stop">İzinleri kaldır</button></div></details>
+<footer><strong id="count"></strong><button id="reset">Yeni prova</button></footer>
+</main>
+<script src="bulb-lab.js"></script>
+<script src="scene-hub.js"></script>
+<script src="sensor-hub.js"></script>
+<script src="motion-light.js"></script>
+<script src="rebind-demo.js"></script></body></html>

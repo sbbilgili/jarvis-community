@@ -1,0 +1,33 @@
+<!doctype html><html lang="tr"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jarvis Watch · İlk eşleştirme</title>
+<link rel="stylesheet" href="pocket.css">
+<link rel="stylesheet" href="watch.css">
+</head><body data-device="watch"><main>
+<header><b>JARVIS / WATCH</b><span>G · rc.200</span></header>
+<h1>Bileğinde tek görev</h1>
+<p>Sanal saat · Bir görev seçin ve özeti 5 saniyeliğine gösterin.</p>
+<div class="grid">
+<section class="stage" aria-label="Watch ekranı">
+<div class="device"><small>WATCH &nbsp; / &nbsp; SIM-W01</small>
+<div id="display" aria-live="polite"><div id="caption"></div><strong id="value"></strong></div>
+</div></section>
+<section class="panel"><header><b>Denetim paneli</b><span id="status"></span></header>
+<label for="profile">Yapay profil</label><select id="profile" autocomplete="off"><option value="home">Kişisel</option><option value="work">İş</option></select>
+<div id="setup"><button id="begin">Eşleştirme kodu oluştur</button></div>
+<div id="pairing" hidden><label for="input">Saatteki 6 haneli kod</label>
+<input id="input" type="text" inputmode="numeric" maxlength="6" autocomplete="off">
+<button id="pair">Eşleştirmeyi onayla</button></div>
+<div id="tasks" hidden><label for="choice">Görev</label><select id="choice" autocomplete="off"></select>
+<button id="show" disabled>Bir kez göster · 5 sn</button></div>
+<div id="privacy" hidden>
+<button class="alt" id="lock">Gizlilik kilidini aç</button>
+<button class="alt" id="sleep">Uykuya al</button>
+</div>
+<p id="message" role="status"></p>
+<button class="alt" id="cancel">İptal et ve eşleşmeyi sil</button>
+<button class="alt" id="link">Bağlantıyı kes</button></section></div>
+<footer>Mikrofon, kayıt, aktarım, otomatik işlem ve gerçek cihaz erişimi kapalı.</footer></main>
+<script src="pocket-lab.js"></script>
+<script src="pocket.js"></script></body></html>

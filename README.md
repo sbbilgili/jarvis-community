@@ -1,5 +1,22 @@
 # Jarvis Community
 
+## v0.57.0-rc.200 · Yerel deneme / Local preview
+
+Jarvis Community, Türkçe ve İngilizce görev komutlarını yerel olarak işler. Windows'ta `BASLAT.cmd` ile veya Node.js 20 ve üzeri kuruluysa `node server.mjs --open` ile ana paneli açın. İlk denemede yapay bir görev kullanın.
+
+The device exercises below use synthetic data in browser memory. They do not require a phone, microphone, location or physical hub. From a local checkout, open the corresponding HTML file in a browser.
+
+| Deneme / Exercise | Dosya / File | Kontrol / Check |
+| --- | --- | --- |
+| Smart Hub | [web/smart-hub.html](web/smart-hub.html) | Bir cihazın okuma iznini iptal edin. Eski değer silinmeli. |
+| İki istemci / Two clients | [web/shared-hub.html](web/shared-hub.html) | Check device replacement, incompatible versions and reconnects. |
+| İki profil / Two profiles | [web/displays.html](web/displays.html) | Desk ve Watch kişisel profilde, Pocket ve Field iş profilinde çalışır. |
+| Saha / Field | [web/field.html](web/field.html) | Replace a task under the same label while disconnected. Pair and approve again. |
+
+[Deneme adımları / Walkthrough](PILOT.md) · [Test sonuçları / Verification](TEST-REPORT.md) · [Yol haritası / Roadmap](ROADMAP.md) · [Sürüm notları / Changelog](CHANGELOG.md)
+
+### Önceki sürüm notları / Earlier release notes
+
 ## v0.57.0-rc.133 · Smart Hub session recovery
 
 Run node checks/build-pilot.mjs and open Merkez-Kurtarma. The simulated hub restarts separately from its receivers. Check unresolved effects without resending commands. A fresh approval covers only the remaining work.

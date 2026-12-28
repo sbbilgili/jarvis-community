@@ -1,0 +1,16 @@
+main{margin:20px auto 36px}
+h1{font-size:clamp(28px,5vw,42px);margin-top:12px}
+section{padding:16px}
+.lamp{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;background:linear-gradient(120deg,#17394a,#292d37)}
+#level,#message{color:#ffda92}
+p{margin:8px 0 12px}
+.grid section{display:flex;flex-direction:column;gap:6px}
+.grid button:disabled,button:disabled{background:#243548;color:#c3d1db;opacity:.6;cursor:default}
+#send:enabled,#read:enabled{background:#ffce92}
+input{width:100%;box-sizing:border-box;font:inherit;background:#0b1623;color:white;padding:10px;border-radius:8px;border:1px solid #84a6be}
+button{padding:8px 11px}
+.bar{gap:8px}
+@media(max-width:600px){.grid section{display:block}.grid button{width:100%;margin:4px 0}}
+
+#fixture{display:block;width:100%;max-width:28rem;margin:.5rem 0 1rem;padding:.7rem;border:1px solid #54728a;border-radius:.6rem;background:#132437;color:#fff;font:inherit}
+#receipt.uncertain{color:#ffd285}

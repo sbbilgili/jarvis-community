@@ -1,0 +1,29 @@
+<!doctype html><html lang="tr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jarvis · Oda ve ışık</title>
+<link rel="stylesheet" href="sensors.css">
+<link rel="stylesheet" href="room-demo.css">
+</head><body><main>
+<header>JARVIS &nbsp; / &nbsp; SMART HUB <small>G · 11 &nbsp; rc.200</small></header>
+<h1>Hangi çalışma odası?</h1>
+<p>Yapay sensörler ve ampuller · Gerçek erişim kapalı</p>
+<div class="grid">
+<button id="ground" class="room" aria-pressed="false"><b>Giriş katı · A</b><span>Çalışma odası</span><span>M1 + L1</span><strong id="A">%60</strong></button>
+<button id="upper" class="room" aria-pressed="false"><b>Üst kat · B</b><span>Çalışma odası</span><span>M2 + L2</span><strong id="B">%80</strong></button>
+</div>
+<section><h2 id="selection">Kat seçilmedi</h2>
+<p>Bir kat seçip iki okuma iznini ver. Karanlıkta hareket oluştur. Kat değişince izinler ve öneri kapanır.</p>
+<div class="bar"><button id="motionGrant">Hareket izni ver</button><button id="lightGrant">Işık izni ver</button></div>
+<div class="bar"><button id="dark">15 lx</button><button id="bright">120 lx</button><button id="move">Hareket var</button><button id="clear">Hareket bitti</button></div></section>
+<section id="decision"><h2 id="preview">Bekleyen öneri yok</h2><p id="message" role="status"></p>
+<div class="bar"><button id="approve" disabled>Bir kez onayla</button><button id="cancel" disabled>Vazgeç</button></div></section>
+<details open><summary>Güvenlik denemeleri</summary>
+<div class="bar"><button id="ambiguous">Yalnız oda adı</button><button id="wrong">Yanlış hedefi dene</button>
+<button id="old">Eski onayı dene</button><button id="manual">Elle %35 yap</button><button id="link">Bağlantıyı kes</button></div></details>
+<footer><strong id="count"></strong><button id="reset">Yeni prova</button></footer>
+</main>
+<script src="bulb-lab.js"></script>
+<script src="scene-hub.js"></script>
+<script src="sensor-hub.js"></script>
+<script src="motion-light.js"></script>
+<script src="room-demo.js"></script></body></html>
