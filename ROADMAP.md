@@ -1,5 +1,22 @@
 # Jarvis Community · Yol haritası / Roadmap
 
+## 0.57.0-rc.200 · 28 Aralık 2026
+
+| Kullanıcı sonucu | Durum | Kanıt veya açık adım |
+| --- | --- | --- |
+| İzin iptalinde gecikmiş sensör ve priz değerlerinin gizlenmesi | Simülasyonda sınandı | [Smart Hub](web/smart-hub.html) ve [iki istemci](web/shared-hub.html) |
+| Dört cihazda yalnız seçilen ekrana tek gösterim | Simülasyonda geçti | [İki profil](web/displays.html) ve [kabul senaryosu](PILOT.md) |
+| Çevrimdışıyken aynı adla yeniden oluşturulan görev için yeni onay | Simülasyonda geçti | [Field](web/field.html) ve [testler](tests/field-lab.test.cjs) |
+| Ortak bir başlangıç sayfasından deneme seçimi | Sıradaki hedef | Önceki denemenin görevi, cihaz verisi veya izni yeni denemeye taşınmamalı. |
+| Windows'ta kurulum, başlatma, geri dönüş ve veri koruma | Fiziksel kabul bekliyor | Temiz Windows ortamında başlatıcıyı ve sürüm geçişini doğrula. |
+| Gerçek mikrofon ve fiziksel cihazlar | Ayrı kabul bekliyor | Simülasyonlar donanım doğrulaması sağlamaz. |
+
+**Next milestone.** Provide one offline entry page for Smart Hub and display exercises. Opening another exercise must start without inherited data or consent. Keep each standalone exercise usable independently.
+
+## Tarihsel kayıtlar / Historical notes
+
+Aşağıdaki öneriler kendi sürümlerine aittir. Güncel öncelikler yukarıdaki tabloda yer alır.
+
 ## 0.57.0-rc.133 · Simülasyon kapsamı
 
 - Görev onayı, hatırlatıcı, yedekleme ve geri yükleme akışlarında veri koruma kontrolleri eklendi.

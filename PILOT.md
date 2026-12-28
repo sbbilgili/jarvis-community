@@ -1,5 +1,22 @@
 # Jarvis Community · Deneme ve geri bildirim / Practice and feedback
 
+## rc.200 · İki profilde kesinti denemesi
+
+`web/displays.html` dosyasını tarayıcıda açın. Eşleştirme kodları ve görevler yapaydır. Gerçek kod, konum veya kişisel bilgi girmeyin.
+
+1. Kişisel profilinde Desk ve Watch, İş profilinde Pocket ve Field için ayrı kod oluşturup her kartı kendi koduyla eşleştirin.
+2. Kişisel profiline dönün. Watch ve Yürüyüş seçin. **Masaüstünden göster · yanıtı kaybet** ile tek gösterime izin verin. Özet yalnız Watch ekranında görünmeli.
+3. Devir beklerken **Mobili çevrimdışı yap** düğmesini kullanın. İş profiline geçip Field ve Ekip toplantısı seçin. Onay vermeden merkezi yeniden başlatın.
+4. Mobili yeniden bağlayın. Eski profil ve kopma bildirimleri reddedilmeli. İki profili de kontrol edin. Dört ekran boş, eşleşmeler kapalı olmalı.
+5. Field için yeni kod oluşturup eşleştirin. Hedef ve görevi tekrar seçin. Gecikmiş bildirimleri yeniden deneyin. Özet ancak yeni onaydan sonra beş saniyeliğine açılmalı.
+6. **Oturumları kapat** ile bitirin. Ortak denemeye geçiş ve dönüş de tüm eşleşmeleri temizler.
+
+### Other offline exercises
+
+In `web/smart-hub.html`, allow a single simulated reading, queue another reading and revoke access. Deliver the delayed reading and verify that the value stays hidden. In `web/shared-hub.html`, follow the built-in exercise for two simulated clients. In `web/field.html`, disconnect the terminal, edit a task and replace it under the same label. Reconnecting must leave the display empty until a new pairing, selection and approval.
+
+## Önceki denemeler / Earlier exercises
+
 ## rc.133
 
 ### Merkezi yeniden başlatma provası

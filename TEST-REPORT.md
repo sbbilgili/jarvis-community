@@ -1,4 +1,29 @@
-# Jarvis Community · v0.57.0-rc.133 · 27 Aralık 2026
+# Jarvis Community · v0.57.0-rc.200 · 28 Aralık 2026
+
+## rc.134–rc.200 · Yerel doğrulama
+
+Base commit [aa34d43](https://github.com/sbbilgili/jarvis-community/commit/aa34d4346b062a5066552f3e393cbfe310ebb313). Linux, Node.js 24.24.0, synthetic data.
+
+| Check | Result |
+| --- | --- |
+| `node --test --test-concurrency=1` | 4,923 passed, 0 failed, 0 skipped |
+| `node --test tests/display-profiles.test.cjs tests/three-displays.test.cjs tests/displays-lab.test.cjs` | 994 passed, included in the total above |
+| `node examples/demo.cjs --confirm` | Passed |
+| `node checks/extension.cjs` | Passed |
+| `node checks/build-pilot.mjs` | 70 offline HTML previews |
+| `node checks/run-displays.mjs` | Chromium, 360 and 1100 px, passed |
+
+The separate display check uses `playwright-core` and a local Chromium executable identified by `CHROME_PATH`. The browser check and Node test counts are separate. See [PILOT.md](PILOT.md) for manual steps.
+
+**Başarılı akış.** Dört sanal ekran iki profille eşleştirildi. Seçilen görev yalnız onaylanan ekranda göründü. Yeni eşleşme ve açık onayla ikinci bir gösterim yapılabildi.
+
+**Kesinti.** Mobil istemci kopukken profil değiştirildi ve sanal merkez yeniden başlatıldı. Ters sırada gelen eski bildirimler ve bekleyen onaylar görevi tekrar açmadı. Yeni onaydan önce dört ekran da boş kaldı.
+
+**Sınırlar.** Bu testler tarayıcı belleğindeki örneklerle yapıldı. Fiziksel Windows kurulumu, gerçek ağ kesintisi, mikrofon ve cihaz kabulü bekliyor. GitHub Actions sonuçları ilgili commit üzerinde ayrı izlenir.
+
+## Önceki doğrulama kayıtları / Previous verification
+
+## Jarvis Community · v0.57.0-rc.133 · 27 Aralık 2026
 
 ## rc.94–rc.133 · Yerel doğrulama
 
