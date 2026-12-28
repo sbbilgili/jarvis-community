@@ -1,0 +1,40 @@
+<!doctype html><html lang="tr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jarvis · İki priz</title>
+<link rel="stylesheet" href="sensors.css">
+<link rel="stylesheet" href="dual-plug.css">
+</head><body><main>
+<header>JARVIS &nbsp; / &nbsp; SMART HUB <small>G · 22 &nbsp; rc.200</small></header>
+<h1>Oturum tüketim sınırları</h1>
+<p>Her priz için sınırı seç ve okumaya izin ver. Sınır aşılırsa yalnız bu panelde bir kez uyarı görünür. Bağlantı kesilirse veya sayaç sıfırlanırsa o prizin izni kapanır.</p>
+<section id="summary" aria-label="Oturum özeti">
+<div class="bar"><h2>İzinli tüketim</h2><output id="total" aria-live="off">—</output></div>
+<div id="rows"></div>
+<p>İlk ölçüm başlangıç kabul edilir. Eksik ölçümler ve 5 saniye veya daha uzun aralıklar atlanır. Yeni izinle oturum sıfırdan başlar.</p>
+</section>
+<div class="grid" id="cards"></div>
+<template id="panel">
+<section>
+<div class="bar"><h2>Masa prizi</h2><strong class="where"></strong></div>
+<p class="status"></p>
+<div class="metrics"><div>Anlık güç · W<output class="power" aria-live="off">—</output></div>
+<div>Sayaç · kWh<output class="energy" aria-live="off">—</output></div></div>
+<p class="count"></p>
+<label class="bar">Oturum sınırı · Wh<input class="limit" type="text" inputmode="decimal" maxlength="13" autocomplete="off"></label>
+<p class="usage"></p>
+<div class="notice" hidden><span role="status" class="warning"></span>
+<button class="dismiss">Uyarıyı kapat</button></div>
+<div class="bar"><button class="grant">Okumaya izin ver</button><button class="revoke" disabled>İzni iptal et</button></div>
+<h3>Simülasyon</h3>
+<div class="bar"><button class="link">Bağlantıyı kes</button><button class="reset" disabled>Sayaç sıfırlamasını dene</button>
+<button class="skip" disabled>Bir ölçümü atla</button>
+<button class="wrong" disabled>Yanlış hedefi dene</button></div>
+<p class="note" role="status">Ölçüm için izin bekleniyor.</p>
+</section>
+</template>
+<footer><span>Yapay veri · Gerçek erişim ve anahtarlama kapalı</span><span id="commands">Komut · 0</span></footer>
+</main>
+<script src="bulb-lab.js"></script>
+<script src="scene-hub.js"></script>
+<script src="sensor-hub.js"></script>
+<script src="dual-plug.js"></script></body></html>

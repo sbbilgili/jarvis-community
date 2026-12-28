@@ -1,0 +1,40 @@
+<!doctype html><html lang="tr"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jarvis Field · İlk eşleştirme</title>
+<link rel="stylesheet" href="pocket.css">
+<link rel="stylesheet" href="field.css">
+</head><body data-device="field"><main>
+<header><b>JARVIS / FIELD</b><span>G · rc.200</span></header>
+<h1>Saha görevi</h1>
+<p>Sanal saha terminali · Yalnız seçtiğiniz görev 5 saniye görünür.</p>
+<div class="grid">
+<section class="stage" aria-label="Field ekranı">
+<div class="device"><div class="slot"></div><small>FIELD &nbsp; / &nbsp; SIM-F01</small>
+<div id="display" aria-live="polite"><div id="caption"></div><strong id="value"></strong></div>
+<div class="bar"></div><small>KONUM KAPALI</small></div></section>
+<section class="panel"><header><b>Denetim paneli</b><span id="status"></span></header>
+<label for="profile">Yapay profil</label><select id="profile" autocomplete="off"><option value="home">Ekipman ekibi</option><option value="work">Ölçüm ekibi</option></select>
+<div id="setup"><button id="begin">Eşleştirme kodu oluştur</button></div>
+<div id="pairing" hidden><label for="input">Field üzerindeki 6 haneli kod</label>
+<input id="input" type="text" inputmode="numeric" maxlength="6" autocomplete="off">
+<button id="pair">Eşleştirmeyi onayla</button></div>
+<div id="tasks" hidden><label for="choice">Yapay saha görevi</label><select id="choice" autocomplete="off"></select>
+<button id="show" disabled>Bir kez göster · 5 sn</button></div>
+<div id="privacy" hidden>
+<button class="alt" id="lock">Gizlilik kilidini aç</button>
+<button class="alt" id="sleep">Uykuya al</button>
+</div>
+<p id="message" role="status"></p>
+<button class="alt" id="cancel">İptal et ve eşleşmeyi sil</button>
+<button class="alt" id="link">Bağlantıyı kes</button></section></div>
+<section id="fixture" hidden>
+<h2>Yapay görev kaynağı</h2>
+<p>Terminal çevrimdışı. Bu denemede yalnızca yapay listedeki görev değişir.</p>
+<label for="source">Değiştirilecek görev</label><select id="source" autocomplete="off"></select>
+<div class="edits"><button id="edit">Görevi güncelle</button>
+<button id="replace">Sil ve aynı adla oluştur</button></div>
+<p id="changeResult" role="status"></p></section>
+<footer>Mikrofon, konum, kayıt, aktarım, otomatik işlem ve gerçek cihaz erişimi kapalı.</footer></main>
+<script src="pocket-lab.js"></script>
+<script src="pocket.js"></script></body></html>

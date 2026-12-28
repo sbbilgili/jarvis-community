@@ -1,0 +1,20 @@
+body{background:#101b1c;color:#f4f5ed}
+main>header{border-color:#445451}
+.stage,.panel{background:#1a2929;border-color:#394d49}
+.stage{background-image:linear-gradient(#c0e8d30b 1px,transparent 1px),linear-gradient(90deg,#c0e8d30b 1px,transparent 1px),radial-gradient(ellipse,#36514a,#142321);background-size:30px 30px,30px 30px,auto}
+.device{border-radius:22px;border:8px solid #344341;box-shadow:0 0 0 3px #d4a953,0 20px 26px #0005;background:#101918;padding:18px 14px}
+.slot{background:repeating-linear-gradient(90deg,#475452 0 4px,transparent 4px 7px)}
+#display{border:1px solid #43574d;background:#192e27;border-radius:8px;margin:14px 0;padding:12px;min-height:155px}
+#caption{font-size:14px;color:#d6e4d5}
+#value{font-size:21px;line-height:1.3;margin-top:6px}
+button{background:#ffcc74;color:#2b210e}
+span,small,#value{color:#ffda92}
+.bar{background:#6b7974}
+#privacy{display:flex;gap:8px}
+#privacy[hidden]{display:none}
+@media(max-width:680px){#display{min-height:112px}.stage{padding:22px}}
+
+#fixture{background:#1a2929;border:1px dashed #c6a055;border-radius:18px;margin-top:18px;padding:20px}
+#fixture h2,#fixture p{margin:0 0 6px}
+#fixture .edits{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+@media(max-width:540px){#fixture .edits{grid-template-columns:1fr;gap:0}}

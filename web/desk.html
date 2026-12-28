@@ -1,0 +1,169 @@
+<!doctype html><html lang="tr"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jarvis Desk · Görev özeti</title>
+<link rel="stylesheet" href="desk.css">
+</head><body>
+<header><strong><i></i> JARVIS <b>/</b> DESK</strong><small>G · 51 &nbsp; / &nbsp; rc.200</small></header>
+<main>
+<p class="tag">ESP32 &nbsp; · &nbsp; YAPAY CİHAZ</p>
+<h1>Tek görev, tek ekran</h1>
+<nav class="buttons clients" aria-label="Deneme türü">
+<button id="dualMode" aria-pressed="true">İki Desk birlikte</button>
+<button id="singleMode" aria-pressed="false">Tek Desk denemeleri</button>
+</nav>
+<div id="dual">
+<button id="endSessions">İki oturumu kapat</button>
+<label for="userProfile">Etkin yapay profil</label>
+<select id="userProfile" autocomplete="off">
+<option value="home">Kişisel · SIM-D01</option>
+<option value="work">İş · SIM-D03</option>
+<option value="shared">Ortak görev denemesi · İki Desk</option>
+</select>
+<p id="profileHint">İki cihazı kendi kodlarıyla eşleştir. Yalnız etkin profilin görevleri açılır. Profil değişince kilidi açıp yeniden seçim ve onay ver.</p>
+<section id="swapPanel">
+<div class="line"><h2>Profil eşleşmeleri</h2><button id="swapStart" disabled>Değişikliği önizle</button></div>
+<p id="swapInfo" role="status">İki cihazı eşleştirerek başlayın.</p>
+<div id="recovery" hidden>
+<label for="reportCase">Yapay cihaz yanıtı</label>
+<select id="reportCase" autocomplete="off">
+<option value="SIM-D01/current">İki cihaz da güncel</option>
+<option value="SIM-D01/missing">SIM-D01 · Eksik sonuç</option>
+<option value="SIM-D03/missing">SIM-D03 · Eksik sonuç</option>
+<option value="SIM-D01/stale">SIM-D01 · Eski işlem</option>
+<option value="SIM-D03/stale">SIM-D03 · Eski işlem</option>
+<option value="SIM-D01/different">SIM-D01 · Farklı profil</option>
+<option value="SIM-D03/different">SIM-D03 · Farklı profil</option>
+<option value="SIM-D01/foreign">SIM-D01 · Yanlış kimlik</option>
+<option value="SIM-D03/foreign">SIM-D03 · Yanlış kimlik</option>
+</select>
+<p id="reportWarning" role="alert" hidden></p>
+<label for="waitFor">Bekletilecek yanıt · 15 saniye</label>
+<select id="waitFor" autocomplete="off">
+<option value="both">İki cihaz</option>
+<option value="0">Yalnız SIM-D01</option>
+<option value="1">Yalnız SIM-D03</option>
+</select>
+<button id="holdCheck">Kontrol et ve yanıtları beklet</button>
+<button id="lateReply" hidden>Geç yanıtı dene</button>
+<p id="delayInfo" role="status"></p>
+<small id="appliedCount"></small>
+<div class="line"><small id="centreStatus" role="status"></small>
+<button id="restartCenter">Merkezi yeniden başlat</button></div>
+</div>
+<button id="verifySwap" class="primary" hidden disabled>İki eşleşmeyi kontrol et</button>
+<div id="swapPreview" hidden>
+<div id="swapA"></div><div id="swapB"></div>
+<p>Onaydan sonra iki cihazı yeni kodlarla eşleştirmeniz gerekir. İptalde eski eşleşmeler kilitli kalır.</p>
+<div class="buttons"><button id="swapAbort">Vazgeç</button><button class="primary" id="swapConfirm">İki değişikliği onayla</button></div>
+<button id="loseSwap">Onayla ve yanıt kaybını dene</button>
+</div></section>
+<div class="grid" id="dualGrid"></div>
+<template id="deviceCard">
+<section>
+<div class="line"><h2>Jarvis Desk</h2><span data-part="serial"></span></div>
+<div class="line"><small data-part="connection"></small><small data-part="state" role="status"></small></div>
+<div class="scene"><div class="unit"><div class="screen">
+<strong data-part="code" hidden></strong><strong data-part="summary" hidden></strong>
+</div><div class="vents"></div></div></div>
+<button class="primary" data-part="begin">Kod oluştur</button>
+<div data-part="form" hidden>
+<label>Bu Desk’in kodu<input data-part="input" autocomplete="off" spellcheck="false" maxlength="22"></label>
+<button data-part="confirm" class="primary">Eşleştir</button>
+</div>
+<div data-part="tasks" hidden>
+<label>Yapay görev<select data-part="choose" autocomplete="off">
+<option value="">Görev seç</option>
+</select></label>
+<div class="buttons"><button data-part="show" class="primary" disabled>Bir kez göster</button>
+<button data-part="erase" disabled>İptal et</button></div>
+</div>
+<div class="buttons controls">
+<button data-part="power" hidden>Uykuya al</button>
+<button data-part="link">Bağlantıyı kes</button>
+<button data-part="cancel" hidden>Eşleşmeyi kaldır</button>
+</div>
+</section>
+</template>
+<small>Görev seçimi 15 saniye, gösterim 5 saniye geçerlidir. Deneme türünü değiştirmek iki oturumu da kapatır.</small>
+</div>
+<div id="single" hidden>
+<p>Güncel cihaz profiliyle eşleş. Yapay bir görev seç ve bir kez izin ver. Yalnız seçtiğin özet Desk ekranında 5 saniye görünür.</p>
+<div class="grid">
+<section class="stage">
+<div class="line"><h2>Jarvis Desk</h2><span id="connection"></span></div>
+<div class="scene" aria-label="Yapay Desk ekranı">
+<div class="unit"><div class="screen" id="screen"><strong id="summary" hidden></strong><div class="mark" aria-hidden="true"></div>
+<strong id="code">SIM-D01</strong><small id="hint"></small></div><div class="vents"></div></div>
+</div>
+<div class="line"><span id="boot"></span><span>Mikrofon kapalı</span></div>
+<hr>
+<div id="privacy" hidden>
+<small id="privacyState" role="status"></small>
+<div class="buttons"><button id="lockDesk" disabled>Kilitle</button><button id="unlockDesk" disabled>Kilidi aç</button></div>
+<div class="buttons"><button id="sleepDesk" disabled>Uykuya al</button><button id="wakeDesk" disabled>Uyandır</button></div>
+<div class="line"><span>Hareketsizlik kilidi · 10 sn</span><small id="idleTime"></small></div>
+<div class="buttons"><button id="idleToggle" aria-pressed="false" disabled>Etkinleştir</button><button id="renew" disabled>Süreyi yenile</button></div>
+</div>
+<div id="tasks" hidden>
+<div class="line"><label for="chooseTask">Yapay görev</label><span id="taskTime"></span></div>
+<select id="chooseTask" autocomplete="off">
+<option value="">Görev seç</option>
+</select>
+<small id="taskState" role="status"></small>
+<div class="buttons"><button id="taskShow" disabled>Bir kez göster</button><button id="taskErase" disabled>İptal et ve sil</button></div>
+<small>Yapay görev kaynağı</small>
+<div class="buttons"><button id="editTask" disabled>Değişikliği simüle et</button><button id="deleteTask" disabled>Silmeyi simüle et</button></div>
+<hr>
+</div>
+<label for="deskTarget">Yapay Desk seçimi</label>
+<select id="deskTarget" autocomplete="off">
+<option value="SIM-D01">Jarvis Desk · SIM-D01</option>
+<option value="SIM-D03">Jarvis Desk · SIM-D03</option>
+</select>
+<label for="sample">Yapay cihaz profili</label>
+<select id="sample" autocomplete="off">
+<option value="current">Güncel · 2.0</option><option value="legacy">Eski · 1.0</option>
+<option value="mismatch">Uyumsuz protokol</option><option value="extra">İzinsiz yetenek</option><option value="foreign">Aynı ad · farklı cihaz</option>
+</select>
+<div class="buttons"><button id="link">Bağlantıyı kes</button><button id="restart">Yeniden başlat</button></div>
+<div id="offlineSource" hidden>
+<hr><label for="sourceId">Yapay kaynak · Desk bağlantısı yok</label>
+<select id="sourceId" autocomplete="off"></select>
+<button id="replaceOffline" disabled>Sil ve aynı adla yeniden oluştur</button>
+<small id="sourceResult" role="status"></small>
+</div>
+</section>
+<section>
+<div class="line"><h2>Uyumluluk</h2><span id="check"></span></div>
+<dl><dt>Hedef kimlik</dt><dd id="targetId">SIM-D01</dd><dt>Yazılım / protokol</dt><dd id="version"></dd><dt>Doğrulanan yetenekler</dt><dd id="features"></dd></dl>
+<hr>
+<div class="line"><h2>İstemciler</h2><span id="owner"></span></div>
+<div class="buttons clients">
+<button id="desktop">Masaüstü<small id="desktopState"></small></button>
+<button id="mobile">Mobil<small id="mobileState"></small></button>
+</div>
+<button id="both">İki istek oluştur</button>
+<div class="line"><h2>Oturum</h2><span id="phase"></span></div>
+<p id="message" role="status"></p>
+<button class="primary" id="begin">Eşleştirme kodu oluştur</button>
+<div id="form" hidden>
+<label for="input">Seçili Desk kimliğini kontrol edip kodu gir</label>
+<input id="input" maxlength="22" autocomplete="off" spellcheck="false" placeholder="Yapay kodu gir">
+<button id="confirm" class="primary">Kodu doğrula ve eşleştir</button>
+<button id="lose">Eşleştir ve yanıtı kaybet</button>
+<button id="hold">Onayla ve beklet</button>
+</div>
+<button class="primary" id="recover" hidden>Yeni doğrulama kodu oluştur</button>
+<button id="late" hidden>Geç yanıtı dene</button>
+<button id="deliver" hidden>Bekleyen onayı dene</button>
+<div id="reads" hidden>
+<p>Her düğme yalnız seçtiğin yapay bilgiyi 5 saniye gösterir.</p>
+<div class="buttons"><button id="status">Durumu göster</button><button id="display">Ekran bilgisini göster</button></div>
+<output id="reading" role="status"></output></div>
+<button id="cancel" hidden>İptal et</button>
+</section></div>
+</div>
+<footer>Yalnızca simülasyon · Mikrofon, kayıt, aktarım, otomatik işlem ve gerçek erişim kapalı.</footer>
+</main>
+<script src="desk-lab.js"></script>
+<script src="desk.js"></script></body></html>

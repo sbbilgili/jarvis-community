@@ -1,0 +1,31 @@
+<!doctype html><html lang="tr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jarvis · Sensör provası</title>
+<link rel="stylesheet" href="sensors.css">
+</head><body><main>
+<header>JARVIS &nbsp; / &nbsp; SMART HUB <small>G · 08 &nbsp; rc.200</small></header>
+<h1>Sensör provası</h1>
+<p>Yapay veri · Gerçek erişim kapalı. Her izin yalnız seçilen sensörü okumak içindir. Ampuller için işlem izni yok.</p>
+<section><h2 id="connection">Bağlı · Yapay merkez</h2>
+<p>Bağlantı kesilince izinler kapanır. Yeniden bağlandıktan sonra okuma izni verip eski tamponu sınayabilirsin.</p>
+<div class="bar"><button id="link">Bağlantıyı kes</button><button id="buffer">Tamponu dene</button>
+<button id="ahead">Saat +2 sn</button><button id="behind">Saat −2 sn</button></div></section>
+<div class="grid">
+<section id="temperature"><h2>Sıcaklık · T1</h2></section>
+<section id="motion"><h2>Hareket · M1</h2></section>
+</div>
+<template><output>—</output><p>İzin kapalı</p><button>Okumaya izin ver</button></template>
+<section><h2>Ölçüm deneyi</h2>
+<p>Her adım izinli sensörlere birer örnek yollar. Beş saniyelik ölçümler geçerliliğini kaybeder.</p>
+<div class="bar">
+<button id="valid">Yeni ölçüm</button><button id="auto">Akışı başlat</button>
+<button id="repeat">Son ölçümü tekrarla</button><button id="old">Eski ölçüm</button>
+<button id="bad">Hatalı değer</button><button id="unit">Yanlış birim</button>
+<button id="expire">5 sn ilerlet</button></div>
+<p role="status" id="log">Başlamak için bir sensöre izin ver.</p></section>
+<footer><strong id="sends"></strong><button id="restart">Merkezi yeniden başlat</button></footer>
+</main>
+<script src="bulb-lab.js"></script>
+<script src="scene-hub.js"></script>
+<script src="sensor-hub.js"></script>
+<script src="sensors.js"></script></body></html>

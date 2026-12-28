@@ -1,0 +1,65 @@
+<!doctype html><html lang="tr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jarvis · Mobil devir</title>
+<link rel="stylesheet" href="sensors.css">
+<link rel="stylesheet" href="receipt-demo.css">
+</head><body><main>
+<header>JARVIS &nbsp; / &nbsp; SMART HUB <small>G · 18 &nbsp; rc.200</small></header>
+<h1>Okuma yanıtı kaybolursa</h1>
+<p>Yapay cihazlar · Gerçek erişim kapalı</p>
+<label for="fixture">Prova için işlem kaydı</label>
+<select id="fixture">
+<option value="valid">Sağlam</option>
+<option value="missing">Eksik · Geç gelen kayıt provası</option>
+<option value="corrupt">Bozuk</option>
+<option value="foreign">Başka cihaza ait</option>
+</select>
+<section class="lamp"><div><h2>SIM-1 · Giriş katı</h2><span>Simülatör · Test göstergesi</span></div><output id="level"></output><strong id="count"></strong></section>
+<div class="grid">
+<section><h2>1 · Masaüstü</h2><p id="desk"></p>
+<button id="pair">SIM-1 ile eşleştir</button>
+<button id="motion">Hareket izni ver</button><button id="light">Işık izni ver</button>
+<button id="sense">15 lx ve hareket üret</button>
+<p>Onaydan sonra ampul komutu uygular, yanıt kaybolur ve masaüstü bağlantısı kesilir.</p>
+<button id="send">%70 ayarını bir kez onayla</button></section>
+<section><h2>2 · Mobil A</h2><p id="phone"></p>
+<button id="begin">Yeni doğrulama başlat</button>
+<label for="serial">Ampulün etiketindeki kimlik</label>
+<input id="serial" autocomplete="off" placeholder="SIM-…" maxlength="20">
+<button id="verify">Kimliği doğrula ve devral</button>
+<p>Yalnızca işlem kaydını okumaya izin verilir. Bu yetki 15 saniyede sona erer.</p>
+<button id="read">Bir kez okumaya izin ver</button>
+<button id="cancel">İptal et</button></section>
+</div>
+<section id="second" hidden>
+<h2>Mobil B · Geç kayıt</h2>
+<p id="phoneB"></p>
+<button id="beginB">B için doğrulama başlat</button>
+<label for="serialB">Ampulün etiketindeki kimlik</label>
+<input id="serialB" autocomplete="off" placeholder="SIM-…" maxlength="20">
+<button id="verifyB">B kimliğini doğrula</button>
+<button id="readB">B için tek okumaya izin ver</button>
+<button id="cancelB">B isteğini iptal et</button>
+<div id="race" hidden>
+<p>İki mobil de doğrulandı. Prova için iki okuma isteğini aynı anda onayla. Yalnız ilk ulaşan isteğe kayıt verilir.</p>
+<button id="raceA">İkisini onayla · A önce</button>
+<button id="raceB">İkisini onayla · B önce</button>
+<p>Kesinti provası için tek bir okumaya izin ver. Merkez yanıtı iletmeden yeniden başlar. Diğer mobil eski oturumuyla tekrar dener.</p>
+<button id="lossA">A okusun · Yanıtı kaybet</button>
+<button id="lossB">B okusun · Yanıtı kaybet</button>
+</div></section>
+<section><h2>İşlem kaydı · Merkez</h2><p id="winner" role="status"></p><p id="receipt" aria-live="polite"></p><p id="message" role="status"></p></section>
+<section id="late" hidden>
+<h2>3 · Geç gelen kayıt</h2>
+<p id="delivery" role="status"></p>
+<button id="other">Farklı işlem kaydı getir</button>
+<button id="same">Aynı işlem kaydı getir</button>
+</section>
+<div class="bar"><button id="manual">Elle %35 yap</button><button id="replay">Eski onayı dene</button><button id="restart">Merkezi yeniden başlat</button><button id="reset">Yeni prova</button></div>
+</main>
+<script src="bulb-lab.js"></script>
+<script src="scene-hub.js"></script>
+<script src="sensor-hub.js"></script>
+<script src="motion-light.js"></script>
+<script src="pair-race.js"></script>
+<script src="receipt-demo.js"></script></body></html>

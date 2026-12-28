@@ -1,0 +1,57 @@
+<!doctype html><html lang="tr"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jarvis · Desk, Pocket, Watch ve Field</title>
+<link rel="stylesheet" href="displays.css">
+</head><body><main>
+<header><b>JARVIS / EKRANLAR</b><span>G · rc.200</span></header>
+<h1>Dört cihaz, tek gösterim</h1>
+<label>Masaüstü · Etkin yapay profil<select id="profile" autocomplete="off">
+<option value="home">Kişisel · Desk ve Watch</option>
+<option value="work">İş · Pocket ve Field</option>
+<option value="shared">Ortak deneme · Dört ekran</option>
+</select></label>
+<p id="profileHint">Kişisel ve İş arasında geçişte eşleşmeler korunur. Hedef ve görevi yeniden seçip onaylayın. Ortak denemeye giriş ve çıkış tüm eşleşmeleri siler.</p>
+<section class="panel" id="mobilePanel">
+<header><b>Mobil istemci</b><span id="mobileStatus"></span></header>
+<p id="mobileView" role="status"></p>
+<div class="actions"><button id="mobileLink">Mobili çevrimdışı yap</button>
+<button id="mobileShow" disabled>Mobilde onayla · 5 sn</button></div>
+<div class="actions"><button id="reverse" disabled>Ters sıradaki bildirimleri tekrar dene</button></div>
+<p id="noticeResult" role="status"></p>
+</section>
+<div class="grid" id="cards"></div>
+<template id="card"><section>
+<header><b class="name"></b><span class="status"></span></header>
+<div class="screen"><small class="serial"></small><strong class="summary" aria-live="polite"></strong><strong class="code"></strong></div>
+<button class="begin">Kod oluştur</button>
+<div class="form" hidden><input class="input" autocomplete="off" placeholder="Ekrandaki kod"><button class="pair">Eşleştir</button></div>
+<div class="actions"><button class="lock">Kilitle</button><button class="sleep">Uyut</button><button class="resume"></button><button class="disconnect">Bağlantıyı kes</button></div>
+</section></template>
+<section class="panel"><header><b>Gösterim izni</b><span>Tek kullanımlık</span></header>
+<div class="grid">
+<label>Hedef ekran<select id="target" autocomplete="off"><option value="">Hedef seç</option><option value="desk">Desk · SIM-D01</option><option value="pocket">Pocket · SIM-P01</option><option value="watch">Watch · SIM-W01</option><option value="field">Field · SIM-F01</option></select></label>
+<label>Yapay görev<select id="task" autocomplete="off"><option value="">Görev seç</option></select></label>
+</div>
+<p id="note" role="status"></p>
+<div class="actions"><button id="show" disabled>Bir kez göster · 5 sn</button><button id="cancel">İzni iptal et</button><button id="stop">Oturumları kapat</button></div></section>
+<section class="panel"><header><b>Yanıt kaybı ve devir</b><span>Yapay istemciler</span></header>
+<div class="actions"><span id="boot"></span><button id="restartCenter">Merkezi yeniden başlat</button></div>
+<p id="lossInfo" role="status"></p>
+<div class="actions"><button id="loseDesktop">Masaüstünden göster · yanıtı kaybet</button>
+<button id="loseMobile">Mobilden göster · yanıtı kaybet</button>
+<button id="takeOver" hidden></button></div></section>
+<section class="panel" id="racePanel"><header><b>Eşzamanlı onay denemesi</b><span id="count"></span></header>
+<p>Bir hedef ve görev seçip ilk onayı bekletin. Diğer hedefte aynı görevi seçip ikinci onayı bekletin. Son seçim geçerlidir.</p>
+<div class="grid">
+<div><button id="desktop">Masaüstünde onayla ve beklet</button><small id="desktopState"></small></div>
+<div><button id="mobile">Mobilde onayla ve beklet</button><small id="mobileState"></small></div>
+</div>
+<label>Yanıt sırası<select id="order" autocomplete="off"><option value="desktop">Önce masaüstü</option><option value="mobile">Önce mobil</option></select></label>
+<div class="actions"><button id="race">İki onayı birlikte dene</button><button id="replay">Aynı onayları tekrar dene</button></div>
+<p id="result" role="status"></p></section>
+<footer>Yalnız simülasyon · Mikrofon, konum, kayıt, aktarım, otomatik işlem ve gerçek erişim kapalı.</footer>
+</main><script src="desk-lab.js"></script>
+<script src="pocket-lab.js"></script>
+<script src="displays-lab.js"></script>
+<script src="displays.js"></script></body></html>

@@ -1,0 +1,38 @@
+<!doctype html><html lang="tr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jarvis · Smart Hub</title>
+<link rel="stylesheet" href="sensors.css">
+<link rel="stylesheet" href="smart-hub.css">
+</head><body><main>
+<header>JARVIS &nbsp; / &nbsp; COMMUNITY <small>G · 24 &nbsp; rc.200</small></header>
+<h1>Smart Hub</h1>
+<p>Salt okunur prova · Yapay cihazlar · Gerçek erişim kapalı</p>
+<section class="profiles">
+<h2 id="profile">Prova profili seç</h2>
+<p>Profil değişince önceki cihazlar ve izinler temizlenir. Merkez yeniden başladığında profil seçimi gerekir.</p>
+<div class="bar"><button id="home">Ev</button><button id="work">İş</button><button id="restart">Merkezi yeniden başlat</button></div>
+</section>
+<section aria-label="Durum özeti">
+<div class="stats"><div>Bağlı cihaz<strong id="connected"></strong></div>
+<div>Okuma izni<strong id="allowed"></strong></div><div>Cihaz komutu<strong id="commands"></strong></div></div>
+<p>Her cihaz için ayrı izin ver. Değerler 5 saniye sonra gizlenir. Yenileme yalnız izinli cihazları okur.</p>
+<div class="bar"><button id="refresh">İzinli değerleri yenile</button><button id="stop">Tüm izinleri iptal et</button></div>
+</section>
+<div id="list"></div>
+<template id="row"><article>
+<div><h2></h2><small></small></div>
+<div><span class="link"></span><span class="permission"></span></div>
+<output aria-live="off">—</output><button class="access"></button>
+</article></template>
+<section class="fixture"><h2>Bağlantı ve gecikme provası</h2>
+<p>Kesinti yalnız seçili cihazın iznini siler. Tekrar bağlandığında yeni izin gerekir.</p>
+<div class="bar"><select id="target" aria-label="Prova cihazı"></select><button id="link"></button></div>
+<div class="bar delayed"><button id="queue">Ölçümü beklet</button><button id="deliver">Gecikmiş ölçümü dene</button></div>
+<p id="log" role="status">İzin bekleniyor.</p></section>
+<footer>Otomatik işlem kapalı · Escape tüm izinleri iptal eder.</footer>
+</main>
+<script src="bulb-lab.js"></script>
+<script src="scene-hub.js"></script>
+<script src="sensor-hub.js"></script>
+<script src="hub-monitor.js"></script>
+<script src="smart-hub.js"></script></body></html>

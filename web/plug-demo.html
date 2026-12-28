@@ -1,0 +1,25 @@
+<!doctype html><html lang="tr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jarvis · Akıllı priz</title>
+<link rel="stylesheet" href="sensors.css">
+<link rel="stylesheet" href="plug-demo.css">
+</head><body><main>
+<header>JARVIS &nbsp; / &nbsp; SMART HUB <small>G · 19 &nbsp; rc.200</small></header>
+<h1>Akıllı priz</h1>
+<p>Giriş katı · P1 &nbsp; / &nbsp; Yapay ölçüm · Gerçek erişim kapalı</p>
+<section class="access"><div><h2 id="state">Okuma izni kapalı</h2>
+<p>İzin verdiğinde saniyede bir örnek üretilir. İptalde değerler temizlenir.</p></div>
+<div class="bar"><button id="grant">Yalnız okumaya izin ver</button><button id="revoke" disabled>İzni iptal et</button></div></section>
+<div class="grid">
+<section><h2>Anlık güç</h2><output id="power" aria-live="off">—</output><small>W · Watt</small></section>
+<section><h2>Toplam enerji</h2><output id="energy" aria-live="off">—</output><small>kWh · Kilovatsaat</small></section>
+</div>
+<section><h2>Ölçüm denetimi</h2><p id="count">Kabul edilen ölçüm · 0</p>
+<div class="bar"><button id="stale" disabled>Eski örnek</button><button id="duplicate" disabled>Son örneği tekrarla</button><button id="invalid" disabled>Hatalı güç</button><button id="rollback" disabled>Gerileyen sayaç</button></div>
+<p role="status" id="log">Ölçüm bekleniyor.</p></section>
+<footer><span>Salt okunur · Açma ve kapatma kapalı</span><span id="commands">Komut · 0</span></footer>
+</main>
+<script src="bulb-lab.js"></script>
+<script src="scene-hub.js"></script>
+<script src="sensor-hub.js"></script>
+<script src="plug-demo.js"></script></body></html>

@@ -1,0 +1,19 @@
+*{box-sizing:border-box}
+body{margin:0;background:#0b1623;color:#eef5fa;font:16px/1.5 system-ui,sans-serif}
+main{width:min(880px,92%);margin:4vh auto}
+header,footer,.bar{display:flex;align-items:center;flex-wrap:wrap;gap:10px;justify-content:space-between}
+header{letter-spacing:.12em;color:#62e4ca;font-weight:700}
+h1{font-size:clamp(32px,5vw,48px);margin:20px 0 0;letter-spacing:-.04em}
+p{color:#bfd0df;margin:8px 0 18px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+section{background:#142538;border:1px solid #30465d;border-radius:18px;padding:20px;margin-bottom:14px}
+h2{font-size:18px;margin:0}
+output{display:block;color:#7cf1d9;font-size:32px;font-weight:650}
+button{font:inherit;font-weight:600;background:#233f57;border:1px solid #54708a;border-radius:10px;padding:10px 14px;color:white;cursor:pointer}
+button:hover{border-color:white}
+button:focus-visible{outline:3px solid #ffcf70;outline-offset:2px}
+.grid button,#valid{background:#76ecd2;color:#082731}
+button[aria-pressed=true]{background:#ffce92;color:#33210c}
+.bar{justify-content:start}
+#log{margin:16px 0 0;color:#ffda99}
+@media(max-width:600px){.grid{grid-template-columns:1fr;gap:0}section{padding:14px}button{flex:auto}}

@@ -1,0 +1,9 @@
+main{max-width:780px}
+.access{background:linear-gradient(120deg,#143e43,#17293d)}
+#grant:enabled{background:#76ecd2;color:#082731}
+#revoke:enabled{color:#ffda99;border-color:#ba9252}
+button:disabled{opacity:.52;cursor:default}
+output{font-variant-numeric:tabular-nums;font-size:clamp(30px,6vw,46px);margin:10px 0}
+small,footer{color:#b6c9dc}
+footer{font-size:.9rem}
+#state{color:#8ae6d2}

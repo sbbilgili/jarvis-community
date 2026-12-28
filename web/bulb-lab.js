@@ -7,9 +7,15 @@ const basic=Object.freeze({...product,model:'Light Basic',capabilities:Object.fr
 const rgb=value=>typeof value==='string'&&/^#[0-9a-f]{6}$/i.test(value);
 const room='Çalışma odası';
 const integer=n=>Number.isInteger(n)&&n>=1&&n<=100;
-function create(){
-  const bulbs=['A','B'].map((id,i)=>({id,room,zone:i?'Üst kat':'Giriş katı',product:i?basic:product,lit:true,color:i?null:'#FFD580',
-    level:i?80:60,online:true,paired:true,revision:0,effects:0,lastId:0,boot:1,power:'running',receipt:null,review:false}));
+function create(){return makeLab('A','Giriş katı',60);}
+function fixture(serial,roomId,level){
+  if(!Number.isSafeInteger(serial)||serial<1||!['ground','upper'].includes(roomId)||!integer(level))
+    throw new TypeError('fixture');
+  return makeLab('SIM-'+serial,roomId==='ground'?'Giriş katı':'Üst kat',level);
+}
+function makeLab(first,zone,level){
+  const bulbs=[first,'B'].map((id,i)=>({id,room,zone:i?'Üst kat':zone,product:i?basic:product,lit:true,color:i?null:'#FFD580',
+    level:i?80:level,online:true,paired:true,revision:0,effects:0,lastId:0,boot:1,power:'running',receipt:null,review:false}));
   let time=0,serial=0,selected=null,job=null,reason='choose';
   const find=id=>bulbs.find(b=>b.id===id);
   const open=()=>['preview','queued','accepted','transitioning','applied'].includes(job?.phase);
@@ -214,7 +220,7 @@ function create(){
     if(job.steps===0)b.effects++;
     job.steps++;
     b.revision++;
-    b.receipt=Object.freeze({id:p.id,boot:b.boot,action:p.action,value,level:b.level,at:time});
+    b.receipt=Object.freeze({bulb:b.id,id:p.id,boot:b.boot,revision:b.revision,action:p.action,value,level:b.level,at:time});
     if(final){
       job.applied=true;
       b.review=true;
@@ -280,11 +286,40 @@ function create(){
     if(!b||b.power!=='running')return false;
     return powerDown(id,'shutdown')&&start(id);
   }
-  function review(id,consent){
+  // Faults affect only the simulated read response, never the receiver state.
+  function receiptForRead(r,mode){
+    if(mode==='valid'||!r)return r;
+    if(mode==='missing')return null;
+    const copy={...r};
+    switch(mode){
+      case 'foreign':copy.bulb='SIM-2';break;
+      case 'truncated':delete copy.bulb;break;
+      case 'wrong-id':copy.id++;break;
+      case 'wrong-boot':copy.boot++;break;
+      case 'wrong-action':copy.action='off';break;
+      case 'wrong-revision':copy.revision++;break;
+      case 'wrong-time':copy.at=-1;break;
+      case 'wrong-type':copy.value=String(copy.value);break;
+      case 'corrupt':copy.level=0;break;
+      default:throw new TypeError('Unknown receipt fixture');
+    }
+    return Object.freeze(copy);
+  }
+  // Synthetic delivery signal only. No receipt data leaves the lamp here.
+  let delayedFor=null;
+  function signalLate(id){
+    const b=find(id);
+    if(!b||b!==selected||b.review||!b.receipt||delayedFor!==b.receipt)return false;
+    delayedFor=null;
+    b.review=true;
+    return true;
+  }
+  function review(id,consent,mode='valid'){
     const b=find(id);
     if(!b||b!==selected||!b.online||!b.paired||!b.review||open()||consent!==true)return null;
     b.review=false;
-    return Object.freeze({receipt:b.receipt,current:b.level,physicalVerified:false});
+    delayedFor=mode==='valid'?null:b.receipt;
+    return Object.freeze({receipt:receiptForRead(b.receipt,mode),current:b.level,physicalVerified:false});
   }
   function revoke(id){
     const b=find(id);
@@ -314,8 +349,8 @@ function create(){
       command:job?{...job.plan,steps:job.steps,phase:job.phase,accepted:job.accepted,applied:job.applied,
         reported:job.reported,physicalVerified:false}:null};
   }
-  return Object.freeze({previewAction,manual,propose,authorizeUpdate,progress,health,firmwareState,powerDown,start,restart,review,select,preview,approve,deliver,apply,report,online,revoke,advance,stop:()=>stop(),view});
+  return Object.freeze({previewAction,manual,propose,authorizeUpdate,progress,health,firmwareState,powerDown,start,restart,review,signalLate,select,preview,approve,deliver,apply,report,online,revoke,advance,stop:()=>stop(),view});
 }
-const api=Object.freeze({create});
+const api=Object.freeze({create,fixture});
 if(typeof module==='object')module.exports=api;else root.JarvisBulbs=api;
 })(globalThis);
