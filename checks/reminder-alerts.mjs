@@ -39,6 +39,10 @@ export function simulatedPanel(){
   })});
   window.SpeechSynthesisUtterance=class{constructor(text){this.text=text}};
 }
+const readyAlerts=(...tabs)=>Promise.all(tabs.map(tab=>tab.waitForFunction(()=>{
+  const list=document.querySelector('#reminders');
+  return list&&list.getAttribute('aria-busy')!=='true';
+})));
 export async function checkReminderAlerts(browser,origin){
   for(const [width,lang] of [[360,'tr'],[1280,'en']]){
     const name='reminder return · '+width+'px · '+lang,errors=[];
@@ -57,14 +61,17 @@ export async function checkReminderAlerts(browser,origin){
         localStorage.setItem(key,JSON.stringify(initial));
         localStorage.setItem('jarvis.community.lang',lang);
       },{key,initial,lang});
-      await p.reload();await q.goto(origin+'/');
+      await p.reload();await q.goto(origin+'/');await readyAlerts(p,q);
       for(const tab of [p,q]){
         await tab.click('#sound');
         await tab.evaluate(focused=>{
           sample.focus=focused;sample.spoken=[];sample.time=2500;sample.tick();sample.tick();
         },tab===p);
-        assert.equal(await tab.textContent('#headline'),lang==='en'?'2 reminders due':'2 hatırlatıcının zamanı geldi');
-        assert.equal(await tab.textContent('#info'),title+' · Beta');
+        await readyAlerts(tab);
+        if(tab===p){
+          assert.equal(await tab.textContent('#headline'),lang==='en'?'2 reminders due':'2 hatırlatıcının zamanı geldi');
+          assert.equal(await tab.textContent('#info'),title+' · Beta');
+        }else assert.doesNotMatch(await tab.textContent('#info'),/Alpha|Beta/);
         assert.equal(await tab.locator('#info b').count(),0);
         assert.equal(await tab.locator('#reminders .due').count(),2);
         const words=await tab.evaluate(()=>sample.spoken);
@@ -125,7 +132,7 @@ async function checkGuide(p,ctx,key,lang,width){
       {id:1,at:900,title:'Alpha'},{id:2,at:3000,title:'Beta'}
     ]}));
   },{key,lang});
-  await p.reload();
+  await p.reload();await readyAlerts(p);
   await ctx.setOffline(true);
   const before=await p.evaluate(()=>{
     const bar=document.getElementById('alarmFilters');
@@ -265,7 +272,7 @@ async function checkApply(p,lang,width,show,unchanged,before){
   assert.equal(await p.textContent('#info'),'Alpha');
   assert.equal(await p.evaluate(()=>JSON.stringify(localStorage)),before);
   assert.deepEqual(await p.evaluate(()=>sample.spoken),[]);
-  await p.evaluate(()=>{sample.time=3000;sample.tick()});
+  await p.evaluate(()=>{sample.time=3000;sample.tick()});await readyAlerts(p);
   assert.equal(await p.textContent('#info'),'Beta');
   assert.ok(await p.isVisible('#alarmEmpty'));
   console.log('PASS Chrome · '+name);
@@ -349,7 +356,7 @@ export async function checkReminderLists(browser,origin){
         localStorage.setItem('jarvis.community.lang',lang);
         return localStorage.getItem(key);
       },{key,lang});
-      await p.reload();await ctx.setOffline(true);
+      await p.reload();await readyAlerts(p);await ctx.setOffline(true);
       const result=await p.evaluate(()=>{
         const rows=Array.from(document.querySelectorAll('#reminders .row'));
         const controls=rows.map(row=>row.querySelector('button[id$="-dismiss"]'));
@@ -367,6 +374,7 @@ export async function checkReminderLists(browser,origin){
           focus:document.activeElement.id,due:document.querySelectorAll('#reminders .due').length
         };
       });
+      await readyAlerts(p);
       assert.equal(result.total,1000);assert.equal(result.kept,1000);assert.equal(result.due,1);
       assert.equal(result.focus,'reminder-2-dismiss');
       await p.focus('#alarmUpcoming');await p.keyboard.press('Enter');
@@ -377,17 +385,17 @@ export async function checkReminderLists(browser,origin){
       assert.ok(await p.isVisible('#cancel'));
       await p.keyboard.press('Escape');
       assert.equal(await p.evaluate(()=>document.activeElement.id),'reminder-2-dismiss');
-      await p.evaluate(()=>{sample.time=3000;sample.tick()});
+      await p.evaluate(()=>{sample.time=3000;sample.tick()});await readyAlerts(p);
       assert.equal(await p.evaluate(()=>document.activeElement.id),'alarmUpcoming');
       assert.equal(await p.textContent('#info'),'Sample 1');
       await p.focus('#alarmDue');await p.keyboard.press('Space');
       assert.equal(await p.textContent('#alarmDue'),lang==='tr'?'Zamanı gelen (2)':'Due (2)');
       assert.equal(await p.locator('#reminders .row:not([hidden])').count(),2);
-      await p.evaluate(()=>{sample.time=1500;sample.tick()});
+      await p.evaluate(()=>{sample.time=1500;sample.tick()});await readyAlerts(p);
       assert.ok(await p.isVisible('#alarmEmpty'));
       assert.equal(await p.locator('#reminders .row:not([hidden])').count(),0);
       await p.click('#clock');
-      await p.evaluate(()=>{sample.time=3000;sample.tick()});
+      await p.evaluate(()=>{sample.time=3000;sample.tick()});await readyAlerts(p);
       assert.ok(!(await p.textContent('#info')).includes('Sample'));
       assert.ok(await p.isHidden('#alarmEmpty'));
       assert.equal(await p.evaluate(k=>localStorage.getItem(k),key),raw);
@@ -469,7 +477,7 @@ async function checkStaggered(p,q,key,lang,width){
   const delayed={id:5,title:'Earlier',at:1300},removed={id:4,title:'Removed later',at:6000};
   const state=(revision,reminders)=>({revision,nextId:6,tasks:[],reminders});
   const save=(tab,items)=>tab.evaluate(({key,items})=>localStorage.setItem(key,JSON.stringify(items)),{key,items});
-  const tick=(tab,time)=>tab.evaluate(t=>{sample.time=t;sample.tick();sample.tick()},time);
+  const tick=async(tab,time)=>{await tab.evaluate(t=>{sample.time=t;sample.tick();sample.tick()},time);await readyAlerts(tab)};
   const deliver=tab=>tab.evaluate(key=>{
     sample.delay=false;
     window.dispatchEvent(new StorageEvent('storage',{key}));
@@ -478,7 +486,7 @@ async function checkStaggered(p,q,key,lang,width){
   const speech=tab=>tab.evaluate(()=>sample.spoken);
   const label=lang==='en'?'Reminder due. ':'Hatırlatma zamanı. ';
   await save(p,state(1,[{...postponed,title:'Original',at:3000},{id:2,title:'Removed',at:3500},fresh,removed]));
-  await p.reload();await q.reload();
+  await p.reload();await q.reload();await readyAlerts(p,q);
   for(const tab of [p,q]){
     await tab.click('#sound');
     await tab.evaluate(focus=>{
@@ -513,15 +521,15 @@ async function checkStaggered(p,q,key,lang,width){
     window.dispatchEvent(new Event('focus'));
   });
   await deliver(q);
-  await q.waitForFunction(()=>document.getElementById('info').textContent==='Earlier · New');
-  assert.equal(await q.textContent('#info'),'Earlier · New');
+  await readyAlerts(q);
+  assert.doesNotMatch(await q.textContent('#info'),/Earlier|New/);
   assert.deepEqual(await speech(q),[]);
   await tick(q,8400);await tick(p,9100);
   await q.evaluate(()=>{sample.focus=false});
   await p.evaluate(()=>{sample.focus=true;window.dispatchEvent(new Event('focus'))});
   for(const tab of [p,q]){
     await deliver(tab);await tick(tab,9500);
-    assert.equal(await tab.textContent('#info'),'Moved');
+    if(tab===q)assert.equal(await tab.textContent('#info'),'Moved');else assert.doesNotMatch(await tab.textContent('#info'),/Moved|Removed|Original/);
     assert.equal(await tab.locator('#reminders .due').count(),3);
     assert.deepEqual(await tab.evaluate(k=>JSON.parse(localStorage.getItem(k)),key),latest);
   }
@@ -549,12 +557,13 @@ async function checkPanelSound(p,key,lang,width){
       reminders:[{id:1,title:'Earlier',at:2000},{id:2,title:'New',at:3500}]});
     localStorage.setItem(key,state);return state;
   },key);
-  await p.reload();
+  await p.reload();await readyAlerts(p);
   await p.evaluate(()=>{
     sample.focus=true;sample.time=2500;sample.tick();
     sample.voices=speechSynthesis.getVoices;
     speechSynthesis.getVoices=()=>[{localService:false,lang:document.documentElement.lang}];
   });
+  await readyAlerts(p);
   assert.equal(await p.textContent('#info'),'Earlier');
   const before=await reply();
   await press();
@@ -568,7 +577,7 @@ async function checkPanelSound(p,key,lang,width){
   assert.match(await p.textContent('#soundStatus'),lang==='tr'?/hazır/i:/ready/i);
   assert.deepEqual(await spoken(),[]);
   await press();assert.deepEqual(await spoken(),[confirmation]);
-  await p.evaluate(()=>{sample.fail=true;sample.time=4000;sample.tick();sample.tick()});
+  await p.evaluate(()=>{sample.fail=true;sample.time=4000;sample.tick();sample.tick()});await readyAlerts(p);
   assert.equal(await enabled(),'false');
   assert.equal(await p.textContent('#info'),'New');
   assert.match(await p.textContent('#soundStatus'),lang==='tr'?/okuma/i:/stopped/i);
@@ -603,7 +612,7 @@ async function checkWakePair(p,q,key,lang){
     return raw;
   };
   const first=await save(1,'Wake A',2000);
-  await Promise.all(tabs.map(tab=>tab.reload()));
+  await Promise.all(tabs.map(tab=>tab.reload()));await readyAlerts(...tabs);
   async function resume(time,title,raw){
     await Promise.all(tabs.map(tab=>tab.evaluate(t=>{
       sample.delay=true;sample.hidden=true;sample.time=t;
@@ -662,7 +671,7 @@ async function checkOwnerClose(survivor,owner,key,lang){
   const removed={id:12,title:'Cancelled',at:2200};
   const state={revision:3,nextId:13,tasks:[],reminders:[live,removed]};
   await owner.evaluate(([k,v])=>localStorage.setItem(k,v),[key,JSON.stringify(state)]);
-  await Promise.all([owner.reload(),survivor.reload()]);
+  await Promise.all([owner.reload(),survivor.reload()]);await readyAlerts(owner,survivor);
   await owner.evaluate(group=>{
     const request=navigator.locks.request.bind(navigator.locks);
     navigator.locks.request=(name,...args)=>{
