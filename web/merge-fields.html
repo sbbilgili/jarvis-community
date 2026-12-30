@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jarvis · Değişiklikleri birleştir</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="safe-restore.css">
+<link rel="stylesheet" href="merge-fields.css">
+</head>
+<body>
+<main>
+<header><strong>◈　Jarvis <span>Community</span></strong><small>ATLAS　 /　 RC.245</small></header>
+<h1>Değişiklikleri birleştir</h1>
+<p>Tek görev · İki çevrimdışı kopya · 31 Aralık 2026, UTC</p>
+<div class="tools"><label for="mode">Deneme</label>
+<select id="mode">
+<option value="split">Farklı alanlar</option><option value="note">Not çakışması</option><option value="reminder">Saat çakışması</option><option value="both">İki alan da çakışıyor</option><option value="same">Aynı değişiklik</option>
+</select></div>
+<section class="board">
+<div class="title"><h2>Saha kontrolü</h2><code id="key"></code></div>
+<p id="base"></p>
+<div id="fields"></div>
+</section>
+<section class="board summary">
+<h2 id="heading">Birleşik önizleme</h2>
+<div class="pair"><div>Not<strong id="note"></strong></div><div>Hatırlatıcı<strong id="reminder"></strong></div></div>
+<div id="message" role="status" aria-live="polite"></div>
+<label id="approval"><input type="checkbox" id="agree" disabled> Önizlemedeki iki alanı tek göreve uygulamayı onaylıyorum.</label>
+<div class="actions"><button id="cancel">Vazgeç</button><button id="apply" disabled>Birleştir</button></div>
+</section>
+<details><summary>Etkin görevler ve silme geçmişi</summary><div id="list"></div></details>
+<div class="tools"><button id="change">A notunu değiştir</button><button id="restart">Yeniden aç</button><button id="reset">Sıfırla</button></div>
+<footer>Yapay profil · Yeniden aç, sonucu bellekte tekrar okur. Deneme değiştirmek veya F5 yeni örnek oluşturur. Gerçek bildirim gönderilmez.</footer>
+</main>
+<script src="commands.js"></script>
+<script src="spaces.js"></script>
+<script src="backup.js"></script>
+<script src="identity-backup.js"></script>
+<script src="field-merge.js"></script>
+<script src="merge-view.js"></script>
+<script src="merge-fields.js"></script>
+</body>
+</html>

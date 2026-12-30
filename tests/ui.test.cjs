@@ -994,7 +994,7 @@ test('Viewer can list tasks and query saved packs, never write through forms or 
     a.ok(ui.el[id].disabled);ui.click(id);a.ok(!ui.el.dialog.open);
   }
   const list=ui.el.tasks.children[0].children;
-  for(const el of [list[0],list[2],list[3],ui.el.reminders.children[0].children[2]]){
+  for(const el of [list[0],list[2],list[3],ui.el.reminders.children[0].children.at(-1)]){
     a.ok(el.disabled);el.click();a.ok(!ui.el.dialog.open&&ui.el.draft.hidden);
   }
   ui.click('help');a.ok(!ui.el.body.children.find(x=>x.className==='danger'));ui.click('close');
@@ -1501,7 +1501,7 @@ test('A clock correction updates row styling without replaying the delivered ins
 });
 
 // View filters must never limit delivery, backup contents or command targets.
-const visibleAlarms=ui=>ui.el.reminders.children.filter(row=>!row.hidden).map(row=>row.children[2].id);
+const visibleAlarms=ui=>ui.el.reminders.children.filter(row=>!row.hidden).map(row=>row.children.at(-1).id);
 test('Due and upcoming counts are local, bilingual and reversible',()=>{
   const {ui,db,at,tick}=returningPanel([secondAlarm,firstAlarm]);
   const before=db.get(storageKey);
@@ -1538,19 +1538,19 @@ test('One time transition in a long list preserves every row, control and scroll
   const db=new Map([[storageKey,raw]]);
   let now=1000;
   const ui=screen(db,false,new Map(),null,class extends Date{static now(){return now}});
-  const list=ui.el.reminders,rows=[...list.children],buttons=rows.map(row=>row.children[2]);
+  const list=ui.el.reminders,rows=[...list.children],buttons=rows.map(row=>row.children.at(-1));
   list.scrollTop=850;ui.document.activeElement=buttons[12];
   now=2000;ui.timers[0]();
   a.equal(rows.length,1000);a.equal(list.scrollTop,850);a.equal(ui.document.activeElement,buttons[12]);
   for(let i=0;i<rows.length;i++){
-    a.equal(list.children[i],rows[i]);a.equal(rows[i].children[2],buttons[i]);
+    a.equal(list.children[i],rows[i]);a.equal(rows[i].children.at(-1),buttons[i]);
     a.equal(rows[i].className,i===0?'row due':'row');
   }
   a.equal(ui.el.alarmUpcoming.textContent,'Yaklaşan (999)');a.equal(db.get(storageKey),raw);
 });
 test('An item leaving the active group returns keyboard focus to that filter',()=>{
   const {ui,at,tick}=returningPanel([firstAlarm]);
-  ui.click('alarmUpcoming');ui.document.activeElement=ui.el.reminders.children[0].children[2];
+  ui.click('alarmUpcoming');ui.document.activeElement=ui.el.reminders.children[0].children.at(-1);
   at(2000);tick();a.equal(ui.focused(),'alarmUpcoming');a.equal(ui.el.alarmEmpty.hidden,false);
   at(1200);tick();a.equal(ui.el.alarmEmpty.hidden,true);
   a.equal(ui.el.alarmDue.textContent,'Zamanı gelen (0)');
@@ -1560,10 +1560,10 @@ test('An item leaving the active group returns keyboard focus to that filter',()
 test('Filtering during a removal draft still requires confirmation for the original ID',()=>{
   const {ui,at,tick,db}=returningPanel([firstAlarm,secondAlarm]);
   const before=db.get(storageKey);at(2000);tick();
-  ui.click('alarmDue');ui.el.reminders.children[0].children[2].click();
+  ui.click('alarmDue');ui.el.reminders.children[0].children.at(-1).click();
   ui.click('alarmUpcoming');a.equal(ui.el.draft.hidden,false);a.equal(db.get(storageKey),before);
   ui.click('cancel');a.equal(db.get(storageKey),before);
-  ui.click('alarmDue');ui.el.reminders.children[0].children[2].click();ui.click('alarmUpcoming');
+  ui.click('alarmDue');ui.el.reminders.children[0].children.at(-1).click();ui.click('alarmUpcoming');
   ui.click('confirm');a.deepEqual(ui.state().reminders,[secondAlarm]);
   a.equal(ui.el.alarmUpcoming['aria-pressed'],'true');
 });
@@ -1581,7 +1581,7 @@ test('Viewer filtering cannot enable dismissal or modify the current Work area',
   for(const key of ['alarmUpcoming','alarmDue','alarmAll']){
     ui.click(key);
     for(const row of ui.el.reminders.children){
-      const control=row.children[2];a.equal(control.disabled,true);control.click();
+      const control=row.children.at(-1);a.equal(control.disabled,true);control.click();
       a.equal(ui.el.draft.hidden,true);
     }
   }
@@ -1709,7 +1709,7 @@ test('Apply now selects only the shown view once, without clicking, editing or c
     ui.type(apply);a.equal(ui.el.reminders.scrollTop,7);
     a.match(ui.el.alarmGuide.textContent,en?/No change/:/değişmedi/);
     a.deepEqual(selectedFilter(ui),['alarmUpcoming']);a.equal(ui.el.info.textContent,'Alpha');
-    rows.forEach((r,i)=>{a.equal(ui.el.reminders.children[i],r);a.equal(r.children[2].disabled,viewer)});
+    rows.forEach((r,i)=>{a.equal(ui.el.reminders.children[i],r);a.equal(r.children.at(-1).disabled,viewer)});
     a.equal(ui.mics.length,0);at(2300);tick();a.equal(ui.el.info.textContent,'Beta');
     a.deepEqual(visibleAlarms(ui),[]);a.deepEqual([...db],raw);
   }
@@ -3134,3 +3134,405 @@ for(const lang of ['tr','en']){
     });
   }
 }
+
+// Stable local origin. A restored browser profile outlives both the panel and server.
+function coldPanel(database, tab, now){
+  const request=async()=>({ok:true,json:async()=>({ai:false})});
+  return screen(database,false,tab,request,class extends Date{static now(){return now}});
+}
+const receiptKey='jarvis.community.v1.reminder.receipts';
+const workReceiptKey='jarvis.community.v1.work.reminder.receipts';
+test('Cold reopening leaves stored work tasks, notes and two due rows intact, without a repeat',()=>{
+  const db=new Map(),saved={revision:5,nextId:4,
+    tasks:[{id:3,title:'Synthetic task',done:false}],
+    workNotes:[{id:3,text:'Örnek not',priority:'high',requires:null}],
+    reminders:[firstAlarm,secondAlarm]};
+  const raw=JSON.stringify(saved);
+  db.set(workKey,raw);
+  const open=now=>coldPanel(db,profileTab(),now);
+  a.equal(open(1999).el.reminders.children.length,2);
+  a.equal(db.has(workReceiptKey),false);
+  a.equal(open(2000).el.info.textContent,'Alpha');
+  a.equal(db.get(workReceiptKey),'[[1,2000]]');
+  a.doesNotMatch(open(2200).el.info.textContent,/Alpha/);
+  a.equal(open(2300).el.info.textContent,'Beta');
+  const next=open(2400);
+  a.doesNotMatch(next.el.info.textContent,/Alpha|Beta/);
+  a.equal(next.el.reminders.children.filter(r=>r.className.includes('due')).length,2);
+  a.equal(db.get(workKey),raw);
+  a.equal(db.get(workReceiptKey),'[[1,2000],[2,2300]]');
+  a.equal(db.has(receiptKey),false);
+});
+test('A cold opening after a moved occurrence announces the new instant once and prunes dismissed ids',()=>{
+  const db=new Map(),open=now=>coldPanel(db,new Map(),now);
+  const save=(items,revision)=>db.set(storageKey,JSON.stringify({revision,nextId:3,tasks:[],reminders:items}));
+  save([firstAlarm],1);
+  const a1=open(2000);a.equal(a1.el.info.textContent,'Alpha');
+  save([{...firstAlarm,at:3500}],2);a1.events.storage({key:storageKey});
+  a.equal(db.has(receiptKey),false);
+  a.doesNotMatch(open(3499).el.info.textContent,/Alpha/);
+  const moved=open(3500);a.equal(moved.el.info.textContent,'Alpha');
+  a.doesNotMatch(open(3501).el.info.textContent,/Alpha/);
+  moved.el.reminders.children[0].children.at(-1).onclick();moved.click('confirm');
+  a.equal(db.has(receiptKey),false);
+  a.equal(open(3600).state().reminders.length,0);
+});
+test('The same number and time in two profiles require separate delivery. Viewers never write',()=>{
+  const db=new Map(),raw=JSON.stringify({revision:1,nextId:2,tasks:[],reminders:[firstAlarm]});
+  db.set(storageKey,raw);db.set(workKey,raw);
+  a.equal(coldPanel(db,new Map(),2300).el.info.textContent,'Alpha');
+  const previous=[...db];
+  a.equal(coldPanel(db,profileTab('work:viewer'),2300).el.info.textContent,'Alpha');
+  a.deepEqual([...db],previous);
+  a.equal(coldPanel(db,profileTab(),2300).el.info.textContent,'Alpha');
+  a.doesNotMatch(coldPanel(db,profileTab('work:viewer'),2300).el.info.textContent,/Alpha/);
+  a.equal(db.get(storageKey),db.get(workKey));
+});
+for(const bad of ['{','{}','[[1,"2000"]]','[[1,2000],[1,2000]]','[[1,2000,"text"]]','[[0,2000]]']){
+  test('A malformed receipt cannot swallow the first alert or change the list · '+bad,()=>{
+    const raw=JSON.stringify({revision:1,nextId:2,tasks:[],reminders:[firstAlarm]});
+    const db=new Map([[storageKey,raw],[receiptKey,bad]]);
+    a.equal(coldPanel(db,new Map(),2010).el.info.textContent,'Alpha');
+    a.equal(db.get(storageKey),raw);
+    a.equal(db.get(receiptKey),'[[1,2000]]');
+    a.doesNotMatch(coldPanel(db,new Map(),2011).el.info.textContent,/Alpha/);
+  });
+}
+test('A storage quota failure still shows a new alert and never rewrites the task document',()=>{
+  const raw=JSON.stringify({revision:1,nextId:2,tasks:[],reminders:[firstAlarm]});
+  const db=new Map([[storageKey,raw]]);
+  db.set=()=>{throw Error('QuotaExceededError')};
+  const ui=coldPanel(db,new Map(),2100);
+  a.equal(ui.el.info.textContent,'Alpha');a.equal(db.get(storageKey),raw);
+  ui.click('clock');ui.timers[0]();a.doesNotMatch(ui.el.info.textContent,/Alpha/);
+});
+test('A live timer receipt survives a cold restart and a previously unseen reminder is still due',()=>{
+  const db=new Map();
+  const save=items=>db.set(storageKey,JSON.stringify({revision:2,nextId:4,tasks:[],reminders:items}));
+  save([firstAlarm,secondAlarm]);
+  let now=1750;
+  const ui=screen(db,false,new Map(),async()=>({json:async()=>({ai:false})}),class extends Date{static now(){return now}});
+  now=2000;ui.timers[0]();
+  a.equal(ui.el.info.textContent,'Alpha');
+  a.equal(db.get(receiptKey),'[[1,2000]]');
+  a.doesNotMatch(coldPanel(db,new Map(),2200).el.info.textContent,/Alpha/);
+  a.equal(coldPanel(db,new Map(),2400).el.info.textContent,'Beta');
+  save([{...secondAlarm,at:4000}]);
+  a.doesNotMatch(coldPanel(db,new Map(),3500).el.info.textContent,/Alpha|Beta/);
+  a.equal(db.has(receiptKey),false);
+  a.equal(coldPanel(db,new Map(),4000).el.info.textContent,'Beta');
+});
+test('A damaged set of tasks is never rewritten or used to clear or publish delivery receipts',()=>{
+  const db=new Map([[storageKey,'{'],[receiptKey,'[[1,2000]]']]);
+  const before=[...db],ui=coldPanel(db,new Map(),4000);
+  a.deepEqual([...db],before);
+  a.doesNotMatch(ui.el.info.textContent,/Alpha/);
+});
+
+// Offline Windows package switch. Each panel uses a fresh VM, never a real profile.
+const winTrial=require('../checks/windows-interruption.cjs');
+for(const cut of ['backup','stage','switch','quota','no-space','broken','full+broken','normal']){
+  test('Windows recovery / '+cut,()=>{
+    let d=winTrial.disk();
+    const db=new Map([[workKey,d.profile]]);
+    const tab=profileTab(),open=t=>coldPanel(db,tab,t);
+    a.equal(open(2000).el.info.textContent,'Alpha');
+    const run=()=>winTrial.update(d,cut);
+    if(['quota','no-space'].includes(cut))a.throws(run,/QuotaExceeded/);else run();
+    if(cut.includes('broken'))d.profile='{"revision":';
+    d=JSON.parse(JSON.stringify(d));
+    if(cut==='full+broken'){
+      d.full=true;
+      a.equal(winTrial.restart(d),'read-only');
+      a.equal(d.profile,'{"revision":');a.equal(d.archive.raw,winTrial.sample);
+      const frozen=new Map([[workKey,d.archive.raw],[workReceiptKey,db.get(workReceiptKey)]]);
+      frozen.set=()=>{throw Error('QuotaExceededError')};
+      a.equal(coldPanel(frozen,profileTab(),2300).el.info.textContent,'Beta');
+      a.equal(frozen.get(workReceiptKey),'[[1,2000]]');
+      d.full=false;
+    }
+    a.equal(winTrial.restart(d),cut==='no-space'?'original':'ready');
+    a.equal(d.active,['backup','stage','quota','no-space'].includes(cut)?'rc.201':'rc.202');
+    a.equal(d.profile,winTrial.sample);
+    db.set(workKey,d.profile);
+    if(d.full)db.set=()=>{throw Error('QuotaExceededError')};
+    a.equal(open(2300).el.info.textContent,'Beta');
+    delete db.set;
+    if(d.full)a.doesNotMatch(open(2400).el.info.textContent,/Alpha|Beta/);
+    a.equal(open(3000).el.info.textContent,'Gamma');
+    a.doesNotMatch(open(3100).el.info.textContent,/Alpha|Beta|Gamma/);
+    a.equal(db.get(workKey),winTrial.sample);
+    a.equal(db.get(workReceiptKey),'[[1,2000],[2,2300],[4,3000]]');
+  });
+}
+test('Windows recovery refuses corrupt archive and preserves conflicting edits',()=>{
+  const d=winTrial.disk();winTrial.update(d,'stage');
+  d.profile=d.profile.replace('defteri','sonucu');
+  a.equal(winTrial.restart(d),'conflict');
+  a.match(d.profile,/sonucu/);
+  d.archive.raw+=' ';d.profile='{';
+  a.equal(winTrial.restart(d),'blocked');a.equal(d.profile,'{');
+});
+test('Windows recovery after damaged receipts leaves the new title visible',()=>{
+  const db=new Map([[workKey,winTrial.sample],[workReceiptKey,'[[1,']]);
+  a.match(coldPanel(db,profileTab(),2300).el.info.textContent,/Beta/);
+  a.equal(coldPanel(db,profileTab(),3000).el.info.textContent,'Gamma');
+  a.equal(db.get(workKey),winTrial.sample);
+});
+
+for(const lang of ['tr','en']){
+  const task=lang==='tr'?'Görev ekle Güncel':'Add task Güncel';
+  const yes=lang==='tr'?'Onayla':'Confirm';
+  const hint=lang==='tr'?/Klavyeyle/:/keyboard/;
+  for(const cause of ['network','offline','unfinished','typed','output-error','pending']){
+    test('Keyboard recovery '+lang+' '+cause,()=>{
+      const p=soundPanel(lang),e=p.el;
+      let writes=0;
+      const set=p.db.set.bind(p.db);
+      p.db.set=(k,v)=>{if(k===storageKey)writes++;return set(k,v)};
+      let late;
+      if(['network','offline','pending'].includes(cause)){
+        if(cause==='pending')p.type(task);
+        p.click('microphone');e.body.children.at(-1).children.at(-1).onclick();
+        const mic=p.mics[0];mic.onstart();
+        mic.abort=()=>hear(mic,yes);
+        if(cause==='network')mic.onerror({error:'network'});
+        else p.events.offline();
+        a.match(e.info.textContent,hint);
+        late=()=>{hear(mic,yes);hear(mic,task+' OLD');mic.onend();mic.onstart()};
+      }else{
+        p.click('sound');p.lines[0].onend();
+        p.click('clock');const line=p.lines.at(-1);
+        line.onstart();const finish=p.timers.at(-1);line.onstart();
+        a.equal(p.timers.at(-1),finish);
+        if(cause==='unfinished')finish();
+        if(cause==='typed'){e.text.value=task;e.text.oninput()}
+        if(cause==='output-error')line.onerror();
+        a.match(p.note(),hint);a.equal(p.enabled(),false);
+        late=()=>{line.onstart();line.onend();line.onerror();finish()};
+      }
+      if(cause!=='pending'){
+        e.text.value=task;e.text.oninput();late();
+        a.equal(e.text.value,task);p.type(task);
+      }
+      const before=p.read(),approve=e.confirm.onclick;
+      a.match(before[1],/Güncel/);late();a.deepEqual(p.read(),before);
+      a.equal(writes,0);a.equal(e.draft.hidden,false);
+      if(cause==='pending')p.type(yes);else approve();
+      approve();late();
+      a.equal(writes,1);a.equal(p.state().revision,1);
+      a.deepEqual(p.state().tasks.map(t=>t.title),['Güncel']);
+      a.equal(p.mics.length,['network','offline','pending'].includes(cause)?1:0);
+    });
+  }
+}
+
+for(const lang of ['tr','en'])for(const cut of ['listening','idle','prompt','network','review']){
+  test('Reconnect approval '+lang+' '+cut,()=>{
+    const p=soundPanel(lang),e=p.el;
+    const add=lang==='tr'?'Görev ekle ':'Add task ',yes=lang==='tr'?'Onayla':'Confirm';
+    const ask=()=>p.click('microphone');
+    const button=()=>e.body.children.at(-1).children.at(-1).onclick;
+    const back=()=>{p.events.online();p.events.online()};
+    let writes=0;
+    const set=p.db.set.bind(p.db);
+    p.db.set=(key,val)=>{if(key===storageKey)writes++;return set(key,val)};
+    ask();const first=button();first();
+    const old=p.mics[0];old.onstart();
+    old.abort=()=>hear(old,yes);
+    if(cut==='idle'||cut==='prompt')ask();
+    if(cut==='review'){p.type(add+'Kayıt');ask()}
+    const previous=p.mics.at(-1);
+    if(cut==='network')previous.onerror({error:'network'});
+    else{
+      p.events.offline();ask();a.equal(e.dialog.open,false);
+      if(cut==='prompt'){
+        back();ask();const stale=button();p.events.offline();back();stale();
+        a.equal(e.dialog.open,false);
+      }
+    }
+    const count=cut==='review'?2:1;
+    back();first();a.equal(p.mics.length,count);
+    ask();a.ok(e.dialog.open);const declined=button();
+    e.body.children.at(-1).children[0].onclick();
+    ask();declined();first();a.ok(e.dialog.open);a.equal(p.mics.length,count);
+    const fresh=button();fresh();fresh();a.equal(p.mics.length,count+1);
+    const current=p.mics.at(-1);
+    for(const mic of [previous,old]){
+      hear(mic,add+'OLD');hear(mic,yes);mic.onerror({error:'network'});mic.onend();
+    }
+    a.equal(writes,0);
+    if(cut==='review')hear(current,lang==='tr'?'İptal':'Cancel');
+    if(cut==='review')p.type(add+'Yeni');
+    else hear(current,add+'Yeni');
+    const before=p.read(),approve=e.confirm.onclick;
+    a.match(before[1],/Yeni/);
+    for(const mic of [old,previous,current]){hear(mic,yes);hear(mic,add+'OLD')}
+    back();a.deepEqual(p.read(),before);a.equal(writes,0);
+    approve();approve();hear(old,yes);back();
+    a.equal(writes,1);a.equal(p.state().revision,1);
+    a.deepEqual(p.state().tasks.map(t=>t.title),['Yeni']);
+    a.equal(p.mics.length,count+1);
+  });
+}
+
+for(const lang of ['tr','en'])for(const cause of ['network','offline','idle']){
+  test('Retire pre-disconnect approval '+lang+' '+cause,()=>{
+    const p=soundPanel(lang),e=p.el;
+    p.type(lang==='tr'?'Görev ekle Yeni':'Add task Yeni');
+    const old=e.confirm.onclick,cancel=e.cancel.onclick;
+    if(cause!=='idle'){
+      p.click('microphone');e.body.children.at(-1).children.at(-1).onclick();
+      p.mics[0].onstart();
+    }
+    if(cause==='network')p.mics[0].onerror({error:'network'});
+    else p.events.offline();
+    const before=p.read();
+    old();cancel();p.events.online();old();
+    a.equal(p.state(),null);a.deepEqual(p.read(),before);
+    a.equal(e.draft.hidden,false);a.match(before[1],/Yeni/);
+    const current=e.confirm.onclick;
+    current();current();old();
+    a.equal(p.state().revision,1);a.deepEqual(p.state().tasks.map(t=>t.title),['Yeni']);
+  });
+}
+
+for(const lang of ['tr','en'])for(const target of ['personal','work']){
+  const source=target==='work'?'personal':'work';
+  const add=lang==='tr'?'Görev ekle ':'Add task ',yes=lang==='tr'?'Onayla':'Confirm';
+  const start=p=>{p.click('microphone');p.el.body.children.at(-1).children.at(-1).onclick()};
+  const context=()=>profileTab(source+':editor');
+  for(const late of ['start','result','error','cached']){
+    test('Voice profile race '+lang+' '+target+' '+late,()=>{
+      const db=new Map([['jarvis.community.lang',lang]]),tab=context(),p=screen(db,true,tab);
+      start(p);const m=p.mics[0];
+      if(late==='cached')p.click('microphone');
+      let stopped=0;m.abort=()=>{stopped++;m.onend()};
+      tab.set(profileKey,target+':editor');
+      if(late==='cached')p.click('microphone');
+      else{
+        if(late==='start')m.onstart();
+        if(late==='error')m.onerror({error:'network'});
+        if(late==='result')hear(m,add+'OLD');
+        a.equal(stopped,1);
+        tab.set(profileKey,source+':editor');
+        hear(m,add+'OLD');hear(m,yes);
+      }
+      a.equal(p.mics.length,1);a.ok(p.el.draft.hidden);
+      a.equal(db.has(storageKey)||db.has(workKey),false);
+    });
+  }
+  test('Voice profile double loss '+lang+' '+target,()=>{
+    const tab=context(),db=new Map([['jarvis.community.lang',lang]]);
+    const sourceKey=source==='work'?workKey:storageKey;
+    const destKey=target==='work'?workKey:storageKey;
+    const sentinel=JSON.stringify({revision:1,nextId:2,tasks:[{id:1,title:'PRIVATE',done:false}],reminders:[]});
+    db.set(sourceKey,sentinel);
+    let writes=0;const set=db.set.bind(db);
+    db.set=(k,v)=>{if(k===destKey||k===sourceKey)writes++;return set(k,v)};
+    const p=screen(db,true,tab);
+    p.type(add+'OLD');const stale=p.el.confirm.onclick;
+    start(p);const m=p.mics[0];
+    p.events.offline();p.events.online();p.click('microphone');
+    const oldGrant=p.el.body.children.at(-1).children.at(-1).onclick;
+    p.events.offline();p.events.online();p.click('cancel');
+    start(p);const delayed=p.mics.at(-1);
+    tab.set(profileKey,target+':editor');
+    const q=screen(db,true,tab);
+    const replay=()=>{
+      oldGrant();stale();
+      for(const input of [m,delayed]){
+        input.onstart();hear(input,add+'OLD');hear(input,yes);input.onend();
+      }
+    };
+    replay();q.events.online();a.equal(q.mics.length,0);a.ok(q.el.draft.hidden);
+    q.click('microphone');a.ok(q.el.dialog.open);replay();a.equal(q.mics.length,0);
+    q.el.body.children.at(-1).children.at(-1).onclick();
+    const fresh=q.mics[0];fresh.onstart();hear(fresh,add+'Yeni');
+    const text=q.el.info.textContent;replay();hear(fresh,yes);
+    a.equal(text,q.el.info.textContent);a.match(text,/Yeni/);a.doesNotMatch(text,/OLD|PRIVATE/);
+    a.equal(writes,0);const save=q.el.confirm.onclick;save();save();replay();
+    a.equal(writes,1);a.equal(db.get(sourceKey),sentinel);
+    a.deepEqual(JSON.parse(db.get(destKey)).tasks.map(x=>x.title),['Yeni']);
+  });
+}
+
+for(const lang of ['tr','en'])for(const locked of [false,true])test('Dual quota two panels with lost memory '+lang+' locks='+locked,async()=>{
+  let full=false,time=1000,mirror,aborts=0,rejected=0;
+  const raw=JSON.stringify({revision:1,nextId:5,tasks:[],reminders:
+    ['OLD','WAIT','NEW','NEXT'].map((title,i)=>({id:i+1,title:'TEST '+title,at:2000+10000*i}))});
+  const store=new Map([[storageKey,raw],['jarvis.community.lang',lang]]);
+  store.set=(k,v)=>{
+    if(full){rejected++;throw Error('QuotaExceededError')}
+    return Map.prototype.set.call(store,k,v);
+  };
+  const indexedDB={open(){
+    const req={result:{close(){},transaction(){
+      let write;
+      const tx={objectStore:()=>({
+        get(){const read={};queueMicrotask(()=>{
+          read.result=mirror;read.onsuccess();
+          if(write){
+            write.onsuccess();
+            if(full){aborts++;tx.onabort();return}
+            mirror=write.rows;
+          }
+          tx.oncomplete();
+        });return read},
+        put(rows){return write={rows}}
+      })};
+      return tx;
+    }}};
+    queueMicrotask(()=>req.onsuccess());
+    return req;
+  }};
+  const clock=class extends Date{static now(){return time}};
+  let tabs,manager;
+  const log=[];
+  function start(){
+    manager=locked?wakeTabs():null;
+    tabs=[1,2].map(()=>{
+      const ui=screen(store,false,new Map(),async()=>({json:async()=>({ai:false})}),clock,null,null,manager?.locks,{indexedDB});
+      const note=new Element(),query=ui.document.querySelector;
+      ui.note=note;
+      ui.document.querySelector=q=>q.includes('remNote')?note:query(q);
+      Object.defineProperty(ui.el.info,'textContent',{set(v){if(v.includes('TEST'))log.push(v)}});
+      return ui;
+    });
+  }
+  async function tick(t){
+    time=t;
+    for(const u of tabs)u.events.focus();
+    if(manager)await manager.flush();
+    await new Promise(resolve=>setImmediate(resolve));
+    for(const u of tabs)a.notEqual(u.el.reminders['aria-busy'],'true');
+  }
+  function close(){for(const u of tabs)u.events.pagehide({persisted:false});tabs=[]}
+  start();await tick(3000);a.deepEqual(log,['TEST OLD']);
+  full=true;await tick(13000);close();
+  time=15000;start();await tick(time);await tick(23000);
+  for(const u of tabs){
+    a.match(u.note.textContent,lang==='tr'?/belirsiz/:/uncertain/);
+    a.match(u.note.textContent,/\(3\)/);
+    a.ok(u.el.reminders.children.some(row=>row.children[1].textContent==='TEST NEW'));
+  }
+  a.ok(aborts>=4&&rejected>=4);a.deepEqual(log,['TEST OLD']);
+  full=false;await tick(24000);await tick(25000);
+  a.deepEqual(log,['TEST OLD','TEST NEW']);
+  await tick(33000);close();time=35000;start();await tick(time);
+  a.deepEqual(log,['TEST OLD','TEST NEW','TEST NEXT']);
+  a.equal(store.get(storageKey),raw);
+  a.equal(store.get(receiptKey),'[[1,2000],[2,12000],[3,22000],[4,32000]]');
+  a.equal(JSON.stringify(mirror),store.get(receiptKey));
+});
+
+test('Snooze needs a fresh confirmation, preserves identity and ignores an expired review',()=>{
+  const {ui,at,db}=returningPanel([firstAlarm,secondAlarm]);
+  const before=db.get(storageKey);
+  const snooze=()=>ui.el.reminders.children[0].children.find(el=>el.id==='reminder-1-postpone').click();
+  snooze();const old=ui.el.confirm.onclick;
+  ui.click('cancel');snooze();old();a.equal(db.get(storageKey),before);
+  at(12001);ui.click('confirm');a.equal(db.get(storageKey),before);
+  snooze();ui.click('confirm');
+  a.deepEqual(ui.state().reminders,[{...firstAlarm,at:22001},secondAlarm]);
+});

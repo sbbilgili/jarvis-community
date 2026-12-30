@@ -1,6 +1,6 @@
 {
   "name": "jarvis-community",
-  "version": "0.57.0-rc.200",
+  "version": "0.57.0-rc.249",
   "private": true,
   "description": "Parse Turkish and English task commands locally. Preview each change before confirming it.",
   "engines": {
@@ -9,7 +9,14 @@
   "scripts": {
     "start": "node server.mjs --open",
     "test": "node --test",
-    "build:pilot": "node checks/build-pilot.mjs"
+    "build:pilot": "node checks/build-pilot.mjs",
+    "accept:phase-a": "node checks/accept-phase-a.cjs",
+    "accept:profile-voice": "node checks/phase-a-evidence.cjs --profile-voice",
+    "accept:three-turn": "node checks/phase-a-evidence.cjs --three-turn",
+    "accept:reconnect": "node checks/phase-a-evidence.cjs --reconnect",
+    "accept:keyboard": "node checks/phase-a-evidence.cjs --keyboard",
+    "accept:wake": "node checks/phase-a-evidence.cjs --wake-only",
+    "accept:recovery": "node checks/accept-recovery.cjs"
   },
   "license": "MIT",
   "main": "web/commands.js"

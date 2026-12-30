@@ -1,5 +1,202 @@
 # Sürüm notları / Changelog
 
+## v0.57.0-rc.249 · A aşaması · İki iptal ve yeni vade
+
+Add reviewed 10-second snooze and scoped recovery of up to 32 consecutive reminder changes. Verify two dismissals and one changed due time in offline Chromium across process restarts in Turkish and English.
+
+## v0.57.0-rc.248 · A aşaması · Kesintili onarım
+
+Test interrupted receipt repair across browser processes. Recover the last verified dismissal only from its exact prior state and retain matching receipts after clock rollback.
+
+## v0.57.0-rc.247 · A aşaması · Uyarı depolarının eşitlenmesi
+
+Reconcile outstanding reminder receipts on focus after staggered storage recovery. Exercise cancellation during tab closure in Chromium.
+
+## v0.57.0-rc.246 · A aşaması · Çift kota
+
+Wait for the transaction to commit before announcing. Keep due rows visible under dual storage pressure and reconcile after both tabs close.
+
+## v0.57.0-rc.245 · A aşaması · Uyarı geçmişi
+
+Coordinate reminders across tabs with a scoped IndexedDB receipt mirror and visible uncertainty on storage failures. Add offline Turkish and English quota and corruption tests.
+
+## v0.57.0-rc.244 · A aşaması · W01–W08
+
+Unify offline W01–W08 checks and distinguish physical acceptance from simulated results. Document repeated reminders after quota or receipt failures.
+
+## v0.57.0-rc.243 · Profil değişiminde ses izni
+
+Check the active profile before processing recognition events. Test two disconnects, delayed recognition start, profile switching and fresh consent in both languages.
+
+## v0.57.0-rc.242 · Ses, klavye ve yeniden izin
+
+Renew review controls on disconnect and cancel queued approvals. Exercise three spoken commands, keyboard fallback and fresh consent with npm run accept:three-turn.
+
+## v0.57.0-rc.241 · Yeniden bağlantıda dinleme izni
+
+Invalidate idle voice consent and pending prompts on disconnect. Reject retired speech events and test fresh consent, approval and reload with npm run accept:reconnect.
+
+## v0.57.0-rc.240 · Ses kesintisinden klavyeye geçiş
+
+Retire interrupted speech sessions, bound incomplete readout and preserve keyboard input. Check delayed speech events, explicit approval and reload with npm run accept:keyboard.
+
+## v0.57.0-rc.239 · Uyku dönüşünde tek uyarı
+
+Serialize wake summaries with IndexedDB when Web Locks are missing. Verify tab closure, cancellation and rescheduling in Turkish and English with npm run accept:wake.
+
+## v0.57.0-rc.238 · Uçtan uca kurtarma
+
+Run six offline recovery scenarios across two profiles with npm run accept:recovery. Measure duplicate wake alerts without Web Locks separately.
+
+## v0.57.0-rc.237 · Kaynak profil kaybından kurtarma
+
+Transfer the verified second backup to an independent profile and recover after source profile loss with fresh consent and no replay.
+
+## v0.57.0-rc.236 · İkinci yedekleme ve kurtarma
+
+Renew a restored profile backup with explicit consent and retain edited tasks, reminders, notes and deletion history across interrupted recovery.
+
+## v0.57.0-rc.235 · Birleşen kayıtların temiz profilde kurtarılması
+
+Back up merged records with explicit consent and restore active tasks and identity history into a fresh profile without replay.
+
+## v0.57.0-rc.234 · Not ve hatırlatıcı seçimi
+
+Choose task details, note and reminder independently. Verify the merged record before one atomic write.
+
+## v0.57.0-rc.233 · Karma yedek önizlemesi
+
+Review additions, edits and deletion conflicts together. Confirm each task and save all decisions in one transaction.
+
+## v0.57.0-rc.232 · Çoklu silme ve düzenleme çakışmaları
+
+Review multiple deletion conflicts by task ID. Require an explicit choice and confirmation for each task and commit all decisions atomically.
+
+## v0.57.0-rc.231 · Silme ve düzenleme çakışması
+
+Resolve a source deletion against a receiver edit with fresh consent. Preserve the local note, reminder and deletion history in one atomic decision.
+
+## v0.57.0-rc.230 · Yeni ve silinen görevleri karşılaştırma
+
+Compare new, edited and deleted tasks by identity. Require preserved deletion history and separate consent before updating a receiver copy.
+
+## v0.57.0-rc.229 · Alıcı profilinde yedek yenileme
+
+Preview and approve newer field edits in a separate synthetic receiver. Commit one complete replacement and reject stale or duplicate revisions.
+
+## v0.57.0-rc.228 · Bağımsız profilde kurtarma
+
+Bind a synthetic backup to a separate browser profile. Check consent and prevent duplicate restores after source profile deletion.
+
+## v0.57.0-rc.227 · Yedek yenilemede kapanış
+
+Check the last complete backup on open. Test browser closure during renewal and after commit before the panel receives a reply.
+
+## v0.57.0-rc.226 · Güncel yedekten ikinci kurtarma
+
+Require separate consent to replace the consumed backup with the edited revision. Reject stale and mismatched packets on a second recovery.
+
+## v0.57.0-rc.225 · Onarım beklerken düzenleme
+
+Save local edits while the vault is full. Validate the latest revision and repair the marker without replacing newer task data.
+
+## v0.57.0-rc.224 · Dolu yedek deposunda onarım
+
+Keep verified tasks available when acknowledgement runs out of space. Retry only the missing marker under the profile lock.
+
+## v0.57.0-rc.223 · Bildirim öncesi kapanış
+
+Verify the restored row before filling a missing vault acknowledgement. Never replay the restore.
+
+## v0.57.0-rc.222 · İki depoda kurtarma
+
+Transfer a synthetic backup into a separate database. Require fresh consent after primary loss and reject corrupt, foreign or repeated backups.
+
+## v0.57.0-rc.221 · Çoklu geri yükleme
+
+Validate the complete restore batch and test quota exhaustion, interruption, rollback and restart without replay.
+
+## v0.57.0-rc.220 · Yedekleme ve kurtarma
+
+Create and verify synthetic profile backups. Compare revisions and restore selected tasks with linked notes and reminders.
+
+## v0.57.0-rc.219 · Sekme kapanırken profil değişimi
+
+Handle profile switches across tab closure before and after restore commit. Abort unfinished restores on page exit and reject stale confirmations.
+
+## v0.57.0-rc.218 · İki profilde kurtarma
+
+Bind synthetic restores to the current profile, backup and session. Check both profiles on restart.
+
+## v0.57.0-rc.217 · Yalıtılmış ana panel
+
+Integrate recovery in an isolated task panel. Verify linked notes and reminders after conflicts and interrupted writes.
+
+## v0.57.0-rc.216 · Sessiz kapanış
+
+Reconcile saved synthetic decisions after silent tab closure. Test stale consent and full browser restarts with no notification.
+
+## v0.57.0-rc.215 · İki sekmede tek karar
+
+Resolve concurrent retries atomically and refresh the other tab from the validated local record. Invalidate stale approvals.
+
+## v0.57.0-rc.214 · Yazma kesintisi
+
+Recover intact synthetic copies after a pre-commit browser interruption. Require fresh field choices and consent before retrying.
+
+## v0.57.0-rc.213 · Yanıt kaybı
+
+Persist synthetic merge decisions transactionally. Reopen without reapplying the merge or restoring pending approvals. Test offline browser restarts and an outdated second tab.
+
+## v0.57.0-rc.212 · Alan birleştirme
+
+Preview and merge independent offline changes to a synthetic task. Require explicit per-field conflict choices and confirmation. No change to live sync.
+
+## v0.57.0-rc.211 · Çevrimdışı çakışma
+
+Compare two synthetic offline branches with a shared base. Require an explicit choice and confirmation for edit versus deletion, preserve both inputs and validate the history when reopening. No change to live sync.
+
+## v0.57.0-rc.210 · Kimlikli yapay yedek
+
+Test stable synthetic task, note and reminder identifiers and a deletion history. Validate older backup structures without matching ambiguous titles. No changes to live imports.
+
+## v0.57.0-rc.209 · Tarihli yedekler
+
+Compare two synthetic backups against a current workspace. Preserve newer edits as originals, label conflict copies by date and require additional permission for selected deletions. No live data migration.
+
+## v0.57.0-rc.208 · Profil ve yedek kontrolü
+
+Add an isolated two-profile restore exercise. Bind evidence and one-use consent to the selected profile and backup. Verify both restore orders with disposable browser profiles. No live data migration.
+
+## v0.57.0-rc.207 · Tamamlanma kaydı
+
+Add a synthetic restart trial and a standalone preview for missing or malformed restore receipts. Require fresh approval before metadata-only repair. Block uncertain evidence and keep workspace records intact.
+
+## v0.57.0-rc.206 · Tarayıcı yeniden başlatma
+
+Verify full Chromium restarts with disposable profiles, unique database markers and strict IndexedDB transactions in the isolated recovery fixture. No changes to the live restore path.
+
+## v0.57.0-rc.205 · İki sekmede kurtarma
+
+Test the same synthetic backup in two ephemeral Chromium tabs. Check closing a tab before and after transaction completion, competing edits, fresh consent and reopening. Live restore behavior is unchanged.
+
+## v0.57.0-rc.204 · Ortak kurtarma
+
+Add an offline two-panel restore trial with independent one-use approvals, stale edit protection and a shared simulated commit receipt. No live data migration.
+
+## v0.57.0-rc.203 · Güvenli kurtarma önizlemesi
+
+Add a standalone synthetic recovery preview using the existing comparison engine. Preserve local notes, isolate conflicted tasks, exclude ambiguous reminder times and invalidate one-use confirmation after cancellation, quota failure or simulated restart. No change to live profile storage.
+
+## v0.57.0-rc.202
+
+Keep the existing workspace schema. Remember delivered reminder occurrences across cold starts of the loopback app, scoped to the current profile and workspace. Keep due rows visible, respect view-only mode, and allow rescheduled occurrences to alert again. A damaged or unwritable receipt store must not block a due reminder or overwrite tasks. Preserve the three independent device trials and offline panel.
+
+## v0.57.0-rc.201
+
+Open Smart Hub, the two-client Hub and the four simulated displays from one portable panel. A route only names an exercise. Each visit starts in a new sandbox with no inherited pairings, readings, camera frame, summary or pending approvals. Cancel with Escape or the exit button. Test navigation history, the first rendered frame and all six directed transitions on narrow and wide screens.
+
+
 ## v0.57.0-rc.200
 
 Keep only undelivered synthetic profile and link notices in the simulated transport during offline restart. Retire pre-restart notices at the hub. Verify one display per explicit consent across four screens and two profiles.

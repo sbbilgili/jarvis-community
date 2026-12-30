@@ -39,7 +39,7 @@
   }
 
   // Mark a session finished before calling abort(), which can trigger further events.
-  function session(lang, onStart, onResult, onFailure, {waitForEnd=false,onPending}={}) {
+  function session(lang, onStart, onResult, onFailure, {waitForEnd=false,onPending,isCurrent}={}) {
     let mic, timer, pending, finished = false, stopFailed = false;
     function finish(abort) {
       if (finished) return false;
@@ -69,6 +69,12 @@
         const steadyStart = globalThis.performance?.now?.();
         function withinDeadline() {
           if (finished) return false;
+          // Check ownership before reading any transcript, including late starts.
+          if (isCurrent) {
+            let valid=false;
+            try { valid=isCurrent()===true; } catch { /* fail closed */ }
+            if (!valid) { fail('aborted'); return false; }
+          }
           if (Date.now() - wallStart >= recognitionLimitMs ||
               (steadyStart !== undefined && globalThis.performance.now() - steadyStart >= recognitionLimitMs)) {
             fail('timeout');

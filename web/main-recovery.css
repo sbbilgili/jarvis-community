@@ -1,0 +1,23 @@
+main{width:min(1120px,93%)}
+header{color:#183854}header small{letter-spacing:.08em}
+#start{background:#126860;color:white;border-color:#126860}
+#status{padding:12px 16px;border-radius:10px;background:#dfeef6;color:#193e58}
+#snapshot{border-radius:19px;background:#112d43;padding:20px;color:#f5fbff;margin:18px 0}
+#snapshot small,#snapshot span,#snapshot time{color:#9fe5d9}
+#snapshot .title{margin-bottom:16px}#snapshot h2{margin:0}
+#snapshot h3{margin:0 0 10px;font-size:18px}
+.columns{display:grid;gap:12px;grid-template-columns:1fr 1fr 1.35fr}
+.columns section{background:#1c3c55;border-radius:13px;padding:16px;min-width:0}
+.entry,#reminders .row{display:flex;flex-direction:column;align-items:start;gap:3px;border-top:1px solid #456178;padding:11px 0;overflow-wrap:anywhere}
+#progress{accent-color:#79ebcb;width:100%;margin:6px 0}
+#alarmFilters{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:10px}
+#alarmFilters button{background:transparent;color:#d6edf6;border:1px solid #648197;font-size:12px;padding:6px}
+#alarmFilters [aria-pressed=true]{color:#12394a;background:#a5ebdc}
+#snapshot p{color:#d5e8f2;margin:0;font-size:14px}
+#snapshot time{font-size:14px}
+#snapshot .due time{color:#ffd19d}
+#trial>h2{margin-top:22px}
+#trial label{cursor:pointer}
+#trial .summary label{display:block;margin:9px 0}
+@media(max-width:880px){.columns{grid-template-columns:1fr 1fr}.columns section:last-child{grid-column:1/-1}}
+@media(max-width:540px){.columns{grid-template-columns:1fr}#snapshot{padding:12px}#snapshot .title{align-items:start;flex-direction:column}header small{font-size:11px}}

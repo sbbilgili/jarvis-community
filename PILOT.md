@@ -1,5 +1,12 @@
 # Jarvis Community · Deneme ve geri bildirim / Practice and feedback
 
+## rc.249 · Çevrimdışı hatırlatıcı denemesi
+
+Node.js 24 ve playwright-core kullanın. CHROME_PATH değişkenini Chromium çalıştırılabilir dosyasına ayarlayın. `node checks/receipt-restart.cjs chain` komutu iki dilde kendi geçici profilini oluşturur. İlk iki iptalden sonra üçüncü hatırlatıcıyı erteleyip tarayıcıyı yeniden başlatır. Eski belgeyi geri koyarak kurtarmayı da sınar.
+
+`npm run accept:phase-a -- receipt-restart` ayrı bir kesinti testidir. Yalnız testin açtığı geçici tarayıcı işlemini durdurur. Bu denemeler kişisel profil veya gerçek görev gerektirmez. Fiziksel Windows kabulünün yerini tutmaz.
+
+
 ## rc.200 · İki profilde kesinti denemesi
 
 `web/displays.html` dosyasını tarayıcıda açın. Eşleştirme kodları ve görevler yapaydır. Gerçek kod, konum veya kişisel bilgi girmeyin.

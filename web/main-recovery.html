@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jarvis · Görevler ve kurtarma</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="safe-restore.css">
+<link rel="stylesheet" href="merge-fields.css">
+<link rel="stylesheet" href="main-recovery.css">
+</head>
+<body data-recovery-panel>
+<main>
+<header><strong>◈　Jarvis <span>Community</span></strong><small>YALITILMIŞ ANA PANEL  /  RC.245</small></header>
+<h1>Görevler ve kurtarma</h1>
+<p>Yapay profil · 31 Aralık 2026 · Deneme saati 12.00 UTC</p>
+<p>İki sekmede aynı dosyayı açın. Görev numarasıyla notu ve hatırlatıcıyı eşleştirin. Önizleme, onaylayana kadar kayıtlı değerleri değiştirmez.</p>
+<div class="tools"><button id="start" disabled>Yeni yapay deneme</button><button id="reload">Kaydı yeniden oku</button></div>
+<p id="status" role="status">Kayıt kontrol ediliyor…</p>
+<section id="snapshot" hidden aria-label="Kayıtlı görev paneli">
+<div class="title"><h2 id="stage"></h2><small id="revision"></small></div>
+<div class="columns">
+<section><h3 id="taskTitle">Görevler</h3><p id="progressText"></p><progress id="progress" aria-label="Tamamlanan görevler" max="1"></progress><div id="tasks"></div></section>
+<section><h3>Notlar</h3><div id="notes"></div></section>
+<section><h3 id="reminderTitle" tabindex="-1">Hatırlatıcılar · UTC</h3>
+    <div id="alarmFilters" class="alarm-filters" role="group" aria-labelledby="reminderTitle" hidden>
+      <button type="button" id="alarmAll" aria-controls="reminders"></button>
+      <button type="button" id="alarmDue" aria-controls="reminders"></button>
+      <button type="button" id="alarmUpcoming" aria-controls="reminders"></button>
+    </div>
+    <p class="empty" id="alarmEmpty" role="status" hidden></p>
+    <div class="items" id="reminders"></div>
+<div id="alarmGuide"></div></section>
+</div></section>
+<div id="trial" hidden>
+<h2>Kopyaları karşılaştır</h2>
+<section class="board">
+<div class="title"><h2>Saha kontrolü</h2><code id="key"></code></div>
+<p id="base"></p>
+<div id="fields"></div>
+</section>
+<section class="board summary">
+<h2 id="heading">Birleşik önizleme</h2>
+<div class="pair"><div>Not<strong id="note"></strong></div><div>Hatırlatıcı<strong id="reminder"></strong></div></div>
+<div id="message" role="status" aria-live="polite"></div>
+<label id="approval"><input type="checkbox" id="agree" autocomplete="off" disabled> Önizlemedeki iki alanı tek göreve uygulamayı onaylıyorum.</label>
+<label id="cutLabel"><input id="cut" type="checkbox" autocomplete="off"> Yazmayı tamamlanmadan kes</label>
+<label id="quietLabel"><input id="quiet" type="checkbox" autocomplete="off"> Diğer sekmeye haber vermeden kaydet</label>
+<div class="actions"><button id="cancel">Vazgeç</button><button id="apply" disabled>Birleştir</button></div>
+</section>
+<details><summary>Etkin görevler ve silme geçmişi</summary><div id="list"></div></details>
+</div>
+<footer>Yalnız yapay veriler bu tarayıcıda saklanır. Kesinti seçeneği işlemi kayıttan önce durdurur. Yeniden denemek için iki alanı tekrar seçip onaylayın. Gerçek bildirim gönderilmez.</footer>
+</main>
+<script src="commands.js"></script>
+<script src="spaces.js"></script>
+<script src="backup.js"></script>
+<script src="identity-backup.js"></script>
+<script src="field-merge.js"></script>
+<script src="merge-view.js"></script>
+<script src="merge-journal.js"></script>
+<script src="merge-interrupt.js"></script>
+<script src="reminder-list.js"></script>
+<script src="main-recovery.js"></script>
+<script src="merge-interruption.js"></script>
+</body>
+</html>

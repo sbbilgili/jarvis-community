@@ -1,0 +1,57 @@
+.board{margin-top:15px}
+#rows article{padding:14px 0;border-top:1px solid #dbe3ea;overflow-wrap:anywhere}
+#rows p,#detail p{margin:4px 0}
+#rows label{display:block;cursor:pointer;font-weight:650}
+#rows article:has(:checked){background:#ecfaf6}
+#detail{border-radius:12px;padding:12px;background:#eaf4fb;margin:14px 0}
+#notice{margin:0;font-weight:600;color:#155951}
+#notice[data-error=true]{color:#a53015}
+#backup{max-width:100%;min-width:0}
+#create,#compare,#preview{color:white;background:#086861}
+#rows small{display:block;margin-bottom:4px}
+#selection .actions{flex-wrap:wrap}
+
+#editor{background:#fff;border:1px solid #c9d8e2;border-radius:16px;padding:20px;margin:18px 0}
+#editor label{display:block;min-width:0;font-weight:600}
+#editor input:not([type=checkbox]),#editor select{display:block;width:100%;height:auto;min-width:0;margin:5px 0 0;font:inherit;font-weight:400;border:1px solid #9cb3c4;border-radius:8px;padding:10px;background:#fafcff;color:#142d41}
+#change{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,245px),1fr));align-items:center;gap:12px;margin:14px 0}
+#saveEdit{background:#086861;color:white;align-self:end}
+#editStatus{color:#086861;margin:0}
+
+#renewBox{background:white;border:1px solid #b7d5d2;border-radius:16px;padding:18px;margin:18px 0;overflow-wrap:anywhere}
+#renewList{padding-left:20px}
+#renewList li{padding:6px 0;border-bottom:1px solid #e2eaf0}
+#renew{display:block;background:#086861;color:white;margin-top:12px;max-width:100%}
+
+#cut{display:block;max-width:100%;margin:6px 0 14px}
+#cutInfo:not(:empty){background:#fff3cd;padding:12px;color:#613c00;border-radius:8px}
+
+#bridge label{display:block;margin:12px 0;color:#27465e;font-weight:600}
+#bridge input,#bridge textarea{display:block;width:100%;height:auto;padding:10px;margin-top:5px;resize:vertical;border:1px solid #adc5d0;border-radius:8px;font:14px/1.5 monospace}
+#bridge input[readonly],#bridge textarea[readonly]{background:#eef7f7}
+#bridgeStatus{margin:12px 0 0;color:#075c59}
+#bridge button{max-width:100%;white-space:normal}
+
+#updateBox{background:#eef7f7;padding:16px;border-radius:12px;margin:12px 0;overflow-wrap:anywhere}
+#bridge #updateBox input[type=checkbox]{display:inline;width:19px;height:19px;margin:0 5px 0 0}
+#replaceCopy{background:#086861;color:white}
+
+#structure{grid-column:1/-1;border-top:1px solid #d5e0e4;padding-top:14px}
+#structure label{margin:14px 0}
+#deleteWarning{padding:6px 12px;border-radius:8px;background:#fff1df;color:#703813}
+#removeTask{color:#982c30}
+
+#dispute label{display:block;margin:12px 0}
+#dispute textarea,#remoteCode{display:block;font:14px monospace;width:100%;height:auto;padding:10px;border:1px solid #afc2ca;border-radius:8px}
+#dispute fieldset{border:1px solid #aabfc8;border-radius:12px;min-width:0}
+#dispute select{max-width:100%;margin:4px 0}
+.sides{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,255px),1fr));gap:12px;margin:14px 0}
+.sides article{padding:14px;background:#fff0df;border-radius:12px;overflow-wrap:anywhere}
+.sides article+article{background:#e0f4ef}
+#decisionStatus{overflow-wrap:anywhere;margin:12px 0 0}
+#resolveConflict{background:#086861;color:white}
+.conflictRow{border-top:1px solid #8295ae66;padding:1rem 0;overflow-wrap:anywhere}.conflictRow fieldset{min-width:0}#decisionStatus{overflow-wrap:anywhere}
+
+.conflictRow select{display:block;width:100%;min-width:0;max-width:100%;margin:.4rem 0 .8rem}
+.conflictRow fieldset label:has(select){display:block;min-width:0}
+.conflictRow [role=status]{padding:.75rem;border-inline-start:3px solid #399b91}

@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jarvis · Profil ve yedek kontrolü</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="safe-restore.css">
+<link rel="stylesheet" href="profile-restore-demo.css">
+</head>
+<body>
+<main>
+<header><strong>◈　Jarvis <span>Community</span></strong><small>ÇEVRİMDIŞI　 /　 RC.245</small></header>
+<h1>Profil ve yedek kontrolü</h1>
+<p>İki yapay profil aynı kayıt numaralarını kullanıyor. Yalnızca eşleşen yedeği inceleyip onaylayabilirsiniz.</p>
+<section class="board">
+<div class="choices">
+<label>Hedef profil<select id="profile"><option>A</option><option>B</option></select></label>
+<label>Yedek<select id="file"><option>A</option><option>B</option></select></label>
+<label>Doğrulama kaynağı<select id="proof"><option>A</option><option>B</option></select></label>
+</div>
+<div id="message" role="status" aria-live="polite"></div>
+<div id="previewList"></div>
+<label id="consent" hidden><input type="checkbox" id="agree"> Yalnız seçili profilde gösterilen işlemi onaylıyorum.</label>
+<div class="actions"><button id="preview" disabled>Önizle</button><button id="cancel" hidden>İptal</button><button id="apply" hidden disabled>Geri yükle</button></div>
+</section>
+<div class="stats"><div>Etkin profil<b id="active"></b></div><div>Geri yükleme<b id="count"></b></div><div>İşlem kaydı<b id="status"></b></div></div>
+<section class="board"><h2>Bu profildeki kayıtlar</h2><div id="list"></div>
+<div class="actions"><button id="damage" disabled>Eksik kayıt dene</button><button id="restart">Yeniden başlat</button><button id="reset">Sıfırla</button></div></section>
+<footer>Farklı harfler seçerek engellemeyi deneyin. Yeniden başlat, onayları temizler ve yapay verileri korur. Sayfayı yenilemek denemeyi sıfırlar. Tüm saatler UTC.</footer>
+</main>
+<script src="commands.js"></script>
+<script src="spaces.js"></script>
+<script src="backup.js"></script>
+<script src="receipt-review.js"></script>
+<script src="profile-restore-lab.js"></script>
+<script src="profile-restore-demo.js"></script>
+</body>
+</html>

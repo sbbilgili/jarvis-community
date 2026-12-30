@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Güvenli kurtarma · Jarvis Community</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="safe-restore.css">
+</head>
+<body>
+<main>
+<header><strong>◈　Jarvis <span>Community</span></strong><small>ÇEVRİMDIŞI　 /　 RC.245</small></header>
+<h1>Güvenli kurtarma</h1>
+<p>Yalnızca yapay İş profili kullanılır. Mevcut kayıtların üzerine yazılmaz.</p>
+<section class="tools">
+<label>Örnek yedek <select id="mode"><option value="notes">Not çakışması</option><option value="time">Saat çakışması</option><option value="broken">Bozuk yedek</option></select></label>
+<label><input id="quota" type="checkbox"> Disk dolu</label>
+<button id="restart">Yeniden başlat</button><button id="reset">Örneği sıfırla</button>
+</section>
+<div class="stats" id="stats"></div>
+<section class="board">
+<h2>Değişiklikler</h2>
+<div id="rows"></div>
+<div id="message" role="status" aria-live="polite"></div>
+<label id="consent" hidden><input type="checkbox" id="agree"> Yalnız “Eklenecek” satırlarını geri yüklemeyi onaylıyorum.</label>
+<div class="actions"><button id="preview">Önizlemeyi aç</button><button id="cancel" hidden>İptal</button><button id="apply" hidden disabled>Geri yükle</button></div>
+</section>
+<details><summary>Mevcut kayıtları incele</summary><div id="list"></div></details>
+<footer>Yeniden başlatma yalnızca deneme oturumunu yeniler. Sayfayı yenilemek veya örneği değiştirmek yapay verileri sıfırlar. Saatler UTC.</footer>
+</main>
+<script src="commands.js"></script>
+<script src="spaces.js"></script>
+<script src="backup.js"></script>
+<script src="restore-session.js"></script>
+<script src="safe-restore.js"></script>
+</body>
+</html>

@@ -216,7 +216,7 @@ globalThis.JarvisReminderList=function(get){
     row.hidden=!visible(isDue);
     if(moveFocus)filters[selected].focus();
   }
-  function render(reminders,now,lang,makeRow){
+  function render(reminders,now,lang,makeRow,timeZone){
     clearGuide();
     english=lang==='en';
     const filterFocused=filters.includes(document.activeElement);
@@ -229,7 +229,7 @@ globalThis.JarvisReminderList=function(get){
       return;
     }
     const format=new Intl.DateTimeFormat(english?'en-US':'tr-TR',{
-      day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',second:'2-digit'
+      timeZone,day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',second:'2-digit'
     });
     rows=[...reminders].sort((a,b)=>a.at-b.at||a.id-b.id).map(r=>{
       const entry={...makeRow(r),at:r.at,date:format.format(r.at)};

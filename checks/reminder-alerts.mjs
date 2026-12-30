@@ -1,8 +1,23 @@
 // Real DOM and shared browser storage. Time, visibility, focus and speech are synthetic.
 import assert from 'node:assert/strict';
-import {audit} from './keyboard.mjs';
+// Load the accessibility tooling only when a scenario requests an audit.
+async function audit(...args){return (await import('./keyboard.mjs')).audit(...args)}
+export async function measureWakeDelivery(browser,origin){
+  for(const [lang,width] of [['tr',360],['en',1280]]){
+    for(const withLocks of [true,false]){
+      const ctx=await browser.newContext({viewport:{width,height:840},reducedMotion:'reduce'});
+      try{
+        ctx.setDefaultTimeout(120000);
+        await ctx.addInitScript(simulatedPanel);
+        await ctx.addInitScript(lang=>localStorage.setItem('jarvis.community.lang',lang),lang);
+        await checkDeliveredClose(ctx,origin,'jarvis.community.v1.tasks',lang,withLocks);
+        if(!withLocks)await beforePublishClose(ctx,origin,lang);
+      }finally{await ctx.close()}
+    }
+  }
+}
 
-function simulatedPanel(){
+export function simulatedPanel(){
   window.sample={time:1000,hidden:false,focus:false,spoken:[],delay:false};
   Date.now=()=>sample.time;
   const interval=window.setInterval;
@@ -337,7 +352,7 @@ export async function checkReminderLists(browser,origin){
       await p.reload();await ctx.setOffline(true);
       const result=await p.evaluate(()=>{
         const rows=Array.from(document.querySelectorAll('#reminders .row'));
-        const controls=rows.map(row=>row.querySelector('button'));
+        const controls=rows.map(row=>row.querySelector('button[id$="-dismiss"]'));
         controls[1].focus();
         const start=performance.now();
         for(let i=0;i<500;i++)sample.tick();
@@ -348,7 +363,7 @@ export async function checkReminderLists(browser,origin){
         return {
           load:performance.getEntriesByType('navigation')[0].duration,
           idle:idle-start,update:done-idle,total:updated.length,
-          kept:rows.filter((r,i)=>r===updated[i]&&r.querySelector('button')===controls[i]).length,
+          kept:rows.filter((r,i)=>r===updated[i]&&r.querySelector('button[id$="-dismiss"]')===controls[i]).length,
           focus:document.activeElement.id,due:document.querySelectorAll('#reminders .due').length
         };
       });
@@ -684,6 +699,75 @@ async function checkOwnerClose(survivor,owner,key,lang){
 
 // Count every DOM publication, including repeated writes of identical text.
 // The lock owner is discovered at runtime so either tab can win the race.
+function observeGate(){
+  Object.defineProperty(navigator,'locks',{value:undefined});
+  const original=IDBFactory.prototype.open;
+  sample.busy=0;
+  sample.gates=0;
+  IDBFactory.prototype.open=function(name,...args){
+    const req=original.call(this,name,...args);
+    if(name!=='jarvis.reminders.selection')return req;
+    sample.busy++;
+    sample.gates++;
+    req.addEventListener('success',()=>{
+      const db=req.result,transaction=db.transaction.bind(db);
+      db.transaction=(...args)=>{
+        const tx=transaction(...args);
+        tx.addEventListener('complete',()=>sample.busy--);
+        tx.addEventListener('abort',()=>sample.abort=true);
+        if(sample.pause){
+          // Queue reads until the owner closes, before the app's success callback.
+          const store=tx.objectStore('gate'),get=store.get.bind(store);
+          store.get=key=>{
+            const hold=()=>{sample.held=true;get(key).onsuccess=hold};
+            const request=get(key);
+            request.addEventListener('success',e=>{e.stopImmediatePropagation();hold()});
+            return request;
+          };
+        }
+        return tx;
+      };
+    });
+    return req;
+  };
+}
+async function beforePublishClose(ctx,origin,lang){
+  const owner=await ctx.newPage(),other=await ctx.newPage(),key='jarvis.community.v1.tasks';
+  const live={id:31,at:2100,title:'Live wake'},cancel={id:32,at:2200,title:'Cancelled wake'};
+  const state={revision:5,nextId:33,tasks:[],reminders:[live,cancel]};
+  try{
+    for(const tab of [owner,other]){
+      await tab.addInitScript(observeGate);
+      await tab.goto(origin+'/');
+      if(tab===owner){
+        await owner.evaluate(([k,s])=>localStorage.setItem(k,JSON.stringify(s)),[key,state]);
+        await owner.reload();
+      }
+      await tab.evaluate(()=>{
+        sample.delay=true;sample.alerts=[];
+        new MutationObserver(rows=>{
+          for(const r of rows)for(const n of r.addedNodes)if(/wake/.test(n.textContent))sample.alerts.push(n.textContent);
+        }).observe(document.getElementById('info'),{childList:true});
+      });
+    }
+    await owner.evaluate(()=>{sample.pause=true;sample.time=14000;sample.tick()});
+    await owner.waitForFunction(()=>sample.held);
+    await other.evaluate(()=>{sample.time=14000;sample.tick()});
+    await other.waitForFunction(()=>sample.busy===1);
+    const updated=JSON.stringify({...state,revision:6,reminders:[live]});
+    await owner.evaluate(([k,s])=>localStorage.setItem(k,s),[key,updated]);
+    for(const tab of [owner,other])assert.deepEqual(await tab.evaluate(()=>sample.alerts),[]);
+    await owner.close();
+    await other.waitForFunction(()=>sample.alerts.length&&!sample.busy);
+    await other.evaluate(()=>{sample.tick();window.dispatchEvent(new Event('focus'))});
+    await other.waitForFunction(()=>!sample.busy);
+    assert.deepEqual(await other.evaluate(()=>sample.alerts),[live.title]);
+    assert.equal(await other.evaluate(k=>localStorage.getItem(k),key),updated);
+    assert.equal(await other.locator('#reminder-32-dismiss').count(),0);
+    assert.deepEqual(await other.evaluate(()=>sample.spoken),[]);
+    console.log('PASS '+lang+' locks=false closed before publication, survivor=1 cancelled=0');
+  }finally{for(const tab of [owner,other])if(!tab.isClosed())await tab.close()}
+}
 async function checkDeliveredClose(ctx,origin,key,lang,withLocks){
   const tabs=await Promise.all([ctx.newPage(),ctx.newPage()]);
   const [p,q]=tabs;
@@ -694,7 +778,7 @@ async function checkDeliveredClose(ctx,origin,key,lang,withLocks){
   const initial=raw(1,[first,cancel,next]),updated=raw(2,[first,next]);
   const save=(page,data)=>page.evaluate(([k,v])=>localStorage.setItem(k,v),[key,data]);
   const history=page=>page.evaluate(()=>sample.alerts);
-  const wake=(page,time)=>page.evaluate(async t=>{
+  const wake=async(page,time)=>{await page.evaluate(async t=>{
     sample.hidden=true;sample.time=t;sample.tick();
     sample.hidden=false;
     document.dispatchEvent(new Event('visibilitychange'));
@@ -702,11 +786,14 @@ async function checkDeliveredClose(ctx,origin,key,lang,withLocks){
     sample.tick();
     if(navigator.locks)await navigator.locks.request('jarvis.reminders.personal.main',()=>{});
   },time);
+    if(!withLocks)await page.waitForFunction(()=>!sample.busy&&!sample.abort);
+  };
   try{
     await p.goto(origin+'/');
+    await p.evaluate(()=>localStorage.removeItem('jarvis.community.v1.reminder.receipts'));
     await save(p,initial);
     for(const tab of tabs){
-      if(!withLocks)await tab.addInitScript(()=>Object.defineProperty(navigator,'locks',{value:undefined}));
+      if(!withLocks)await tab.addInitScript(observeGate);
       if(tab===p)await tab.reload();else await tab.goto(origin+'/');
       assert.equal(await tab.evaluate(()=>!!navigator.locks?.request),withLocks);
       if(await tab.getAttribute('#sound','aria-pressed')!=='true')await tab.click('#sound');
@@ -722,8 +809,8 @@ async function checkDeliveredClose(ctx,origin,key,lang,withLocks){
     await Promise.all(tabs.map(tab=>wake(tab,12000)));
     await Promise.all(tabs.map(tab=>wake(tab,12001)));
     const seen=await Promise.all(tabs.map(history));
-    assert.deepEqual(seen.flat(),withLocks?[first.title]:[first.title,first.title]);
-    if(!withLocks)assert.deepEqual(seen,[[first.title],[first.title]]);
+    assert.deepEqual(seen.flat(),[first.title]);
+    if(!withLocks)for(const tab of tabs)assert.ok(await tab.evaluate(()=>sample.gates>0));
     for(const tab of tabs){
       assert.equal(await tab.locator('#reminders .due').count(),1);
       assert.deepEqual(await tab.evaluate(()=>sample.spoken),[]);
@@ -735,11 +822,250 @@ async function checkDeliveredClose(ctx,origin,key,lang,withLocks){
     await wake(other,13000);
     await wake(other,24000);
     await wake(other,24001);
-    assert.deepEqual(await history(other),withLocks?[next.title]:[first.title,next.title]);
+    assert.deepEqual(await history(other),[next.title]);
     assert.equal(await other.locator('#reminders .due').count(),2);
     assert.equal(await other.locator('#reminder-22-dismiss').count(),0);
     assert.deepEqual(await other.evaluate(()=>sample.spoken),[]);
     assert.equal(await other.evaluate(k=>localStorage.getItem(k),key),updated);
-    console.log('PASS Chrome · '+lang+' · locks='+withLocks+' · first='+seen.flat().length+' cancelled=0 next=1 spoken=0');
+    // The same reminder ID at a different instant is a new occurrence.
+    const moved=raw(3,[{...first,at:30000},next]);
+    await save(other,moved);
+    await wake(other,36000);
+    await wake(other,36001);
+    assert.deepEqual(await history(other),[next.title,first.title]);
+    assert.deepEqual(await other.evaluate(()=>sample.spoken),[]);
+    assert.equal(await other.evaluate(k=>localStorage.getItem(k),key),moved);
+    if(!withLocks){
+      const rows=await other.evaluate(()=>JSON.parse(localStorage.getItem('jarvis.community.v1.reminder.receipts')));
+      assert.deepEqual(rows,[[21,30000],[23,18000]]);
+    }
+    console.log('PASS Chrome · '+lang+' · locks='+withLocks+' · first='+seen.flat().length+' cancelled=0 next=1 rescheduled=1 spoken=0');
   }finally{for(const tab of tabs)if(!tab.isClosed())await tab.close()}
+}
+
+// Artificial quota affects only localStorage. Reopen both tabs to drop all
+// in-memory claims, then damage the primary while a new occurrence matures.
+export async function checkHistory(browser,origin){
+  for(const lang of ['tr','en'])for(const locks of [false,true]){
+    const ctx=await browser.newContext({viewport:{width:lang==='tr'?360:1280,height:820},reducedMotion:'reduce'});
+    const errors=[],key='jarvis.community.v1.tasks',receipt='jarvis.community.v1.reminder.receipts';
+    ctx.setDefaultTimeout(120000);
+    ctx.on('page',p=>p.on('pageerror',e=>errors.push(e.message)));
+    await ctx.addInitScript(simulatedPanel);
+    await ctx.addInitScript(({lang,locks})=>{
+      if(location.protocol!=="http:")return;
+      if(!locks)Object.defineProperty(navigator,'locks',{value:undefined});
+      localStorage.setItem('jarvis.community.lang',lang);
+      const write=Storage.prototype.setItem;
+      Storage.prototype.setItem=function(k,v){
+        if(this===localStorage&&sample.full)throw new DOMException('Quota','QuotaExceededError');
+        return write.call(this,k,v);
+      };
+      sample.delay=true;
+      sample.alerts=[];
+      new MutationObserver(records=>{
+        for(const r of records)if(r.target.id==='info')for(const node of r.addedNodes)
+          if(/TEST/.test(node.textContent))sample.alerts.push(node.textContent);
+      }).observe(document,{childList:true,subtree:true});
+    },{lang,locks});
+    const items=['OLD','CANCEL','NEW','NEXT'].map((s,i)=>({id:i+1,title:'TEST '+s,at:2000+i*10000}));
+    const raw=revision=>JSON.stringify({revision,nextId:5,tasks:[],reminders:items});
+    const ready=p=>p.waitForFunction(()=>document.querySelector('#reminders')?.getAttribute('aria-busy')!=='true');
+    const tabs=await Promise.all([ctx.newPage(),ctx.newPage()]);
+    const both=fn=>Promise.all(tabs.map(fn));
+    const events=async()=> (await both(p=>p.evaluate(()=>sample.alerts))).flat().sort();
+    async function tick(time,full){
+      await both(p=>p.evaluate(([time,full])=>{
+        sample.time=time;sample.full=full;window.dispatchEvent(new Event('focus'));sample.tick();
+      },[time,full]));
+      await both(ready);
+    }
+    async function warning(){
+      const notes=await both(async p=>{
+        const n=p.locator('[data-t="remNote"]');
+        return await n.isVisible()?await n.textContent():'';
+      });
+      assert.ok(notes.some(s=>s.includes(lang==='tr'?'belirsiz':'uncertain')),notes.join(' / '));
+    }
+    try{
+      const [p,q]=tabs;
+      await p.goto(origin);
+      await p.evaluate(([k,v])=>localStorage.setItem(k,v),[key,raw(1)]);
+      await Promise.all([p.reload(),q.goto(origin)]);
+      await tick(9000,true);
+      await warning();
+      assert.deepEqual(await events(),['TEST OLD']);
+      items.splice(1,1);
+      await p.evaluate(([k,v])=>{sample.full=false;localStorage.setItem(k,v)},[key,raw(2)]);
+      await tick(14000,true);
+      assert.deepEqual(await events(),['TEST OLD']);
+      await both(page=>page.reload());
+      await tick(15000,false);
+      assert.deepEqual(await events(),[]);
+      await p.evaluate(k=>localStorage.setItem(k,'['),receipt);
+      await both(page=>page.reload());
+      await tick(23000,false);
+      await warning();
+      await tick(24000,false);
+      assert.deepEqual(await events(),['TEST NEW']);
+      await both(page=>page.reload());
+      await tick(33000,false);
+      await tick(34000,false);
+      assert.deepEqual(await events(),['TEST NEXT']);
+      for(const page of tabs){
+        assert.equal(await page.locator('#reminders .due').count(),3);
+        assert.equal(await page.locator('#reminder-2-dismiss').count(),0);
+        assert.equal(await page.evaluate(k=>localStorage.getItem(k),key),raw(2));
+        assert.equal(await page.evaluate(k=>localStorage.getItem(k),receipt),'[[1,2000],[3,22000],[4,32000]]');
+        assert.deepEqual(await page.evaluate(()=>sample.spoken),[]);
+      }
+      assert.deepEqual(errors,[]);
+      console.log('PASS history',lang,'locks='+locks,'quota=1 repeat=0 cancelled=0 corrupt-new=1 next=1 uncertainty=visible');
+    }finally{await ctx.close()}
+  }
+}
+
+// Close both tabs, including all Web Locks and in-memory state. The test
+// context retains only the two real browser stores and the synthetic workspace.
+export async function checkBothFull(browser,origin,staged=false,only=null){
+ for(const first of (staged?['local','idb']:[null]))
+ for(const lang of ['tr','en'])for(const locks of [false,true]){
+  if(only&&only!==[first,lang,locks].join('-'))continue;
+  const ctx=await browser.newContext({viewport:{width:lang==='tr'?360:1280,height:860},reducedMotion:'reduce'});
+  const key='jarvis.community.v1.tasks',receipt='jarvis.community.v1.reminder.receipts';
+  const raw=JSON.stringify({revision:1,nextId:5,tasks:[],reminders:
+    ['OLD','WAIT','NEW','NEXT'].map((title,i)=>({id:i+1,title:'TEST '+title,at:2000+i*10000}))});
+  const errors=[];
+  ctx.on('page',page=>page.on('pageerror',e=>errors.push(e.message)));
+  ctx.setDefaultTimeout(90000);
+  await ctx.addInitScript(simulatedPanel);
+  await ctx.addInitScript(({lang,locks,key,raw})=>{
+    if(location.protocol!=='http:')return;
+    if(!locks)Object.defineProperty(navigator,'locks',{value:undefined});
+    localStorage.setItem('jarvis.community.lang',lang);
+    if(!localStorage.getItem(key))localStorage.setItem(key,raw);
+    sample.time=Number(new URLSearchParams(location.search).get('at'));
+    sample.full=sample.time===15000;
+    sample.events=[];sample.local=0;sample.idb=0;sample.delay=true;
+    const set=Storage.prototype.setItem,put=IDBObjectStore.prototype.put;
+    Storage.prototype.setItem=function(k,v){
+      if(sample.full&&sample.first!=='local'&&this===localStorage&&k==='jarvis.community.v1.reminder.receipts'){sample.local++;throw new DOMException('full','QuotaExceededError')}
+      return set.call(this,k,v);
+    };
+    IDBObjectStore.prototype.put=function(...args){
+      const request=put.apply(this,args);
+      if(sample.full&&sample.first!=='idb'&&this.name==='gate'){
+        sample.idb++;
+        request.addEventListener('success',()=>this.transaction.abort(),{once:true});
+      }
+      return request;
+    };
+    new MutationObserver(changes=>{
+      for(const r of changes)if(r.target.id==='info')for(const n of r.addedNodes)
+        if(/TEST/.test(n.textContent))sample.events.push(n.textContent);
+    }).observe(document,{childList:true,subtree:true});
+  },{lang,locks,key,raw});
+  let tabs;
+  const both=f=>Promise.all(tabs.map(f));
+  const settle=()=>both(p=>p.waitForFunction(()=>document.querySelector('#reminders')?.getAttribute('aria-busy')!=='true'));
+  const open=async at=>{
+    tabs=await Promise.all([ctx.newPage(),ctx.newPage()]);
+    await both(p=>p.goto(origin+'/?at='+at,{waitUntil:'domcontentloaded'}));await settle();
+  };
+  const tick=async(time,full)=>{
+    await both(p=>p.evaluate(([t,f])=>{sample.time=t;sample.full=f;sample.tick()},[time,full]));
+    await settle();
+  };
+  const events=async()=> (await both(p=>p.evaluate(()=>sample.events))).flat().sort();
+  const verify=async count=>{
+    for(const p of tabs){
+      const note=p.locator('[data-t="remNote"]');
+      assert.ok(await note.isVisible());
+      assert.match(await note.textContent(),lang==='tr'?/belirsiz/:/uncertain/);
+      assert.equal(await p.locator('#reminders .due:visible').count(),count);
+      assert.equal(await p.evaluate(k=>localStorage.getItem(k),receipt),'[[1,2000]]');
+      assert.ok(await p.evaluate(()=>sample.local>0&&sample.idb>0));
+    }
+  };
+  try{
+    await open(1000);await tick(3000,false);
+    assert.deepEqual(await events(),['TEST OLD']);
+    await tick(13000,true);await verify(2);
+    assert.deepEqual(await events(),['TEST OLD']);
+    if(first){
+      console.log('CHECK',first,lang,locks,'both blocked');
+      const [closing,survivor]=tabs;
+      await survivor.evaluate(()=>document.getElementById('reminder-2-dismiss').click());
+      assert.equal(await survivor.locator('#confirm').isVisible(),true);
+      await Promise.all([closing.close(),survivor.evaluate(()=>document.getElementById('confirm').click())]);
+      tabs=[survivor];
+      await survivor.waitForFunction(k=>!JSON.parse(localStorage.getItem(k)).reminders.some(r=>r.id===2),key);
+      console.log("CHECK cancelled");
+      const saved=await survivor.evaluate(k=>localStorage.getItem(k),key);
+      assert.deepEqual(JSON.parse(saved).reminders,JSON.parse(raw).reminders.filter(r=>r.id!==2));
+      assert.equal(await survivor.locator('#reminder-2-dismiss').count(),0);
+      const receipts=async()=>survivor.evaluate(k=>new Promise((resolve,reject)=>{
+        const req=indexedDB.open('jarvis.reminders.selection',1);
+        req.onerror=()=>reject(req.error);
+        req.onsuccess=()=>{
+          const db=req.result;
+          const read=db.transaction('gate').objectStore('gate').get('personal.main');
+          read.onsuccess=()=>resolve({local:JSON.parse(localStorage.getItem(k)),idb:read.result});
+          read.onerror=()=>reject(read.error);
+          db.close();
+        };
+      }),receipt);
+      const old=[[1,2000]],current=[...old,[3,22000]];
+      assert.deepEqual(await receipts(),{local:old,idb:old});
+      await survivor.evaluate(which=>{sample.events=[];sample.first=which},first);
+      await tick(15000,true);
+      await tick(21999,true);
+      assert.deepEqual(await events(),[]);
+      await tick(22000,true);await tick(23000,true);
+      assert.deepEqual(await events(),['TEST NEW']);
+      console.log("CHECK one store");
+      assert.deepEqual(await receipts(),first==='local'?{local:current,idb:old}:{local:old,idb:current});
+      await survivor.evaluate(()=>{
+        sample.full=false;sample.time=24000;window.dispatchEvent(new Event('focus'));
+      });
+      await settle();
+      assert.deepEqual(await receipts(),{local:current,idb:current},'second store should catch up on focus');
+      await tick(25000,false);
+      assert.deepEqual(await events(),['TEST NEW']);
+      await survivor.close();
+      console.log("CHECK reopen");
+      await open(26000);
+      assert.deepEqual(await events(),[]);
+      await tick(33000,false);await tick(34000,false);
+      assert.deepEqual(await events(),['TEST NEXT']);
+      for(const p of tabs){
+        assert.equal(await p.locator('#reminder-2-dismiss').count(),0);
+        assert.equal(await p.evaluate(k=>localStorage.getItem(k),key),saved);
+        assert.deepEqual(await p.evaluate(()=>sample.spoken),[]);
+      }
+      assert.deepEqual(errors,[]);
+      console.log('PASS staged',lang,'locks='+locks,'first='+first,'cancelled=0 new=1 synced=2 reopened=0 next=1');
+      continue;
+    }
+    await both(p=>p.close());
+    assert.equal(ctx.pages().length,0);
+    await open(15000);await verify(2);
+    await tick(23000,true);await verify(3);
+    for(const p of tabs)assert.match(await p.locator('#reminders').innerText(),/TEST NEW/);
+    assert.deepEqual(await events(),[]);
+    await tick(24000,false);await tick(25000,false);
+    assert.deepEqual(await events(),['TEST NEW']);
+    await tick(33000,false);await tick(34000,false);
+    assert.deepEqual(await events(),['TEST NEW','TEST NEXT']);
+    await both(p=>p.close());await open(35000);
+    assert.deepEqual(await events(),[]);
+    for(const p of tabs){
+      assert.equal(await p.evaluate(k=>localStorage.getItem(k),key),raw);
+      assert.equal(await p.evaluate(k=>localStorage.getItem(k),receipt),'[[1,2000],[2,12000],[3,22000],[4,32000]]');
+      assert.deepEqual(await p.evaluate(()=>sample.spoken),[]);
+    }
+    assert.deepEqual(errors,[]);
+    console.log('PASS both-full',lang,'locks='+locks,'tabs=2 closed=2 uncertain=2 new-visible=2 old-replay=0 new=1 next=1 reopen=0');
+  }finally{await ctx.close()}
+ }
 }

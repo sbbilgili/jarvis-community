@@ -1,3 +1,11 @@
+# Jarvis Community · v0.57.0-rc.249
+
+## rc.201–249 · Offline verification
+
+Node.js 24.24.0 on Linux passed 5,720 tests with no skips. Chromium 131.0.6778.0 used temporary profiles and synthetic time. In both Turkish and English, dismissals at IDs 1 and 2 survived restart. ID 3 moved from 12 s to 22 s, appeared once at 22 s and did not repeat after reopening. A deliberately stale local workspace was recovered using the intact IndexedDB journal. All four interrupted receipt repairs passed across both languages and storage targets.
+
+The journal retains up to 32 transitions per workspace. These checks do not cover simultaneous loss of both stores, physical Windows, real microphones or system notifications. See [PILOT.md](PILOT.md) for reproduction.
+
 # Jarvis Community · v0.57.0-rc.200 · 28 Aralık 2026
 
 ## rc.134–rc.200 · Yerel doğrulama

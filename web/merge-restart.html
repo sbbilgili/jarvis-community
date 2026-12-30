@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jarvis · Yanıt kaybından sonra kurtarma</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="safe-restore.css">
+<link rel="stylesheet" href="merge-fields.css">
+</head>
+<body>
+<main>
+<header><strong>◈　Jarvis <span>Community</span></strong><small>ATLAS　 /　 RC.245</small></header>
+<h1>Yanıt kaybından sonra kurtarma</h1>
+<p>Tek görev · İki çevrimdışı kopya · 31 Aralık 2026, UTC</p>
+<div class="tools"><button id="start" disabled>Yeni yapay deneme</button><button id="reload">Kaydı yeniden oku</button></div>
+<p id="status" role="status">Kayıt kontrol ediliyor…</p>
+<div id="trial" hidden>
+<section class="board">
+<div class="title"><h2>Saha kontrolü</h2><code id="key"></code></div>
+<p id="base"></p>
+<div id="fields"></div>
+</section>
+<section class="board summary">
+<h2 id="heading">Birleşik önizleme</h2>
+<div class="pair"><div>Not<strong id="note"></strong></div><div>Hatırlatıcı<strong id="reminder"></strong></div></div>
+<div id="message" role="status" aria-live="polite"></div>
+<label id="approval"><input type="checkbox" id="agree" autocomplete="off" disabled> Önizlemedeki iki alanı tek göreve uygulamayı onaylıyorum.</label>
+<div class="actions"><button id="cancel">Vazgeç</button><button id="apply" disabled>Birleştir ve yanıtı düşür</button></div>
+</section>
+<details><summary>Etkin görevler ve silme geçmişi</summary><div id="list"></div></details>
+</div>
+<footer>Yalnız yapay veriler bu tarayıcıda saklanır. Birleştirme yanıtı bilerek düşürülür. Aynı profilde dosyayı tekrar açın. Gerçek bildirim gönderilmez.</footer>
+</main>
+<script src="commands.js"></script>
+<script src="spaces.js"></script>
+<script src="backup.js"></script>
+<script src="identity-backup.js"></script>
+<script src="field-merge.js"></script>
+<script src="merge-view.js"></script>
+<script src="merge-journal.js"></script>
+<script src="merge-restart.js"></script>
+</body>
+</html>
