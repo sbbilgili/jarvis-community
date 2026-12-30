@@ -123,7 +123,7 @@ export async function checkReminderAlerts(browser,origin){
           separate.on('page',page=>page.on('pageerror',e=>errors.push(e.message)));
           separate.on('request',r=>{if(r.method()!=='GET'||new URL(r.url()).origin!==origin)errors.push('unexpected request')});
           await separate.addInitScript(simulatedPanel);
-          await separate.addInitScript(l=>localStorage.setItem('jarvis.community.lang',l),lang);
+          await separate.addInitScript(([url,l])=>{if(location.origin===url)localStorage.setItem('jarvis.community.lang',l)},[origin,lang]);
           await checkDeliveredClose(separate,origin,key,lang,enabled);
         }finally{await separate.close()}
       }
