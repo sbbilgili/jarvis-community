@@ -366,8 +366,9 @@ export async function checkReminderLists(browser,origin){
       await p.goto(origin+'/');
       await checkGuide(p,ctx,key,lang,width);
       const raw=await p.evaluate(({key,lang})=>{
-        const reminders=Array.from({length:1000},(_,i)=>({id:i+1,at:2000+i*1000,title:'Sample '+i}));
-        localStorage.setItem(key,JSON.stringify({revision:8,nextId:1001,tasks:[],reminders}));
+        // Reserve IDs 1 and 2 for the guide. Its second receipt is also due at 3000.
+        const reminders=Array.from({length:1000},(_,i)=>({id:i+101,at:2000+i*1000,title:'Sample '+i}));
+        localStorage.setItem(key,JSON.stringify({revision:8,nextId:1101,tasks:[],reminders}));
         localStorage.setItem('jarvis.community.lang',lang);
         return localStorage.getItem(key);
       },{key,lang});
@@ -391,15 +392,15 @@ export async function checkReminderLists(browser,origin){
       });
       await readyAlerts(p);
       assert.equal(result.total,1000);assert.equal(result.kept,1000);assert.equal(result.due,1);
-      assert.equal(result.focus,'reminder-2-dismiss');
+      assert.equal(result.focus,'reminder-102-dismiss');
       await p.focus('#alarmUpcoming');await p.keyboard.press('Enter');
       assert.equal(await p.getAttribute('#alarmUpcoming','aria-pressed'),'true');
       assert.equal(await p.locator('#reminders .row:not([hidden])').count(),999);
       assert.ok(await p.evaluate(()=>document.getElementById('reminders').clientHeight>=100));
-      await p.click('#reminder-2-dismiss');
+      await p.click('#reminder-102-dismiss');
       assert.ok(await p.isVisible('#cancel'));
       await p.keyboard.press('Escape');
-      assert.equal(await p.evaluate(()=>document.activeElement.id),'reminder-2-dismiss');
+      assert.equal(await p.evaluate(()=>document.activeElement.id),'reminder-102-dismiss');
       await p.evaluate(()=>{sample.time=3000;sample.tick()});await readyAlerts(p);
       assert.equal(await p.evaluate(()=>document.activeElement.id),'alarmUpcoming');
       assert.equal(await p.textContent('#info'),'Sample 1');
