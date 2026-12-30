@@ -115,7 +115,18 @@ export async function checkReminderAlerts(browser,origin){
       await checkWakePair(p,q,key,lang);
       await checkOwnerClose(p,q,key,lang);
       await p.close();
-      for(const enabled of [true,false])await checkDeliveredClose(ctx,origin,key,lang,enabled);
+      // Independent storage for each run. A receipt from the first run
+      // must not suppress an identical synthetic occurrence in the second.
+      for(const enabled of [true,false]){
+        const separate=await browser.newContext({viewport:{width,height:840},reducedMotion:'reduce'});
+        try{
+          separate.on('page',page=>page.on('pageerror',e=>errors.push(e.message)));
+          separate.on('request',r=>{if(r.method()!=='GET'||new URL(r.url()).origin!==origin)errors.push('unexpected request')});
+          await separate.addInitScript(simulatedPanel);
+          await separate.addInitScript(l=>localStorage.setItem('jarvis.community.lang',l),lang);
+          await checkDeliveredClose(separate,origin,key,lang,enabled);
+        }finally{await separate.close()}
+      }
       assert.deepEqual(errors,[]);
       console.log('PASS Chrome · '+name);
     }finally{await ctx.close()}
@@ -194,8 +205,12 @@ async function checkGuide(p,ctx,key,lang,width){
   assert.equal(await p.evaluate(()=>JSON.stringify(localStorage)),before);
   console.log('PASS Chrome · '+name);
   await checkApply(p,lang,width,send,unchanged,before);
-  await checkCorrection(p,lang,width,send,before);
-  await checkTour(p,lang,width,before);
+  const after=await p.evaluate(()=>JSON.stringify(localStorage));
+  const expected=JSON.parse(before);
+  expected['jarvis.community.v1.reminder.receipts']=JSON.stringify([[1,900],[2,3000]]);
+  assert.deepEqual(JSON.parse(after),expected);
+  await checkCorrection(p,lang,width,send,after);
+  await checkTour(p,lang,width,after);
   await ctx.setOffline(false);
 }
 
@@ -752,6 +767,7 @@ async function beforePublishClose(ctx,origin,lang){
         await owner.evaluate(([k,s])=>localStorage.setItem(k,JSON.stringify(s)),[key,state]);
         await owner.reload();
       }
+      await readyAlerts(tab);
       await tab.evaluate(()=>{
         sample.delay=true;sample.alerts=[];
         new MutationObserver(rows=>{
@@ -795,6 +811,7 @@ async function checkDeliveredClose(ctx,origin,key,lang,withLocks){
     sample.tick();
     if(navigator.locks)await navigator.locks.request('jarvis.reminders.personal.main',()=>{});
   },time);
+    await readyAlerts(page);
     if(!withLocks)await page.waitForFunction(()=>!sample.busy&&!sample.abort);
   };
   try{
@@ -803,7 +820,9 @@ async function checkDeliveredClose(ctx,origin,key,lang,withLocks){
     await save(p,initial);
     for(const tab of tabs){
       if(!withLocks)await tab.addInitScript(observeGate);
+      // Wait for startup reconciliation before injecting a wake.
       if(tab===p)await tab.reload();else await tab.goto(origin+'/');
+      await readyAlerts(tab);
       assert.equal(await tab.evaluate(()=>!!navigator.locks?.request),withLocks);
       if(await tab.getAttribute('#sound','aria-pressed')!=='true')await tab.click('#sound');
       assert.equal(await tab.getAttribute('#sound','aria-pressed'),'true');
@@ -827,6 +846,7 @@ async function checkDeliveredClose(ctx,origin,key,lang,withLocks){
     }
     const [owner,other]=seen[0].length?[p,q]:[q,p];
     await save(owner,updated);
+    await other.waitForFunction(([k,v])=>localStorage.getItem(k)===v,[key,updated]);
     await owner.close();
     await wake(other,13000);
     await wake(other,24000);
