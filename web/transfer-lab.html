@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jarvis · İki depo arasında kurtarma</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="safe-restore.css">
+<link rel="stylesheet" href="merge-fields.css">
+<link rel="stylesheet" href="main-recovery.css">
+<link rel="stylesheet" href="backup-flow.css">
+</head>
+<body data-recovery-panel>
+<main>
+<header><strong>◈　Jarvis <span>Community</span></strong><small>YALITILMIŞ ANA PANEL  /  RC.245</small></header>
+<h1>İki depo arasında kurtarma</h1>
+<p>Çevrimdışı deneme · 31 Aralık 2026 · Deneme saati 12.00 UTC</p>
+<div class="tools"><label for="profile">Etkin profil</label>
+<select id="profile" disabled autocomplete="off"><option value="" hidden>Seçiliyor</option><option value="A">A · Atölye</option><option value="B">B · Bahçe</option></select>
+<button id="reload" disabled>Güncel kaydı oku</button></div>
+<div class="stats"><div>Ana depo<b id="primary">—</b></div><div>Yedek deposu<b id="vault">—</b></div></div>
+<label><input id="full" type="checkbox" autocomplete="off" disabled> Yedek deposu dolu olsun (yalnız deneme)</label>
+<p id="status" role="status">Kayıt kontrol ediliyor…</p>
+<button id="retry" hidden>Alan açıldı · Yalnız tamamlanma kaydını onar</button>
+<section id="renewBox" hidden>
+<h2>Güncel düzenlemeleri yedekle</h2>
+<p>Önceki yedek ancak yeni sürüm eksiksiz yazıldığında değişir. Silme ve geri getirme geçmişi korunur.</p>
+<p id="renewInfo"></p>
+<ul id="renewList"></ul>
+<label for="cut">Kapanış denemesi</label>
+<select id="cut" autocomplete="off">
+<option value="none">Normal yazma</option>
+<option value="during">Yazma sırasında beklet</option>
+<option value="after">Yanıt öncesinde beklet</option>
+</select>
+<p id="cutInfo" role="status"></p>
+<label><input type="checkbox" autocomplete="off" id="renewAgree"> Önceki yedeğin bu sürümle değiştirilmesini onaylıyorum.</label>
+<button id="renew" disabled>Güncel yedeği oluştur</button>
+</section>
+<section id="editor" hidden>
+<h2>Ana kaydı düzenle</h2>
+<p>Yalnızca yapay örnekler kullanın. Bu değişiklikler eski yedeğe eklenmez.</p>
+<label>Görev seçin <select id="target" style="max-width:100%"></select></label>
+<form id="change" autocomplete="off">
+<label>Görev adı <input id="taskName" required></label>
+<label><input type="checkbox" id="completed"> Tamamlandı</label>
+<label>Not <input id="memo" required></label>
+<label>Hatırlatıcı <input id="alarmName" required></label>
+<label>Tarih ve saat (UTC) <input type="datetime-local" id="when" required></label>
+<button id="saveEdit" type="submit">Ana kayda kaydet</button>
+<div id="structure">
+<button id="addTask" type="submit">Alanlardan yeni görev ekle</button>
+<label><input type="checkbox" autocomplete="off" id="confirmRemove"> Seçili görevi notu ve hatırlatıcısıyla silmeyi onaylıyorum.</label>
+<button id="removeTask" type="submit" formnovalidate disabled>Seçili görevi sil</button>
+</div>
+</form>
+<p id="editStatus" role="status"></p>
+</section>
+<section class="board" id="bridge">
+<h2>Ayrı tarayıcı profiline yedek aktar</h2>
+<p>Yalnız yapay veriyle çalışın. İki ayrı geçici tarayıcı profilinde aynı dosyayı ve aynı örnek profili açın. Paket düz metindir.</p>
+<div id="receiverBox">
+<button id="pair" disabled>Bu boş profili alıcı olarak hazırla</button>
+<label>Alıcı kimliği<input id="receiver" readonly></label>
+<label>Kaynakta oluşturulan paket<textarea id="incoming" rows="3" maxlength="500000" autocomplete="off"></textarea></label>
+<label>Ayrı kontrol kodu<input id="proof" autocomplete="off"></label>
+<button id="compareCopy" hidden>Yeni sürümü karşılaştır</button>
+<div id="updateBox" hidden>
+<h3 id="versionInfo"></h3><div id="changes"></div>
+<label><input type="checkbox" id="breakCopy" autocomplete="off"> Yazma sırasında kapanış denemesi yap</label>
+<div id="deleteWarning" hidden><label><input type="checkbox" autocomplete="off" id="permitDelete"> Listelenen görevlerin bağlı not ve hatırlatıcılarıyla alıcı yedeğinden silinmesini onaylıyorum.</label></div>
+<label><input type="checkbox" id="permitCopy" autocomplete="off"> Alıcıdaki yedeği gösterilen yeni sürümle değiştirmeyi onaylıyorum.</label>
+<div class="actions"><button id="cancelCopy">Vazgeç</button><button id="replaceCopy" disabled>Yedeği yenile</button></div>
+</div>
+<label>Alıcıda kesinti denemesi<select id="receiveCut" autocomplete="off"><option value="none">Normal kayıt</option><option value="during">Yazarken beklet</option><option value="after">Yanıtı beklet</option></select></label>
+<button id="receive" disabled>Doğrula ve yalnız yedeği sakla</button>
+</div>
+<div id="senderBox" hidden>
+<label>Diğer profilin alıcı kimliği<input id="destination" autocomplete="off"></label>
+<div id="portableBox" hidden>
+<h3>İkinci yedeği ayrı profile aktar</h3>
+<p id="portableSummary"></p>
+<p>Paketi ve kodu boş alıcıya girin. Alıcıyı yeniden açıp önizlemede güncel kayıtları doğrulayın. Kaynak profili saklayın.</p>
+<label><input id="portableAgree" type="checkbox" autocomplete="off"> Son doğrulanmış yedeği bu alıcı için hazırlamayı onaylıyorum.</label>
+<button id="exportLatest" disabled>İkinci yedeğin paketini hazırla</button>
+</div>
+<div id="mergedBox" hidden>
+<h3>Birleşen kayıtları temiz profile yedekle</h3>
+<p id="mergedSummary"></p>
+<p>İlk yedek korunur. Arşivdeki eski içerik ve izinler aktarılmaz. Bu denemede tek hedef kullanılabilir.</p>
+<label>Kesinti denemesi<select id="mergedCut" autocomplete="off"><option value="none">Normal kayıt</option><option value="during">Yazarken beklet</option><option value="after">Yanıtı beklet</option></select></label>
+<label><input id="mergedAgree" type="checkbox" autocomplete="off"> Görevleri, notları, hatırlatıcıları ve geçmişi bu hedef için yedeklemeyi veya aynı paketi açmayı onaylıyorum.</label>
+<button id="exportMerged" disabled>Birleşen kayıtları yedekle</button>
+</div>
+<button id="send" disabled>Seçili kayıtların paketini hazırla</button>
+<div id="result" hidden><label>Yapay yedek<textarea id="outgoing" rows="3" readonly></textarea></label>
+<label>Kontrol kodu<input id="code" readonly></label></div>
+</div>
+<p id="bridgeStatus" role="status"></p>
+</section>
+<section id="dispute" class="board" hidden>
+<h2>Yeni görevler, düzenlemeler ve silmeler</h2>
+<div id="decisionInput">
+<label>Kaynağın yeni paketi<textarea id="remotePacket" rows="2" autocomplete="off"></textarea></label>
+<label>Kontrol kodu<input id="remoteCode" autocomplete="off"></label>
+<button id="reviewConflict">Değişiklikleri önizle</button>
+<div id="options" hidden>
+<template id="rowTemplate"><section class="conflictRow"><h3></h3>
+<div class="sides"><article><h3>Kaynak · Silindi</h3><p id="deletedSide"></p></article>
+<article><h3>Alıcı · Düzenlendi</h3><p id="localSide"></p></article></div>
+<fieldset><legend>Hangi karar uygulansın?</legend>
+<label><input type="radio" name="choice" value="keep" id="keep"> Alıcıdaki düzenlemeyi koru. Silme ve geri getirme geçmişte kalsın.</label>
+<label><input type="radio" name="choice" value="archive" id="archive"> Etkin listeden kaldır. Güncel not ve hatırlatıcı arşivde kalsın.</label></fieldset>
+<label><input type="checkbox" id="confirmChoice" autocomplete="off"> Seçtiğim kararı onaylıyorum.</label>
+</section></template><div id="decisionRows"></div><p id="countApproved" role="status"></p>
+<label>Kesinti denemesi <select id="decisionCut"><option value="none">Normal kayıt</option><option value="during">Yazarken beklet</option><option value="after">Yanıtı beklet</option></select></label>
+<div class="actions"><button id="discardChoice">Vazgeç</button><button id="resolveConflict" disabled>Onaylanan kararları birlikte kaydet</button></div>
+</div></div><p id="decisionStatus" role="status"></p>
+</section>
+<section id="snapshot" hidden aria-label="Kayıtlı görev paneli">
+<div class="title"><h2 id="stage"></h2><small id="revision"></small></div>
+<div class="columns">
+<section><h3 id="taskTitle">Görevler</h3><p id="progressText"></p><progress id="progress" aria-label="Tamamlanan görevler" max="1"></progress><div id="tasks"></div></section>
+<section><h3>Notlar</h3><div id="notes"></div></section>
+<section><h3 id="reminderTitle" tabindex="-1">Hatırlatıcılar · UTC</h3>
+    <div id="alarmFilters" class="alarm-filters" role="group" aria-labelledby="reminderTitle" hidden>
+      <button type="button" id="alarmAll" aria-controls="reminders"></button>
+      <button type="button" id="alarmDue" aria-controls="reminders"></button>
+      <button type="button" id="alarmUpcoming" aria-controls="reminders"></button>
+    </div>
+    <p class="empty" id="alarmEmpty" role="status" hidden></p>
+    <div class="items" id="reminders"></div>
+<div id="alarmGuide"></div></section>
+</div></section>
+<section class="board">
+<h2>1 · Yapay verileri aktar</h2>
+<p>Bu bölümdeki iki depo aynı tarayıcı profilinde çalışır. Ayrı profil için yukarıdaki aktarımı kullanın. Tarayıcı verilerini temizlemek ikisini de silebilir.</p>
+<div class="tools"><button id="seed" disabled>Örnek görevleri oluştur</button><button id="transfer" disabled>Yedeği ikinci depoya aktar</button></div>
+</section>
+<section class="board">
+<h2>2 · Ana depo kaybını dene</h2>
+<p>Önce yedek kaynakla karşılaştırılır. Yalnız eşleşirse bu denemenin ana deposu silinir.</p>
+<label><input id="lossAgree" type="checkbox" disabled autocomplete="off"> Seçili yapay profilin ana deposunu silmeyi onaylıyorum.</label>
+<div class="actions"><button id="loss" disabled>Ana depoyu sil</button></div>
+</section>
+<section class="board">
+<h2>3 · Geri yükle</h2>
+<p>Kaynak kaybolduysa yedeği doğrulayın. Önizleme hiçbir kayıt oluşturmaz.</p>
+<button id="preview" disabled>Doğrula ve önizle</button>
+<div id="approval" hidden>
+<div id="detail"></div>
+<label><input type="checkbox" autocomplete="off" id="restoreCut"> Kesintiyi dene. Geri yükleme yazılırken beklet.</label>
+<label><input type="checkbox" autocomplete="off" id="pauseAck"> Kesintiyi dene. Ana kayıt tamamlandığında yedek bildirimini beklet. Uyarı gelince tarayıcıyı kapatıp aynı profilde yeniden aç.</label>
+<label><input type="checkbox" autocomplete="off" id="agree"> Bu görevleri, notları ve hatırlatıcıları seçili yapay profile geri yüklemeyi onaylıyorum.</label>
+<div class="actions"><button id="cancel">Vazgeç</button><button id="apply" disabled>Geri yükle</button></div>
+</div></section>
+<footer>Gerçek dosya, hesap, cihaz ve dış ağ erişimi kapalı. Her profil ayrı bir denemedir. Yeniden başlamak için boş bir geçici tarayıcı profili kullanın.</footer>
+</main>
+<script src="commands.js"></script>
+<script src="spaces.js"></script>
+<script src="backup.js"></script>
+<script src="identity-backup.js"></script>
+<script src="field-merge.js"></script>
+<script src="merge-view.js"></script>
+<script src="merge-journal.js"></script>
+<script src="merge-interrupt.js"></script>
+<script src="reminder-list.js"></script>
+<script src="main-recovery.js"></script>
+<script src="backup-flow.js"></script>
+<script src="transfer-lab.js"></script>
+<script src="transfer-ui.js"></script>
+</body>
+</html>

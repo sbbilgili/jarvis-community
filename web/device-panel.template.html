@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Cihaz denemeleri · Jarvis Community</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="device-panel.css">
+</head>
+<body>
+<header class="mast">
+  <div class="brand"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 14v4m6-10v16m6-21v26m6-20v14m6-10v6"/></svg>Jarvis <span>Community</span></div>
+  <div class="offline"><i></i>Çevrimdışı</div>
+  <button id="cancelTrial" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>İptal et</button>
+</header>
+<main>
+  <div id="intro">
+    <h1>Cihaz denemeleri</h1>
+    <p>Bir simülasyon seç. Her deneme kendi izinleriyle, yalnızca yapay verilerle çalışır.</p>
+  </div>
+  <nav aria-label="Deneme seçimi">
+    <button class="choice" data-open="smart-hub" aria-pressed="false">
+      <svg class="picture" viewBox="0 0 300 152" aria-hidden="true">
+        <g class="paths"><path d="M61 75H150M150 75H237M150 75V27"/><circle cx="95" cy="75" r="3"/><circle cx="205" cy="75" r="3"/></g>
+        <g class="tile"><rect x="25" y="48" width="54" height="54" rx="15"/><rect x="221" y="48" width="54" height="54" rx="15"/></g>
+        <path d="M46 81c0-4-6-6-6-13a12 12 0 0 1 24 0c0 7-6 9-6 13zM48 87h8m-7 5h6M239 67v-5m18 5v-5m-22 5h26v4a13 13 0 0 1-26 0zM248 84v5"/>
+        <rect x="112" y="46" width="76" height="65" rx="21" class="tile"/>
+        <path d="M123 83h54m-43-13a23 23 0 0 1 32 0m-26 6a15 15 0 0 1 20 0"/>
+        <circle cx="150" cy="96" r="3" class="solid"/>
+        <path d="M134 27a23 23 0 0 1 32 0m-26 6a15 15 0 0 1 20 0"/>
+      </svg>
+      <span class="label">Smart Hub</span>
+      <span class="desc">Cihazlara tek tek okuma izni ver. İptal edince eski ölçümlerin silindiğini gör.</span>
+      <span class="go">Denemeyi aç <span>→</span></span>
+    </button>
+    <button class="choice" data-open="shared-hub" aria-pressed="false">
+      <svg class="picture" viewBox="0 0 300 152" aria-hidden="true">
+        <rect class="tile" x="41" y="33" width="149" height="86" rx="10"/>
+        <path d="M42 103h148m-83 16v11h-23m39-11v11h22m-61 0h61"/>
+        <rect x="58" y="48" width="31" height="40" rx="4"/><path d="M102 52h49m-49 12h30m-30 12h41"/>
+        <g class="paths"><path d="M213 50V24H158M215 103H166v-7"/></g>
+        <rect x="200" y="47" width="55" height="86" rx="10" class="tile"/>
+        <path d="M221 56h13m-16 65h19m-21-32 8 8 14-16"/>
+        <circle cx="165" cy="86" r="11" class="tile"/><circle cx="165" cy="86" r="3" class="solid"/>
+      </svg>
+      <span class="label"><span class="long">İki istemcili Smart Hub</span><span class="short">İki istemci</span></span>
+      <span class="desc">Masaüstü ve mobilde izinleri karşılaştır. Bağlantı koptuğunda ne olduğunu dene.</span>
+      <span class="go">Denemeyi aç <span>→</span></span>
+    </button>
+    <button class="choice" data-open="displays" aria-pressed="false">
+      <svg class="picture" viewBox="0 0 300 152" aria-hidden="true">
+        <rect class="tile" x="24" y="55" width="80" height="59" rx="11"/>
+        <path d="M45 121h38M49 83h1m7-6v12m7-19v26m7-19v12m7-6h1"/>
+        <rect class="tile" x="117" y="36" width="42" height="81" rx="9"/>
+        <path d="M133 44h10m-12 64h14m-17-46h19m-19 9h12"/>
+        <path d="M178 74V59h21v15m-21 29v14h21v-14"/>
+        <rect class="tile" x="171" y="71" width="35" height="34" rx="9"/>
+        <path d="m181 88 5 5 10-11"/>
+        <rect class="tile" x="218" y="41" width="55" height="76" rx="9"/>
+        <rect x="226" y="50" width="39" height="44" rx="4"/>
+        <path d="M235 61h18m-18 10h11m-11 10h20"/><circle cx="246" cy="105" r="3" class="solid"/>
+      </svg>
+      <span class="label">Dört cihaz</span>
+      <span class="desc">Desk, Pocket, Watch veya Field’ı eşleştir. Görevi yalnızca seçtiğin ekranda göster.</span>
+      <span class="go">Denemeyi aç <span>→</span></span>
+    </button>
+  </nav>
+  <div id="stage" hidden></div>
+  <footer id="safety">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="3"/><path d="M7 10V7a5 5 0 0 1 10 0v3m-5 5v2"/></svg>
+    <div><strong>Gerçek cihaz erişimi kapalı.</strong> <span id="notice" role="status">Denemeyi değiştirince veya iptal edince izinler ve veriler silinir.</span></div>
+    <span class="version">v0.57.0-rc.249</span>
+  </footer>
+  <noscript>Çevrimdışı simülasyonu çalıştırmak için JavaScript destekleyen bir tarayıcı kullan.</noscript>
+</main>
+<script src="device-panel.js"></script>
+</body>
+</html>

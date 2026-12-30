@@ -1,0 +1,4 @@
+#lines p{margin:0;padding:14px 0;border-top:1px solid #d7e0e7}
+#lines p::before{content:"Fark";font-size:13px;color:#814407;background:#ffefd3;padding:4px 9px;border-radius:6px;margin-right:12px}
+.stats b{font-size:21px}#list{line-height:1.9}.tools select{max-width:100%}
+@media(max-width:650px){.stats b{font-size:16px}.actions{gap:6px}.actions button{padding:9px;flex:auto}#lines p{font-size:14px}}

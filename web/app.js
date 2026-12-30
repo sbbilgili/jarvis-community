@@ -42,6 +42,7 @@ const words={
   skipReminders:['Hatırlatıcılara geç','Skip to reminders'],
   commandLabel:['Komut','Command'],
   keyboard:['Enter komutu gönderir. Önizlemede Tab ile Onayla’ya geç, Esc ile iptal et.','Enter sends the command. In preview, Tab to Confirm or press Esc to cancel.'],
+  devicePanel:['Cihaz denemeleri ↗','Device trials ↗'],
   pilot:['Deneme modu ↗','Try demo ↗'],
   packs:['Eklentiler','Extensions'],packLabel:['Eklenti','Extension'],
   packSaved:['Eklenti kaydedildi','Extension saved'],packRemoved:['Eklenti kaydı silindi','Saved pack removed'],
@@ -94,7 +95,7 @@ const words={
   text:['Hatırlatma metni','Reminder text'], rename:['Görevi yeniden adlandır','Rename task'],
   done:['Görevi tamamla','Complete task'],reopen:['Görevi yeniden aç','Reopen task'], remove:['Görevi sil','Delete task'],
   clear:['Tüm görev ve hatırlatıcıları sil','Delete all tasks and reminders'],clearNote:['Seçili alanın görevleri, alt görevleri, notları ve hatırlatıcıları silinecek. Geri alınamaz.','This permanently clears tasks, checklists, notes and reminders in the selected area.'],
-  remind:['Hatırlatıcı kur','Set reminder'], dismiss:['Hatırlatıcıyı kaldır','Dismiss reminder'], empty:['Liste boş','List is empty'],
+  postpone:['10 sn ertele','Snooze 10 s'], remind:['Hatırlatıcı kur','Set reminder'], dismiss:['Hatırlatıcıyı kaldır','Dismiss reminder'], empty:['Liste boş','List is empty'],
   saved:['Kaydedildi ve doğrulandı','Saved and verified'],tempSaved:['Bu oturumda uygulandı','Applied in this session'],
   cancelled:['İşlem iptal edildi','Change cancelled'], unchanged:['Liste değişmedi.','List unchanged.'],
   review:['Onayla veya iptal et.','Confirm or cancel.'], blocked:['Önce mevcut işlemi onayla veya iptal et.','Confirm or cancel the current change first.'],
@@ -112,6 +113,7 @@ const words={
   mute:['Sesli yanıt kapalı','Spoken replies off'],speak:['Sesli yanıt açık','Spoken replies on'],
   noVoice:['Bu dil için yerel ses bulunamadı. Metin ekranda kalır. Sesli yanıtlar düğmesini tekrar deneyebilirsin.','No local voice found for this language. Text stays on screen. Try Spoken replies again.'],
   voiceReady:['Yerel ses hazır. Açmak için Sesli yanıtlar düğmesine bas.','Local voice ready. Select Spoken replies to turn it on.'],
+  keyboardHint:['Klavyeyle devam edebilirsin.','Continue with the keyboard.'],
   voiceError:['Sesli okuma durdu. Metin ekranda kaldı. Yeniden açmak için Sesli yanıtlar düğmesine bas.','Readout stopped. Text is still on screen. Select Spoken replies to turn it back on.'],
   remaining:['kaldı','left'],ask:['Yapay zekâya sor','Ask AI'],
   aiIntro:['OpenAI bağlantısı kapalı. Yerel örneği ücretsiz deneyebilirsin.','OpenAI is off. Try the free local example.'],
@@ -162,6 +164,10 @@ const readout=globalThis.JarvisPanelReadout({
     const note=$('soundStatus');
     note.dataset.warning=String(key==='noVoice'||key==='voiceError');
     note.textContent=key?t(key):'';
+    if(key==='voiceError'){
+      note.textContent+=' '+t('keyboardHint');
+      focusKeyboard();
+    }
   }
 });
 function say(text){
@@ -224,6 +230,7 @@ function drawText(){
   document.documentElement.lang=lang;
   renderMicWarning();
   document.querySelectorAll('[data-t]').forEach(el=>el.textContent=t(el.dataset.t));
+  if(historyUncertain)warnHistory();
   ['tr','en'].forEach(k=>$(k).setAttribute('aria-pressed',String(k===lang)));
   for(const [id,key] of Object.entries({help:'help',sound:'sound',microphone:'mic',close:'close',send:'send',addTask:'add',addReminder:'newReminder',text:'commandLabel'})) label($(id),t(key));
   packStatus();drawProfile();
@@ -284,7 +291,41 @@ function focusedItem(prefix){
 }
 function duration(n){return n%3600===0?n/3600+' '+t('hour'):n%60===0?n/60+' '+t('min'):n+' '+t('sec')}
 // Rescheduling preserves IDs. Suppress repeats only for the delivered instant.
-const alarms=globalThis.JarvisReminderAlerts();
+// A file opened from another extracted folder does not have a reliable shared origin.
+const hosted=/^http:\/\/127\.0\.0\.1(?::[0-9]+)?$/.test(location.origin);
+
+let pendingChanges=0;
+let historyUncertain=false,historyBlocked=false,recoveringDismiss=false;
+const alarmScope=()=>session.id+'.'+(session.space?.id||'main');
+function durableDismiss(){
+  return sharedHistory()&&typeof IDBKeyRange!=='undefined'&&!!globalThis.crypto?.subtle;
+}
+function warnHistory(){
+  historyUncertain=true;
+  const note=document.querySelector('[data-t="remNote"]');
+  if(note&&historyBlocked){
+    const count=data.reminders.filter(r=>r.at<=Date.now()).length;
+    const text=tr()?'Gösterim belirsiz. Uyarı kaydı yazılamıyor. Süresi gelenler listede ('+count+').':
+      'Delivery uncertain. Cannot save alert history. Due reminders are listed ('+count+').';
+    if(note.textContent!==text)note.textContent=text;
+    return;
+  }
+  if(note)note.textContent=tr()?'Uyarı geçmişi doğrulanamadı. Gösterim belirsiz. Süresi gelenleri listeden kontrol et.':
+    'Alert history could not be verified. Delivery is uncertain. Check due reminders in the list.';
+}
+function sharedHistory(){
+  try{return hosted&&persistent&&session.can('edit')&&!!globalThis.indexedDB}catch{return false}
+}
+const alarms=globalThis.JarvisReminderAlerts(hosted&&persistent?{
+  storage:db,
+  editable(items){
+    if(invalid||!session.can('edit')||items!==data.reminders)return false;
+    try{return JSON.stringify(read())===JSON.stringify(data)}catch{return false}
+  },
+  get openedAt(){return openedAt},
+  get tabKey(){return sharedHistory()?null:'jarvis.reminders.tab.'+session.id+'.'+(session.space?.id||'main')},
+  warn:warnHistory
+}:null);
 const alarmList=globalThis.JarvisReminderList($);
 function currentFilterView(){
   if(invalid||active||$('dialog').open||!session.can('read')||alarmList.changed(Date.now()))return false;
@@ -312,7 +353,10 @@ function renderAlarms(now){
     const dismiss=button(t('dismiss')+' #'+r.id+' · '+r.title,()=>begin({kind:'dismiss',id:r.id}),'icon','close');
     dismiss.id='reminder-'+r.id+'-dismiss';
     dismiss.disabled=!editable;
-    row.append(icon('bell'),item,dismiss);
+    const snooze=button(t('postpone'),()=>begin({kind:'postpone',id:r.id}),'link');
+    snooze.id='reminder-'+r.id+'-postpone';
+    snooze.disabled=!editable;
+    row.append(icon('bell'),item,snooze,dismiss);
     return {row,stamp};
   });
   pendingAlarm=data.reminders.some(r=>alarms.pending(r,now));
@@ -331,7 +375,7 @@ let lastTick=Date.now(),retryReturn=false;
 let alarmPage={checking:false};
 function checkAlarms(returning=false,allowRefresh=true){
   const page=alarmPage;
-  if(!page||page.checking)return;
+  if(!page||page.checking||recoveringDismiss)return;
   const now=Date.now(),previousTick=lastTick;
   returning=returning||retryReturn||now<lastTick||now-lastTick>5000;
   lastTick=now;
@@ -346,16 +390,19 @@ function checkAlarms(returning=false,allowRefresh=true){
   if(invalid||JSON.stringify(latest)!==JSON.stringify(data)){
     data=latest;invalid=false;drawText();render(now);home();
   }else alarmList.update(now);
-  if(returning&&persistent){
+  if((returning||sharedHistory())&&persistent){
     let locks;
-    try{locks=globalThis.navigator?.locks}catch{/* Per-panel fallback. */}
-    if(locks?.request){
+    try{locks=globalThis.navigator?.locks}catch{/* Try the local transaction gate. */}
+    if(locks?.request||(hosted&&session.can('edit'))){
       const items=data.reminders.filter(r=>alarms.pending(r,now));
-      if(!items.length){pendingAlarm=false;return}
+      // A single surviving store may already have covered every due row.
+      // Reconcile the other one on return even without a new announcement.
+      const repair=returning&&historyUncertain&&sharedHistory();
+      if(!items.length&&!historyBlocked&&!repair){pendingAlarm=false;return}
       const snapshot=data;
       let changed=false;
       const valid=()=>{
-        if(page!==alarmPage||document.hidden||draft||active||$('dialog').open||invalid||
+        if(page!==alarmPage||!session.current()||document.hidden||draft||active||$('dialog').open||invalid||
           !session.can('read')||Date.now()<now)return false;
         try{
           changed=data!==snapshot||JSON.stringify(read())!==JSON.stringify(snapshot);
@@ -363,12 +410,37 @@ function checkAlarms(returning=false,allowRefresh=true){
         }catch{return false}
       };
       page.checking=true;
+      $("reminders").setAttribute("aria-busy","true");
       retryReturn=true;
-      const deliver=()=>{retryReturn=false;announceAlarms(now)};
-      alarms.catchUp(locks,session.id+'.'+(session.space?.id||'main'),items,valid,deliver)
-        .catch(()=>{if(valid())deliver()})
+      const deliver=()=>{
+        retryReturn=false;
+        if(historyBlocked){
+          historyBlocked=false;
+          warnHistory();
+        }
+        announceAlarms(now,
+        !returning&&!historyUncertain&&document.hasFocus?.()===true?previousTick:now)};
+      const scope=alarmScope();
+      const fallback=()=>alarms.serialWake(scope,snapshot.reminders,valid,deliver,now)
+        .catch(()=>{
+          if(!valid())return;
+          if(!sharedHistory()){warnHistory();alarms.restore(snapshot.reminders);deliver();return}
+          if(alarms.reserveLocal(snapshot.reminders,now)){
+            warnHistory();
+            if(valid())deliver();
+          }else{
+            historyBlocked=true;
+            warnHistory();
+            pendingAlarm=true;
+          }
+        });
+      const run=locks?.request
+        ?alarms.catchUp(locks,scope,items,valid,sharedHistory()?fallback:deliver)
+        :fallback();
+      run.catch(()=>{if(valid())return fallback()})
         .finally(()=>{
           page.checking=false;
+          if(page===alarmPage)$("reminders").setAttribute("aria-busy","false");
           // Another tab can change the batch and close before its storage
           // event arrives. Re-read once, after releasing the selection lock.
           if(page===alarmPage&&changed&&allowRefresh)checkAlarms(true,false);
@@ -383,17 +455,19 @@ function announceAlarms(now,speakAfter=now){
   const batch=alarms.take(data.reminders,now,lang,readout.enabled?speakAfter:now);
   if(!batch)return;
   message(batch.heading,batch.info,false);
+  alarms.persist(data.reminders);
   if(batch.readout)say(batch.readout);
 }
 setInterval(()=>checkAlarms(),1000);
-function showDraft(notice=''){
+function showDraft(notice='',speak=true){
   const d=draft;
   const note=d.action==='clear'?t('clearNote'):d.action==='rename'?'#'+d.id+'  '+d.before+' → '+d.title:
+    d.action==='postpone'?'#'+d.id+' '+d.title+' → '+new Date(d.at).toLocaleString(tr()?'tr-TR':'en-US'):
     d.action==='remind'?d.title+' · '+duration(d.seconds):(d.id?'#'+d.id+'  ':'')+d.title;
   const tracked=session.id==='work'&&Object.hasOwn(data,'workHistory');
   const extra=(tracked&&(d.action==='clear'||d.action==='remove')?' '+t(d.action==='clear'?'historyClear':'historyKeep'):'')+
     (d.action==='remove'&&Array.isArray(data.workStepHistory)&&data.workStepHistory.some(e=>e?.id===d.id)?' '+t('dropSteps'):'');
-  message(t(d.action),(notice ? notice+'\n' : '')+note+extra+'\n'+t('review'));
+  message(t(d.action),(notice ? notice+'\n' : '')+note+extra+'\n'+t('review'),speak);
 }
 function block(){
   if(invalid){error('invalid');return true}
@@ -414,11 +488,19 @@ function begin(cmd){
   if(active)endVoice();
   if(block())return;
   if(deny('edit'))return;
-  const d=C.preview(data,cmd);
+  const target=cmd.kind==='postpone'&&data.reminders.find(r=>r.id===cmd.id);
+  const d=target?{kind:'draft',action:'postpone',id:target.id,title:target.title,
+    revision:data.revision,at:Math.max(Date.now(),target.at)+10000}:C.preview(data,cmd);
   if(d.kind==='error')return error(d.code);
   const origin=document.activeElement?.id;
   reviewOrigin=focusedItem('task-')||focusedItem('reminder-')||
     (['addTask','taskQuick','addReminder','reminderQuick','help','examples'].includes(origin)?origin:'text');
+  bindReview(d);
+  showDraft();
+  $('cancel').focus();
+  $('answer').scrollIntoView({block:'nearest'});
+}
+function bindReview(d){
   // Bind both actions to this preview, even if the next draft looks identical.
   draft=d;
   const review=action=>()=>{
@@ -428,9 +510,14 @@ function begin(cmd){
   };
   $('confirm').onclick=review(confirm);
   $('cancel').onclick=review(cancel);
-  showDraft();
-  $('cancel').focus();
-  $('answer').scrollIntoView({block:'nearest'});
+}
+function renewReview(){
+  if(!draft)return;
+  // Invalidate both captured controls and queued lock grants while retaining
+  // the exact preview and revision. Never reparse against a newer list.
+  const next={...draft};
+  retireReview();
+  bindReview(next);
 }
 // All queued approvals for one review share a cancellation signal.
 // Clear the preview first so a late grant or rejection cannot affect its successor.
@@ -478,9 +565,20 @@ function commitTask(){
     if(JSON.stringify(data)!==JSON.stringify(current)){
       data=current;render();return error('stale');
     }
-    const out=session.id==='work'?H.command(current,d):C.apply(current,d);
+    const moved=d.action==='postpone'&&d.revision===current.revision&&d.at>Date.now()
+      &&alarms.postpone(current,d.id,d.at);
+    if(d.action==='postpone'&&!moved)return error('stale');
+    const out=moved?{kind:'saved',state:moved}:session.id==='work'?H.command(current,d):C.apply(current,d);
     if(out.kind!=='saved') {data=current;render();return error(out.code)}
     data=writeVerified(out.state);render();message(t(persistent?'saved':'tempSaved'),d.title||t('empty'));
+    if((d.action==='dismiss'||moved)&&durableDismiss()){
+      pendingChanges++;
+      const page=alarmPage;
+      $('reminders').setAttribute('data-dismiss-pending','true');
+      alarms.recordDismiss(alarmScope(),current,data,d.id)
+        .catch(()=>{if(page===alarmPage)warnHistory()})
+        .finally(()=>{if(!--pendingChanges)$('reminders').setAttribute('data-dismiss-pending','false')});
+    }
     if(d.action==='add')$('tasks').scrollTop=$('tasks').scrollHeight;
   } catch(e) {error(e.message==='large'?'tooLarge':e.message==='history'?'historyDamage':'storage')}
   finally {returnFromReview()}
@@ -560,6 +658,7 @@ function dialog(title) {
   $('dialog').showModal();return $('body');
 }
 function leaveDialog(){
+  pendingMic=null;
   disposeHub?.();disposeHub=null;
   $('dialog').classList.remove('hub-open');
   disposeContext?.();disposeContext=null;
@@ -702,7 +801,7 @@ function backups(){
     for(const r of saved.reminders.slice(saved.reminders.length-pending.counts.reminders)){
       if(r.at<=now)alarms.remember(r);
     }
-    data=saved;render();close();
+    data=saved;render();alarms.persist(data.reminders);close();
     message(t(persistent?'merged':'tempSaved'),counts(pending.counts.tasks,pending.counts.reminders),false);
     $('answer').scrollIntoView({block:'nearest'});
   }
@@ -832,6 +931,7 @@ function ask(){
   });
   chatWindow.input.focus();
 }
+let pendingMic=null,disconnected=false;
 const speech=globalThis.JarvisSpeech;
 function renderMicWarning(){
   // This page-wide warning must survive task updates and language changes.
@@ -852,31 +952,69 @@ function endVoice(){
   active.stop();resetMic();
   if(draft)showDraft();else home();
 }
+function focusKeyboard(){
+  if(document.hidden||$('dialog').open||!alarmPage)return;
+  const el=document.activeElement;
+  if(!el||el===document.body||['microphone','sound','clock','list'].includes(el.id))$('text').focus();
+}
 function micProblem(code){
+  if(code==='network'){
+    consent=false;
+    renewReview();
+    const hint=speech.explain(code,lang)+' '+t('keyboardHint');
+    if(draft)showDraft(hint,false);
+    else message(t('error'),hint,false);
+    focusKeyboard();
+    return;
+  }
   const reason=speech.explain(code,lang);
   if(draft)showDraft(reason);
   else message(t('error'),reason,false);
 }
+// A tab can lose its profile before the outgoing document is unloaded.
+function voiceProfileCurrent(){
+  if(alarmPage&&session.current()&&session.can('read'))return true;
+  consent=false;
+  if(pendingMic)close();
+  if(active){const turn=active;resetMic();turn.stop()}
+  retireReview();
+  readout.stop();
+  $('text').value='';
+  home();
+  return false;
+}
 function capture(onStart,onResult,onError){
   readout.stop();
-  active=speech.session(locale(),onStart,
+  const turn=speech.session(locale(),()=>{if(active===turn)onStart()},
     choices=>{
+      if(active!==turn)return;
       resetMic();
       const result=C.resolveSpeech(choices, packs.current.matchId);
       if(result.kind==='error')return onError(result.code);
       onResult(result.text);
     },
-    code=>{resetMic();onError(code)});
-  active.start();
+    code=>{
+      if(active!==turn||!voiceProfileCurrent())return;
+      resetMic();onError(code);
+    },{isCurrent:()=>active===turn&&voiceProfileCurrent()});
+  active=turn;
+  turn.start();
 }
 function listen(){
+  if(!voiceProfileCurrent())return;
   alarmList.clearGuide();
   if($('dialog').open)return;
   if(active)return endVoice();
+  if(disconnected)return micProblem('network');
   if(!speech.supported)return micProblem('unsupported');
   if(!consent){
     const body=dialog(t('mic')),row=node('div','actions');
-    row.append(button(t('cancel'),close,'secondary'),button(t('listen'),()=>{close();consent=true;listen()},'primary'));
+    const request=pendingMic={};
+    const current=()=>pendingMic===request&&$('dialog').open;
+    row.append(button(t('cancel'),()=>{if(current())close()},'secondary'),button(t('listen'),()=>{
+      if(!current()||!voiceProfileCurrent()||disconnected||document.hidden)return;
+      close();consent=true;listen();
+    },'primary'));
     body.append(node('p','',t('consent')),row);return;
   }
   $('microphone').classList.add('listening');label($('microphone'),t('stop'));
@@ -964,10 +1102,28 @@ $('workBoard').onclick=()=>{
 $('voiceCheck').onclick=voiceCheck;
 $('dialog').oncancel=leaveDialog;
 $('dialog').onclose=()=>{if(!$('dialog').open)leaveDialog()};
-$('text').oninput=()=>{rowGuide.clear();if(active)endVoice()};
+$('text').oninput=()=>{
+  rowGuide.clear();
+  if(active)endVoice();
+  readout.interrupt();
+};
+// Connectivity is never permission. Retire even an idle grant or open question.
+window.addEventListener('online',()=>{disconnected=false});
+window.addEventListener('offline',()=>{
+  disconnected=true;
+  consent=false;
+  if(pendingMic){close();micProblem('network');return}
+  if(active){
+    active.stop();
+    resetMic();
+    micProblem('network');
+  }else{renewReview();readout.interrupt()}
+});
 window.addEventListener('pagehide',()=>{
   rowGuide.clear();
   alarmPage=null;
+  consent=false;
+  if(pendingMic)close();
   alarmList.clearGuide();stopListening();if(chatWindow)close();
 });
 $('command').onsubmit=e=>{
@@ -1015,10 +1171,35 @@ if(isServer&&session.can('chat')){
     .finally(()=>{$('ask').disabled=!session.can('chat')});
 }
 const openedAt=Date.now();
-drawText();home();render(openedAt);
-if(session.problem)message(t('profiles'),t('profileProblem'),false);
-else if(invalid)error('invalid');
-else announceAlarms(openedAt);
+function openPanel(){
+  drawText();home();render(openedAt);
+  if(session.problem)message(t('profiles'),t('profileProblem'),false);
+  else if(invalid)error('invalid');
+  else if(sharedHistory()&&pendingAlarm)checkAlarms(true);
+  else {
+    alarms.restore(data.reminders);
+    announceAlarms(openedAt);
+  }
+}
+if(!invalid&&!session.problem&&data.reminders.length&&durableDismiss()){
+  recoveringDismiss=true;
+  const original=data,page=alarmPage;
+  $('reminders').setAttribute('aria-busy','true');
+  alarms.recoverDismiss(alarmScope(),original,(state,id)=>{
+    const d=C.preview(state,{kind:'dismiss',id});
+    return (session.id==='work'?H.command(state,d):C.apply(state,d)).state;
+  }).then(next=>{
+    if(page!==alarmPage||!session.current()||!session.can('edit'))return;
+    const latest=read();
+    if(next&&JSON.stringify(latest)===JSON.stringify(original)){
+      data=writeVerified(next);
+    }else data=latest;
+  }).catch(()=>{warnHistory()}).finally(()=>{
+    recoveringDismiss=false;
+    $('reminders').setAttribute('aria-busy','false');
+    if(page===alarmPage&&session.current())openPanel();
+  });
+}else openPanel();
 
 // Generative waveform. The shape indicates listening state, not microphone amplitude.
 const canvas=document.querySelector('canvas'),ctx=canvas.getContext('2d');

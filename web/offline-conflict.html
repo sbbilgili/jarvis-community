@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jarvis · Çevrimdışı çakışma</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="safe-restore.css">
+<link rel="stylesheet" href="offline-conflict.css">
+</head>
+<body>
+<main>
+<header><strong>◈　Jarvis <span>Community</span></strong><small>ATLAS　 /　 RC.245</small></header>
+<h1>Bir görev, iki değişiklik</h1>
+<p>İki çevrimdışı kopya aynı görevden ayrıldı. Karar verene kadar ikisi de korunur.</p>
+<section class="board">
+<div class="base"><div><small>ORTAK KAYIT</small><h2>Saha kontrolü</h2></div><code id="key"></code></div>
+<p id="before"></p>
+<div class="pair">
+<label class="branch"><b id="editor"></b><h3>Düzenleme</h3><div id="edited"></div><span><input type="radio" name="decision" id="edit"> Düzenlemeyi koru</span></label>
+<label class="branch removal"><b id="eraser"></b><h3>Silme</h3><div>Görev ve bağlı kayıtları etkin listeden kaldırıldı.</div><span><input type="radio" name="decision" id="delete"> Silinmiş bırak</span></label>
+</div>
+<div id="message" role="status" aria-live="polite"></div>
+<label hidden id="consent"><input type="checkbox" id="agree"> Gösterilen sonucu onaylıyorum.</label>
+<div class="actions"><button id="cancel">Vazgeç</button><button id="apply" disabled>Kararı uygula</button></div>
+</section>
+<section class="board">
+<h2 id="heading">Ortak kayıtlar</h2><div id="list"></div>
+<h3>Silme ve geri yükleme geçmişi</h3><ol id="history"></ol>
+<details><summary>Kimlikleri ve kaynak kaydını incele</summary><div id="archive"></div></details>
+</section>
+<div class="tools"><button id="change">Notu tekrar düzenle</button><button id="restart">Yeniden aç</button><button id="reset">Örneği sıfırla</button></div>
+<footer>Yapay profil · 31 Aralık 2026 · UTC. Yeniden aç, deneme verisini bellekte tekrar okur. F5 yeni örnek oluşturur. Gerçek bildirim veya veri aktarımı yoktur.</footer>
+</main>
+<script src="commands.js"></script>
+<script src="spaces.js"></script>
+<script src="backup.js"></script>
+<script src="identity-backup.js"></script>
+<script src="conflict-lab.js"></script>
+<script src="offline-conflict.js"></script>
+</body>
+</html>

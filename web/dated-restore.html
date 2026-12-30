@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jarvis · Tarihli yedekleri karşılaştır</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="safe-restore.css">
+<link rel="stylesheet" href="dated-restore.css">
+</head>
+<body>
+<main>
+<header><strong>◈　Jarvis <span>Community</span></strong><small>ATLAS　 /　 RC.245</small></header>
+<h1>İki yedek, tek profil</h1>
+<p>29 Aralık 2026 · Yapay İş profili · Hatırlatıcılar 31 Aralık, UTC</p>
+<section class="board">
+<h2>Kaynak seçimi</h2>
+<p>Çakışan kayıtlar ayrı bir kopya olarak eklenir. Görev ve bağlı notu birlikte yüklenir. Silinenler için ayrıca izin gerekir.</p>
+<div class="grid heading"><b>Güncel kayıt</b><b>15 Aralık</b><b>27 Aralık</b><b>Yüklenecek sürüm</b></div>
+<div id="rows"></div>
+<div id="message" role="status" aria-live="polite"></div>
+<div id="review" hidden>
+<h2>Yüklenecek kayıtlar</h2><ol id="lines"></ol>
+<label id="deletedBox"><input type="checkbox" id="deleted"> Seçtiğim silinmiş kayıtların geri getirilmesine izin veriyorum.</label>
+<label><input type="checkbox" id="agree"> Yalnızca yukarıdaki kayıtların eklenmesini onaylıyorum.</label>
+</div>
+<div class="actions"><button id="cancel">Vazgeç</button><button id="preview" disabled>Önizle</button><button id="apply" disabled hidden>Seçilenleri yükle</button></div>
+</section>
+<div class="stats"><div>Görev<b id="tasks"></b></div><div>Not<b id="notes"></b></div><div>Hatırlatıcı<b id="alarms"></b></div></div>
+<section class="board"><h2>Profildeki kayıtlar</h2><div id="list"></div>
+<div class="actions"><button id="edit">Güncel notu değiştir</button><button id="restart">Yeniden başlat</button><button id="reset">Sıfırla</button></div></section>
+<footer>Çevrimdışı deneme · Yeniden başlat düğmesi oturum izinlerini temizler. Sayfayı yenilemek veya sıfırlamak örneği başa döndürür. Gerçek dosya açılmaz ve bildirim gönderilmez.</footer>
+</main>
+<script src="commands.js"></script>
+<script src="spaces.js"></script>
+<script src="backup.js"></script>
+<script src="dated-lab.js"></script>
+<script src="dated-restore.js"></script>
+</body>
+</html>

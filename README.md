@@ -1,5 +1,14 @@
 # Jarvis Community
 
+## v0.57.0-rc.249 · Hatırlatıcılar / Reminders
+
+Windows'ta `BASLAT.cmd` ile veya Node.js 24 ile `node server.mjs --open` komutuyla başlatın. Bir hatırlatıcıyı 10 saniye ertelemek için **10 sn ertele** seçeneğini kullanın. Yeni vadeyi kontrol edip onaylayın. İptal ederseniz vade değişmez.
+
+Use **Snooze 10 s** to review the new due time before confirming. Recovery checks the exact workspace and reminder identity. Delivery here means an in-panel alert while the app is running.
+
+[Denemeler / Pilot](PILOT.md) · [rc.201–249](CHANGELOG.md) · [Kontroller / Verification](TEST-REPORT.md)
+
+
 ## v0.57.0-rc.200 · Yerel deneme / Local preview
 
 Jarvis Community, Türkçe ve İngilizce görev komutlarını yerel olarak işler. Windows'ta `BASLAT.cmd` ile veya Node.js 20 ve üzeri kuruluysa `node server.mjs --open` ile ana paneli açın. İlk denemede yapay bir görev kullanın.

@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jarvis · Kimlikli yedek</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="safe-restore.css">
+<link rel="stylesheet" href="identity-restore.css">
+</head>
+<body>
+<main>
+<header><strong>◈　Jarvis <span>Community</span></strong><small>ATLAS　 /　 RC.245</small></header>
+<h1>Aynı ad, ayrı görevler</h1>
+<p>Yapay profil · 31 Aralık 2026 hatırlatıcıları · UTC</p>
+<section class="board">
+<h2>Güncel görevler</h2>
+<div id="tasks" class="cards"></div>
+<p class="hint">Kartlarda kimliğin ilk 8 karakteri görünür. Karşılaştırmada tam kimlik kullanılır.</p>
+</section>
+<section class="board">
+<div class="tools"><h2>Yedek kontrolü</h2>
+<select id="source" aria-label="Yedek biçimi"><option value="past">Kimlikli yedek · v7</option><option value="legacy">Eski yedek · v2</option></select></div>
+<div id="rows"></div>
+<div id="message" role="status" aria-live="polite"></div>
+<label id="consent" hidden><input id="agree" type="checkbox"> Seçili silinmiş görevi bağlı notu ve hatırlatıcısıyla geri getirmeyi onaylıyorum.</label>
+<div class="actions"><button id="cancel" hidden>İptal</button><button id="apply" disabled hidden>Geri yükle</button></div>
+</section>
+<section class="board">
+<h2>Silme ve geri yükleme geçmişi</h2>
+<ol id="events"></ol>
+<div class="actions"><button id="remove" hidden>Aynı görevi tekrar sil</button><button id="restart">Yedeği yeniden oku</button><button id="reset">Sıfırla</button></div>
+</section>
+<footer>Çevrimdışı örnek. Yalnız bellekteki yapay yedek okunur. F5 yeni bir örnek oluşturur. Cihaz bildirimi gönderilmez.</footer>
+</main>
+<script src="commands.js"></script>
+<script src="spaces.js"></script>
+<script src="backup.js"></script>
+<script src="identity-backup.js"></script>
+<script src="identity-restore.js"></script>
+</body>
+</html>

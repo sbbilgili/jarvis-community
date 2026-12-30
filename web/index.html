@@ -104,13 +104,14 @@
     <p class="empty" id="alarmEmpty" role="status" hidden></p>
     <div class="items" id="reminders"></div>
     <button class="link" aria-haspopup="dialog" id="reminderQuick"><svg><use href="#i-plus"/></svg><span data-t="newReminder"></span></button>
-    <div class="note" data-t="remNote"></div>
+    <div class="note" role="status" data-t="remNote"></div>
   </div>
 </aside>
 </main>
 <footer><span><svg><use href="#i-lock"/></svg><span id="privacy"></span></span>
   <div class="local-tools">
   <a class="small pilot-link" href="pilot.html" target="_blank" rel="noopener noreferrer" data-t="pilot"></a>
+  <a class="small pilot-link" href="device-panel.html" target="_blank" rel="noopener noreferrer" data-t="devicePanel"></a>
   <button id="tools" class="small" aria-haspopup="dialog" data-t="tools"></button>
   <button id="taskContext" class="small" aria-haspopup="dialog" data-t="taskContext"></button>
   <button id="modules" class="small" aria-haspopup="dialog" data-t="modules"></button>
@@ -120,7 +121,7 @@
     <span data-t="backups"></span>
   </button>
   </div>
-  <span>BilgiliMedia <em>·</em> v0.57.0-rc.200</span></footer>
+  <span>BilgiliMedia <em>·</em> v0.57.0-rc.249</span></footer>
 </div>
 <dialog id="dialog" aria-labelledby="dlgTitle"><div class="sectionhead"><h2 id="dlgTitle"></h2><button class="icon" id="close"><svg><use href="#i-close"/></svg></button></div><div id="body"></div></dialog>
 <script src="commands.js"></script>

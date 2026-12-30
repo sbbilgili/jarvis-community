@@ -1,4 +1,4 @@
-import {toolPages} from './checks/build-pilot.mjs';
+import {toolPages,buildDevicePanel} from './checks/build-pilot.mjs';
 import Chat from './web/chat.js';
 import {createServer} from 'node:http';
 import {readFile} from 'node:fs/promises';
@@ -100,6 +100,15 @@ export function makeServer({key='',request=fetch,now=Date.now,providerTimeoutMs=
     if ('http://'+req.headers.host!==origin ||
         (req.headers.origin && req.headers.origin!==origin)) return json(403);
     try {
+      if(req.method==='GET'&&req.url==='/device-panel.html'){
+        const page=await buildDevicePanel();
+        const policy=page.match(/<meta http-equiv="Content-Security-Policy" content="([^"]+)"/)?.[1];
+        if(!policy?.includes("connect-src 'none'"))throw Error('device panel policy');
+        res.setHeader('Content-Security-Policy',policy+"; frame-ancestors 'none'");
+        res.setHeader('Permissions-Policy','camera=(), microphone=(), geolocation=(), display-capture=(), usb=(), serial=()');
+        res.writeHead(200,{'Content-Type':'text/html; charset=utf-8'});
+        return res.end(page);
+      }
       if(req.method==='GET'&&req.url.startsWith('/tools/')){
         const id=req.url.slice(7);
         if(!Object.hasOwn(toolPages,id))return json(404);

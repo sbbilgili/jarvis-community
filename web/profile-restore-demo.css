@@ -1,0 +1,6 @@
+.choices{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.choices label{font-weight:600}.choices select{display:block;width:100%;margin:6px 0 0;background:#f5f8fb}
+#list,#previewList{white-space:pre-line;line-height:1.85}#previewList:not(:empty){padding:0 0 14px}
+#message.warn{background:#fff0d3;color:#7d3a0c}#message.ok{background:#ddf7ec;color:#005444}
+.stats b{font-size:21px}footer{margin-top:18px}
+@media(max-width:650px){.choices{grid-template-columns:1fr 1fr;gap:10px}.choices label:last-child{grid-column:1/-1}.actions{gap:6px}.actions button{flex:auto}.stats b{font-size:16px}}

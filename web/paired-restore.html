@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ortak kurtarma · Jarvis Community</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="safe-restore.css">
+<link rel="stylesheet" href="paired-restore.css">
+</head>
+<body>
+<main>
+<header><strong>◈　Jarvis <span>Community</span></strong><small>ÇEVRİMDIŞI　 /　 RC.245</small></header>
+<h1>İki panel, tek yedek</h1>
+<p>Her panelde öneriyi ayrı onaylayın. İstekler aynı kayıt üzerinde sırayla sonuçlanır.</p>
+<div id="stats" class="stats"></div>
+<div class="panels" id="panels"></div>
+<section class="board">
+<h2>İstekleri sına</h2>
+<div class="tools">
+<label>Önce <select id="first"><option>A</option><option>B</option></select></label>
+<label><input type="checkbox" id="loss"> İlk yazmanın yanıtını kaybet</label>
+<button id="run" disabled>İstekleri işle</button>
+</div>
+<div id="message" role="status" aria-live="polite"></div>
+<div class="tools"><button id="restart">Merkezi yeniden başlat</button><button id="reset">Denemeyi sıfırla</button></div>
+</section>
+<section class="board"><h2>Merkezdeki kayıtlar</h2><div id="list"></div><ol id="log"></ol></section>
+<footer>Yapay İş profili · Yalnız bellekte çalışır. Merkez yeniden başlatıldığında kayıtlar korunur. F5 denemeyi sıfırlar. Saatler UTC.</footer>
+</main>
+<script src="commands.js"></script>
+<script src="spaces.js"></script>
+<script src="backup.js"></script>
+<script src="restore-session.js"></script>
+<script src="paired-restore.js"></script>
+</body>
+</html>

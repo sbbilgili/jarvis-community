@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jarvis · Profil ve yedek kurtarma</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="safe-restore.css">
+<link rel="stylesheet" href="merge-fields.css">
+<link rel="stylesheet" href="main-recovery.css">
+</head>
+<body data-recovery-panel>
+<main>
+<header><strong>◈　Jarvis <span>Community</span></strong><small>YALITILMIŞ ANA PANEL  /  RC.245</small></header>
+<h1>Profil ve yedek kurtarma</h1>
+<p>İki yapay profil · 31 Aralık 2026 · Deneme saati 12.00 UTC</p>
+<div class="tools"><label for="profile">Etkin profil</label>
+<select id="profile" disabled autocomplete="off"><option value="" hidden>Seçiliyor</option><option value="A">A · Atölye</option><option value="B">B · Bahçe</option></select>
+<button id="reload" disabled>Güncel kaydı oku</button></div>
+<p id="status" role="status">Kayıt kontrol ediliyor…</p>
+<section id="snapshot" hidden aria-label="Kayıtlı görev paneli">
+<div class="title"><h2 id="stage"></h2><small id="revision"></small></div>
+<div class="columns">
+<section><h3 id="taskTitle">Görevler</h3><p id="progressText"></p><progress id="progress" aria-label="Tamamlanan görevler" max="1"></progress><div id="tasks"></div></section>
+<section><h3>Notlar</h3><div id="notes"></div></section>
+<section><h3 id="reminderTitle" tabindex="-1">Hatırlatıcılar · UTC</h3>
+    <div id="alarmFilters" class="alarm-filters" role="group" aria-labelledby="reminderTitle" hidden>
+      <button type="button" id="alarmAll" aria-controls="reminders"></button>
+      <button type="button" id="alarmDue" aria-controls="reminders"></button>
+      <button type="button" id="alarmUpcoming" aria-controls="reminders"></button>
+    </div>
+    <p class="empty" id="alarmEmpty" role="status" hidden></p>
+    <div class="items" id="reminders"></div>
+<div id="alarmGuide"></div></section>
+</div></section>
+<section class="board">
+<h2>Yedekten geri yükle</h2>
+<p>Her profilde silinmiş bir görev bulunur. Yalnız seçilen eksik görev, notu ve hatırlatıcısıyla geri gelir.</p>
+<div class="tools"><label for="backup">Yedek</label>
+<select id="backup" disabled autocomplete="off"><option value="">Yedek seçin</option><option value="A">Yedek A</option><option value="B">Yedek B</option></select>
+<button id="preview" disabled>Önizle</button></div>
+<div id="approval" hidden>
+<div id="detail" class="board"></div>
+<p><label><input type="checkbox" autocomplete="off" id="agree"> Bu görevi etkin profile geri yüklemeyi onaylıyorum.</label></p>
+<div class="actions"><button id="cancel">Vazgeç</button><button id="apply" disabled>Geri yükle</button></div>
+</div></section>
+<footer>Profil seçimi tüm deneme sekmelerinde geçerlidir. Yeniden açılışta yalnız son tamamlanmış kayıt gösterilir. Bekleyen onaylar saklanmaz. Yalnız yapay veriler kullanılır. Gerçek dosya açılmaz ve uyarı gönderilmez.</footer>
+</main>
+<script src="commands.js"></script>
+<script src="spaces.js"></script>
+<script src="backup.js"></script>
+<script src="identity-backup.js"></script>
+<script src="field-merge.js"></script>
+<script src="merge-view.js"></script>
+<script src="merge-journal.js"></script>
+<script src="merge-interrupt.js"></script>
+<script src="reminder-list.js"></script>
+<script src="main-recovery.js"></script>
+<script src="profile-recovery.js"></script>
+<script src="profile-recovery-ui.js"></script>
+</body>
+</html>

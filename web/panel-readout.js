@@ -29,7 +29,14 @@ globalThis.JarvisPanelReadout=({engine,Utterance,select,notify})=>{
     try{
       line=new Utterance(text.slice(0,650));
       line.voice=voice;line.lang=voice.lang;
-      line.onstart=()=>{if(current===line){started=true;clearTimeout(timer)}};
+      line.onstart=()=>{
+        if(current!==line||started)return;
+        started=true;
+        clearTimeout(timer);
+        // A stalled synthesizer may never emit end or error. Allow longer
+        // replies more time, without renewing the deadline on repeated starts.
+        timer=setTimeout(()=>failed(line),Math.max(15000,line.text.length*150));
+      };
       line.onend=()=>{if(current===line){clearTimeout(timer);current=null}};
       line.onerror=()=>failed(line);
       current=line;
@@ -54,6 +61,11 @@ globalThis.JarvisPanelReadout=({engine,Utterance,select,notify})=>{
     state(true,'speak');
     play(confirmation,voice);
   }
+  function interrupt(){
+    if(!current)return false;
+    failed(current);
+    return true;
+  }
   function reset(){
     stop();state(false,'');
   }
@@ -66,5 +78,5 @@ globalThis.JarvisPanelReadout=({engine,Utterance,select,notify})=>{
   // A manual press also checks the list on browsers without this event.
   try{engine?.addEventListener?.('voiceschanged',voicesChanged)}
   catch{ /* Voice discovery can still run on demand. */ }
-  return Object.freeze({say,toggle,stop,reset,get enabled(){return enabled}});
+  return Object.freeze({say,toggle,stop,interrupt,reset,get enabled(){return enabled}});
 };

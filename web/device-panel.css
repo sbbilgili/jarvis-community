@@ -1,0 +1,67 @@
+*{box-sizing:border-box}
+[hidden],.short{display:none!important}
+:root{color-scheme:dark;--ink:#eef7ff;--sub:#b3c7d6;--edge:#263e50;--mint:#77ebd1}
+body{margin:0;min-height:100vh;background:#08141f;color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+svg{fill:none;stroke:currentColor;stroke-linejoin:round;stroke-linecap:round;stroke-width:2}
+button{cursor:pointer;color:inherit;font:inherit}
+button:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.mast,main{width:min(1120px,92%);margin:auto}
+.mast,.brand,.offline,#cancelTrial,footer,.go{display:flex;align-items:center}
+.mast{height:88px;border-bottom:1px solid var(--edge);gap:22px}
+.brand{font-size:22px;letter-spacing:-.03em;font-weight:750;gap:6px;margin-right:auto}
+.brand span{font-weight:400;color:var(--sub)}
+.brand svg{width:31px;color:var(--mint);stroke-width:3;margin-right:4px}
+.offline{font-size:14px;gap:8px;color:var(--mint)}
+.offline i{width:7px;height:7px;background:currentColor;border-radius:50%}
+#intro{margin:clamp(32px,8vh,86px) 0 36px}
+h1{font-size:clamp(33px,5vw,56px);letter-spacing:-.045em;line-height:1.1;margin:0}
+p{margin:14px 0 0;color:var(--sub);font-size:clamp(16px,1.7vw,19px)}
+nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.choice{--accent:var(--mint);--tint:#133432;display:flex;flex-direction:column;text-align:left;background:#102231;border:1px solid var(--edge);border-radius:22px;padding:clamp(18px,2.1vw,28px)}
+.choice:nth-child(2){--accent:#a2c5ff;--tint:#152e4b}
+.choice:nth-child(3){--accent:#c6b3ff;--tint:#282746}
+.choice:hover,.choice[aria-pressed=true]{border-color:var(--accent);background:var(--tint)}
+.picture{width:100%;height:clamp(108px,13vw,162px);color:var(--accent);background:radial-gradient(ellipse closest-side,var(--tint),transparent);align-self:center}
+.tile{fill:var(--tint)}.solid{fill:currentColor}.paths{stroke-dasharray:4 5}
+.label{margin-top:20px;font-weight:680;letter-spacing:-.03em;line-height:1.24;font-size:clamp(20px,2vw,25px)}
+.desc{margin:12px 0 25px;color:#bfd1de}
+.go{margin-top:auto;font-weight:650;color:var(--accent);gap:12px;width:100%;justify-content:space-between}
+.go span{font-size:24px;line-height:1}
+footer{color:var(--sub);gap:12px;margin:26px 0;padding-bottom:18px;font-size:14px}
+footer svg,#cancelTrial svg{width:19px;color:var(--mint);flex-shrink:0}
+footer strong{font-weight:600;color:#deeef8}.version{margin-left:auto;white-space:nowrap}
+.running{height:100vh;height:100dvh;display:flex;flex-direction:column;min-height:0}
+.running main,.running .mast{width:100%;margin:0}
+.running .mast{height:60px;padding:0 3%;flex-shrink:0}
+.running main{flex:1;min-height:0;display:flex;flex-direction:column}
+.running nav{padding:9px 3%;gap:10px;border-bottom:1px solid var(--edge)}
+.running .choice,#cancelTrial{padding:7px 12px;min-height:44px;justify-content:center;align-items:center;border-radius:10px}
+.running .choice{color:var(--accent)}
+.running .label{font-size:16px;text-align:center;margin:0;letter-spacing:normal}
+.running .picture,.running .go,.running .desc{display:none}
+#cancelTrial{background:#142b3b;border:1px solid #517182;gap:6px;font-weight:600}
+#cancelTrial:hover{border-color:#8ef2dc}
+#stage{flex:1;min-height:0}
+iframe{display:block;border:0;width:100%;height:100%}
+@media(max-width:800px){
+  .mast{height:65px;gap:12px}.brand{font-size:19px}.brand svg{width:23px}
+  #intro{margin:30px 0 24px}
+  nav{grid-template-columns:1fr;gap:14px}
+  .choice{display:grid;grid-template-columns:minmax(85px,28%) 1fr;column-gap:16px;padding:17px}
+  .picture{grid-row:1/4;height:auto}
+  .label{margin:0}.desc{margin:7px 0 15px;font-size:15px}.go{font-size:15px}
+  footer{flex-wrap:wrap;align-items:flex-start}footer div{flex:1}footer .version{width:100%;margin-left:31px}
+  .running nav{grid-template-columns:repeat(3,minmax(0,1fr));padding:7px 2%;gap:6px}
+  .running .choice{padding:6px 2px;display:flex}
+  .running .long,.running .brand span{display:none}
+  .running .short{display:inline!important}.running .label{font-size:14px}
+}
+@media(max-width:500px){
+  .choice{grid-template-columns:1fr 86px;column-gap:6px;padding:16px 18px}
+  .picture{grid-area:1/2}.label{align-self:center}
+  .desc,.go{grid-column:1/-1}.desc{margin:7px 0 13px}
+  .brand span{display:none}.running .mast{height:54px;gap:8px}
+  .offline,#cancelTrial{font-size:13px}#cancelTrial{padding:6px 9px}
+  .running .label{font-size:13px}.running .brand svg{display:none}
+}
+@media(max-width:350px){.running .offline{display:none}}

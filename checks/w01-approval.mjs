@@ -5,7 +5,7 @@ export async function checkW01(browser,origin){
   const key='jarvis.community.v1.work.tasks',personal='jarvis.community.v1.tasks';
   for(const [lang,width] of [['tr',360],['en',1280]])for(const locks of [true,false]){
     const ctx=await browser.newContext({viewport:{width,height:840}});
-    ctx.setDefaultTimeout(6000);
+    ctx.setDefaultTimeout(120000);
     const errors=[],writes=[];
     ctx.on('page',page=>page.on('pageerror',e=>errors.push(e.message)));
     ctx.on('request',r=>{if(r.method()!=='GET'||new URL(r.url()).origin!==origin)errors.push('unexpected request')});

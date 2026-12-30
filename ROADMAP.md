@@ -1,5 +1,13 @@
 # Jarvis Community · Yol haritası / Roadmap
 
+## rc.201–249 · Yerel kurtarma ve hatırlatıcılar
+
+- Birleşik cihaz denemeleri, güncelleme ve kurtarma senaryoları yapay veri kullanıyor.
+- İki onaylı iptal ve bir vade değişikliği, TR/EN çevrimdışı Chromium testinde yeniden açılıştan sonra doğrulandı.
+- Sıradaki deneme iki sekmenin aynı hatırlatıcı için farklı karar vermesi. Eski onay geçerli kararı değiştirmemeli.
+- Fiziksel Windows kabulü henüz tamamlanmadı.
+
+
 ## 0.57.0-rc.200 · 28 Aralık 2026
 
 | Kullanıcı sonucu | Durum | Kanıt veya açık adım |

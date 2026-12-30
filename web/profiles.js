@@ -7,7 +7,7 @@
   const key='jarvis.community.v1.context';
   const base='jarvis.community.v1.';
   const ids=['personal','work'],modes=['editor','viewer'];
-  const suffixes=['memory.task-context','tasks','packs','memory.live.tr','memory.live.en','memory.practice.tr','memory.practice.en'];
+  const suffixes=['reminder.receipts','memory.task-context','tasks','packs','memory.live.tr','memory.live.en','memory.practice.tr','memory.practice.en'];
   function open(tab,local){
     let raw,problem='',retired=false;
     try{raw=tab.getItem(key)}catch{problem='unavailable'}
