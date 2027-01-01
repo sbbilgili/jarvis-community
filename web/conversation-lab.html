@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="tr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Jarvis Community · B03</title>
+<link rel="stylesheet" href="conversation-lab.css">
+</head><body><main>
+<header><b>JARVIS / B03</b><small>rc.266</small><button id="lang">EN</button></header>
+<h1 id="title"></h1><p id="about"></p>
+<div class="bar"><label><span id="profileLabel"></span> <select id="profile"><option value="personal"></option><option value="work"></option></select></label><button id="clear"></button></div>
+<section><div class="bar"><strong role="status" id="state"></strong><button id="stop"></button></div>
+<ol id="messages"></ol><p id="empty"></p>
+<div class="chips"><button id="topic"></button><button id="example"></button><button id="summary"></button><button id="why"></button></div>
+<label id="label" for="question"></label>
+<textarea id="question" rows="2" maxlength="1000" autocomplete="off"></textarea>
+<label class="choice"><input id="context" type="checkbox"><span id="remember"></span></label>
+<div class="bar"><button id="send"></button><button id="listen"></button></div>
+<div id="inputBox" hidden><p id="notice"></p><label for="speech" id="spoken"></label><input type="text" maxlength="1000" id="speech" autocomplete="off"><button id="insert"></button></div>
+</section><footer id="foot"></footer></main>
+<script src="chat.js"></script><script src="local-session.js"></script><script src="dialogue.js"></script><script src="conversation-lab.js"></script></body></html>

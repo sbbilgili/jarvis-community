@@ -1,0 +1,23 @@
+const test=require('node:test'),a=require('node:assert/strict'),P=require('../web/persistent'),crypto=require('node:crypto').webcrypto;
+const profile='personal',pw='demo-draft-279',key='jarvis.lab.draft.v1.personal',row={task:'secret task',note:'bir\niki',at:'',rem:'',text:'test'};
+const t=(name,fn)=>test('A03 persistent '+name,async()=>{
+ let now=0,ok=true;const map=new Map(),local={getItem:k=>map.get(k)??null,setItem:(k,v)=>map.set(k,v),removeItem:k=>map.delete(k)};
+ const make=()=>P.create({crypto,local,locks:{request:(k,f)=>f()},fresh:()=>ok,clock:()=>now});
+ const s=make(),preview=(action='save',pass=pw)=>s.preview(profile,action,pass,row),commit=async(action)=>s.confirm(await preview(action),true);
+ await fn({map,s,make,preview,commit,local,expire:()=>now=60000,revoke:()=>ok=false});
+});
+t('encrypted reload',async({map,commit,make})=>{await commit();a.ok(!map.get(key).includes(row.task));const q=make();a.deepEqual(await q.confirm(await q.preview(profile,'load',pw),true),row)});
+for(const op of ['save','load','delete'])t('wrong password '+op,async({commit,preview,map})=>{await commit();const old=map.get(key);await a.rejects(preview(op,'wrong-password'));a.equal(old,map.get(key))});
+t('scope',async({map,s,commit})=>{await commit();map.set(key.replace('personal','work'),map.get(key));await a.rejects(s.preview('work','load',pw))});
+t('delete',async({commit,map})=>{await commit();await commit('delete');a.equal(map.size,0)});
+t('quota',async({commit,local,map})=>{local.setItem=()=>{throw Error('quota')};await a.rejects(commit(),/quota/);a.equal(map.size,0)});
+t('two tabs',async({make,s,commit,preview})=>{const q=make(),r=await q.preview(profile,'save',pw,row);await commit();await a.rejects(q.confirm(r,true),/changed/)});
+for(const op of ['expire','revoke','cancel','deny'])t(op,async e=>{const r=await e.preview();if(e[op])e[op]();if(op==='cancel')e.s.cancel();await a.rejects(e.s.confirm(r,op!=='deny'));a.equal(e.map.size,0)});
+t('tamper',async({commit,map})=>{await commit();map.set(key,map.get(key).slice(0,-5));await a.rejects(commit('load'))});
+t('interruption',async({preview,s,map})=>{const r=preview();s.cancel();await a.rejects(r);a.equal(map.size,0)});
+t('short password',async({preview})=>a.rejects(preview('save','short')));
+t('illegal profile',async({s})=>a.rejects(s.preview('admin','save',pw,row)));
+t('missing',async({commit})=>a.rejects(commit('load')));
+t('overwrite preview',async({preview,commit})=>{await commit();a.ok((await preview()).replace)});
+t('replay',async({s,preview})=>{const r=await preview();await s.confirm(r,true);await a.rejects(s.confirm(r,true))});
+t('empty',async({s})=>a.rejects(s.preview(profile,'save',pw,{...row,task:'',note:'',text:''})));

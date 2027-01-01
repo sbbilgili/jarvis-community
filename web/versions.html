@@ -1,0 +1,27 @@
+<!doctype html><html lang="tr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jarvis Community · A03</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101923;color:#f1f6f8;font:16px/1.5 system-ui,sans-serif}main{max-width:1080px;margin:auto;padding:20px 4vw 0}section{padding:18px;border-radius:16px;border:1px solid #386670;background:#142733}header,.line{display:flex;gap:12px;align-items:center;flex-wrap:wrap}header{justify-content:space-between}strong,summary{color:#80e6ca}summary{cursor:pointer;font-weight:650}p{margin:10px 0;color:#ccdae2}label{flex:1 1 166px;min-width:0}select,input,button{display:block;max-width:100%;font:inherit;color:inherit;background:#14202e;border:1px solid #628795;border-radius:10px;min-height:44px;padding:8px 12px}select,input{width:100%;margin:6px 0}button{cursor:pointer}button:disabled{opacity:.5}#apply,#review{background:#80e6ca;color:#102827;font-weight:650}#status{color:#ffe2aa;white-space:pre-line;overflow-wrap:anywhere}#status:empty{display:none}iframe{border:0;width:100%;display:block;min-height:100vh}iframe[hidden],[hidden]{display:none}details{margin:10px 0 0}small{letter-spacing:.08em}button:focus-visible,summary:focus-visible{outline:3px solid #ffe2aa}
+#archiveManager{border-top:1px solid #386670;padding-top:12px}#inventory,#message,#rows{white-space:pre-line;overflow-wrap:anywhere}#inventory{color:#aadadf}#rows label{display:flex;gap:12px;align-items:start;padding:12px;background:#101923;border-radius:8px;margin:8px 0}#rows input{min-height:20px;flex:0 0 20px;accent-color:#80e6ca}#message{color:#ffe2aa}#recover,#confirmRecovery{background:#80e6ca;color:#102827;font-weight:650}#erase,#confirmRecovery.danger{background:#392333;color:#ffc1bb;border-color:#e98787}#rows span{min-width:0}#actions{margin-top:12px}
+#auditCancel{border-color:#ffaf96;color:#ffdacd;background:#40282a}#auditProgress{flex:1 1 180px;color:#80e6ca}#auditNav{margin-top:12px}#auditNav span{font-variant-numeric:tabular-nums}#auditPair{border-color:#80e6ca}
+</style></head><body>
+<main><section>
+<header><strong id="current"></strong><small>A03 · OFFLINE</small><button id="language">EN</button></header>
+<details id="switch"><summary id="caption"></summary><p id="help"></p>
+<div class="line"><label><span id="targetText"></span><select id="target"></select></label>
+<label id="pLabel"><span id="personalText"></span><input type="password" id="personal" autocomplete="off" maxlength="128"></label>
+<label id="wLabel"><span id="workText"></span><input type="password" id="work" autocomplete="off" maxlength="128"></label></div>
+<p id="info"></p>
+<div class="line"><button id="review"></button><button id="apply" hidden></button><button id="cancel"></button></div>
+</details>
+<details id="archiveManager"><summary id="archiveLabel"></summary><p id="inventory"></p>
+<div id="profileTools"><div class="line">
+<label><span id="pickLabel"></span><select id="pick"></select></label>
+<label><span id="passwordLabel"></span><input id="archivePass" type="password" autocomplete="off" maxlength="128"></label>
+<label><span id="currentLabel"></span><input id="currentPass" type="password" autocomplete="off" maxlength="128"></label></div>
+<p id="policy"></p><div class="line"><button id="recover"></button><button id="erase"></button><button id="clean"></button></div></div>
+<p id="message" role="status"></p><div id="rows"></div>
+<div id="actions" class="line" hidden><button id="confirmRecovery"></button><button id="abortRecovery"></button></div>
+</details><p role="status" aria-live="polite" id="status"></p>
+<details id="disk"><summary id="ds"></summary><p id="dh"></p><select id="destination"><option value="main">Ana taslak</option><option value="copy">Çakışma kopyası</option><option value="third">3</option></select><input id="dp" type="password" autocomplete="off" maxlength="128"><div class="line"><button id="dsave"></button><button id="dload"></button><button id="ddelete"></button></div><p id="dm" role="status"></p><button id="dc" hidden></button><button id="dx"></button><hr><input id="peer" type="password" autocomplete="off" maxlength="128"><input id="thirdPw" type="password" autocomplete="off" maxlength="128"><button id="sendLinked"></button><button id="readLinked"></button><button id="archivePair"></button><button id="auditPair"></button><button hidden id="auditCancel"></button><span hidden role="status" id="auditProgress"></span><button hidden id="auditNext"></button><select hidden id="auditChoice"></select><button hidden id="auditRetry"></button><button id="pairList"></button><button id="restorePair"></button><select hidden id="savedPair"></select><p id="match" role="status"></p><button id="returnCopy"></button><button id="legacyCopy"></button><button id="undoMerge"></button><button id="compare"></button><div id="choices"></div><button hidden id="mergePreview"></button><div class="line" hidden id="auditNav"><button id="auditPrev"></button><span id="auditRange" role="status"></span><button id="auditMore"></button></div><pre style="white-space:pre-wrap;overflow-wrap:anywhere" id="merged"></pre><label id="loss" hidden><input type="checkbox" id="lossOK"><span id="lossText"></span></label><button hidden id="vaultOK"></button><button hidden id="mergeConfirm"></button></details><div id="draftBox" hidden><p id="draftHint"></p><button id="draftRestore"></button><button id="draftDiscard"></button></div></section></main><div id="stage"></div></body></html>

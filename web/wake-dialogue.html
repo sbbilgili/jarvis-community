@@ -1,0 +1,22 @@
+<!doctype html><html lang="tr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Jarvis · B02 + B03</title>
+<link rel="stylesheet" href="wake-dialogue.css">
+</head><body><main><small>JARVIS COMMUNITY / rc.269 · B02 + B03</small><h1 id="title"></h1>
+<select aria-label="Language" id="language"><option value="tr">TR</option><option value="en">EN</option></select>
+<select id="profile" aria-label="Profile"><option value="personal">Kişisel / Personal</option><option value="work">İş / Work</option></select>
+<button id="toggle"></button><p id="help"></p><section><strong id="state" role="status"></strong>
+<label for="keyword" id="cue"></label><input id="keyword" value="Jarvis" autocomplete="off">
+<button id="go"></button> <button id="permit"></button>
+<label for="text" id="message"></label><input id="text" maxlength="1000" autocomplete="off">
+<button id="draft"></button> <button id="send"></button>
+<label><input id="context" type="checkbox"> <span id="remember"></span></label>
+<button id="stop"></button> <button id="sleep"></button>
+<p id="feedback" role="status"></p><p id="log"></p></section><p id="checks"></p></main>
+<script src="chat.js"></script>
+<script src="local-session.js"></script>
+<script src="dialogue.js"></script>
+<script src="wake.js"></script>
+<script src="wake-bridge.js"></script>
+<script src="wake-dialogue.js"></script>
+</body></html>

@@ -1,13 +1,222 @@
 # Jarvis Community
 
-## v0.57.0-rc.249 · Hatırlatıcılar / Reminders
+## v0.57.0-rc.300 · Offline archive checks
 
-Windows'ta `BASLAT.cmd` ile veya Node.js 24 ile `node server.mjs --open` komutuyla başlatın. Bir hatırlatıcıyı 10 saniye ertelemek için **10 sn ertele** seçeneğini kullanın. Yeni vadeyi kontrol edip onaylayın. İptal ederseniz vade değişmez.
+This update covers rc.250–300. It adds profile-scoped recovery, offline dialogue and 32 version panels. Run Node 20 or newer and use the following commands from the repository root.
 
-Use **Snooze 10 s** to review the new due time before confirming. Recovery checks the exact workspace and reminder identity. Delivery here means an in-panel alert while the app is running.
+```sh
+node checks/build-pilot.mjs
+node checks/build-versions.cjs
+node checks/build-bridge.cjs
+node --test --test-concurrency=2
+```
 
-[Denemeler / Pilot](PILOT.md) · [rc.201–249](CHANGELOG.md) · [Kontroller / Verification](TEST-REPORT.md)
+Open `dist/Jarvis-rc300-A03.html` and `dist/Jarvis-rc300-Kopru.html` after building. The local rc.300 suite passed 6,258 tests. A03 remains under review. The second English 100-record benchmark and the English restore flow timed out. Physical-device testing is pending. This build does not enable live access.
 
+
+## v0.57.0-rc.249 · A aşaması · İki iptal ve yeni vade
+
+İki iptal ve üçüncü hatırlatıcının yeni vadesi, yeniden açılışta TR/EN yapay saatle sınandı. Hatırlatıcı satırındaki **10 sn ertele** düğmesi yeni vadeyi gösterir. Yalnız onayla kaydedilir. [Testler ve sınırlar](TEST-REPORT.md)
+
+## v0.57.0-rc.248 · A aşaması · Kesintili onarım
+
+Birleşik çevrimdışı kontrol için npm run accept:phase-a kullanılır. Uyarı denetimi için npm run accept:phase-a -- receipt-restart kullanılır. [Denetim ve sınırlar](TEST-REPORT.md)
+
+## v0.57.0-rc.247 · A aşaması · Uyarı depolarının eşitlenmesi
+
+Birleşik çevrimdışı kontrol için npm run accept:phase-a kullanılır. Uyarı denetimi için npm run accept:phase-a -- staged both-full kullanılır. [Denetim ve sınırlar](TEST-REPORT.md)
+
+## v0.57.0-rc.246 · A aşaması · Çift kota
+
+Birleşik çevrimdışı kontrol için npm run accept:phase-a kullanılır. Uyarı denetimi için npm run accept:phase-a -- both-full history windows wake kullanılır. [Denetim ve sınırlar](TEST-REPORT.md)
+
+## v0.57.0-rc.245 · A aşaması · Uyarı geçmişi
+
+Birleşik çevrimdışı kontrol için npm run accept:phase-a kullanılır. Uyarı denetimi için npm run accept:phase-a -- history windows wake kullanılır. [Denetim ve sınırlar](TEST-REPORT.md)
+
+## v0.57.0-rc.244 · A aşaması · W01–W08
+
+Birleşik çevrimdışı kontrol için npm run accept:phase-a kullanılır. Kota dolduğunda veya gösterim geçmişi bozulduğunda tekrar riski sürüyor. [Denetim ve sınırlar](TEST-REPORT.md)
+
+## v0.57.0-rc.243 · Profil değişiminde ses izni
+
+Gecikmiş mikrofon olayları profil değişiminde reddedilir. Çift kesinti ve yeni izin denemesi için npm run accept:profile-voice kullanılır. [Denetim ve sınırlar](TEST-REPORT.md)
+
+## v0.57.0-rc.242 · Ses, klavye ve yeniden izin
+
+Kesintide önizleme korunur. Eski onay geçersizleşir. Üç sesli komut ve klavyeye geçişi denemek için npm run accept:three-turn kullanılır. [Denetim ve sınırlar](TEST-REPORT.md)
+
+## v0.57.0-rc.241 · Yeniden bağlantıda dinleme izni
+
+Kesinti sonrası bağlantı geri gelse bile dinleme başlamaz. Mikrofon düğmesiyle yeni izin ver. Görevi kaydetmeden önce önizlemeyi onayla. [Denetim ve sınırlar](TEST-REPORT.md)
+
+## v0.57.0-rc.240 · Ses kesintisinden klavyeye geçiş
+
+Bağlantı kesilince veya okuma yarıda kalınca klavyeyle devam et. Önizlemeyi kontrol edip açıkça onayla. [Denetim ve sınırlar](TEST-REPORT.md)
+
+## v0.57.0-rc.239 · Uyku dönüşünde tek uyarı
+
+Web Locks olmayan yerel panelde iki düzenleyici sekme uyku sonrası tek özet gösterir. IndexedDB ile yerel geçmiş gereklidir. [Denetim ve sınırlar](TEST-REPORT.md)
+
+## v0.57.0-rc.238 · Uçtan uca kurtarma
+
+[Uçtan uca kurtarma denemesi](web/transfer-lab.html) · Ayrı tarayıcı profilinde yalnız yapay verilerle çalışır.
+
+## v0.57.0-rc.237 · Kaynak profil kaybından kurtarma
+
+[Kaynak profil kaybından kurtarma denemesi](web/transfer-lab.html) · Ayrı tarayıcı profilinde yalnız yapay verilerle çalışır.
+
+## v0.57.0-rc.236 · İkinci yedekleme ve kurtarma
+
+[İkinci yedekleme ve kurtarma denemesi](web/transfer-lab.html) · Ayrı tarayıcı profilinde yalnız yapay verilerle çalışır.
+
+## v0.57.0-rc.235 · Birleşen kayıtların temiz profilde kurtarılması
+
+[Birleşen kayıtların temiz profilde kurtarılması denemesi](web/transfer-lab.html) · Ayrı tarayıcı profilinde yalnız yapay verilerle çalışır.
+
+## v0.57.0-rc.234 · Not ve hatırlatıcı seçimi
+
+[Not ve hatırlatıcı seçimi denemesi](web/transfer-lab.html) · Ayrı tarayıcı profilinde yalnız yapay verilerle çalışır.
+
+## v0.57.0-rc.233 · Karma yedek önizlemesi
+
+[Karma yedek önizlemesi denemesi](web/transfer-lab.html) · Ayrı tarayıcı profilinde yalnız yapay verilerle çalışır.
+
+## v0.57.0-rc.232 · Çoklu silme ve düzenleme çakışmaları
+
+[Çoklu silme ve düzenleme çakışmaları denemesi](web/transfer-lab.html) · Ayrı tarayıcı profilinde yalnız yapay verilerle çalışır.
+
+## v0.57.0-rc.231 · Silme ve düzenleme çakışması
+
+[Silme ve düzenleme çakışması denemesi](web/transfer-lab.html) · Ayrı tarayıcı profilinde yalnız yapay verilerle çalışır.
+
+## v0.57.0-rc.230 · Yeni ve silinen görevleri karşılaştırma
+
+[Yeni ve silinen görevleri karşılaştırma denemesi](web/transfer-lab.html) · Ayrı tarayıcı profilinde yalnız yapay verilerle çalışır.
+
+## v0.57.0-rc.229 · Alıcı profilinde yedek yenileme
+
+[Alıcı profilinde yedek yenileme denemesi](web/transfer-lab.html) · Ayrı tarayıcı profilinde yalnız yapay verilerle çalışır.
+
+## v0.57.0-rc.228 · Bağımsız profilde kurtarma
+
+[Bağımsız profilde kurtarma denemesi](web/transfer-lab.html) · Ayrı tarayıcı profilinde yalnız yapay verilerle çalışır.
+
+## v0.57.0-rc.227 · Yedek yenilemede kapanış
+
+[Yedek yenilemede kapanış denemesi](web/transfer-lab.html) · Ayrı tarayıcı profilinde yalnız yapay verilerle çalışır.
+
+## v0.57.0-rc.226 · Güncel yedekten ikinci kurtarma
+
+[Güncel yedekten ikinci kurtarma denemesi](web/transfer-lab.html) · Ayrı tarayıcı profilinde yalnız yapay verilerle çalışır.
+
+## v0.57.0-rc.225 · Onarım beklerken düzenleme
+
+[Onarım beklerken düzenleme denemesi](web/transfer-lab.html) · Ayrı tarayıcı profilinde yalnız yapay verilerle çalışır.
+
+## v0.57.0-rc.224 · Dolu yedek deposunda onarım
+
+[Dolu yedek deposunda onarım denemesi](web/transfer-lab.html) · Ayrı tarayıcı profilinde yalnız yapay verilerle çalışır.
+
+## v0.57.0-rc.223 · Bildirim öncesi kapanış
+
+[Bildirim öncesi kapanış denemesi](web/transfer-lab.html) · Ayrı tarayıcı profilinde yalnız yapay verilerle çalışır.
+
+## v0.57.0-rc.222 · İki depoda kurtarma
+
+[İki depoda kurtarma denemesi](web/transfer-lab.html) · Ayrı tarayıcı profilinde yalnız yapay verilerle çalışır.
+
+## v0.57.0-rc.221 · Çoklu geri yükleme
+
+[Çoklu geri yükleme denemesi](web/backup-flow.html) · Ayrı tarayıcı profilinde yalnız yapay verilerle çalışır.
+
+## v0.57.0-rc.220 · Yedekleme ve kurtarma
+
+[Yedekleme ve kurtarma denemesi](web/backup-flow.html) · Ayrı tarayıcı profilinde yalnız yapay verilerle çalışır.
+
+## v0.57.0-rc.219 · Sekme kapanırken profil değişimi
+
+[Sekme kapanırken profil değişimi denemesi](web/main-profiles.html) · Ayrı tarayıcı profilinde yalnız yapay verilerle çalışır.
+
+## v0.57.0-rc.218 · İki profilde kurtarma
+
+[İki profilde kurtarma denemesi](web/main-profiles.html) · Ayrı tarayıcı profilinde yalnız yapay verilerle çalışır.
+
+## v0.57.0-rc.217 · Yalıtılmış ana panel
+
+[Yalıtılmış ana panel denemesi](web/main-recovery.html) · Ayrı tarayıcı profilinde yalnız yapay verilerle çalışır.
+
+## v0.57.0-rc.216 · Sessiz kapanış
+
+[Sessiz kapanış denemesi](web/merge-interruption.html) · Ayrı tarayıcı profilinde yalnız yapay verilerle çalışır.
+
+## v0.57.0-rc.215 · İki sekmede tek karar
+
+[İki sekmede tek karar denemesi](web/merge-interruption.html) · Ayrı tarayıcı profilinde yalnız yapay verilerle çalışır.
+
+## v0.57.0-rc.214 · Yazma kesintisi
+
+[Yazma kesintisi denemesi](web/merge-interruption.html) · Ayrı tarayıcı profilinde yalnız yapay verilerle çalışır.
+
+## v0.57.0-rc.213 · Yanıt kaybı
+
+[Yanıt kaybı denemesi](web/merge-restart.html) · Ayrı tarayıcı profilinde yalnız yapay verilerle çalışır.
+
+## v0.57.0-rc.212 · Alan birleştirme
+
+[Çevrimdışı değişiklikleri incele](web/merge-fields.html) · Çalıştırma adımları PILOT.md içinde. Synthetic branches only.
+
+## v0.57.0-rc.211 · Çevrimdışı çakışma
+
+[Çevrimdışı çakışmayı incele](web/offline-conflict.html) · Çalıştırma adımları PILOT.md içinde. Synthetic branches only.
+
+## v0.57.0-rc.210 · Kimlikli yapay yedek
+
+[Kimlikli yedek denemesi](web/identity-restore.html) · Çalıştırma adımları PILOT.md içinde. Synthetic format v7 is isolated from live imports.
+
+## v0.57.0-rc.209 · Tarihli yedekler
+
+[Tarihli yedekleri karşılaştır](web/dated-restore.html) · Çalıştırma adımları PILOT.md içinde. Only fixed synthetic records are supported.
+
+## v0.57.0-rc.208 · Profil ve yedek kontrolü
+
+[İki profil ve iki yedek denemesi](web/profile-restore-demo.html) · Çalıştırma adımları PILOT.md içinde. Only synthetic data is used.
+
+## v0.57.0-rc.207 · Tamamlanma kaydı
+
+[Tamamlanma kaydını incele](web/restore-receipt-demo.html) · Çalıştırma adımları PILOT.md içinde. Only synthetic data is used.
+
+## v0.57.0-rc.206 · Tarayıcı yeniden başlatma
+
+[Tarayıcı yeniden başlatma sonuçları](kanit-206/Jarvis-rc206-Tarayici-Testi.html) · Çalıştırma adımları PILOT.md içinde. Only disposable synthetic profiles are used.
+
+## v0.57.0-rc.205 · İki sekmede kurtarma
+
+[İki geçici Chromium sekmesinde kurtarma sonuçları](kanit-205/Jarvis-rc205-Sekme-Testi.html) · Çalıştırma adımları PILOT.md içinde. Synthetic data only. No live storage changes.
+
+## v0.57.0-rc.204 · Ortak kurtarma
+
+[İki sahte panelde kurtarma](web/paired-restore.html) · Aynı yedeğin iki açık onayla yalnızca bir kez yazılmasını çevrimdışı sınayın. See PILOT.md for the offline trial. No user storage is accessed.
+
+## v0.57.0-rc.203 · Güvenli kurtarma önizlemesi
+
+[Güvenli kurtarma denemesini aç](web/safe-restore.html). Yalnız yapay verili önizlemede, önce değişiklikleri karşılaştırın. Kutuyu işaretleyip Geri yükle düğmesine basın. Önizleme ve iptal kayıt değiştirmez. Normal uygulamanın içe aktarma akışı değişmedi.
+
+Open the isolated Turkish recovery example with synthetic data only. Run `node checks/build-pilot.mjs` to regenerate the standalone page in dist. Set CHROME_PATH and run `node checks/run-safe-restore.cjs` with Playwright Core to check both viewport sizes.
+
+## v0.57.0-rc.202 · Hatırlatıcı geçmişi / Reminder delivery
+
+Aynı tarayıcı profili ve yerel sunucu adresinde gösterilen hatırlatıcılar yeniden açılışta listede kalır. Daha önce gösterilen olayın sessiz özeti tekrarlanmaz. Teslim işareti yalnız kayıt numarası ve zamanı içerir. [Kurulum ve dönüş](PILOT.md) · [Test kapsamı](TEST-REPORT.md)
+
+Start the local app at the same loopback address and use the same browser profile. A scoped delivery receipt stores only the reminder ID and scheduled instant, outside the task list and exports. Retiming makes it eligible again. An unpatched older build cannot read these receipts. File-only sessions, read-only users and browsers without reliable storage cannot guarantee persistent suppression.
+
+## v0.57.0-rc.201 · Cihaz denemeleri / Device trials
+
+Jarvis'te **Cihaz denemeleri ↗** bağlantısını açın. Smart Hub, iki istemcili Smart Hub ve dört cihaz denemesi aynı başlangıç ekranında. Her giriş yeni bir oturum açar. Başka bir denemeye geçmek, İptal et veya Esc önceki veriyi ve izni temizler. [Deneme adımları](PILOT.md) · [Kanıtlar](TEST-REPORT.md)
+
+Launch the local app with `node server.mjs --open` and choose **Device trials ↗**. The simulations use Turkish labels and synthetic data. To run offline without a server, execute `node checks/build-pilot.mjs` in the project folder and open `dist/Jarvis-Community-v0.57.0-rc.201-Cihaz-Paneli.html`. The standalone Smart Hub, shared Hub and four-display exercises are still available. No real hardware or accounts are needed.
+
+Test with `node --test`. For browser checks in a development environment with Playwright Core and Chromium, set CHROME_PATH to the browser executable and run `node checks/run-device-panel.mjs`.
 
 ## v0.57.0-rc.200 · Yerel deneme / Local preview
 
@@ -678,7 +887,7 @@ The countdown above the typing field follows the original practice deadline. It 
 
 İki sekmede aynı liste açıkken bir sayfadan ayrılırsan, ayrılan sayfanın bekleyen işlemi gecikmiş hatırlatıcıyı artık üstlenmez. Web Locks destekleyen tarayıcılarda açık kalan sekme özeti sessizce gösterebilir. [İki sekmeli deneme](PILOT.md).
 
-When a page leaves before showing a catch-up reminder, its pending callbacks retire. A restored page checks the current list again. Cross-tab coordination requires Web Locks. Without them each visible panel handles its own alerts.
+When a page leaves before showing a catch-up reminder, its pending callbacks retire. A restored page checks the current list again. Local editor tabs can also coordinate through IndexedDB and delivery receipts when Web Locks are missing.
 
 ## v0.57.0-rc.55 · Mikrofona dönüş / Returning to voice
 
@@ -960,7 +1169,7 @@ When a tab closes during catch-up selection and the list has changed, the waitin
 
 Uyku sonrası aynı tarayıcı profilinde, aynı adreste ve aynı Jarvis alanında açık iki ana panel geri döndüğünde bir sekme sessiz özeti gösterir. Süresi gelen satırlar iki listede de görünür. Tarih veya saat değişirse yeni olay ayrı değerlendirilir. [Deneme adımları ve sınırlar](PILOT.md)
 
-With Web Locks, returning tabs sharing an origin and workspace coordinate overdue summaries by reminder ID and due time. Lists stay visible in both panels. Claims last while the owning page and occurrence remain. Normal foreground ticks, initial loads and browsers without usable locks retain per-page behavior. No new storage writes.
+With Web Locks, returning tabs sharing an origin and workspace coordinate overdue summaries by reminder ID and due time. Lists stay visible in both panels. Claims last while the owning page and occurrence remain. Normal foreground ticks and initial loads are outside this handoff.
 
 ## v0.57.0-rc.8 · Prova süresi dolduğunda / Returning to practice
 
@@ -1148,7 +1357,7 @@ Esc, sekme gizleme, izin kaybı, bağlantı kesilmesi, dil veya mod değişimi v
 
 - Sekmeye döndüğünde açık alan yeniden okunur. Onay, dinleme veya pencere açıksa özet bekler. Bir zamanlayıcı beş saniyeden fazla gecikmişse yeni eklemeler de denetlenir.
 - Açılış ve geri dönüş sessizdir. Sesi açtıysan yalnızca odaktaki görünür panel normal zamanlayıcı turunda yeni gelen uyarıları yerel sesle okuyabilir. Arka planda konuşma bekleme.
-- Dönüş özeti açık sekmeler arasında Web Locks ile paylaşılır. F5 sonrasında, normal zamanlayıcı turunda veya kilit desteği yoksa uyarı yeniden görünebilir. Bu bir Windows sistem bildirimi veya cihazlar arası teslim garantisi sağlamaz. [Deneme adımları](PILOT.md).
+- Dönüş özetini Web Locks veya yerel panelde IndexedDB ile teslim geçmişi koordine eder. Normal zamanlayıcı turunda veya ortak depolama yoksa uyarı yeniden görünebilir. Bu bir Windows sistem bildirimi veya cihazlar arası teslim garantisi sağlamaz. [Deneme adımları](PILOT.md).
 
 ## Kurmadan dene
 
@@ -1713,7 +1922,7 @@ The sorted list tracks the boundary between due and future times. A normal idle 
 
 ### v0.43.0 · Catch up on reminders
 
-Return to the main panel to see a count and up to three newly due titles in time order. All items remain in **Reminders** until explicitly dismissed. The panel checks the active workspace again after a timer gap or when focus returns. Pending reviews, dialogs and voice input take precedence. Opening and catching up are silent. With optional local speech enabled, only a visible, focused panel may read fresh alerts on a normal tick. Reloading or opening another tab can show the same overdue reminders again. Returning tabs can coordinate catch-up summaries with Web Locks. There is no OS or cross-device guarantee. [Try it](PILOT.md).
+Return to the main panel to see a count and up to three newly due titles in time order. All items remain in **Reminders** until explicitly dismissed. The panel checks the active workspace again after a timer gap or when focus returns. Pending reviews, dialogs and voice input take precedence. Opening and catching up are silent. With optional local speech enabled, only a visible, focused panel may read fresh alerts on a normal tick. Reloading or opening another tab can show the same overdue reminders again. Returning tabs can coordinate catch-up summaries with Web Locks or, for local editors, IndexedDB and delivery receipts. There is no OS or cross-device guarantee. [Try it](PILOT.md).
 
 **Try it without installing anything.** Extract the ZIP and open [web/pilot.html](web/pilot.html) locally, or choose **Try demo** in the panel. Switch to **EN**. Complete four guided steps with the same parser and task editor used by the main app. The demo never reads the saved list. Refresh to reset. See the [practice and feedback guide](PILOT.md#english).
 

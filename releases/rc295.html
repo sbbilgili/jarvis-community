@@ -1,0 +1,1734 @@
+<!doctype html><html lang="tr"><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'none'; base-uri 'none'; form-action 'none'; img-src data:; script-src 'sha256-oww4cKidtUFuGtQ6A5pfOXbPjIbfRQik1ZhBjWdFR/0=' 'sha256-biO5KqmYUacedJJ5EckiXwL9by6fb3dcg34KRKsEeZI=' 'sha256-4T3uhWr1fJPwAGvQJFSzv6XZBLyotmHm2skPdy72qaI=' 'sha256-7/im0xUb3MFhZ2+mL4n73wzqlWIUfk/zs7z9rpBeVi0=' 'sha256-AENl/ikZtfF2nQJGxQQHR2FxUu9jZsnyfIxHCb4Gmgw=' 'sha256-oJ7WcNmOUsCF39xGffyCxA+2hFxPw8olbPEDQ3iaNHU=' 'sha256-yc/IyX00szoqKWPPHso0bRnzKm9RKeUCvBvDkNTX0Gk=' 'sha256-nIx8X6xeFrMpUp14JY1OQfH4VgY1oXMhI2y5JUaUDG8=' 'sha256-LN3i5PKRP1LJJhhKsTm7HECXHyn58SmPP+6izkh/oII=' 'sha256-CdgUDFF5qqVLlFpqcEfY/u/BfMQiGnEZ+H/J5llZe7U=' 'sha256-gawvjgOuPSMlp+sk+NlhSav14ZEH8Rl23/YDpRgh7fQ=' 'sha256-e+fsO/lw3dIDfj/tpKGEw05GT7A7bmXVkbf8uJlRlsM=' 'sha256-PhgNSbLlQSsBhgd8+v5X9SScWCmFK7PePRwvMuW8/+8=' 'sha256-AdoCHX6xRzqK9JxXTk4oZFenrJSMKyUsxFoYq2xv+7E=' 'sha256-UWPWnbx6DHosK39elqwtyEBNP5fgPlec5oonahx26nE='; style-src 'sha256-yPf7Ecr02+csWPAaiEIo5A+d6EiEqgS6yOWvYn+aDD4='">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Jarvis Community · B01–B03</title>
+<style>*{box-sizing:border-box}body{margin:0;background:#101923;color:#f4f8fb;font:16px/1.45 system-ui,sans-serif}main{max-width:1080px;margin:auto;padding:24px 4vw}header,footer,.tools,.brand,.row,.actions,.line,.opt{display:flex;align-items:center;gap:10px;flex-wrap:wrap}header,footer,.row{justify-content:space-between}header{border-bottom:1px solid #344454;padding-bottom:18px}.brand{font-size:21px;font-weight:700}.brand b{background:#7de4c7;color:#132c30;padding:3px 12px;border-radius:11px}small,footer{font-size:12px;letter-spacing:.1em;color:#acbdcd}#offline,#state{color:#80ebce;font-weight:650}#offline:before,#state:before{content:'●';margin-right:8px;font-size:12px}h1{font-size:clamp(26px,4vw,38px);letter-spacing:-.035em;margin:24px 0 0}p{color:#bdcddd;margin:8px 0 16px}h2{font-size:19px;margin:0}.settings,.layout{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:20px 0}.layout{grid-template-columns:1fr 1fr}section{min-width:0;padding:22px;background:#192735;border:1px solid #354858;border-radius:18px}label{display:block;color:#cedce9;font-size:14px}label[for]{margin:16px 0 6px}input,select,button,textarea{font:inherit;color:inherit;border:1px solid #526879;border-radius:10px;padding:10px 12px;background:#101c28}input,textarea,select{width:100%;min-width:0}select{font-size:16px;margin-top:5px}button{cursor:pointer;font-weight:600;background:#293c4d}button:enabled:hover{border-color:#83e7ce}button:disabled,textarea:disabled{opacity:.53;cursor:default}#send,#approve:enabled{background:#80e6ca;color:#102827}#approve{width:100%;margin-top:10px}#stop:enabled{background:#80352c}#notice,#hint{font-size:14px;margin:16px 0 0}#notice{color:#ffe2aa}.line input,.opt span{flex:1}.opt{margin:10px 0 18px}.opt input{width:20px;height:20px;accent-color:#7ee8ca;margin:0}ol{list-style:none;padding:0;overflow-wrap:anywhere}li{border-top:1px solid #394d5f;padding:12px 0}li p{margin:6px 0;color:#a2e8d9}#empty{background:#11202c;border-radius:12px;padding:18px}#hint{border-top:1px solid #354858;padding-top:14px}:focus-visible{outline:3px solid #ffc376;outline-offset:2px}footer{margin:20px 0}button{min-height:42px}@media(max-width:760px){.settings,.layout{grid-template-columns:1fr;gap:10px}main{padding:14px}section{padding:15px}#offline{font-size:13px}small{display:none}.line input{min-width:80px}.actions{gap:6px}button{font-size:14px}}
+#c03{margin-top:16px}#c03 .actions{margin-top:12px;align-items:end}#c03 .actions label{flex:1 1 220px}#c03 input{display:block;margin-top:5px;min-width:0}#c03 input[type=datetime-local]{max-width:100%;min-height:46px}#review,#commit{background:#80e6ca;color:#102827}#summary{font:inherit;white-space:pre-wrap;overflow-wrap:anywhere}#confirmation{padding:14px;border:1px solid #77e0ca;border-radius:12px;margin-top:16px}#result,#alarm{overflow-wrap:anywhere;color:#ffe2aa}#alarm:not(:empty){border-left:4px solid #ffe2aa;padding:12px;background:#293c4d}.copyrow{display:flex;gap:6px;flex-wrap:wrap}.copyrow button{font-size:14px;min-height:36px;padding:7px}.copyrow select{width:auto;margin:0;max-width:100%}#scope{font-size:14px}#alarm:empty,#result:empty{margin:0}
+#records{width:100%;max-width:100%}#c03 label{min-width:0}#alarm{white-space:pre-line}#migrate{background:#ffe2aa;color:#102827}
+#portable{margin:18px 0;padding:16px;border:1px solid #46717c;border-radius:12px;background:#10222d}#portable summary{cursor:pointer;color:#80e6ca;font-weight:bold}#portable input{width:100%;max-width:100%}#backupHelp{font-size:14px}#archive{white-space:normal}#summary{max-height:46vh;overflow:auto}
+#undoBox{border-top:1px solid #46717c;margin-top:18px;padding-top:6px}#undoHelp{font-size:14px}#undo{color:#ffe2aa;border-color:#bc965d;white-space:normal;max-width:100%}
+</style>
+<!--
+MIT License
+
+Copyright (c) 2026 BilgiliMedia contributors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software and
+associated documentation files (the "Software"), to deal in the Software without restriction, including
+without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the
+following conditions:
+
+The above copyright notice and this permission notice shall be included in all copies or substantial
+portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT
+LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO
+EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER
+IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE
+USE OR OTHER DEALINGS IN THE SOFTWARE.
+-->
+</head><body><main>
+<header><div class="brand"><b>J</b> Jarvis <small>COMMUNITY</small></div><div class="tools"><span id="offline"></span><button id="lang">EN</button></div></header>
+<h1 id="title"></h1><p id="intro"></p>
+<div class="settings">
+<label><span id="profileLabel"></span><select id="profile"><option value="personal"></option><option value="work"></option></select></label>
+<label><span id="modelLabel"></span><select id="model"><option value="A"></option><option value="B"></option></select></label>
+<label><span id="scenarioLabel"></span><select id="scenario"><option value="normal"></option><option value="slow"></option><option value="error"></option></select></label>
+</div>
+<div class="layout"><section>
+<div class="row"><strong id="state" role="status"></strong><button id="toggle"></button></div>
+<label for="keyword" id="cue"></label><div class="line"><input id="keyword" value="Jarvis" autocomplete="off"><button id="wake"></button></div>
+<button id="approve"></button>
+<label for="text" id="msg"></label><textarea id="text" maxlength="1000" rows="2" autocomplete="off"></textarea>
+<label class="opt"><input id="context" type="checkbox"><span id="include"></span></label>
+<div class="actions"><button id="send"></button><button id="stop"></button><button id="sleep"></button></div>
+<p role="status" id="notice"></p></section>
+<section><div class="row"><h2 id="heading"></h2><button id="clear"></button></div>
+<ol id="log"></ol><p id="empty"></p><p id="hint"></p></section></div>
+<section id="c03">
+<div class="row"><h2 id="ctitle"></h2><button id="access"></button></div>
+<p id="scope"></p>
+<div id="editor" hidden>
+<div class="actions"><label><span id="listLabel"></span><select id="records"></select></label><button id="add"></button><button id="migrate" hidden></button></div>
+<div class="actions"><label><span id="passLabel"></span><input id="pass" type="password" autocomplete="new-password" maxlength="128"></label><button id="recall"></button></div>
+<div class="settings">
+<label><span id="taskLabel"></span><input id="task" autocomplete="off" maxlength="100"></label>
+<label><span id="remLabel"></span><input id="rem" autocomplete="off" maxlength="160"></label>
+<label><span id="atLabel"></span><input id="at" type="datetime-local" autocomplete="off" step="1"></label>
+</div>
+<label><span id="noteLabel"></span><textarea id="note" maxlength="500" autocomplete="off"></textarea></label>
+<div class="actions"><button id="review"></button><button id="forget"></button></div>
+<details id="portable"><summary id="backupLabel"></summary>
+<p id="backupHelp"></p>
+<div class="actions"><label><span id="secretLabel"></span><input type="password" id="secret" maxlength="128" autocomplete="new-password"></label><button id="exportFile"></button></div>
+<div class="actions"><label><span id="fileLabel"></span><input type="file" id="archive" accept=".jcb"></label><button id="importFile"></button></div>
+<div id="undoBox" hidden><p id="undoHelp"></p><button id="undo"></button></div>
+</details>
+<div id="confirmation"  hidden><pre id="summary"></pre><div class="actions"><button id="commit"></button><button id="discard"></button></div></div>
+</div>
+<p id="result" role="status"></p><p id="alarm" role="alert"></p>
+</section>
+<footer><span>B01 · B02 · B03 · C03</span><span>v0.57.0-rc.295</span></footer>
+</main>
+<script>// Context is explicit, including after restoring an approved local snapshot.
+(function(root,build) {
+  if(typeof module==='object' && module.exports)module.exports=build();
+  else root.JarvisChat=build();
+})(globalThis,()=>{
+  'use strict';
+  const limits=Object.freeze({pairs:3,question:1000,answer:4000});
+  const valid=(s,n)=>typeof s==='string'&&s.length<=n&&s.trim().length>0;
+  const copy=pairs=>pairs.map(({question,answer})=>({question,answer}));
+
+  // Caller-provided roles, tool inputs, and arbitrary objects are never forwarded.
+  function modelInput(question,history){
+    if(!valid(question,limits.question))return null;
+    if(history===undefined)return question.trim();
+    if(!Array.isArray(history)||!history.length||history.length>limits.pairs)return null;
+    const input=[];
+    for(const pair of history){
+      if(!pair||Array.isArray(pair)||Object.keys(pair).length!==2||
+        !Object.hasOwn(pair,'question')||!Object.hasOwn(pair,'answer')||
+        !valid(pair.question,limits.question)||!valid(pair.answer,limits.answer))return null;
+      input.push({role:'user',content:pair.question.trim()},
+                 {role:'assistant',content:pair.answer.trim()});
+    }
+    input.push({role:'user',content:question.trim()});
+    return input;
+  }
+
+  function create(language,respond){
+    if(!['tr','en'].includes(language)||typeof respond!=='function')throw TypeError('chat options');
+    let turns=[],pending=null;
+    function clear(){
+      const active=pending;
+      turns=[];pending=null;
+      active?.abort();
+    }
+    function restore(pairs){
+      if(pending||turns.length||!Array.isArray(pairs)||!modelInput('check',pairs))return false;
+      turns=copy(pairs);
+      return true;
+    }
+    async function send(raw,include=false){
+      if(pending)return {status:'busy'};
+      if(!valid(raw,limits.question))return {status:'invalid'};
+      const question=raw.trim();
+      const context=include===true?turns:[];
+      const payload={question,language};
+      if(context.length)payload.history=copy(context);
+      const controller=new AbortController();
+      pending=controller;
+      try{
+        const answer=await respond(payload,controller.signal);
+        if(pending!==controller)return {status:'stale'};
+        if(!valid(answer,limits.answer))return {status:'error'};
+        const pair={question,answer:answer.trim()};
+        turns=[...context,pair].slice(-limits.pairs);
+        return {status:'ok',answer:pair.answer};
+      }catch(error){
+        if(pending!==controller)return {status:'stale'};
+        return {status:error?.status===429?'slow':'error'};
+      }finally{
+        if(pending===controller)pending=null;
+      }
+    }
+    return Object.freeze({send,clear,restore,recent:()=>copy(turns)});
+  }
+  return Object.freeze({limits,modelInput,create});
+});
+</script><script>// Local-only provider contract. The caller supplies two trusted in-process fixtures.
+// No URL, provider supplied by a message, network client or fallback is accepted.
+(function(root,build){
+  if(typeof module==='object' && module.exports)module.exports=build(require('./chat.js'));
+  else root.JarvisLocalSession=build(root.JarvisChat);
+})(globalThis,Chat=>{
+  'use strict';
+  function create({language='tr',first,second,timeout=3000,now=()=>performance.now()}){
+    if(!['tr','en'].includes(language)||typeof first!=='function'||typeof second!=='function'||
+       !Number.isInteger(timeout)||timeout<1||timeout>120000||typeof now!=='function')throw TypeError('local options');
+    const models=new Map([['A',first],['B',second]]);
+    let model='A',active=null,history=[],connected=true;
+    const recent=()=>history.map(row=>({...row}));
+    function stop(status){
+      if(!active)return false;
+      const ticket=active;
+      active=null;
+      clearTimeout(ticket.timer);
+      ticket.resolve({status});
+      ticket.chat.clear();
+      return true;
+    }
+    function select(id){
+      if(!models.has(id))return false;
+      if(id!==model){model=id;stop('switched')}
+      return true;
+    }
+    function send(question,include=false){
+      if(active)return Promise.resolve({status:'busy'});
+      if(!connected)return Promise.resolve({status:'offline'});
+      if(!Chat.modelInput(question))return Promise.resolve({status:'invalid'});
+      const chat=Chat.create(language,models.get(model));
+      if(include===true&&history.length)chat.restore(recent());
+      const deadline=now()+timeout;
+      return new Promise(resolve=>{
+        const ticket={chat,resolve};
+        active=ticket;
+        ticket.timer=setTimeout(()=>{if(active===ticket)stop('timeout')},timeout);
+        chat.send(question,include===true).then(result=>{
+          if(active!==ticket)return;
+          if(now()>=deadline){stop('timeout');return}
+          clearTimeout(ticket.timer);
+          active=null;
+          if(result.status==='ok')history=chat.recent();
+          resolve(result);
+        });
+      });
+    }
+    return Object.freeze({send,select,recent,model:()=>model,cancel:()=>stop('cancelled'),
+      clear(){history=[];stop('cleared')},
+      disconnect(){connected=false;stop('offline')},
+      reconnect(){connected=true}});
+  }
+  return Object.freeze({create});
+});
+</script><script>(function(root,build){
+ if(typeof module==='object'&&module.exports)module.exports=build(require('./local-session.js'));
+ else root.JarvisDialogue=build(root.JarvisLocalSession);
+})(globalThis,Local=>{
+ 'use strict';
+ // Only this offline exercise interprets these example follow-ups.
+ function answer({language,question,history=[]}){
+  const tr=language==='tr';
+  const follow=tr?/^(örnek ver|bir örnek ver|özetle|daha kısa|neden|peki neden)[?.!]*$/iu:
+    /^(give (me )?an example|example|summarize|shorter|why|why is that)[?.!]*$/i;
+  const asking=follow.test(question);
+  const subject=asking?[...history].reverse().find(x=>!follow.test(x.question))?.question:question;
+  if(!subject)return tr?'Hangi konudan söz ediyorsun?':'Which topic do you mean?';
+  const topic=subject.slice(0,160);
+  if(!asking)return tr?'“'+topic+'” konusunu bir örnek ve bir sonuçla ele alalım.':'Let’s explore “'+topic+'” with an example and a conclusion.';
+  if(/örnek|example/i.test(question))return tr?'Örnek: “'+topic+'” hakkında 30 saniyelik bir video hazırla.':'Example: make a 30-second video about “'+topic+'”.';
+  if(/neden|why/i.test(question))return tr?'Çünkü kısa bir örnek “'+topic+'” konusunu somutlaştırır.':'A short example makes “'+topic+'” easier to understand.';
+  return tr?'Kısaca: “'+topic+'” için tek bir örnek seç.':'In brief: pick one example for “'+topic+'”.';
+ }
+ function create({language='tr',profile='personal',respond,alternate=respond,timeout=6000,now=()=>performance.now()}){
+  let session,active=null,reading=null,permit=null;
+  const recent=()=>session.recent();
+  function stop(){
+   const busy=!!(active||reading||permit);
+   active=null;reading=null;permit=null;
+   session?.cancel();
+   return busy;
+  }
+  function reset(nextProfile=profile,nextLanguage=language){
+   if(!['personal','work'].includes(nextProfile)||!['tr','en'].includes(nextLanguage))return false;
+   stop();session?.clear();profile=nextProfile;language=nextLanguage;
+   session=Local.create({language,first:respond,second:alternate,timeout,now});
+   return true;
+  }
+  if(!reset())throw TypeError('scope');
+  function select(id){
+   if(id!=='A'&&id!=='B')return false;
+   if(id===session.model())return true;
+   stop();
+   return session.select(id);
+  }
+  function state(){
+   if(permit&&now()>=permit.expires)permit=null;
+   return active?'waiting':reading?'reading':permit?'listening':'idle';
+  }
+  async function send(text,include=false){
+   if(state()!=='idle')return {status:'busy'};
+   const token=active={};
+   const result=await session.send(text,include);
+   if(active!==token)return {status:'stale'};
+   active=null;
+   if(result.status!=='ok')return result;
+   const ticket=reading=Object.freeze({});
+   return {...result,ticket};
+  }
+  function finish(ticket){
+   if(!reading||ticket!==reading)return false;
+   reading=null;return true;
+  }
+  function listen(approved){
+   if(approved!==true||state()!=='idle')return null;
+   permit=Object.freeze({expires:now()+15000});
+   return permit;
+  }
+  function draft(ticket,text){
+   if(state()!=='listening'||ticket!==permit)return null;
+   permit=null;
+   if(typeof text!=='string'||text.length>1000||!text.trim())return null;
+   return text.trim();
+  }
+  return Object.freeze({send,stop,reset,recent,finish,state,listen,draft,select,model:()=>session.model()});
+ }
+ return Object.freeze({create,answer});
+});
+</script><script>// Text-only exercise. No persistent state, permissions or command output.
+(function(root,detect){
+  if(typeof module==='object'&&module.exports)module.exports=detect;
+  else root.JarvisWake=detect;
+})(globalThis,input=>{
+  'use strict';
+  if(input?.final!==true||!['tr','en'].includes(input.language))return false;
+  const text=input.text;
+  if(typeof text!=='string'||text.length>64)return false;
+  // Accept Turkish dotted uppercase I without folding arbitrary lookalikes.
+  const normalized=text.replace(/I\u0307|İ/g,'I');
+  if(/[^A-Za-z ,.?!]/.test(normalized))return false;
+  const phrase=normalized.trim().toLowerCase();
+  return input.language==='tr'
+    ? /^(?:(?:merhaba|hey),? +)?jarvis[.!?]?$/.test(phrase)
+    : /^(?:(?:hello|hey),? +)?jarvis[.!?]?$/.test(phrase);
+});
+</script><script>(function(root,build){
+ if(typeof module==='object'&&module.exports)module.exports=build(require('./wake.js'));
+ else root.JarvisWakeBridge=build(root.JarvisWake);
+})(globalThis,detect=>{
+'use strict';
+function createWakeBridge(dialogue, initialLanguage='tr', now=()=>performance.now()) {
+
+  let language=initialLanguage, profile='personal', epoch={}, pending=null;
+  let enabled=true;
+  let mode='asleep', until=0, last=-Infinity, turn=0, ticket=null, buffer='';
+  let lastTime=-Infinity;
+  const metrics={wakes:0,duplicates:0,misses:0,interrupts:0,approvals:0};
+  function invalidate() {
+    epoch={}; pending=null; ticket=null; buffer=''; until=0;
+    turn++; mode='asleep'; dialogue.stop();
+  }
+  function time() {
+    const t=now();
+    if(!Number.isFinite(t)||t<lastTime){invalidate();throw Error('clock');}
+    lastTime=t;
+    if(until && t>=until) {
+      if(mode==='ready'||mode==='listening') metrics.misses++;
+      invalidate();
+    }
+    return t;
+  }
+  function change(p,l) {
+    if(!['personal','work'].includes(p)||!['tr','en'].includes(l)) return false;
+    invalidate();dialogue.reset(p,l);profile=p;language=l;last=-Infinity;for(const key of Object.keys(metrics))metrics[key]=0;return true;
+  }
+  if(!change(profile,language))throw Error('scope');
+  // The producer captures the callback before any asynchronous processing.
+  function capture() {
+    if(!enabled)return ()=>'disabled';
+    const here=epoch;
+    let used=false;
+    return (text,final=true)=>{
+      const t=time();
+      if(used||here!==epoch) return 'stale';
+      if(final!==true)return 'partial';
+      used=true;
+      if(!detect({language,text,final}))return 'ignored';
+      if(mode!=='asleep'||t-last<1200){metrics.duplicates++;return 'duplicate';}
+      last=t;mode='ready';until=t+10000;metrics.wakes++;epoch={};return 'wake';
+    };
+  }
+  function approve(yes) {
+    const t=time();
+    if(yes!==true||mode!=='ready')return null;
+    const permit=dialogue.listen(true);
+    if(!permit)return null;
+    metrics.approvals++;mode='listening';until=t+15000;
+    const identity=pending={};
+    return text=>{
+      time();
+      if(pending!==identity||mode!=='listening')return false;
+      pending=null;
+      const value=dialogue.draft(permit,text);
+      if(!value){invalidate();return false;}
+      buffer=value;mode='draft';until=0;return true;
+    };
+  }
+  async function send(include=false) {
+    time();if(mode!=='draft')return 'blocked';
+    const id=++turn, text=buffer;buffer='';mode='waiting';
+    let result;
+    try{result=await dialogue.send(text,include===true);}
+    catch{result={status:'error'};}
+    if(id!==turn)return 'stale';
+    if(result.status!=='ok'){invalidate();return result.status==='timeout'?'timeout':'error';}
+    mode='reading';ticket=result.ticket;
+    return 'reading';
+  }
+  function completion(){
+    const id=turn, active=ticket;
+    return ()=>{
+      if(!active||turn!==id||mode!=='reading'||!dialogue.finish(active))return false;
+      invalidate();return true;
+    };
+  }
+  function interrupt(){
+    const t=time();
+    if(!['waiting','reading'].includes(mode))return false;
+    invalidate();mode='ready';until=t+10000;metrics.interrupts++;return true;
+  }
+  // A switch retires the entire pending turn, including unused input and playback callbacks.
+  function select(id){
+    if(!['A','B'].includes(id))return false;
+    if(id===dialogue.model())return true;
+    invalidate();
+    return dialogue.select(id);
+  }
+  function view(){
+    time();return {model:dialogue.model(),enabled,mode,profile,language,buffer,history:dialogue.recent(),metrics:{...metrics}};
+  }
+  function enable(value){enabled=value===true;invalidate()}
+  return Object.freeze({select,enable,capture,approve,send,completion,interrupt,sleep:invalidate,change,view});
+}
+
+
+return createWakeBridge;
+});
+</script><script>/* A dependency-free command parser. No network, storage or speech permissions. */
+(function (root, factory) {
+  const api = factory();
+  if (typeof module === 'object' && module.exports) module.exports = api;
+  else root.JarvisCommands = api;
+})(globalThis, () => {
+  'use strict';
+  // Normalized cardinal forms. Task identifiers also accept Turkish case endings.
+  const trUnits = ['','bir','iki','uc','dort','bes','alti','yedi','sekiz','dokuz'];
+  const trTens = ['','on','yirmi','otuz','kirk','elli','altmis','yetmis','seksen','doksan'];
+  const enUnits = ['','one','two','three','four','five','six','seven','eight','nine',
+    'ten','eleven','twelve','thirteen','fourteen','fifteen','sixteen','seventeen','eighteen','nineteen'];
+  const enTens = ['','','twenty','thirty','forty','fifty','sixty','seventy','eighty','ninety'];
+  const trCase = {
+    bir:['biri','birin'], iki:['ikiyi','ikinin'], uc:['ucu','ucun'], dort:['dordu','dordun'],
+    bes:['besi','besin'], alti:['altiyi','altinin'], yedi:['yediyi','yedinin'],
+    sekiz:['sekizi','sekizin'], dokuz:['dokuzu','dokuzun'], on:['onu','onun'],
+    yirmi:['yirmiyi','yirminin'], otuz:['otuzu','otuzun'], kirk:['kirki','kirkin'],
+    elli:['elliyi','ellinin'], altmis:['altmisi','altmisin'], yetmis:['yetmisi','yetmisin'],
+    seksen:['sekseni','seksenin'], doksan:['doksani','doksanin']
+  };
+  const numbers = new Map(), accusative = new Map(), genitive = new Map();
+  for (let i=1; i<100; i++) {
+    const tens = Math.floor(i / 10), ones = i % 10;
+    const tr = [trTens[tens],trUnits[ones]].filter(Boolean);
+    const en = i<20 ? enUnits[i] : [enTens[tens],enUnits[ones]].filter(Boolean).join(' ');
+    numbers.set(en,i);
+    numbers.set(en.replace(' ','-'),i);
+    numbers.set(tr.join(' '),i);
+    const [acc,gen] = trCase[tr.at(-1)];
+    const prefix = tr.length===2 ? tr[0]+' ' : '';
+    accusative.set(prefix+acc,i);
+    genitive.set(prefix+gen,i);
+  }
+  const norm = s => String(s).normalize('NFD').replace(/\p{M}/gu,'')
+    .toLowerCase().replace(/ı/g,'i').replace(/[’‘]/g, "'").replace(/\s+/g,' ').trim();
+  const clean = text => text.normalize('NFC').trim().replace(/\s+/g,' ')
+    .replace(/[?!.]+$/u,'').trim().replace(/^[jc]arv[iİı]s[\s,:]+/iu,'');
+  const commandKey = text => typeof text==='string' && text.length<=300 ? norm(clean(text)) : '';
+  function num(s) {
+    if (!/^\d+$/.test(s)) return numbers.get(s) || 0;
+    const n = Number(s);
+    return Number.isSafeInteger(n) && n>0 ? n : 0;
+  }
+  const failure = code => ({kind:'error', code});
+  function taskId(value, cases) {
+    const s = value.replace(/^#/,'').replace(/\.$/,'');
+    const suffix = cases===genitive ? /^(\d+)'?(?:n?in|n?un)$/ : /^(\d+)'?(?:yi|yu|i|u)$/;
+    return num(s.replace(suffix, '$1')) || cases?.get(s) || 0;
+  }
+  // Match without diacritics, but preserve accents, punctuation and case in the title.
+  function capture(raw, match, part) {
+    const [start, end] = match.indices[part];
+    const index = n => {
+      let i = 0, units = 0;
+      for (const c of raw) {
+        if (units >= n) break;
+        units += c.normalize('NFD').replace(/\p{M}/gu,'').toLowerCase().length;
+        i += c.length;
+      }
+      return i;
+    };
+    return raw.slice(index(start),index(end)).trim();
+  }
+  function parse(text) {
+    if (typeof text !== 'string' || text.length > 300) return failure('input');
+    const raw = clean(text), s = norm(raw);
+    if (/^(onayla|onayliyorum|evet onayliyorum|bu (ad degisikligini|islemi|gorevi) onayliyorum|confirm|i confirm)$/.test(s)) return {kind:'confirm'};
+    if (/^(iptal( et)?|vazgec(tim)?|bu (ad degisikligini|islemi|gorevi) iptal et|cancel|discard)$/.test(s)) return {kind:'cancel'};
+    if (/^(saat kac|saat|su an saat kac|time|what time is it)$/.test(s)) return {kind:'time'};
+    if (/^(bugun gunlerden ne|bugunun tarihi|bugun ayin kaci|tarih|date|what day is it|today's date)$/.test(s)) return {kind:'date'};
+    if (/^(gorevler(im|imi|i)?( goster| listele| oku)?|islerimi goster|(?:(?:show|list)(?: my)? )?tasks|my tasks)$/.test(s)) return {kind:'list'};
+    if (/^(yardim|ne yapabilirsin|help|commands)$/.test(s)) return {kind:'help'};
+    let m = s.match(/^(?:(?:yeni )?gorev (?:ekle|olustur)|(?:add|create)(?: a)? task)(?:\s*[:,\-]\s*|\s+)(.+)$/d);
+    if (m && !/^[:,-]+$/.test(m[1])) return {kind:'add',title:capture(raw,m,1)};
+    // Prefer a one-word ID when the first word of a title repeats a command word.
+    m = s.match(/^(?:gorev (\S+(?: \S+)??) (?:ad(?:i|ini)|ismini)|(\S+(?: \S+)?) gorev(?:i|in|inin) adini|rename task (\S+(?: \S+)??) to)\s*[:,]?\s+(.+?)(?: (?:olarak )?degistir)?$/d);
+    if (m) {
+      const id=taskId(m[1]||m[2]||m[3],m[1] ? genitive : undefined);
+      if (!id || /(?:^| )degistirme(?:yin)?$/.test(m[4])) return failure('unknown');
+      if (/^(?:olarak )?degistir$/.test(m[4])) return failure('title');
+      return {kind:'rename',id,title:capture(raw,m,4)};
+    }
+    m = s.match(/^(?:gorev (\S+(?: \S+)?)|(\S+(?: \S+)?) gorevi) (tamamla|bitir|yeniden ac|geri al|sil)$/);
+    if (m) {
+      const id = taskId(m[1]||m[2],m[1] ? accusative : undefined);
+      const kind = {tamamla:'done',bitir:'done','yeniden ac':'reopen','geri al':'reopen',sil:'remove'}[m[3]];
+      return id ? {kind,id} : failure('unknown');
+    }
+    m = s.match(/^(complete|finish|reopen|delete) task (\S+(?: \S+)?)$/);
+    if (m) {
+      const id = taskId(m[2]);
+      const kind = {complete:'done',finish:'done',reopen:'reopen',delete:'remove'}[m[1]];
+      return id ? {kind,id} : failure('unknown');
+    }
+    m = s.match(/^(?:hatirlat\s*[:,]?\s*|bana |remind me in )?(\d+|[a-z]+(?:[ -][a-z]+)?) (sn|saniye|dk|dakika|saat|seconds?|minutes?|hours?) (?:sonra |to )?(.+?)(?: hatirlat)?$/d);
+    if (m && (/^remind me in |^hatirlat| sonra(?: |$)| hatirlat$/.test(s))) {
+      if (/^(?:hatirlat|sonra|to)$/.test(m[3])) return failure('title');
+      if (/(?:^| )hatirlatma(?:yin)?$/.test(m[3])) return failure('unknown');
+      const amount = num(m[1]);
+      if (!amount) return failure('duration');
+      const factor = /^(sn|saniye|second)/.test(m[2])?1:/^(dk|dakika|minute)/.test(m[2])?60:3600;
+      return {kind:'remind',seconds:amount*factor,title:capture(raw,m,3)};
+    }
+    return failure('unknown');
+  }
+
+  // Only accept a single meaning. Never substitute a lower-ranked interpretation.
+  function resolveSpeech(choices, matchReply = () => undefined) {
+    if (!Array.isArray(choices) || !choices.length ||
+        typeof choices[0] !== 'string' || !choices[0].trim()) return failure('no-speech');
+    const first = choices[0].trim();
+    if (choices.length === 1) return {kind:'accepted',text:first};
+    const meaning = text => {
+      if (typeof text !== 'string' || !text.trim()) return;
+      const command = parse(text);
+      if (command.kind !== 'error') return JSON.stringify(command);
+      const id = command.code === 'unknown' && matchReply(text);
+      return id ? 'reply/'+id : undefined;
+    };
+    const key = meaning(first);
+    if (!key || !choices.every(text => meaning(text) === key)) return failure('ambiguous');
+    return {kind:'accepted',text:first};
+  }
+
+  function initial() { return {revision:0, nextId:1, tasks:[], reminders:[]}; }
+  const validTitle = v => typeof v === 'string' && v.trim().length>0 && v.length<=100 && !/[\u0000-\u001F\u007F]/.test(v);
+  const idOk = n => Number.isSafeInteger(n) && n>0;
+  // A deadline is a calendar date. Never convert a user's local midnight to UTC.
+  function validDate(value){
+    if(typeof value!=='string'||!/^[1-9]\d{3}-\d{2}-\d{2}$/.test(value))return false;
+    const date=new Date(value+'T00:00:00Z');
+    return Number.isFinite(date.valueOf())&&date.toISOString().slice(0,10)===value;
+  }
+  function validWork(w){
+    return !!w && typeof w==='object' && !Array.isArray(w) && Object.keys(w).length===3 &&
+      ['project','due','started'].every(k=>Object.hasOwn(w,k)) &&
+      (w.project===''||(validTitle(w.project)&&w.project.length<=60&&w.project.trim()===w.project&&!!norm(w.project))) &&
+      (w.due===''||validDate(w.due)) && typeof w.started==='boolean';
+  }
+  // Each Work task can point at one other task in this list. Verify long chains
+  // without recursion and visit each edge only once, even with a shared suffix.
+  const noteLimit=500;
+  function validNotes(tasks,notes){
+    if(!Array.isArray(notes)||!notes.length||notes.length>tasks.length)return false;
+    const ids=new Set(tasks.map(t=>t.id)),edges=new Map();
+    for(const row of notes){
+      if(!row||typeof row!=='object'||Array.isArray(row)||Object.keys(row).length!==4||
+        !['id','text','priority','requires'].every(k=>Object.hasOwn(row,k)))return false;
+      const {id,text,priority,requires}=row;
+      if(!ids.has(id)||edges.has(id)||(requires!==null&&!ids.has(requires))||
+        !['normal','low','high'].includes(priority)||typeof text!=='string'||
+        text.length>noteLimit||text!==text.trim()||/[\u0000-\u0009\u000b-\u001f\u007f-\u009f\u202a-\u202e\u2066-\u2069\ud800-\udfff]/u.test(text)||
+        (!text&&priority==='normal'&&requires===null))return false;
+      edges.set(id,requires);
+    }
+    const seen=new Set();
+    for(const id of edges.keys()){
+      const path=new Set();
+      for(let node=id;edges.has(node)&&!seen.has(node);node=edges.get(node)){
+        if(path.has(node))return false;
+        path.add(node);
+      }
+      for(const node of path)seen.add(node);
+    }
+    return true;
+  }
+  // Checklist items have no independent identity outside their Work task.
+  const checklistLimit=30;
+  function checklistError(items){
+    if(!Array.isArray(items)||!items.length||items.length>checklistLimit)return 'length';
+    const names=new Set();
+    for(const item of items){
+      if(!item||typeof item!=='object'||Array.isArray(item)||Object.keys(item).length!==2||
+        !Object.hasOwn(item,'title')||!Object.hasOwn(item,'done')||typeof item.done!=='boolean')return 'invalid';
+      const title=item.title;
+      if(!validTitle(title)||title.trim()!==title||
+        /[\u0080-\u009f\u2028-\u202e\u2066-\u2069\ud800-\udfff]/u.test(title)||
+        !/[^\s\p{Cf}\p{M}]/u.test(title))return 'title';
+      const key=norm(title);
+      if(names.has(key))return 'duplicate';
+      names.add(key);
+    }
+    return '';
+  }
+  function validChecklists(tasks,lists){
+    if(!Array.isArray(lists)||!lists.length||lists.length>tasks.length)return false;
+    const available=new Set(tasks.map(task=>task.id));
+    for(const list of lists){
+      if(!list||typeof list!=='object'||Array.isArray(list)||Object.keys(list).length!==2||
+        !Object.hasOwn(list,'id')||!Object.hasOwn(list,'items')||!available.delete(list.id)||
+        checklistError(list.items))return false;
+    }
+    return true;
+  }
+  const linked=(state,id)=>!!state.workNotes?.some(n=>n.id===id||n.requires===id)||
+    !!state.workChecklists?.some(list=>list.id===id);
+  function valid(state) {
+    if(!state || !idOk(state.nextId) || !Number.isSafeInteger(state.revision) || state.revision<0 ||
+      !Array.isArray(state.tasks) || !Array.isArray(state.reminders)) return false;
+    const items = [...state.tasks,...state.reminders];
+    return items.every(t=>t && idOk(t.id) && t.id<state.nextId && validTitle(t.title)) &&
+      new Set(items.map(t=>t.id)).size===items.length &&
+      state.tasks.every(t=>typeof t.done==='boolean' && (!Object.hasOwn(t,'work')||validWork(t.work))) &&
+      state.reminders.every(r=>idOk(r.at) && r.at<8640000000000000) &&
+      (!Object.hasOwn(state,'workNotes')||validNotes(state.tasks,state.workNotes)) &&
+      (!Object.hasOwn(state,'workChecklists')||validChecklists(state.tasks,state.workChecklists));
+  }
+  // Deleting a parent also discards retained checklist snapshots for that ID.
+  function pruneStepHistory(state,removed){
+    if(!Array.isArray(state.workStepHistory))return state;
+    return {...state,workStepHistory:state.workStepHistory.filter(entry=>!removed.has(entry?.id))};
+  }
+  // Two-phase changes. A preview never writes to the caller's state.
+  function preview(state,cmd) {
+    if (!valid(state)) return failure('invalid');
+    const {kind,id,seconds} = cmd;
+    const title = typeof cmd.title==='string' ? cmd.title.trim() : '';
+    const draft = {kind:'draft',action:kind,revision:state.revision};
+    if (kind==='clear') return draft;
+    if (['add','rename','remind'].includes(kind) && !validTitle(title)) return failure('title');
+    if (kind==='remind') {
+      if (!idOk(seconds) || seconds>604800) return failure('duration');
+      return {...draft,title,seconds};
+    }
+    if (kind==='dismiss') {
+      const rem=state.reminders.find(r=>r.id===id);
+      return rem ? {...draft,id,title:rem.title} : failure('missing');
+    }
+    if (['add','rename'].includes(kind) &&
+        state.tasks.some(t=>t.id!==id && norm(t.title)===norm(title))) return failure('duplicate');
+    if (kind==='add') return {...draft,title};
+    if (!['rename','done','reopen','remove'].includes(kind)) return failure('unknown');
+    const task=state.tasks.find(t=>t.id===id);
+    if (!task) return failure('missing');
+    if (kind==='remove' && linked(state,id)) return failure('linked');
+    if (kind==='rename' && title===task.title) return failure('same');
+    if ((kind==='done' && task.done) || (kind==='reopen' && !task.done)) return failure('same');
+    return {...draft,id,title:kind==='rename'?title:task.title,before:task.title};
+  }
+  function apply(state,draft,now=Date.now()) {
+    if (!valid(state) || !draft || draft.kind!=='draft' || draft.revision!==state.revision) return failure('stale');
+    const verified=preview(state,{...draft,kind:draft.action});
+    if (verified.kind!=='draft' || draft.before!==verified.before || draft.title!==verified.title) return failure('stale');
+    const {action,id,title,seconds}=verified;
+    let next={...state,revision:state.revision+1};
+    switch(action) {
+      case 'add': next.tasks=[...state.tasks,{id:next.nextId++,title,done:false}];break;
+      case 'remind': next.reminders=[...state.reminders,{id:next.nextId++,title,at:now+1000*seconds}];break;
+      case 'dismiss': next.reminders=state.reminders.filter(r=>r.id!==id);break;
+      case 'remove':
+        next.tasks=state.tasks.filter(t=>t.id!==id);
+        next=pruneStepHistory(next,new Set([id]));
+        break;
+      case 'rename': next.tasks=state.tasks.map(t=>t.id===id?{...t,title}:t);break;
+      case 'done': case 'reopen': next.tasks=state.tasks.map(t=>t.id===id?{...t,done:action==='done'}:t);break;
+      case 'clear': next.tasks=[]; next.reminders=[]; delete next.workNotes; delete next.workChecklists; delete next.workStepHistory;break;
+    }
+    return valid(next)?{kind:'saved',state:next}:failure('invalid');
+  }
+  return Object.freeze({parse,resolveSpeech,initial,valid,validDate,validWork,validNotes,linked,noteLimit,pruneStepHistory,checklistError,checklistLimit,preview,apply,titleKey:norm,commandKey});
+});
+</script><script>/* The task key doubles as the directory entry. One write creates an area,
+   including restored tasks. Listing areas reads key names only. */
+(function(root,build){
+  if(typeof module==='object'&&module.exports)module.exports=build(require('./commands.js'));
+  else root.JarvisSpaces=build(root.JarvisCommands);
+})(globalThis,C=>{
+  'use strict';
+  const prefix='jarvis.community.v1.space.';
+  const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
+  const validId=value=>typeof value==='string'&&uuid.test(value);
+  function valid(space){
+    return !!space&&typeof space==='object'&&!Array.isArray(space)&&
+      Object.keys(space).length===2&&Object.hasOwn(space,'id')&&Object.hasOwn(space,'name')&&
+      validId(space.id)&&typeof space.name==='string'&&space.name.length<=32&&
+      /^[\p{L}\p{N}][\p{L}\p{N} _-]*$/u.test(space.name)&&space.name===space.name.normalize('NFC').trim()&&
+      !space.name.includes('  ');
+  }
+  function create(label){
+    if(typeof label!=='string')throw Error('name');
+    const name=label.normalize('NFC').trim().replace(/ +/g,' ');
+    const space={id:globalThis.crypto.randomUUID(),name};
+    if(!valid(space))throw Error('name');
+    return Object.freeze(space);
+  }
+  function scope(space){
+    if(!valid(space))throw Error('workspace');
+    return prefix+space.id+'.'+space.name+'.';
+  }
+  function list(local){
+    const areas=new Map();
+    for(const key of local.keys()){
+      if(typeof key!=='string'||!key.startsWith(prefix)||!key.endsWith('.tasks'))continue;
+      const [id,name]=key.slice(prefix.length).split('.');
+      const space={id,name};
+      if(!valid(space)||key!==scope(space)+'tasks')continue;
+      if(areas.has(id))throw Error('ambiguous');
+      areas.set(id,Object.freeze(space));
+    }
+    return Object.freeze([...areas.values()].sort((a,b)=>a.name.localeCompare(b.name,'tr')));
+  }
+  function find(local,id){
+    const item=validId(id)&&list(local).find(space=>space.id===id);
+    if(!item)throw Error('workspace');
+    return item;
+  }
+  function prepare(local,space,state,allowed){
+    if(!allowed())throw Error('readonly');
+    const key=scope(space)+'tasks';
+    if(!C.valid(state))throw Error('invalid');
+    const encoded=JSON.stringify(state);
+    const info=Object.freeze({...space});
+    function check(){
+      if(!allowed())throw Error('stale');
+      // Even a leftover pack or memory slot must never be adopted on recovery.
+      if(local.keys().some(k=>k.startsWith(prefix+info.id+'.')))throw Error('exists');
+      if(['ana alan','default workspace'].includes(C.titleKey(info.name))||
+        list(local).some(area=>C.titleKey(area.name)===C.titleKey(info.name)))throw Error('duplicate');
+    }
+    check();
+    let consumed=false;
+    async function apply(approved,visible=()=>true){
+      if(approved!==true)throw Error('approval');
+      if(consumed)throw Error('stale');
+      consumed=true;
+      function commit(){
+        if(!visible())throw Error('stale');
+        check();
+        if(local.getItem(key)!==null)throw Error('exists');
+        local.setItem(key,encoded);
+        if(local.getItem(key)!==encoded)throw Error('storage');
+      }
+      const locks=globalThis.navigator?.locks;
+      return locks?locks.request(prefix+'create',async()=>commit()):commit();
+    }
+    return Object.freeze({space:info,tasks:state.tasks.length,reminders:state.reminders.length,apply});
+  }
+  return Object.freeze({valid,validId,create,scope,list,find,prepare});
+});
+</script><script>/* Fixed, local options. Data in the tab can never register a new operation. */
+(function(root,build){
+  if(typeof module==='object'&&module.exports)module.exports=build();
+  else root.JarvisModules=build();
+})(globalThis,()=>{
+  'use strict';
+  const common=Object.freeze(['chat','extensions']);
+  const work=Object.freeze([...common,'csv','alerts']);
+  function open(tab,profile,mode,active,area=''){
+    const ids=profile==='personal'?common:profile==='work'?work:Object.freeze([]);
+    const key='jarvis.community.v1.modules.'+profile+(area?'.'+area:'');
+    const editor=mode==='editor'&&ids.length>0;
+    // The original four operations keep their v0.19 behavior on a first visit.
+    // A new option must be explicitly opted in or added to these defaults.
+    const defaults=['chat','extensions','csv','alerts'];
+    const encode=list=>JSON.stringify({version:1,profile,...(area?{area}:{}),enabled:list});
+    function validate(list){
+      if(!Array.isArray(list)||list.length>ids.length)throw Error('selection');
+      const ordered=ids.filter(id=>list.includes(id));
+      if(ordered.length!==list.length)throw Error('selection');
+      return ordered;
+    }
+    let raw,problem='',enabled=[],retired=false;
+    try{
+      raw=tab.getItem(key);
+      if(raw===null)enabled=area?[]:ids.filter(id=>defaults.includes(id));
+      else{
+        if(typeof raw!=='string'||raw.length>256)throw Error();
+        const read=validate(JSON.parse(raw).enabled);
+        if(raw!==encode(read))throw Error();
+        enabled=read;
+      }
+    }catch{problem=raw===undefined?'unavailable':'invalid'}
+    Object.freeze(enabled);
+    function current(){
+      if(retired||!active())return false;
+      try{return tab.getItem(key)===raw}catch{return false}
+    }
+    function can(id){
+      return editor&&!problem&&enabled.includes(id)&&current();
+    }
+    function plan(list){
+      if(!editor||problem==='unavailable')throw Error('readonly');
+      if(!current())throw Error('stale');
+      const next=validate(list);
+      const changes=ids.filter(id=>enabled.includes(id)!==next.includes(id));
+      if(!problem&&!changes.length)throw Error('unchanged');
+      const value=encode(next);
+      function apply(approved){
+        if(approved!==true)throw Error('approval');
+        if(!current())throw Error('stale');
+        try{
+          tab.setItem(key,value);
+          if(tab.getItem(key)!==value)throw Error();
+        }catch{throw Error('storage')}
+        retired=true;
+      }
+      return Object.freeze({changes:Object.freeze(changes),enabled:Object.freeze(next),apply});
+    }
+    return Object.freeze({ids,enabled,problem,can,current,plan});
+  }
+  return Object.freeze({open});
+});
+</script><script>/* Device-local workspaces and accidental edit prevention. No account authentication. */
+(function(root,build){
+  if(typeof module==='object'&&module.exports)module.exports=build(require('./modules.js'),require('./spaces.js'));
+  else root.JarvisProfiles=build(root.JarvisModules,root.JarvisSpaces);
+})(globalThis,(Modules,Spaces)=>{
+  'use strict';
+  const key='jarvis.community.v1.context';
+  const base='jarvis.community.v1.';
+  const ids=['personal','work'],modes=['editor','viewer'];
+  const suffixes=['reminder.receipts','memory.task-context','tasks','packs','memory.live.tr','memory.live.en','memory.practice.tr','memory.practice.en'];
+  function open(tab,local){
+    let raw,problem='',retired=false;
+    try{raw=tab.getItem(key)}catch{problem='unavailable'}
+    const choice=raw===null?'personal:editor':raw;
+    const parts=typeof choice==='string'?choice.split(':'):[];
+    let space=null;
+    if(parts.length===3&&parts[0]==='work'&&modes.includes(parts[1])){
+      try{space=Spaces.find(local,parts[2])}catch{problem='invalid'}
+    }else if(parts.length!==2||!ids.includes(parts[0])||!modes.includes(parts[1])){
+      if(!problem)problem='invalid';
+    }
+    const [id,mode]=problem?['','']:parts;
+    const scope=space?Spaces.scope(space):id==='work'?base+'work.':base;
+    function current(){
+      if(retired||problem==='unavailable')return false;
+      try{return tab.getItem(key)===raw&&(!space||local.getItem(scope+'tasks')!==null)}catch{return false}
+    }
+    const modules=Modules.open(tab,id,mode,()=>!problem&&current(),space?.id);
+    function can(operation){
+      if(problem||!current())return false;
+      if(operation==='read')return true;
+      if(operation==='edit'||operation==='backup')return mode==='editor';
+      return modules.can(operation);
+    }
+    function keyFor(name){
+      if(name==='jarvis.community.lang')return name;
+      if(typeof name!=='string'||!name.startsWith(base)||!suffixes.includes(name.slice(base.length)))throw Error('scope');
+      return scope+name.slice(base.length);
+    }
+    function authorize(name,write){
+      const slot=keyFor(name);
+      if(!can('read'))throw Error('stale');
+      if(write&&!can('edit'))throw Error('readonly');
+      if(write&&name===base+'packs'&&!can('extensions'))throw Error('readonly');
+      if(write&&name.startsWith(base+'memory.')&&!can('chat'))throw Error('readonly');
+      return slot;
+    }
+    const storage=Object.freeze({
+      keyFor,
+      getItem:name=>local.getItem(authorize(name,false)),
+      setItem:(name,value)=>local.setItem(authorize(name,true),value),
+      removeItem:name=>{
+        if(space&&name===base+'tasks')throw Error('scope');
+        local.removeItem(authorize(name,true));
+      }
+    });
+    function areas(){
+      if(!can('read')||id!=='work')throw Error('scope');
+      return Spaces.list(local);
+    }
+    function prepareSpace(info,state){
+      return Spaces.prepare(local,info,state,()=>id==='work'&&can('edit'));
+    }
+    function choose(nextId,nextMode,approved,area=nextId==='work'&&space?space.id:''){
+      if(!ids.includes(nextId)||!modes.includes(nextMode)||approved!==true)throw Error('selection');
+      if(!current())throw Error('stale');
+      if(area!==''){
+        if(nextId!=='work')throw Error('selection');
+        Spaces.find(local,area);
+      }
+      const next=nextId+':'+nextMode+(area?':'+area:'');
+      try{
+        tab.setItem(key,next);
+        if(tab.getItem(key)!==next)throw Error();
+      }catch{throw Error('storage')}
+      retired=true;
+    }
+    function withTaskLock(fn,signal){
+      const locks=globalThis.navigator?.locks;
+      if(id!=='work'||!locks)return fn();
+      // Approval can queue behind a second tab. Guard reload until the write
+      // has been verified, including while the lock is still pending.
+      const warn=event=>event.preventDefault();
+      const release=()=>globalThis.removeEventListener('beforeunload',warn);
+      globalThis.addEventListener('beforeunload',warn);
+      try{
+        const name=keyFor(base+'tasks');
+        const request=signal?locks.request(name,{signal},fn):locks.request(name,fn);
+        return request.finally(release);
+      }
+      catch(err){release();throw err}
+    }
+    return Object.freeze({id,mode,problem,storage,current,can,modules,space,areas,prepareSpace,choose,withTaskLock});
+  }
+  return Object.freeze({open,key});
+});
+</script><script>// A single encrypted snapshot per mode and language. Storage is supplied by the host.
+(function(root,build){
+  if(typeof module==='object'&&module.exports)module.exports=build(require('./chat.js'));
+  else root.JarvisChatMemory=build(root.JarvisChat);
+})(globalThis,Chat=>{
+  'use strict';
+  const fail=code=>{throw Error(code)};
+  const encode=text=>new TextEncoder().encode(text);
+  const check=signal=>{if(signal?.aborted)fail('cancelled')};
+  const validate=pairs=>!!Chat.modelInput('check',pairs)&&Array.isArray(pairs);
+  function base64(bytes){
+    let raw='';
+    for(const byte of bytes)raw+=String.fromCharCode(byte);
+    return btoa(raw);
+  }
+  function unpack(value){
+    if(typeof value!=='string'||value.length>128000||!value.startsWith('v1.'))fail('unlock');
+    const raw=value.slice(3);
+    const bytes=Uint8Array.from(atob(raw),ch=>ch.charCodeAt(0));
+    if(bytes.length<=44||base64(bytes)!==raw)fail('unlock');
+    return {salt:bytes.slice(0,16),iv:bytes.slice(16,28),cipher:bytes.slice(28)};
+  }
+  function create({language,mode,crypto,storage,locks}){
+    if(!['tr','en'].includes(language)||!['sample','practice','live'].includes(mode))fail('scope');
+    const slot='jarvis.community.v1.memory.'+mode+'.'+language;
+    // Existing personal and standalone saves retain their original authenticated scope.
+    const scope=typeof storage?.keyFor==='function'?storage.keyFor(slot):slot;
+    const inspect=()=>{
+      try{return storage.getItem(slot)}catch{fail('storage')}
+    };
+    function guard(expected,signal){
+      check(signal);
+      if(inspect()!==expected)fail('changed');
+    }
+    function commit(expected,value,signal){
+      const write=()=>{
+        guard(expected,signal);
+        try{
+          if(value===null)storage.removeItem(slot);
+          else storage.setItem(slot,value);
+        }catch{fail('storage')}
+        if(inspect()!==value)fail('storage');
+      };
+      if(!locks?.request)return write();
+      // Withdraw a closed panel from the queue. The guard inside write still
+      // covers a grant racing with cancellation.
+      check(signal);
+      return signal?locks.request(scope,{signal},write):locks.request(scope,write);
+    }
+    function credentials(password){
+      if(typeof password!=='string'||password.trim().length<12||password.length>128)fail('password');
+      if(!crypto?.subtle||!crypto.getRandomValues)fail('crypto');
+    }
+    async function derive(password,salt){
+      const material=await crypto.subtle.importKey('raw',encode(password),'PBKDF2',false,['deriveKey']);
+      return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:600000,hash:'SHA-256'},
+        material,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
+    }
+    const params=iv=>({name:'AES-GCM',iv,additionalData:encode(scope),tagLength:128});
+    async function save({turns,password,expected,replace=false,signal}){
+      guard(expected,signal);
+      if(expected!==null&&replace!==true)fail('confirm');
+      if(!validate(turns))fail('invalid');
+      credentials(password);
+      const plain=encode(JSON.stringify(turns.map(({question,answer})=>({question,answer}))));
+      let value;
+      try{
+        const salt=crypto.getRandomValues(new Uint8Array(16));
+        const iv=crypto.getRandomValues(new Uint8Array(12));
+        const key=await derive(password,salt);
+        const cipher=await crypto.subtle.encrypt(params(iv),key,plain);
+        const bytes=new Uint8Array(28+cipher.byteLength);
+        bytes.set(salt);bytes.set(iv,16);bytes.set(new Uint8Array(cipher),28);
+        value='v1.'+base64(bytes);
+      }catch{fail('crypto')}
+      finally{plain.fill(0)}
+      return commit(expected,value,signal);
+    }
+    async function open({expected,password,signal}){
+      guard(expected,signal);
+      credentials(password);
+      let turns,plain;
+      try{
+        const {salt,iv,cipher}=unpack(expected);
+        const key=await derive(password,salt);
+        plain=new Uint8Array(await crypto.subtle.decrypt(params(iv),key,cipher));
+        turns=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(plain));
+        if(!validate(turns))fail('unlock');
+      }catch{fail('unlock')}
+      finally{plain?.fill(0)}
+      guard(expected,signal);
+      return turns;
+    }
+    async function erase({expected,confirm=false,signal}){
+      if(confirm!==true||typeof expected!=='string')fail('confirm');
+      return commit(expected,null,signal);
+    }
+    return Object.freeze({inspect,save,open,erase});
+  }
+  return Object.freeze({create});
+});
+</script><script>// A separate, authenticated slot for a single task context. Never a chat turn or an action.
+(function(root,build){
+  if(typeof module==='object'&&module.exports)module.exports=build(require('./chat-memory.js'));
+  else root.JarvisTaskContext=build(root.JarvisChatMemory);
+})(globalThis,Memory=>{
+  'use strict';
+  const slot='jarvis.community.v1.memory.task-context',schema='task-context-v1';
+  const fail=code=>{throw Error(code)};
+  function clean(data){
+    const out={};
+    if(!data||Object.keys(data).length!==3)fail('invalid');
+    for(const [k,n] of [['task',100],['note',500],['reminder',200]]){
+      const v=data[k];
+      if(!Object.hasOwn(data,k)||typeof v!=='string'||v.length>n||/[\u0000-\u0009\u000b-\u001f\u007f-\u009f\u202a-\u202e\u2066-\u2069]/.test(v))fail('invalid');
+      out[k]=v.trim();
+    }
+    if(!out.task&&!out.note&&!out.reminder)fail('invalid');
+    return Object.freeze(out);
+  }
+  function create({session,crypto,locks,clock=()=>performance.now(),fresh=()=>true}){
+    const store=session.storage,key=store.keyFor(slot);
+    let pending=null,running=null,opened=null,previous=null,closed=false;
+    function guard(){
+      if(closed||!session.can('edit')||!session.can('chat')||!fresh())fail('stale');
+    }
+    function validTime(start){
+      const delta=clock()-start;
+      if(!Number.isFinite(delta)||delta<0||delta>=60000)fail('expired');
+    }
+    function writing(kind){
+      guard();
+      if(!running||running.signal.aborted||running.kind!==kind)fail('denied');
+      validTime(running.start);
+    }
+    // Reuse the existing protected snapshot codec. The adapter never accepts a caller-supplied key.
+    const vault=Memory.create({language:'tr',mode:'practice',crypto,locks,storage:{
+      keyFor:()=>key,
+      getItem:()=>{guard();return store.getItem(slot)},
+      setItem:(_,v)=>{writing('save');store.setItem(slot,v)},
+      removeItem:()=>{writing('forget');store.removeItem(slot)}
+    }});
+    function cancel(){
+      pending=null;
+      running?.controller.abort();running=null;
+    }
+    function close(){closed=true;cancel();opened=previous=null}
+    function start(kind,time=clock()){
+      const controller=new AbortController();
+      running={kind,start:time,controller,signal:controller.signal};
+      return running;
+    }
+    async function recall(password){
+      cancel();guard();opened=previous=null;
+      const expected=vault.inspect();
+      if(expected===null)fail('empty');
+      const job=start('read');
+      try{
+        const pairs=await vault.open({password,expected,signal:job.signal});
+        guard();
+        if(job!==running||pairs.length!==1||pairs[0].question!==schema)fail('stale');
+        const data=clean(JSON.parse(pairs[0].answer));
+        opened=expected;previous=data;
+        return data;
+      }finally{if(job===running)running=null}
+    }
+    function preview(kind,input){
+      if(running)fail('busy');
+      pending=null;guard();
+      if(!['save','forget'].includes(kind))fail('denied');
+      const expected=vault.inspect();
+      if(expected!==opened)fail('changed');
+      if(kind==='forget'&&expected===null)fail('empty');
+      const data=kind==='save'?clean(input):previous;
+      if(kind==='save'&&JSON.stringify(data)===JSON.stringify(previous))fail('same');
+      const ticket=Object.freeze({kind,data,replace:expected!==null});
+      pending={ticket,expected,start:clock()};
+      return ticket;
+    }
+    async function confirm(ticket,approved,password){
+      const plan=pending;
+      if(!plan||plan.ticket!==ticket)fail('stale');
+      pending=null;
+      if(approved!==true||!locks?.request)fail('denied');
+      guard();validTime(plan.start);
+      const job=start(ticket.kind,plan.start),expected=plan.expected,signal=job.signal;
+      try{
+        if(ticket.kind==='forget')await vault.erase({expected,confirm:true,signal});
+        else await vault.save({expected,password,turns:[{question:schema,answer:JSON.stringify(ticket.data)}],
+          replace:ticket.replace,signal});
+        opened=previous=null;
+      }finally{if(job===running)running=null}
+    }
+    return Object.freeze({key,close,cancel,recall,preview,confirm,exists:()=>vault.inspect()!==null});
+  }
+  return Object.freeze({create,slot});
+});
+</script><script>// Offline practice uses the C03 codec and profile permissions, isolated from production slots.
+(function(root,build){
+ if(typeof module==='object'&&module.exports)module.exports=build(require('./profiles.js'),require('./task-context.js'));
+ else root.JarvisTransfer=build(root.JarvisProfiles,root.JarvisTaskContext);
+})(globalThis,(Profiles,Context)=>{
+ 'use strict';
+ const prefix='jarvis.lab.conversation.',fail=code=>{throw Error(code)};
+ function fromTurn(turn,side,field,current){
+  if(!['question','answer'].includes(side)||!['task','note','reminder'].includes(field)||typeof turn?.[side]!=='string')fail('selection');
+  return {...current,[field]:turn[side]};
+ }
+ function create({profile,local,locks,crypto,fresh,clock=()=>Date.now()}){
+  if(!['personal','work'].includes(profile)||typeof fresh!=='function')fail('scope');
+  const tab={getItem:k=>k===Profiles.key?profile+':editor':null};
+  const store={getItem:k=>local.getItem(prefix+k),setItem:(k,v)=>local.setItem(prefix+k,v),removeItem:k=>{local.removeItem(prefix+k);local.removeItem(prefix+k+'.seen')}};
+  const session=Profiles.open(tab,store),ctrl=Context.create({session,locks,crypto,fresh});
+  const key=prefix+ctrl.key;
+  let closed=false,pending=null,revision=null,opened=null,seq=0,writing=false;
+  const valid=()=>!closed&&fresh();
+  function check(){if(!valid())fail('stale')}
+  function cancel(){pending=null;seq++;ctrl.cancel()}
+  function close(){closed=true;cancel();ctrl.close();opened=revision=null}
+  function decode(data){
+   if(!data.reminder)return {...data,at:null};
+   const [at,reminder]=JSON.parse(data.reminder);
+   if(!Number.isSafeInteger(at)||at<1||typeof reminder!=='string'||!reminder.trim())fail('invalid');
+   return {...data,reminder,at};
+  }
+  async function recall(password){
+   check();if(writing)fail('busy');cancel();opened=revision=null;
+   const id=seq,raw=local.getItem(key);
+   const data=decode(await ctrl.recall(password));check();
+   if(id!==seq||!raw||raw!==local.getItem(key))fail('changed');
+   opened=Object.freeze(data);revision=raw;return opened;
+  }
+  function preview(kind,input){
+   check();if(writing)fail('busy');cancel();
+   if(kind==='forget'&&!opened)fail('locked');
+   if(kind==='save'&&ctrl.exists()&&!opened)fail('locked');
+   let data;
+   if(kind==='save'){
+    const {task,note,reminder,at}=input;
+    if(typeof reminder!=='string'||(!reminder.trim()&&at!=null))fail('time');
+    if(reminder.trim()&&(!Number.isSafeInteger(at)||at<=clock()||!Number.isFinite(new Date(at).getTime())))fail('time');
+    data={task,note,reminder:reminder.trim()?JSON.stringify([at,reminder.trim()]):''};
+   }
+   const ticket=ctrl.preview(kind,data);
+   const review=Object.freeze({kind,profile,replace:ticket.replace,data:Object.freeze(decode(ticket.data))});
+   pending={ticket,review};return review;
+  }
+  async function confirm(review,approved,password){
+   check();if(!pending||pending.review!==review||writing)fail('stale');
+   const {ticket}=pending;pending=null;
+   if(approved!==true){cancel();fail('denied')}
+   if(review.kind==='save'&&review.data.at&&review.data.at<=clock()){cancel();fail('time')}
+   if(!locks?.request)fail('locks');
+   const id=seq;writing=true;
+   try{
+    await ctrl.confirm(ticket,true,password);check();
+    if(id!==seq)fail('stale');
+    const raw=local.getItem(key);
+    if(review.kind==='forget'){if(raw!==null)fail('changed');revision=opened=null;return null}
+    // Never attach a pending alarm to a competing tab's replacement.
+    const checked=decode(await ctrl.recall(password));check();
+    if(id!==seq||!raw||raw!==local.getItem(key)||JSON.stringify(checked)!==JSON.stringify(review.data))fail('changed');
+    revision=raw;opened=review.data;return opened;
+   }finally{writing=false}
+  }
+  async function due(){
+   if(!valid()||writing||!opened?.at||opened.at>clock()||!locks?.request)return null;
+   const raw=revision,record=opened;
+   return locks.request(ctrl.key,()=>{
+    if(!valid()||writing||revision!==raw||local.getItem(key)!==raw||clock()<record.at)return null;
+    const tag=raw.slice(0,27),receipt=key+'.seen';
+    if(local.getItem(receipt)===tag)return null;
+    local.setItem(receipt,tag);
+    if(local.getItem(receipt)!==tag||local.getItem(key)!==raw)return null;
+    return record.reminder;
+   });
+  }
+  return Object.freeze({key,preview,confirm,recall,close,cancel,due,exists:()=>{check();return ctrl.exists()}});
+ }
+ return Object.freeze({create,fromTurn});
+});
+</script><script>// One encrypted, versioned snapshot. Stage and read back before the only persistent write.
+(function(root,build){
+ if(typeof module==='object'&&module.exports)module.exports=build(require('./transfer.js'),require('./chat-memory.js'));
+ else root.JarvisCollection=build(root.JarvisTransfer,root.JarvisChatMemory);
+})(globalThis,(Transfer,Memory)=>{
+ 'use strict';
+ const fail=s=>{throw Error(s)},schema='c03-list-2';
+ function validate(d){
+  for(const [k,n] of [['task',100],['note',500],['reminder',200]]){
+   if(typeof d[k]!=='string'||d[k].length>n||/[\u0000-\u0009\u000b-\u001f\u007f-\u009f\u202a-\u202e\u2066-\u2069]/.test(d[k]))fail('invalid');
+  }
+  if(!(d.task.trim()||d.note.trim()||d.reminder.trim()))fail('empty');
+  if(d.reminder.trim()?(!Number.isSafeInteger(d.at)||d.at<1||!Number.isFinite(+new Date(d.at))):d.at!==null)fail('time');
+  return Object.freeze({task:d.task,note:d.note,reminder:d.reminder,at:d.at});
+ }
+ // Keep the existing C03 codec and its size limits. Prefix chunks to preserve whitespace.
+ function encode(rows,tracked=false){
+  const s=JSON.stringify(rows.map(({fired,imported,...r})=>r)),parts=[];
+  const label=(tracked||rows.some(r=>r.fired))?schema+'|'+rows.map(r=>(r.fired?1:0)+(tracked&&r.imported?2:0)).join(''):schema;
+  if(s.length>11997)fail('full');
+  for(let i=0;i<s.length;i+=3999)parts.push({question:label,answer:'+'+s.slice(i,i+3999)});
+  return parts;
+ }
+ function decode(parts,tracked=false){
+  const label=parts[0]?.question;
+  if(!label||parts.some(p=>p.question!==label||!p.answer.startsWith('+')))fail('schema');
+  const rows=JSON.parse(parts.map(p=>p.answer.slice(1)).join(''));
+  if(!Array.isArray(rows)||!rows.length||new Set(rows.map(r=>r.id)).size!==rows.length)fail('invalid');
+  const flags=label===schema?'0'.repeat(rows.length):label.slice(schema.length+1);
+  if((label!==schema&&label!==schema+'|'+flags)||flags.length!==rows.length||(tracked?/[^0123]/:/[^01]/).test(flags))fail('schema');
+  const good=id=>typeof id==='string'&&/^[a-zA-Z0-9+./=-]{1,80}$/.test(id);
+  return rows.map((entry,i)=>{
+   const {id,data,origin}=entry;
+   if(!good(id)||(origin!==undefined&&!good(origin))||Object.keys(entry).some(k=>!['id','data','origin'].includes(k))||
+      Object.keys(data).length!==4||((+flags[i]&1)&&!data.at))fail('invalid');
+   return {id,data:validate(data),...(origin?{origin}:{}),...((+flags[i]&1)?{fired:true}:{}),...(+flags[i]&2?{imported:true}:{})};
+  });
+ }
+ function create(options){
+  const {profile,local,locks,crypto,fresh,clock=()=>Date.now()}=options;
+  const legacy=Transfer.create(options),key=legacy.key,seen=key+'.seen';
+  const mutex=key.slice('jarvis.lab.conversation.'.length);
+  let checkpoint=null,rows=[],index=-1,raw=null,old=false,pending=null,closed=false,serial=0,busy=false;
+  const current=()=>local.getItem(key);
+  const valid=()=>!closed&&fresh();
+  function check(n=serial){if(!valid()||n!==serial)fail('stale')}
+  function cancel(){serial++;pending=null;legacy.cancel()}
+  function clear(){checkpoint=null;rows=[];index=-1;raw=null;old=false}
+  function close(){cancel();closed=true;clear();legacy.close()}
+  function select(i){
+   check();if(busy||old||!Number.isInteger(i)||i< -1||i>=rows.length||current()!==raw)fail('locked');
+   cancel();index=i;return rows[i]?.data||null;
+  }
+  function stage(value,portable=false,prior=null){
+   const tracked=prior!==null;
+   const codec=Memory.create({language:'tr',mode:'practice',crypto,storage:{
+    keyFor:()=>key+(tracked?'.undo.1.'+prior:portable?'.portable.1':'.v2'),getItem:()=>value,setItem:(_,v)=>value=v
+   }});
+   return {read:async password=>decode(await codec.open({expected:value,password}),tracked),
+    async build(list,password){
+     await codec.save({expected:null,password,turns:encode(list,tracked)});
+     if(JSON.stringify(await this.read(password))!==JSON.stringify(list))fail('verify');
+     return (tracked?'m3.'+prior+'|':portable?'jc1.':'m2.')+value;
+    }};
+  }
+  // The current authenticated scope binds the exact encrypted pre-merge snapshot.
+  // Both halves change in one storage operation, without a separate undo journal.
+  async function readList(src,password,loadPrior=false){
+   if(src.startsWith('m2.'))return {list:await stage(src.slice(3)).read(password),point:null};
+   if(!src.startsWith('m3.')||src.length>256010)fail('schema');
+   const parts=src.slice(3).split('|');
+   if(parts.length!==2)fail('schema');
+   const [prior,body]=parts;
+   const list=await stage(body,false,prior).read(password);
+   const before=loadPrior&&prior!=='-'?await stage(prior).read(password):[];
+   return {list,point:{prior,before}};
+  }
+  async function recall(password){
+   check();if(busy)fail('busy');cancel();clear();
+   const n=serial,src=current();if(!src)fail('empty');
+   const single=src.startsWith('v1.');
+   const {list,point}=single?{list:[{id:src.slice(0,27),data:validate(await legacy.recall(password))}],point:null}:await readList(src,password,true);
+   check(n);if(src!==current())fail('changed');
+   checkpoint=point;rows=list;index=0;raw=src;old=single;return rows[0].data;
+  }
+  function preview(kind,input){
+   check();if(busy)fail('busy');cancel();
+   if(current()!==raw||old!==(kind==='migrate')||!['migrate','save','forget'].includes(kind))fail('locked');
+   const prev=rows[index],data=kind==='save'?validate(input):prev?.data;
+   if(!data)fail('empty');
+   const same=prev&&data.at===prev.data.at&&data.reminder===prev.data.reminder;
+   if(!same&&data.at&&data.at<=clock())fail('time');
+   const next=rows.slice();
+   if(kind==='forget')next.splice(index,1);
+   if(kind==='save'){
+    const row={id:same?prev.id:crypto.randomUUID(),data};
+    // Retain the archive address, but rotate the delivery ID for a rescheduled copy.
+    const address=prev?.id.match(/^(restore[.][a-f0-9]{40}[.][0-9]{1,5})(?:[.][a-f0-9]{24})?$/);
+    if(!same&&address)row.id=address[1]+'.'+row.id.replaceAll('-','').slice(0,24);
+    if(prev&&(!same||prev.origin))row.origin=prev.origin||prev.id;
+    if(same&&prev.fired)row.fired=true;
+    if(prev?.imported&&JSON.stringify(prev.data)===JSON.stringify(data))row.imported=true;
+    if(prev)next[index]=row;else next.push(row);
+   }
+   encode(next);
+   const review=Object.freeze({kind,profile,data,replace:!!prev});
+   pending={review,next,start:performance.now(),same};return review;
+  }
+  function receipts(saved){
+   const ids=!saved?[]:saved.startsWith('[')?JSON.parse(saved):[saved];
+   if(!Array.isArray(ids)||ids.some(id=>typeof id!=='string'))fail('invalid');
+   return new Set(ids);
+  }
+  function snapshot(stamp){
+   const ids=receipts(stamp);
+   return rows.map(({imported,...r})=>r.data.at&&ids.has(r.id)?{...r,fired:true}:r);
+  }
+  function begin(){
+   check();if(busy||old||!locks?.request||current()!==raw)fail('locked');
+   cancel();busy=true;return serial;
+  }
+  async function backup(password,secret){
+   if(!rows.length||!raw)fail('empty');
+   const n=begin(),src=raw;
+   try{
+    await readList(src,password);check(n);
+    const stamp=local.getItem(seen);
+    const file=await stage(null,true).build(snapshot(stamp),secret);
+    check(n);if(current()!==src||local.getItem(seen)!==stamp)fail('changed');
+    return file;
+   }finally{busy=false}
+  }
+  async function restore(file,secret){
+   const n=begin(),src=raw;
+   try{
+    if(typeof file!=='string'||file.length>128004||!file.startsWith('jc1.v1.'))fail('format');
+    const incoming=await stage(file.slice(4),true).read(secret);
+    check(n);if(current()!==src)fail('changed');
+    const stamp=local.getItem(seen),next=snapshot(stamp),changes=[];
+    const root=r=>r.origin||r.id;
+    const same=(a,b)=>JSON.stringify(a.data)===JSON.stringify(b.data);
+    let changed=false;const used=new Set();
+    for(const item of incoming){
+     const related=next.filter(r=>root(r)===root(item)||r.id===item.id);
+     const match=related.find(r=>!used.has(r.id)&&r.id===item.id&&same(r,item))||related.find(r=>!used.has(r.id)&&same(r,item));
+     const localRow=match||related[0]||next.find(r=>r.data.task&&r.data.task===item.data.task);
+     const type=match?'duplicate':localRow?'conflict':'add';
+     const delivered=!!item.fired||related.some(r=>r.fired&&r.data.at===item.data.at&&r.data.reminder===item.data.reminder);
+     changes.push(Object.freeze({type,data:item.data,local:localRow?.data,fired:delivered}));
+     if(match){used.add(match.id);
+      if(delivered&&!match.fired){match.fired=true;changed=true}
+      continue;
+     }
+     const id=next.some(r=>r.id===item.id)?crypto.randomUUID():item.id;
+     used.add(id);next.push({id,data:item.data,...(id===root(item)?{}:{origin:root(item)}),...(delivered?{fired:true}:{})});
+     changed=true;
+    }
+    for(const row of next.slice(rows.length))row.imported=true;
+    encode(next,true);
+    const review=Object.freeze({kind:'restore',profile,changes:Object.freeze(changes),changed});
+    pending={review,next,start:performance.now(),same:true,stamp};
+    return review;
+   }finally{busy=false}
+  }
+  function undo(){
+   check();if(!checkpoint||busy||current()!==raw||!locks?.request)fail('locked');
+   cancel();
+   const stamp=local.getItem(seen),delivered=receipts(stamp);
+   const before=new Map(checkpoint.before.map(r=>[r.id,r]));
+   const changes=[],next=[];
+   for(const row of rows){
+    const original=before.get(row.id);
+    const fired=!!(row.fired||delivered.has(row.id));
+    if(row.imported){
+     changes.push(Object.freeze({type:'remove',data:row.data,fired}));continue;
+    }
+    // Rows missing from the live list were intentionally deleted. Never resurrect them.
+    const {imported,...keep}=row;
+    const reset=original&&row.fired&&!original.fired&&!delivered.has(row.id);
+    if(reset)delete keep.fired;
+    changes.push(Object.freeze({type:reset?'pending':'keep',data:keep.data,fired:fired&&!reset}));
+    next.push(keep);
+   }
+   const review=Object.freeze({kind:'undo',profile,changes:Object.freeze(changes)});
+   pending={review,next,start:performance.now(),same:true,stamp};
+   return review;
+  }
+  async function confirm(review,approved,password){
+   check();if(busy||!pending||pending.review!==review)fail('stale');
+   const {next,start,same,stamp}=pending;pending=null;
+   if(approved!==true||!locks?.request)fail('denied');
+   const n=serial,src=raw;
+   function guard(){
+    check(n);if(src!==current()||(stamp!==undefined&&local.getItem(seen)!==stamp))fail('changed');
+    if(performance.now()-start>=60000||(!same&&review.data.at&&review.data.at<=clock()))fail('expired');
+   }
+   busy=true;
+   try{
+    guard();
+    if(src&&(next.length||review.kind==='undo')){
+     if(old)await legacy.recall(password);
+     else await readList(src,password);
+     guard();
+    }
+    if(review.kind==='restore'&&!review.changed){if(index<0)index=0;return rows[index].data}
+    let point=checkpoint;
+    if(review.kind==='restore'){
+     const before=snapshot(stamp);
+     const prior=before.length?(await stage(null).build(before,password)).slice(3):'-';
+     point={prior,before};guard();
+    }
+    if(review.kind==='undo'||!next.length)point=null;
+    const value=next.length?await stage(null,false,point?.prior??null).build(next,password):null;
+    return await locks.request(mutex,()=>{
+     guard();
+     try{
+      if(value===null){local.removeItem(key);local.removeItem(seen)}
+      else local.setItem(key,value);
+      if(current()!==value)fail('verify');
+     }catch(e){clear();throw e}
+     raw=value;old=false;rows=next;checkpoint=point;
+     index=!rows.length?-1:index<0?rows.length-1:Math.min(index,rows.length-1);
+     return rows[index]?.data||null;
+    });
+   }finally{busy=false}
+  }
+  async function due(){
+   if(!valid()||busy||!locks?.request||!rows.some(r=>r.data.at&&r.data.at<=clock()))return null;
+   const src=raw;
+   return locks.request(mutex,()=>{
+    if(!valid()||busy||raw!==src||current()!==src)return null;
+    const saved=local.getItem(seen);
+    const ids=receipts(saved);
+    // Copies of one alarm share a delivery. Unrelated rows at the same time do not.
+    const group=r=>JSON.stringify([r.origin||r.id,r.data.at,r.data.reminder]);
+    const delivered=new Set(rows.filter(r=>r.fired||ids.has(r.id)).map(group));
+    const alerts=rows.filter(r=>r.data.at&&r.data.at<=clock()&&!delivered.has(group(r))).sort((a,b)=>a.data.at-b.data.at);
+    if(!alerts.length)return null;
+    for(const r of alerts)ids.add(r.id);
+    const tag=old?rows[0].id:JSON.stringify(rows.map(r=>r.id).filter(id=>ids.has(id)));
+    local.setItem(seen,tag);
+    if(local.getItem(seen)!==tag||current()!==src)return null;
+    return [...new Map(alerts.map(r=>[group(r),r.data.reminder])).values()].join('\n');
+   });
+  }
+  // Read only an unlocked snapshot. Preserve receipt state without exposing credentials.
+  function recoverySnapshot(){
+   check();if(busy||!raw||raw!==current())fail('locked');
+   const delivered=receipts(local.getItem(seen));
+   return {rows:rows.map(r=>({...r,...(r.data.at&&delivered.has(r.id)?{fired:true}:{})})),
+    prior:checkpoint?.prior??null};
+  }
+  async function stageRecovery(items,password,prior){
+   check();if(busy||!items.length)fail('locked');
+   const id=serial,value=await stage(null,false,prior).build(items,password);
+   check(id);return value;
+  }
+  return Object.freeze({key,recoverySnapshot,stageRecovery,backup,restore,undo,recall,preview,confirm,cancel,close,select,due,
+   state(){check();return {canUndo:!!checkpoint,old,index,items:rows.map(r=>r.data)}},exists(){check();return current()!==null}});
+ }
+ return Object.freeze({create});
+});
+</script><script>'use strict';
+globalThis.JarvisTransferPanel=(x,t)=>{
+ const $=id=>document.getElementById(id);
+ let vault=null,plan=null,seq=0,timer,scope='',busy=false;
+ const fields=['task','note','rem','at','pass'];
+ const status=(code,msg)=>{$('result').dataset.code=code;$('result').textContent=msg};
+ function lock(value){
+  busy=value;
+  for(const id of [...fields,'review','recall','forget','commit','records','add','migrate','secret','archive','exportFile','importFile','undo'])$(id).disabled=value;
+  if(!value&&vault&&scope===x.view().profile)render();
+ }
+ function cancel(){
+  if(!vault)return;
+  const was=busy||plan;seq++;vault.cancel();plan=null;clearTimeout(timer);lock(false);
+  $('confirmation').hidden=true;$('summary').textContent='';
+  if(was)status('cancel',t('İşlem durduruldu. Durumu kontrol etmek için kaydı aç.','Stopped. Open the record to check its state.'));
+ }
+ function reset(){
+  cancel();vault?.close();vault=null;
+  $('secret').value=$('archive').value='';$('portable').open=false;fields.forEach(k=>$(k).value='');$('alarm').textContent='';status('closed','');
+  $('editor').hidden=true;$('records').replaceChildren();
+  scope=x.view().profile;
+  const labels={ctitle:['C03 · Görev hafızası','C03 · Task memory'],access:['Yerel hafızaya izin ver','Allow local memory'],
+   undo:['Son geri yüklemeyi geri al · Önizle','Preview undo of last restore'],
+   undoHelp:['Yalnız son birleştirme geri alınabilir. Liste parolanı gir. Sonradan eklenen ve düzenlenen kayıtlar korunur. Kaydedilmemiş taslaklar temizlenir.','Only the latest merge can be undone. Enter your list password. Later additions and edits stay. Unsaved drafts are cleared.'],
+   backupLabel:['Şifreli yedek ve geri yükleme','Encrypted backup and restore'],
+   backupHelp:['Üstte liste parolanı gir. Boş hedefte bu parola yeni listenin parolası olur. Aşağıda ayrı bir yedek parolası kullan. İndirme yalnız kayıtlı listeyi içerir. Geri yükleme taslağı temizler.','Enter the list password above. For an empty destination this sets the new list password. Use a separate backup password below. Only saved items are exported. Restore clears the draft.'],
+   secretLabel:['Yedek parolası · 12–128 karakter','Backup password · 12–128 characters'],
+   fileLabel:['Yerel .jcb dosyası','Local .jcb file'],exportFile:['Şifreli yedeği indir','Download encrypted backup'],importFile:['Birleştirmeyi önizle','Preview merge'],
+   scope:['Şifreli liste profilinle ayrılır. Yeni kayıt için + düğmesini kullan. Uyarılar açık ve görünür panelde çalışır. Yalnız örnek veri kullan.','Encrypted list per profile. Use + for a new item. Alerts require a visible, unlocked panel. Use sample data only.'],
+   listLabel:['Kayıtlar','Records'],add:['+ Yeni kayıt','+ New item'],migrate:['Geçişi önizle','Review migration'],
+   passLabel:['Deneme parolası · en az 12 karakter','Practice passphrase · 12 characters minimum'],recall:['Kaydı aç','Open record'],
+   taskLabel:['Görev','Task'],noteLabel:['Not','Note'],remLabel:['Hatırlatıcı','Reminder'],atLabel:['Yerel tarih ve saat','Local date and time'],review:['Kaydı önizle','Review save'],forget:['Silmeyi önizle','Review deletion'],discard:['İptal','Cancel']};
+  for(const [k,pair] of Object.entries(labels))$(k).textContent=t(...pair);
+ }
+ function render(){
+  const {items,index,old}=vault.state(),list=$('records');
+  list.replaceChildren();
+  items.forEach((r,i)=>list.add(new Option((i+1)+' · '+(r.task||r.reminder||r.note).slice(0,50),String(i))));
+  if(index<0)list.add(new Option(t('Yeni taslak','New draft'),'-1'));
+  list.value=String(index);
+  $('listLabel').textContent=t('Kayıtlar','Records')+' ('+items.length+')';
+  $('migrate').hidden=!old;
+  for(const id of ['task','note','rem','at','review','add','records'])$(id).disabled=old;
+  $('forget').disabled=old||index<0;
+  $('undoBox').hidden=!vault.state().canUndo;
+  $('exportFile').disabled=old||!items.length;
+  $('importFile').disabled=old||(!items.length&&vault.exists());
+ }
+ function choose(i){
+  if(!vault||busy)return;cancel();
+  try{
+   const d=vault.select(i);render();$('pass').value='';
+   fill(d||{task:'',note:'',reminder:'',at:null});
+   status('selected',d?t('Kayıt seçildi.','Item selected.'):t('Yeni taslak.','New draft.'));
+  }catch{status('locked',t('Önce listeyi aç.','Open the list first.'))}
+ }
+ $('records').onchange=e=>{if(e.isTrusted)choose(Number(e.target.value))};
+ $('add').onclick=e=>{if(e.isTrusted)choose(-1)};
+ $('migrate').onclick=e=>{if(e.isTrusted)preview('migrate')};
+ function open(){
+  if(vault)return true;
+  try{
+   if(!navigator.locks?.request||!crypto.subtle)throw Error();
+   const instance=JarvisCollection.create({profile:scope,local:localStorage,locks:navigator.locks,crypto,
+    fresh:()=>vault===instance&&scope===x.view().profile});
+   vault=instance;render();
+   const exists=vault.exists();$('editor').hidden=false;
+   $('access').textContent=t('İzni kaldır ve kilitle','Revoke and lock');
+   status('open',exists?t('Önce kayıtlı veriyi aç.','Open the existing record first.'):t('Henüz kayıt yok.','No saved record.'));
+   return true;
+  }catch{reset();status('unsupported',t('Yerel depolama veya kilit kullanılamıyor.','Local storage or locks unavailable.'));return false}
+ }
+ $('access').onclick=e=>{if(e.isTrusted)vault?reset():open()};
+ fields.forEach(k=>$(k).oninput=()=>{if(plan)cancel()});
+ function data(){
+  return {task:$('task').value,note:$('note').value,reminder:$('rem').value,at:$('at').value?new Date($('at').value).getTime():null};
+ }
+ function fill(d){
+  $('task').value=d.task;$('note').value=d.note;$('rem').value=d.reminder;
+  $('at').value=d.at?new Date(d.at-new Date(d.at).getTimezoneOffset()*60000).toISOString().slice(0,19):'';
+ }
+ for(const id of ['secret','archive'])$(id).oninput=()=>{if(plan||busy)cancel()};
+ function describe(r){
+  return [r.task,r.note,r.reminder,r.at?new Date(r.at).toLocaleString(t('tr-TR','en-GB')):''].filter(Boolean).join(' · ');
+ }
+ async function portable(download){
+  if(!vault||busy)return;
+  cancel();
+  const current=vault,id=++seq,pass=$('pass').value,secret=$('secret').value,file=$('archive').files[0];
+  if(pass.trim().length<12||secret.trim().length<12){status('password',t('İki parolayı da gir.','Enter both passwords.'));return}
+  const active=()=>id===seq&&vault===current&&!document.hidden;
+  lock(true);status('busy',t('Doğrulanıyor…','Verifying…'));
+  try{
+   if(download){
+    const text=await current.backup(pass,secret);
+    if(!active())return;
+    const link=document.createElement('a'),url=URL.createObjectURL(new Blob([text],{type:'application/octet-stream'}));
+    link.href=url;link.download='Jarvis-C03-'+scope+'.jcb';link.click();setTimeout(()=>URL.revokeObjectURL(url),30000);
+    $('pass').value='';status('exported',t('Şifreli dosya hazırlandı.','Encrypted file prepared.'));return;
+   }
+   if(!file||file.size>128004||!file.size)throw Error('format');
+   const text=await file.text();if(!active())return;
+   const result=await current.restore(text,secret);if(!active())return;
+   plan=result;
+   const labels={add:t('Ekle','Add'),conflict:t('İkisini koru','Keep both'),duplicate:t('Yinelenen','Duplicate')};
+   const counts=Object.keys(labels).map(k=>labels[k]+' '+plan.changes.filter(c=>c.type===k).length);
+   const lines=plan.changes.map((c,i)=>[
+    (i+1)+'. '+labels[c.type],c.type==='conflict'?t('Yerel · ','Local · ')+describe(c.local):'',
+    t('Yedek · ','Backup · ')+describe(c.data),
+    c.data.at?(c.fired?t('Gösterildi','Delivered'):t('Bekliyor','Pending')):''
+   ].filter(Boolean).join('\n'));
+   $('summary').textContent=[$('profile').selectedOptions[0].textContent,counts.join('   '),...(plan.changed&&current.state().canUndo?[t('Bu işlem önceki geri alma noktasının yerini alır.','This replaces the previous undo point.')]:[]),...lines].join('\n\n');
+   $('commit').textContent=plan.changed?t('Onayla ve birleştir','Confirm merge'):t('Değişiklik yok · Kapat','No changes · Close');
+   $('confirmation').hidden=false;timer=setTimeout(cancel,60000);
+   status('review',t('Yerel kayıtlar korunur. Onay 60 saniye geçerli.','Local items retained. Approve within 60 seconds.'));
+  }catch(e){
+   if(active())status('error',e.message==='full'?t('Liste kapasitesi aşıldı. Hiçbir kayıt yazılmadı.','Capacity exceeded. Nothing written.'):t('Dosyayı, parolaları ve profili kontrol et. Liste değişmedi.','Check file, passwords and profile. List unchanged.'));
+  }finally{if(id===seq){$('secret').value='';lock(false)}}
+ }
+ $('exportFile').onclick=e=>{if(e.isTrusted)portable(true)};
+ $('importFile').onclick=e=>{if(e.isTrusted)portable(false)};
+ $('undo').onclick=e=>{
+  if(!e.isTrusted||!vault||busy||document.hidden)return;
+  cancel();
+  if($('pass').value.trim().length<12){status('password',t('Liste parolanı gir.','Enter your list password.'));return}
+  try{
+   plan=vault.undo();
+   const labels={remove:t('Kaldır','Remove'),keep:t('Koru','Keep'),pending:t('Uyarıyı yeniden beklemeye al','Reset alert to pending')};
+   const totals=Object.entries(labels).map(([k,label])=>label+' '+plan.changes.filter(c=>c.type===k).length);
+   const lines=plan.changes.map((c,i)=>[(i+1)+'. '+labels[c.type],describe(c.data),
+    c.data.at&&c.type!=='remove'?(c.fired?t('Gösterildi','Delivered'):t('Bekliyor','Pending')):''].filter(Boolean).join('\n'));
+   $('summary').textContent=[t('Geri alma','Undo')+' · '+$('profile').selectedOptions[0].textContent,
+    totals.join('   '),...lines,t('Bu işlem geri alma noktasını kapatır.','This consumes the undo point.')].join('\n\n');
+   $('commit').textContent=t('Onayla ve geri al','Confirm undo');
+   $('confirmation').hidden=false;timer=setTimeout(cancel,60000);
+   status('review',t('Listeyi kontrol et. Onay 60 saniye geçerli.','Check the list. Approve within 60 seconds.'));
+  }catch{status('error',t('Listeyi yeniden aç.','Reopen the list.'))}
+ };
+ function preview(kind){
+  if(!vault||busy)return;cancel();
+  if((kind!=='forget'||vault.state().items.length>1)&&$('pass').value.trim().length<12){status('password',t('En az 12 karakterlik deneme parolası gir.','Enter at least 12 characters.'));return}
+  try{
+   plan=vault.preview(kind,data());const r=plan.data;
+   const verb=kind==='migrate'?t('rc.269 kaydını şifreli listeye taşı','Move rc.269 record into encrypted list'):kind==='forget'?t('Kalıcı silme','Delete permanently'):plan.replace?t('Mevcut kaydı değiştir','Replace record'):t('Yeni kayıt','New record');
+   $('summary').textContent=[verb+' · '+$('profile').selectedOptions[0].textContent+' · C03',
+    $('taskLabel').textContent+' — '+(r.task||'—'),$('noteLabel').textContent+' — '+(r.note||'—'),
+    $('remLabel').textContent+' — '+(r.reminder||'—'),$('atLabel').textContent+' — '+(r.at?new Date(r.at).toLocaleString():'—')].join('\n');
+   $('commit').textContent=kind==='migrate'?t('Onayla ve taşı','Confirm migration'):kind==='forget'?t('Onayla ve sil','Confirm deletion'):t('Onayla ve kaydet','Confirm save');
+   $('confirmation').hidden=false;status('review',t('Onay 60 saniye geçerli.','Approval expires in 60 seconds.'));
+   timer=setTimeout(cancel,60000);
+  }catch(e){status('invalid',e.message==='full'?t('Liste kapasitesi doldu. Mevcut kayıtlar korundu.','List full. Existing items retained.'):e.message==='time'?t('Hatırlatıcı metnini ve ileri bir tarih gir.','Enter a reminder and a future time.'):t('Kaydı aç veya alanları kontrol et.','Open the record or check the fields.'))}
+ }
+ async function run(read){
+  if(!vault||busy||(!read&&!plan))return;
+  const id=++seq,p=plan,pass=$('pass').value;
+  plan=null;clearTimeout(timer);$('confirmation').hidden=true;$('summary').textContent='';lock(true);
+  status('busy',t('İşlem sürüyor…','Working…'));
+  try{
+   const value=await (read?vault.recall(pass):vault.confirm(p,true,pass));
+   if(id!==seq)return;
+   $('pass').value='';
+   if(value){
+    fill(value);render();
+    if(vault.state().old)status('legacy',t('rc.269 · Salt okunur. Aynı parolayı gir ve geçişi önizle.','rc.269 · Read only. Re-enter the same password to review migration.'));
+    else if(p?.kind==='undo'){$('secret').value=$('archive').value='';status('undone',t('Geri alma tamamlandı.','Restore undone.'))}
+    else if(p?.kind==='restore'){$('archive').value='';status('restored',p.changed?t('Liste birleştirildi.','List merged.'):t('Liste değişmedi.','List unchanged.'))}
+    else if(p?.kind==='forget')status('forgotten',t('Seçili kayıt silindi.','Selected item removed.'));
+    else status(read?'recalled':'saved',read?t('Kayıt açıldı.','Record opened.'):t('Kaydedildi ve geri okundu.','Saved and verified.'));
+   }else{reset();if(p?.kind==='undo')status('undone',t('Geri alındı. Liste boş.','Restore undone. List empty.'));else status('forgotten',t('Kayıt silindi.','Record deleted.'))}
+  }catch{
+   if(id===seq){$('secret').value=$('archive').value='';$('portable').open=false;fields.forEach(k=>$(k).value='');$('alarm').textContent='';status('error',read?t('Kayıt açılamadı. Profili ve parolayı kontrol et.','Cannot open. Check profile and passphrase.'):t('Sonuç doğrulanamadı. Yeniden yazmadan önce kaydı aç.','Unverified. Open before trying again.'));}
+  }finally{if(id===seq)lock(false)}
+ }
+ $('recall').onclick=e=>{if(e.isTrusted&&!busy){cancel();run(true)}};
+ $('review').onclick=e=>{if(e.isTrusted)preview('save')};
+ $('forget').onclick=e=>{if(e.isTrusted)preview('forget')};
+ $('commit').onclick=e=>{if(e.isTrusted&&!document.hidden)run(false)};
+ $('discard').onclick=cancel;
+ window.addEventListener('storage',e=>{if(vault&&(e.key===null||e.key===vault.key)){reset();status('changed',t('Başka sekmede değişti. Kaydı yeniden aç.','Changed in another tab. Reopen.'))}});
+ setInterval(async()=>{
+  if(!vault||busy||document.hidden)return;
+  const current=vault;
+  try{const msg=await current.due();if(msg&&vault===current)$('alarm').textContent+=($('alarm').textContent?'\n':'')+t('Hatırlatıcı · ','Reminder · ')+msg}
+  catch{if(vault===current)status('error',t('Uyarı durumu okunamadı.','Cannot check alert.'))}
+ },500);
+ function buttons(row){
+  const wrap=document.createElement('div'),src=document.createElement('select');
+  wrap.className='copyrow';src.setAttribute('aria-label',t('Aktarılacak metin','Source text'));
+  src.add(new Option(t('Mesajım','My message'),'question'));src.add(new Option(t('Yanıt','Reply'),'answer'));wrap.append(src);
+  for(const [k,id] of [['task','task'],['note','note'],['reminder','rem']]){
+   const b=document.createElement('button');b.dataset.copy=k;b.textContent='+ '+$(id+'Label').textContent;
+   b.onclick=e=>{
+    if(!e.isTrusted||busy||!wrap.isConnected)return;
+    if(!vault){status('denied',t('Önce yerel hafızaya izin ver.','Allow local memory first.'));$('access').focus();return}
+    if(vault.state().old)return;cancel();const value=JarvisTransfer.fromTurn(row,src.value,k,data())[k];
+    if(value.length>$(id).maxLength){status('length',t('Metin çok uzun. Daha kısa bir metin seç.','Text too long. Choose a shorter passage.'));return}
+    $(id).value=value;$(id).focus();status('draft',t('Taslak hazır. Henüz kaydedilmedi.','Draft ready. Not yet saved.'));
+   };wrap.append(b);
+  }
+  return wrap;
+ }
+ return {reset,buttons,cancel};
+};
+</script><script>'use strict';
+(()=>{
+ const $=id=>document.getElementById(id);
+ let lang='tr',permit=null,version=0,playback,expiry;
+ const t=(tr,en)=>lang==='tr'?tr:en;
+ const provider=id=>(payload,signal)=>new Promise((resolve,reject)=>{
+  const mode=$('scenario').value;
+  const timer=setTimeout(()=>{
+   if(mode==='error'){reject(Error('fixture'));return}
+   const answer=JarvisDialogue.answer(payload);
+   resolve(id+' · '+(id==='A'?answer:answer.toLocaleUpperCase(payload.language)));
+  },mode==='slow'?5000:850);
+  // Deliberately let the slow fixture reply after a cancellation.
+  if(mode!=='slow')signal.addEventListener('abort',()=>clearTimeout(timer),{once:true});
+ });
+ const session=JarvisDialogue.create({respond:provider('A'),alternate:provider('B'),timeout:3000});
+ const x=JarvisWakeBridge(session);
+ const memory=JarvisTransferPanel(x,t);
+ function labels(){
+  const text={
+   title:['Konuşma provası','Conversation practice'],offline:['Çevrimdışı','Offline'],
+   intro:['İki örnek modelle yazılı prova. Mikrofon ve ağ bağlantısı kapalı.','Text practice with two simulated models. Microphone and network off.'],
+   profileLabel:['Profil','Profile'],modelLabel:['Yerel deneme modeli','Local demo model'],scenarioLabel:['Yanıt senaryosu','Response scenario'],
+   cue:['Uyandırma ifadesi','Wake phrase'],wake:['Uyandır','Wake'],approve:['Bir mesaj için izin ver','Allow one message'],
+   msg:['Mesaj','Message'],include:['Önceki üç turu bu mesaja ekle','Include the previous three turns in this message'],
+   send:['Gönder','Send'],stop:['Sözünü kes','Interrupt'],sleep:['Uyut','Sleep'],heading:['Son üç tur','Recent turns'],clear:['Yeni oturum','New session'],
+   empty:['Jarvis ile uyandır, izin ver ve bir konu yaz. Yanıt okunurken sözünü kes. Yeniden izin verip bağlamı seçerek “Neden?” diye sor.','Wake with Jarvis, allow one message and enter a topic. Interrupt playback, approve again, select context and ask “Why?”'],
+   hint:['Gecikme seçeneğinde yanıt 5 saniye sürer, istek 3 saniyede sona erer. Beklerken modeli değiştirerek iptali dene. Profil veya dil değişirse geçmiş silinir.','A slow reply takes 5 seconds and times out at 3 seconds. Switch models mid-request to cancel. Changing profile or language clears history.']};
+  for(const [key,pair] of Object.entries(text))$(key).textContent=t(...pair);
+  for(const [id,items] of Object.entries({profile:[t('Kişisel','Personal'),t('İş','Work')],model:[t('A · Normal','A · Standard'),t('B · Büyük harf','B · Uppercase')],scenario:[t('Normal','Normal'),t('Gecikme','Slow'),t('Hata','Error')]}))
+   items.forEach((name,i)=>$(id).options[i].textContent=name);
+  document.documentElement.lang=lang;$('lang').textContent=t('EN','TR');
+ }
+ function retire(){
+  version++;permit=null;clearTimeout(playback);clearTimeout(expiry);
+  $('text').value='';$('context').checked=false;$('keyword').value='Jarvis';
+ }
+ function render(note=''){
+  const v=x.view(),s=v.mode;
+  const state={asleep:t('Uykuda','Asleep'),ready:t('Onay bekliyor','Awaiting approval'),listening:t('Mesaj yazabilirsin','Ready for input'),waiting:t('Yanıt bekleniyor','Waiting'),reading:t('Okuma provası','Simulated playback')};
+  $('state').dataset.mode=v.enabled?s:'off';$('state').textContent=v.enabled?state[s]:t('Kapalı','Off');
+  $('toggle').textContent=v.enabled?t('Kapat','Disable'):t('Etkinleştir','Enable');
+  $('wake').disabled=!v.enabled;$('approve').disabled=s!=='ready';
+  $('text').disabled=$('send').disabled=$('context').disabled=s!=='listening';
+  $('stop').disabled=!['reading','waiting'].includes(s);$('notice').textContent=note;
+  $('empty').hidden=v.history.length>0;
+  $('log').replaceChildren(...v.history.map(row=>{
+   const li=document.createElement('li'),p=document.createElement('p');
+   li.textContent=row.question;p.textContent=row.answer;li.append(p,memory.buttons(row));return li;
+  }));
+ }
+ function expire(ms){
+  clearTimeout(expiry);
+  const id=version;
+  expiry=setTimeout(()=>{
+   if(id!==version)return;
+   if(x.view().mode==='asleep'){retire();render(t('Süre doldu. Yeniden uyandır.','Expired. Wake again.'))}
+   else expire(25);
+  },ms);
+ }
+ function reset(){
+  retire();x.change($('profile').value,lang);$('model').value='A';$('scenario').value='normal';labels();memory.reset();render();
+ }
+ $('model').onchange=()=>{
+  if($('model').value===x.view().model)return;
+  if(!x.select($('model').value))return;
+  memory.cancel();retire();render(t('Model değişti. Geçmiş bu profilde kaldı. Yeniden uyandır.','Model changed. History stays in this profile. Wake again.'));
+ };
+ $('profile').onchange=reset;$('clear').onclick=reset;$('lang').onclick=()=>{lang=t('en','tr');reset()};
+ $('toggle').onclick=()=>{retire();x.enable(!x.view().enabled);render()};
+ $('wake').onclick=()=>{
+  const event=x.capture()($('keyword').value);
+  if(event==='wake'){retire();expire(10000);render(t('10 saniye içinde izin ver.','Approve within 10 seconds.'))}
+  else render(event==='ignored'?t('İfade tanınmadı.','Phrase ignored.'):t('Tekrarlı tetikleme engellendi.','Repeat trigger blocked.'));
+ };
+ $('approve').onclick=e=>{
+  if(!e.isTrusted||document.hidden)return;
+  const grant=x.approve(true);if(!grant){render();return}
+  permit=grant;expire(15000);render(t('15 saniye içinde tek mesaj gönder.','Send one message within 15 seconds.'));$('text').focus();
+ };
+ $('send').onclick=async e=>{
+  if(!e.isTrusted||document.hidden||!permit)return;
+  if(!$('text').value.trim()){render(t('Önce bir mesaj yaz.','Enter a message.'));return}
+  const include=$('context').checked;
+  if(!permit($('text').value)){retire();render(t('Yeni izin gerekiyor.','New approval required.'));return}
+  retire();const id=version;const request=x.send(include);render();const result=await request;
+  if(id!==version)return;
+  if(result!=='reading'){render(result==='timeout'?t('Zaman aşımı. Tekrar gönderilmedi.','Timed out. No retry.'):t('Yanıt alınamadı.','No response.'));return}
+  render();const done=x.completion();
+  playback=setTimeout(()=>{if(id===version&&done())render()},4000);
+ };
+ $('stop').onclick=()=>{if(x.interrupt()){retire();expire(10000);render(t('Durduruldu. Yeni izin gerekiyor.','Stopped. New approval required.'))}};
+ function sleep(){memory.cancel();retire();x.sleep();render()}
+ $('sleep').onclick=sleep;
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)sleep()});
+ document.addEventListener('keydown',e=>{if(e.key==='Escape')sleep()});
+ window.addEventListener('pagehide',reset);reset();
+})();
+</script>
+</body></html>

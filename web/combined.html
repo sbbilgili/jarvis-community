@@ -1,0 +1,49 @@
+<!doctype html><html lang="tr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Jarvis Community · B01–B03</title>
+<link rel="stylesheet" href="combined.css">
+</head><body><main>
+<header><div class="brand"><b>J</b> Jarvis <small>COMMUNITY</small></div><div class="tools"><span id="offline"></span><button id="lang">EN</button></div></header>
+<h1 id="title"></h1><p id="intro"></p>
+<div class="settings">
+<label><span id="profileLabel"></span><select id="profile"><option value="personal"></option><option value="work"></option></select></label>
+<label><span id="modelLabel"></span><select id="model"><option value="A"></option><option value="B"></option></select></label>
+<label><span id="scenarioLabel"></span><select id="scenario"><option value="normal"></option><option value="slow"></option><option value="error"></option></select></label>
+</div>
+<div class="layout"><section>
+<div class="row"><strong id="state" role="status"></strong><button id="toggle"></button></div>
+<label for="keyword" id="cue"></label><div class="line"><input id="keyword" value="Jarvis" autocomplete="off"><button id="wake"></button></div>
+<button id="approve"></button>
+<label for="text" id="msg"></label><textarea id="text" maxlength="1000" rows="2" autocomplete="off"></textarea>
+<label class="opt"><input id="context" type="checkbox"><span id="include"></span></label>
+<div class="actions"><button id="send"></button><button id="stop"></button><button id="sleep"></button></div>
+<p role="status" id="notice"></p></section>
+<section><div class="row"><h2 id="heading"></h2><button id="clear"></button></div>
+<ol id="log"></ol><p id="empty"></p><p id="hint"></p></section></div>
+<section id="c03">
+<div class="row"><h2 id="ctitle"></h2><button id="access"></button></div>
+<p id="scope"></p>
+<div id="editor" hidden>
+<div class="actions"><label><span id="listLabel"></span><select id="records"></select></label><button id="add"></button><button id="migrate" hidden></button></div>
+<div class="actions"><label><span id="passLabel"></span><input id="pass" type="password" autocomplete="new-password" maxlength="128"></label><button id="recall"></button></div>
+<div class="settings">
+<label><span id="taskLabel"></span><input id="task" autocomplete="off" maxlength="100"></label>
+<label><span id="remLabel"></span><input id="rem" autocomplete="off" maxlength="160"></label>
+<label><span id="atLabel"></span><input id="at" type="datetime-local" autocomplete="off" step="1"></label>
+</div>
+<label><span id="noteLabel"></span><textarea id="note" maxlength="500" autocomplete="off"></textarea></label>
+<div class="actions"><button id="review"></button><button id="forget"></button></div>
+<details id="portable"><summary id="backupLabel"></summary>
+<p id="backupHelp"></p>
+<div class="actions"><label><span id="secretLabel"></span><input type="password" id="secret" maxlength="128" autocomplete="new-password"></label><button id="exportFile"></button></div>
+<div class="actions"><label><span id="fileLabel"></span><input type="file" id="archive" accept=".jcb"></label><button id="importFile"></button></div>
+<div id="undoBox" hidden><p id="undoHelp"></p><button id="undo"></button></div>
+</details>
+<div id="confirmation"  hidden><pre id="summary"></pre><div class="actions"><button id="commit"></button><button id="discard"></button></div></div>
+</div>
+<p id="result" role="status"></p><p id="alarm" role="alert"></p>
+</section>
+<footer><span>B01 · B02 · B03 · C03</span><span>v0.57.0-rc.300</span></footer>
+</main>
+<script src="chat.js"></script><script src="local-session.js"></script><script src="dialogue.js"></script><script src="wake.js"></script><script src="wake-bridge.js"></script><script src="commands.js"></script><script src="spaces.js"></script><script src="modules.js"></script><script src="profiles.js"></script><script src="chat-memory.js"></script><script src="task-context.js"></script><script src="transfer.js"></script><script src="collection.js"></script><script src="transfer-panel.js"></script><script src="combined.js"></script>
+</body></html>
