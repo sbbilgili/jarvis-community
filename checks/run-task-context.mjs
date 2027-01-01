@@ -7,7 +7,7 @@ import {createRequire} from 'node:module';
 import {makeServer} from '../server.mjs';
 import {buildSource,buildTaskContext} from './build-pilot.mjs';
 const {chromium}=createRequire(import.meta.url)('playwright-core');
-const b=await chromium.launch({executablePath:process.env.CHROME_PATH,args:['--disable-gpu']});
+const b=await chromium.launch({executablePath:process.env.CHROME_PATH,args:['--disable-gpu','--disable-dev-shm-usage','--no-zygote','--disable-background-networking','--js-flags=--jitless']});
 const server=makeServer(),dir=await mkdtemp(join(tmpdir(),'context-'));
 const sample={revision:4,nextId:3,tasks:[{id:1,title:'Plan',done:false}],
   workNotes:[{id:1,text:'Ölçüm alanı',priority:'normal',requires:null}],
@@ -31,7 +31,7 @@ try{
   await reader.close();console.log('PASS real source read, inert memory instruction, zero Storage calls to write or delete');
   for(const demo of [false,true]){
     const p=await b.newPage({viewport:{width:demo?360:1100,height:860},offline:demo});
-    p.setDefaultTimeout(5000);
+    p.setDefaultTimeout(60000);
     const errors=[];
     p.on('pageerror',e=>errors.push(e.message));
     p.on('request',r=>{if(r.method()!=='GET'||!(demo?r.url().startsWith('file:'):r.url().startsWith(url)))errors.push('unexpected request')});

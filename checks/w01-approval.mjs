@@ -24,7 +24,10 @@ export async function checkW01(browser,origin){
           return result;
         };
       },{lang,locks,key,personal});
+      // Navigation resolves before the asynchronous receipt check renders rows.
+      const ready=()=>p.waitForSelector('#reminders[aria-busy="false"]',{state:'attached'});
       await p.goto(origin+'/');
+      await ready();
       assert.equal(await p.getAttribute('html','lang'),lang);
       assert.equal(await p.evaluate(()=>!!navigator.locks?.request),locks);
       const send=async text=>{await p.fill('#text',text);await p.press('#text','Enter')};
@@ -77,7 +80,7 @@ export async function checkW01(browser,origin){
       const data=JSON.parse(raw);
       assert.equal(data.revision,1);
       assert.deepEqual(data.tasks.map(t=>t.title),['Pilot']);
-      await p.reload();
+      await p.reload();await ready();
       assert.equal(await p.locator('#tasks .row').count(),1);
       assert.ok(await p.isHidden('#draft'));
       assert.deepEqual(await snapshot(),[raw,null]);

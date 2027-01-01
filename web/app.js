@@ -550,10 +550,77 @@ function confirm(){
   // A slow lock failure belongs to the preview that requested it.
   const failed=()=>{if(expected===draft)showDraft(t('storage'))};
   try{
-    if(session.id==='work')reviewLock??=new AbortController();
-    const request=session.withTaskLock(()=>{if(expected===draft)commitTask()},reviewLock?.signal);
+    const reminder=persistent&&['dismiss','postpone'].includes(expected.action);
+    const personalReminder=(reminder||(hosted&&persistent&&expected.action==='remind'))&&session.id==='personal'&&globalThis.navigator?.locks?.request;
+    if(reminder&&hosted&&!globalThis.navigator?.locks?.request){
+      if(!globalThis.indexedDB)return failed();
+      const currentPage=alarmPage;
+      alarms.serialReview(alarmScope(),()=>{
+        if(expected===draft&&currentPage&&alarmPage===currentPage&&session.current())commitTask();
+      }).catch(failed);
+      return;
+    }
+    if(session.id==='work'||personalReminder)reviewLock??=new AbortController();
+    const page=alarmPage;
+    const apply=()=>{if(expected===draft&&page&&page===alarmPage)return commitTask()};
+    // Serialize competing reminder reviews before re-reading the workspace.
+    const request=personalReminder
+      ?navigator.locks.request(db.keyFor(localKey),{signal:reviewLock.signal},apply)
+      :session.withTaskLock(apply,reviewLock?.signal);
     request?.catch(failed);
   }catch{failed()}
+}
+let creating=false,saveEpoch=0;
+if($('verifyCreation'))$('verifyCreation').onclick=async()=>{
+  if(creating||$('verifyCreation').hidden||!durableDismiss())return;
+  const scope=alarmScope(),page=alarmPage;
+  saveStatus('pending');
+  const epoch=saveEpoch;
+  const active=()=>epoch===saveEpoch&&page&&page===alarmPage&&session.current()&&scope===alarmScope()&&session.can('edit');
+  try{
+    const snapshot=read();
+    const result=await alarms.verifyCreation(scope,snapshot,
+      ()=>active()&&JSON.stringify(read())===JSON.stringify(snapshot));
+    if(active())saveStatus(JSON.stringify(read())===JSON.stringify(snapshot)?result:'uncertain');
+  }catch{if(active())saveStatus('uncertain')}
+};
+function saveStatus(status){
+  saveEpoch++;
+  const button=$('verifyCreation');
+  button.hidden=status!=='uncertain';
+  button.textContent=tr()?'Kaydı doğrula':'Verify save';
+  const node=$('saveCheck');
+  node.dataset.result=status||'';
+  node.hidden=!status;
+  node.textContent=!status?'':status==='verified'
+    ?(tr()?'Mevcut kayıt doğrulandı.':'Existing reminder verified.')
+    :status==='missing'?(tr()?'Kayıt bulunamadı. Yeni önizleme ve açık onay gerekiyor.':'Reminder missing. A new preview and explicit approval are required.')
+    :status==='pending'
+    ?(tr()?'Kayıt doğrulanıyor…':'Verifying save…')
+    :(tr()?'Kalıcı kayıt belirsiz. Yeniden denemeden önce listeyi kontrol et.':'Save uncertain. Check the list before retrying.');
+}
+async function createReminder(before,after,title){
+  if(creating)return;
+  creating=true;
+  const scope=alarmScope(),page=alarmPage;
+  const active=()=>page&&page===alarmPage&&session.current()&&session.can('edit')&&scope===alarmScope();
+  const check=expected=>{
+    if(!active()||JSON.stringify(read())!==JSON.stringify(expected))throw Error('changed');
+  };
+  try{
+    saveStatus('pending');
+    message($('saveCheck').textContent,'',false);
+    if(!durableDismiss())throw Error('storage');
+    await alarms.createVerified(scope,before,after,check,()=>{data=writeVerified(after)});
+    check(after);
+    render();saveStatus(null);message(t('saved'),title);
+  }catch{
+    if(active()){
+      saveStatus('uncertain');
+      if(!draft)message($('saveCheck').textContent,'',false);
+      try{data=read();render()}catch{warnHistory()}
+    }
+  }finally{creating=false}
 }
 function commitTask(){
   if(deny('edit'))return;
@@ -570,6 +637,7 @@ function commitTask(){
     if(d.action==='postpone'&&!moved)return error('stale');
     const out=moved?{kind:'saved',state:moved}:session.id==='work'?H.command(current,d):C.apply(current,d);
     if(out.kind!=='saved') {data=current;render();return error(out.code)}
+    if(hosted&&persistent&&d.action==='remind')return createReminder(current,out.state,d.title);
     data=writeVerified(out.state);render();message(t(persistent?'saved':'tempSaved'),d.title||t('empty'));
     if((d.action==='dismiss'||moved)&&durableDismiss()){
       pendingChanges++;
@@ -611,6 +679,7 @@ window.addEventListener('storage',ev=>{
     const latest=read();
     // A late event must not clear a summary already shown on return.
     if(!listening&&!pending&&!invalid&&!$('dialog').open&&JSON.stringify(latest)===JSON.stringify(data))return;
+    if(!creating&&$('saveCheck')?.dataset?.result)saveStatus('uncertain');
     data=latest;invalid=false;drawText();render();if(pending)error('stale');else home();
   }
   catch {invalid=true;drawText();error('invalid')}
@@ -1181,20 +1250,36 @@ function openPanel(){
     announceAlarms(openedAt);
   }
 }
-if(!invalid&&!session.problem&&data.reminders.length&&durableDismiss()){
+if(!invalid&&!session.problem&&durableDismiss()){
   recoveringDismiss=true;
   const original=data,page=alarmPage;
   $('reminders').setAttribute('aria-busy','true');
+  let verifiedDecision;
   alarms.recoverDismiss(alarmScope(),original,(state,id)=>{
     const d=C.preview(state,{kind:'dismiss',id});
     return (session.id==='work'?H.command(state,d):C.apply(state,d)).state;
-  }).then(next=>{
+  },entry=>{verifiedDecision=entry}).then(next=>{
     if(page!==alarmPage||!session.current()||!session.can('edit'))return;
-    const latest=read();
-    if(next&&JSON.stringify(latest)===JSON.stringify(original)){
-      data=writeVerified(next);
-    }else data=latest;
-  }).catch(()=>{warnHistory()}).finally(()=>{
+    if(!next){data=read();return}
+    const scope=alarmScope();
+    let matched=false;
+    // Two pages can verify the same old snapshot. Re-read under the
+    // same IndexedDB transaction gate as competing reminder approvals.
+    return alarms.serialReview(scope,retire=>{
+      if(page!==alarmPage||!session.current()||!session.can('edit')||alarmScope()!==scope)return;
+      const latest=read();
+      data=JSON.stringify(latest)===JSON.stringify(original)?writeVerified(next):latest;
+      matched=JSON.stringify(data)===JSON.stringify(next);
+      if(!matched&&latest.revision>original.revision)retire(verifiedDecision);
+    }).then(()=>{
+      if(matched&&page===alarmPage&&session.current()&&session.can('edit'))
+        return alarms.finishDecision(scope,next);
+    });
+  }).catch(()=>{warnHistory()}).then(async()=>{
+    if(page!==alarmPage||!session.current())return;
+    const uncertain=await alarms.uncertainCreation(alarmScope(),data).catch(()=>true);
+    if(uncertain&&!creating&&page===alarmPage&&session.current())saveStatus('uncertain');
+  }).finally(()=>{
     recoveringDismiss=false;
     $('reminders').setAttribute('aria-busy','false');
     if(page===alarmPage&&session.current())openPanel();

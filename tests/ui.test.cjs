@@ -3136,9 +3136,9 @@ for(const lang of ['tr','en']){
 }
 
 // Stable local origin. A restored browser profile outlives both the panel and server.
-function coldPanel(database, tab, now){
+function coldPanel(database, tab, now,locks=null){
   const request=async()=>({ok:true,json:async()=>({ai:false})});
-  return screen(database,false,tab,request,class extends Date{static now(){return now}});
+  return screen(database,false,tab,request,class extends Date{static now(){return now}},null,null,locks);
 }
 const receiptKey='jarvis.community.v1.reminder.receipts';
 const workReceiptKey='jarvis.community.v1.work.reminder.receipts';
@@ -3173,7 +3173,14 @@ test('A cold opening after a moved occurrence announces the new instant once and
   a.doesNotMatch(open(3499).el.info.textContent,/Alpha/);
   const moved=open(3500);a.equal(moved.el.info.textContent,'Alpha');
   a.doesNotMatch(open(3501).el.info.textContent,/Alpha/);
+  // Neither storage gate exists in this fixture. Refuse the uncoordinated write.
   moved.el.reminders.children[0].children.at(-1).onclick();moved.click('confirm');
+  a.equal(db.get(receiptKey),'[[1,3500]]');
+  a.equal(moved.state().reminders.length,1);
+  const locked=coldPanel(db,new Map(),3502,{request(name,options,fn){
+    a.equal(name,storageKey);fn();return Promise.resolve();
+  }});
+  locked.el.reminders.children[0].children.at(-1).onclick();locked.click('confirm');
   a.equal(db.has(receiptKey),false);
   a.equal(open(3600).state().reminders.length,0);
 });
@@ -3536,3 +3543,23 @@ test('Snooze needs a fresh confirmation, preserves identity and ignores an expir
   snooze();ui.click('confirm');
   a.deepEqual(ui.state().reminders,[{...firstAlarm,at:22001},secondAlarm]);
 });
+
+for(const lang of ['tr','en'])for(const winner of ['dismiss','postpone']){
+  test('Delayed reminder approval without Web Locks / '+lang+' / '+winner,()=>{
+    const {ui,db}=returningPanel([firstAlarm,secondAlarm]);
+    const other=screen(db,false,new Map(),null,class extends Date{static now(){return 1000}});
+    const preview=(panel,action)=>{
+      panel.click(lang);
+      panel.el.reminders.children[0].children.find(b=>b.id==='reminder-1-'+action).click();
+      return panel.el.confirm.onclick;
+    };
+    const approve=preview(ui,winner);
+    const stale=preview(other,winner==='dismiss'?'postpone':'dismiss');
+    approve();const saved=db.get(storageKey);
+    stale();stale();approve();
+    a.equal(db.get(storageKey),saved);
+    a.equal(ui.state().revision,2);
+    a.deepEqual(ui.state().reminders,winner==='dismiss'?[secondAlarm]:[{...firstAlarm,at:12000},secondAlarm]);
+    a.match(other.el.info.textContent,lang==='tr'?/Liste değişti/:/List changed/);
+  });
+}

@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="tr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Jarvis · B01</title>
+<link rel="stylesheet" href="provider-lab.css">
+</head><body><main>
+<header>JARVIS COMMUNITY <b>rc.265</b><button id="lang">EN</button></header>
+<h1 id="title"></h1><p id="intro"></p>
+<section>
+<div class="row"><label><span id="provider"></span><select id="model"><option>A</option><option>B</option></select></label>
+<label><span id="delay"></span><select id="mode"><option value="normal"></option><option value="slow"></option><option value="fault"></option></select></label></div>
+<label for="question" id="prompt"></label>
+<input type="text" id="question" maxlength="1000" autocomplete="off">
+<label class="opt"><input type="checkbox" id="context"><span id="include"></span></label>
+<div class="row"><button id="send"></button><button id="cancel" disabled></button><button id="reset"></button></div>
+<p role="status" id="status"></p>
+</section>
+<h2 id="recent"></h2><ol id="turns"></ol>
+<footer id="hint"></footer>
+</main><script src="chat.js"></script><script src="local-session.js"></script><script src="provider-lab.js"></script></body></html>

@@ -51,7 +51,9 @@ try{
       if((await markers.count())!==(id?1:0))console.log('Unexpected',width,id,await p.textContent('#rowGuide'),errors,await p.evaluate(()=>[document.hidden,document.activeElement.id,document.querySelector('#reminders').innerText]));
       assert.equal(await markers.count(),id?1:0);
       if(id){
-        assert.equal(await markers.locator('button').first().getAttribute('id'),id);
+        // A reminder row has both postpone and dismiss. Verify the exact target, independent of order.
+        assert.equal(await markers.locator('button#'+id).count(),1);
+        if(id.endsWith('-dismiss'))assert.equal(await markers.locator('button#'+id.replace('-dismiss','-postpone')).count(),1);
         assert.equal(await markers.evaluate(e=>getComputedStyle(e).outlineStyle),'dashed');
       }
     };

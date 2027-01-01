@@ -1,0 +1,14 @@
+const test=require('node:test'),a=require('node:assert/strict'),D=require('../web/drafts.js');
+const p='personal',w='work',data={task:'Task',note:'Bir\nTwo',rem:'Alarm',at:'2030-01-01T12:00',text:'Message'};
+const run=(name,fn)=>test('A03 draft '+name,()=>{const d=D.create();d.capture(p,data,true);fn(d,d.review(p))});
+for(const k of D.fields)run('preserve '+k,(d,t)=>a.equal(d.take(p,t,true,true,true)[k],data[k]));
+for(const k of ['pass','secret','archive','token'])run('exclude '+k,d=>{d.capture(p,{...data,[k]:'private'},false);a.ok(!JSON.stringify(d.review(p)).includes('private'))});
+for(const i of [0,1,2])run('denied guard '+i,(d,t)=>{const flags=[true,true,true];flags[i]=false;a.throws(()=>d.take(p,t,...flags));a.equal(d.review(p),t)});
+run('wrong profile',(d,t)=>a.throws(()=>d.take(w,t,true,true,true)));
+run('two profiles',d=>{d.capture(w,{...data,note:'work'},true);d.clear(w);a.equal(d.review(p).row.note,data.note)});
+run('no replay',(d,t)=>{d.take(p,t,true,true,true);a.throws(()=>d.take(p,t,true,true,true))});
+run('stale ticket',(d,t)=>{d.capture(p,data,true);a.throws(()=>d.take(p,t,true,true,true))});
+run('blank reset keeps draft',(d,t)=>{d.capture(p,Object.fromEntries(D.fields.map(k=>[k,''])),false);a.equal(d.review(p),t)});
+run('bad profile',d=>a.throws(()=>d.capture('guest',data,false)));
+run('explicit discard',d=>{d.clear(p);a.ok(!d.dirty())});
+run('fresh profile',(d,t)=>{d.capture(p,data,false);a.deepEqual(d.take(p,d.review(p),true,false,true),data)});

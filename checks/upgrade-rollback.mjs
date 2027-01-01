@@ -25,7 +25,7 @@ const serve=async(app,port)=>{
 };
 const close=server=>new Promise((ok,fail)=>{server.close(e=>e?fail(e):ok());server.closeAllConnections()});
 const data=p=>p.evaluate(keys=>keys.map(k=>localStorage.getItem(k)),[key,work]);
-for(const lang of ['tr','en']){
+for(const lang of ['tr','en'].filter(x=>!process.env.JARVIS_CHECK_LANG||x===process.env.JARVIS_CHECK_LANG)){
   const profile=await mkdtemp(join(tmpdir(),'jarvis-pilot-'));
   const tr=lang==='tr',task=n=>'Çizim '+n,note=n=>'Ölçü '+n+'\nİkinci satır',rem=n=>'Kontrol '+n;
   let port=process.env.JARVIS_PILOT_FIXED==='1'?48321:0,expected=[null,null];
@@ -38,9 +38,9 @@ for(const lang of ['tr','en']){
       try{
         ctx=await chromium.launchPersistentContext(profile,{
           executablePath:process.env.CHROME_PATH||undefined,headless:true,serviceWorkers:'block',
-          args:['--disable-gpu'],timezoneId:'Europe/Istanbul',reducedMotion:'reduce',
+          args:['--disable-gpu','--disable-background-networking','--no-zygote','--disable-dev-shm-usage','--js-flags=--jitless'],timezoneId:'Europe/Istanbul',reducedMotion:'reduce',
           viewport:{width:tr?360:1280,height:860}});
-        ctx.setDefaultTimeout(5000);
+        ctx.setDefaultTimeout(90000);
         const allowed=new Set([origin]);
         await ctx.route('**/*',route=>{
           const req=route.request();

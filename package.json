@@ -1,6 +1,6 @@
 {
   "name": "jarvis-community",
-  "version": "0.57.0-rc.249",
+  "version": "0.57.0-rc.300",
   "private": true,
   "description": "Parse Turkish and English task commands locally. Preview each change before confirming it.",
   "engines": {
@@ -8,8 +8,19 @@
   },
   "scripts": {
     "start": "node server.mjs --open",
+    "accept:c03": "node checks/run-c03.cjs",
+    "accept:portable": "node checks/run-portable.cjs",
+    "accept:undo": "node checks/run-undo.cjs",
+    "build:versions": "node checks/build-versions.cjs",
+    "accept:versions": "node checks/run-versions.cjs",
+    "accept:recovery": "node checks/run-recovery.cjs",
+    "accept:combined": "node checks/run-combined.cjs",
+    "accept:b02": "node checks/wake-bridge.cjs && node checks/run-b02.cjs",
+    "accept:b03": "node checks/run-b03.cjs",
+    "accept:b01": "node checks/run-b01.cjs",
     "test": "node --test",
     "build:pilot": "node checks/build-pilot.mjs",
+    "accept:reminders": "node checks/accept-phase-a.cjs reminders",
     "accept:phase-a": "node checks/accept-phase-a.cjs",
     "accept:profile-voice": "node checks/phase-a-evidence.cjs --profile-voice",
     "accept:three-turn": "node checks/phase-a-evidence.cjs --three-turn",

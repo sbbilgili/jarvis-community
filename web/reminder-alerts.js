@@ -63,7 +63,60 @@
     const hash=await crypto.subtle.digest('SHA-256',bytes);
     return Array.from(new Uint8Array(hash),b=>b.toString(16).padStart(2,'0')).join('');
   }
-  function witness(scope,value){
+  // Keep only digests and revision in the shared gate, never reminder text.
+  async function createVerified(scope,before,after,check,write){
+    const from=await fingerprint(before),to=await fingerprint(after);
+    const entry={from,to,revision:after.revision,pending:true};
+    await witness(scope,null,null,null,()=>{
+      check(before);
+      return entry;
+    });
+    const done={...entry,pending:false};
+    await witness(scope,null,null,null,last=>{
+      if(JSON.stringify(last)!==JSON.stringify(entry))throw Error('changed');
+      check(before);
+      write();
+      check(after);
+      return done;
+    });
+    const receipt=await witness(scope,null,null,null,true);
+    if(JSON.stringify(receipt)!==JSON.stringify(done))throw Error('receipt');
+    check(after);
+  }
+  // Verification never writes the workspace. Both tabs may check, only
+  // the transaction still seeing the pending receipt may retire it.
+  function validCreation(entry){
+    return !!entry&&typeof entry.pending==='boolean'&&
+      Number.isSafeInteger(entry.revision)&&entry.revision>0&&entry.from!==entry.to&&
+      [entry.from,entry.to].every(x=>typeof x==='string'&&/^[a-f0-9]{64}$/.test(x));
+  }
+  async function verifyCreation(scope,state,current){
+    const hash=await fingerprint(state);
+    let result='uncertain';
+    const last=await witness(scope,null,null,null,entry=>{
+      if(!current()||!validCreation(entry))return;
+      if(entry.from===hash&&entry.revision===state.revision+1){
+        result='missing';
+        return;
+      }
+      if(entry.revision!==state.revision||entry.to!==hash)return;
+      result='verified';
+      if(entry.pending)return {...entry,pending:false};
+    });
+    if(result==='verified'){
+      const receipt=await witness(scope,null,null,null,true);
+      if(!receipt||receipt.pending!==false||receipt.from!==last.from||
+        receipt.to!==hash||receipt.revision!==state.revision)return 'uncertain';
+    }
+    return current()?result:'uncertain';
+  }
+  async function uncertainCreation(scope,state){
+    const last=await witness(scope,null,null,null,true);
+    return last!==undefined&&(!validCreation(last)||last.pending||
+      state.revision<last.revision||
+      (state.revision===last.revision&&await fingerprint(state)!==last.to));
+  }
+  function witness(scope,value,review,finish,creation){
     return new Promise((resolve,reject)=>{
       const open=indexedDB.open('jarvis.reminders.selection',1);
       open.onupgradeneeded=()=>open.result.createObjectStore('gate');
@@ -71,9 +124,27 @@
       open.onsuccess=()=>{
         const db=open.result;
         try{
-          const tx=db.transaction('gate',value?'readwrite':'readonly');
-          const store=tx.objectStore('gate'),key='dismiss:'+scope;
+          const changing=typeof creation==='function';
+          const tx=db.transaction('gate',value||review||finish||changing?'readwrite':'readonly',
+            changing?{durability:'strict'}:{});
+          const store=tx.objectStore('gate'),key=(creation?'creation:':'dismiss:')+scope;
           const req=store.get(key);
+          if(changing)req.onsuccess=()=>{
+            try{const next=creation(req.result);if(next!==undefined)store.put(next,key)}catch{tx.abort()}
+          };
+          // An exclusive transaction queues the two synchronous workspace
+          // re-reads and writes. Never await a promise inside this callback.
+          if(review)req.onsuccess=()=>review(verified=>{
+            const last=req.result;
+            // Retire only the exact verified transition, never a newer record.
+            if(verified&&last?.pending===true&&last.to===verified.to&&last.from===verified.from)
+              store.put({...last,pending:false,superseded:true},key);
+          });
+          if(finish)req.onsuccess=()=>{
+            const last=req.result;
+            if(last?.pending===true&&last.to===finish)
+              store.put({...last,pending:false},key);
+          };
           if(value)req.onsuccess=()=>{
             const previous=req.result;
             const entries=previous?[...(Array.isArray(previous.history)?previous.history:[]),
@@ -90,11 +161,14 @@
       };
     });
   }
+  const serialReview=(scope,review)=>witness(scope,null,review);
   async function recordDismiss(scope,before,after,id){
     const r=before.reminders.find(x=>x.id===id);
     const [from,to]=await Promise.all([fingerprint(before),fingerprint(after)]);
     const updated=after.reminders.find(x=>x.id===id);
-    return witness(scope,{from,to,id,at:r.at,revision:before.revision,nextAt:updated?.at});
+    // First persist the exact decision. Finalization may be interrupted.
+    await witness(scope,{from,to,id,at:r.at,revision:before.revision,nextAt:updated?.at,pending:true});
+    await witness(scope,null,null,to);
   }
   function postpone(state,id,at){
     const item=state.reminders.find(r=>r.id===id);
@@ -102,15 +176,20 @@
     return {...state,revision:state.revision+1,
       reminders:state.reminders.map(r=>r===item?{...r,at}:r)};
   }
-  async function recoverDismiss(scope,state,apply){
+  async function recoverDismiss(scope,state,apply,verified){
     const entry=await witness(scope);
-    if(!entry||entry.revision<state.revision)return null;
+    if(!entry||entry.superseded)return null;
+    if(entry.revision<state.revision){
+      if(entry.pending===true&&entry.revision+1===state.revision&&await fingerprint(state)===entry.to)
+        await witness(scope,null,null,entry.to);
+      return null;
+    }
     const chain=[...(Array.isArray(entry.history)?entry.history:[]),entry];
     let current=state,hash=await fingerprint(state);
     const start=chain.findIndex(e=>e.revision===state.revision&&e.from===hash);
     if(start<0)return null;
     for(const e of chain.slice(start)){
-      if(e.revision!==current.revision||hash!==e.from||
+      if(e.superseded||e.revision!==current.revision||hash!==e.from||
         !current.reminders.some(r=>r.id===e.id&&r.at===e.at))return null;
       const next=e.nextAt===undefined?apply(current,e.id):postpone(current,e.id,e.nextAt);
       if(!next||next.revision!==current.revision+1)return null;
@@ -118,6 +197,7 @@
       if(hash!==e.to)return null;
       current=next;
     }
+    verified?.(entry);
     return current;
   }
   // Same transaction for both tabs. Keep only occurrence keys, never titles.
@@ -255,5 +335,5 @@
     }
     return visible;
   }
-  return Object.freeze({pending,remember,prune,take,catchUp,postpone,recordDismiss,recoverDismiss,serialWake,reserveLocal,restore,persist});
+  return Object.freeze({verifyCreation,uncertainCreation,createVerified,finishDecision:async(scope,state)=>witness(scope,null,null,await fingerprint(state)),pending,remember,prune,take,catchUp,serialReview,postpone,recordDismiss,recoverDismiss,serialWake,reserveLocal,restore,persist});
 });

@@ -1,5 +1,19 @@
 # Sürüm notları / Changelog
 
+## v0.57.0-rc.300 · Offline archive checks
+
+This update covers rc.250–300. It adds profile-scoped recovery, offline dialogue and 32 version panels. Run Node 20 or newer and use the following commands from the repository root.
+
+```sh
+node checks/build-pilot.mjs
+node checks/build-versions.cjs
+node checks/build-bridge.cjs
+node --test --test-concurrency=2
+```
+
+Open `dist/Jarvis-rc300-A03.html` and `dist/Jarvis-rc300-Kopru.html` after building. The local rc.300 suite passed 6,258 tests. A03 remains under review. The second English 100-record benchmark and the English restore flow timed out. Physical-device testing is pending. This build does not enable live access.
+
+
 ## v0.57.0-rc.249 · A aşaması · İki iptal ve yeni vade
 
 Add reviewed 10-second snooze and scoped recovery of up to 32 consecutive reminder changes. Verify two dismissals and one changed due time in offline Chromium across process restarts in Turkish and English.
@@ -195,7 +209,6 @@ Keep the existing workspace schema. Remember delivered reminder occurrences acro
 ## v0.57.0-rc.201
 
 Open Smart Hub, the two-client Hub and the four simulated displays from one portable panel. A route only names an exercise. Each visit starts in a new sandbox with no inherited pairings, readings, camera frame, summary or pending approvals. Cancel with Escape or the exit button. Test navigation history, the first rendered frame and all six directed transitions on narrow and wide screens.
-
 
 ## v0.57.0-rc.200
 
